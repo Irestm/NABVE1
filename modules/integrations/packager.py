@@ -28,13 +28,14 @@ def _backend_url() -> str:
 
 def build_wordpress_plugin_zip() -> bytes:
     """Zips wordpress-plugin/ with the backend URL and API token already
+    (a WordPress-only token, accepted solely for /api/wordpress/upload*)
     filled in as the settings screen's defaults (see jarvis-bridge.php's own
     get_option(..., '') calls) — the admin just activates the plugin and
     starts uploading, no manual address/token entry. Still overridable from
     the plugin's own WordPress settings screen if the LAN address changes."""
     php_source = (_WORDPRESS_DIR / "jarvis-bridge.php").read_text(encoding="utf-8")
     backend_url = _backend_url()
-    token = settings.api_token
+    token = settings.wordpress_token
     patched = php_source.replace(
         "get_option(JARVIS_OPTION_BACKEND_URL, '')", f"get_option(JARVIS_OPTION_BACKEND_URL, '{backend_url}')"
     ).replace("get_option(JARVIS_OPTION_API_TOKEN, '')", f"get_option(JARVIS_OPTION_API_TOKEN, '{token}')")
@@ -80,7 +81,7 @@ def build_figma_plugin_zip() -> bytes:
     is then the only manual step left, matching Blender/WordPress."""
     code_js = _ensure_figma_code_js()
     ui_html = (_FIGMA_DIR / "ui.html").read_text(encoding="utf-8")
-    patched_ui = ui_html.replace('"REPLACE_WITH_YOUR_ASSISTANT_API_TOKEN"', f'"{settings.api_token}"')
+    patched_ui = ui_html.replace('"REPLACE_WITH_YOUR_ASSISTANT_API_TOKEN"', f'"{settings.bridge_token}"')
 
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
@@ -99,6 +100,6 @@ def build_blender_addon_zip() -> bytes:
         for path in sorted(_BLENDER_DIR.glob("*.py")):
             source: str = path.read_text(encoding="utf-8")
             if path.name == "bridge_auth.py":
-                source = source.replace(_BLENDER_EMBEDDED_TOKEN_LINE, f"EMBEDDED_TOKEN: str = {json.dumps(settings.api_token)}")
+                source = source.replace(_BLENDER_EMBEDDED_TOKEN_LINE, f"EMBEDDED_TOKEN: str = {json.dumps(settings.bridge_token)}")
             archive.writestr(f"jarvis_voice_control/{path.name}", source)
     return buffer.getvalue()

@@ -76,3 +76,6 @@ data/listening/
 coverage.json
 htmlcov/
 frontend/coverage/
+
+data/*
+!data/voice_preference.json

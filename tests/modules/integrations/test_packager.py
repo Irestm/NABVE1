@@ -52,7 +52,13 @@ def blender_dir(tmp_path, monkeypatch):
 @pytest.fixture(autouse=True)
 def _fixed_backend_address(monkeypatch):
     monkeypatch.setattr(packager, "detect_lan_ip", lambda: "192.168.1.50")
-    monkeypatch.setattr(packager, "settings", replace(packager.settings, api_token="test-token-123", port=8756))
+    monkeypatch.setattr(packager, "settings", replace(
+            packager.settings,
+            api_token="master-token-000",
+            bridge_token="bridge-token-456",
+            wordpress_token="test-token-123",
+            port=8756,
+        ))
 
 
 def test_build_wordpress_plugin_zip_bakes_in_the_address_and_token(wordpress_dir) -> None:
@@ -64,6 +70,7 @@ def test_build_wordpress_plugin_zip_bakes_in_the_address_and_token(wordpress_dir
 
     assert "get_option(JARVIS_OPTION_BACKEND_URL, 'http://192.168.1.50:8756')" in php
     assert "get_option(JARVIS_OPTION_API_TOKEN, 'test-token-123')" in php
+    assert "master-token-000" not in php
 
 
 def test_build_figma_plugin_zip_bakes_in_the_token_and_uses_existing_code_js(figma_dir) -> None:
@@ -74,7 +81,8 @@ def test_build_figma_plugin_zip_bakes_in_the_token_and_uses_existing_code_js(fig
         code_js = archive.read("figma_plugin/code.js").decode("utf-8")
         archive.read("figma_plugin/manifest.json")  # present, doesn't raise
 
-    assert 'const WS_TOKEN = "test-token-123";' in ui_html
+    assert 'const WS_TOKEN = "bridge-token-456";' in ui_html
+    assert "master-token-000" not in ui_html
     assert code_js == "// already built"
 
 
@@ -107,5 +115,6 @@ def test_build_blender_addon_zip_embeds_bridge_token(blender_dir) -> None:
 
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         patched = archive.read("jarvis_voice_control/bridge_auth.py").decode("utf-8")
-    assert 'EMBEDDED_TOKEN: str = "test-token-123"' in patched
+    assert 'EMBEDDED_TOKEN: str = "bridge-token-456"' in patched
+    assert "master-token-000" not in patched
     assert 'TOKEN_PLACEHOLDER: str = "REPLACE_WITH_YOUR_ASSISTANT_API_TOKEN"' in patched

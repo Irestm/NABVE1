@@ -281,11 +281,21 @@ def test_ui_image_request_is_consumed_once() -> None:
 
 def test_lan_url_embeds_lan_ip_port_and_token(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(main_module, "detect_lan_ip", lambda: "192.168.1.77")
+    monkeypatch.setattr(main_module.network_http_api, "lan_access_active", lambda: True)
 
     response = client.get("/api/lan_url", headers=AUTH)
 
     assert response.status_code == 200
     assert response.json() == {"url": f"http://192.168.1.77:{settings.port}/?token={settings.api_token}"}
+
+
+def test_lan_url_is_409_when_lan_access_is_off(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(main_module.network_http_api, "lan_access_active", lambda: False)
+
+    response = client.get("/api/lan_url", headers=AUTH)
+
+    assert response.status_code == 409
+    assert settings.api_token not in response.text
 
 
 def test_lan_url_requires_auth() -> None:
@@ -315,7 +325,7 @@ def test_figma_plugin_download_is_zip_with_token(figma_dir: Path) -> None:
     assert "jarvis-figma-plugin.zip" in response.headers["content-disposition"]
     archive: zipfile.ZipFile = zipfile.ZipFile(io.BytesIO(response.content))
     assert sorted(archive.namelist()) == ["figma_plugin/code.js", "figma_plugin/manifest.json", "figma_plugin/ui.html"]
-    assert settings.api_token in archive.read("figma_plugin/ui.html").decode("utf-8")
+    assert settings.bridge_token in archive.read("figma_plugin/ui.html").decode("utf-8")
 
 
 def test_figma_plugin_download_without_npm_is_500_with_reason(

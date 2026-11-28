@@ -58,12 +58,10 @@ class FigmaWebSocketServer:
     async def handle_connection(self, websocket: WebSocket) -> None:
         """FastAPI WebSocket endpoint body — see core/main.py's
         /ws/figma_plugin route. Rejects the handshake outright if the
-        caller doesn't present this machine's api_token (same shared
-        secret every other /api/* client needs — see core/config.py's
-        _load_or_create_api_token docstring for why bind_host defaults to
-        0.0.0.0 and this can't just be skipped)."""
+        caller doesn't present this machine's bridge_token (the token baked
+        into the downloaded plugin, separate from the master api_token)."""
         token: str = websocket.query_params.get("token") or ""
-        if not settings.api_token or not hmac.compare_digest(token.encode("utf-8"), settings.api_token.encode("utf-8")):
+        if not settings.bridge_token or not hmac.compare_digest(token.encode("utf-8"), settings.bridge_token.encode("utf-8")):
             logger.warning("Rejected Figma plugin WebSocket connection: bad or missing token")
             await websocket.close(code=4401)
             return

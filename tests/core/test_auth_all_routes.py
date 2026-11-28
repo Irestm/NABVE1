@@ -17,7 +17,7 @@ from core.main import app
 
 client: TestClient = TestClient(app)
 EXPECTED_UNAUTHENTICATED_API_PATHS: frozenset[str] = frozenset({"/api/spotify/callback"})
-EXPECTED_NON_API_HTTP_PATHS: frozenset[str] = frozenset({"/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc"})
+EXPECTED_NON_API_HTTP_PATHS: frozenset[str] = frozenset()
 EXPECTED_ROUTER_PREFIXES: tuple[str, ...] = (
     "/api/english/",
     "/api/english/assistant/",
@@ -139,6 +139,41 @@ def test_protected_route_with_wrong_token_is_401(pair: tuple[str, str]) -> None:
     assert header.status_code == 401
     assert query.status_code == 401
     assert empty.status_code == 401
+
+
+def _is_wordpress_upload(path: str) -> bool:
+    return path == "/api/wordpress/upload" or path.startswith("/api/wordpress/upload/")
+
+
+@pytest.mark.parametrize("pair", [pair for pair in PROTECTED_ROUTES if not _is_wordpress_upload(pair[0])], ids=_route_id)
+def test_scoped_tokens_do_not_open_general_routes(pair: tuple[str, str]) -> None:
+    path, method = pair
+
+    wordpress = client.request(method, _concrete(path), headers={"X-Assistant-Token": settings.wordpress_token})
+    bridge = client.request(method, _concrete(path), params={"token": settings.bridge_token})
+
+    assert wordpress.status_code == 401
+    assert bridge.status_code == 401
+
+
+def test_scoped_tokens_differ_from_master_token() -> None:
+    assert len({settings.api_token, settings.bridge_token, settings.wordpress_token}) == 3
+
+
+@pytest.mark.parametrize("path", ["/api/wordpress/upload", "/api/wordpress/upload/job-1"])
+def test_wordpress_token_is_accepted_only_for_upload_routes(path: str) -> None:
+    assert main_module._request_token_allowed(path, (settings.wordpress_token, None)) is True
+    assert main_module._request_token_allowed(path, (None, settings.bridge_token)) is False
+
+
+@pytest.mark.parametrize("path", ["/api/wordpress/uploadx", "/api/wordpress/jobs", "/api/command"])
+def test_wordpress_token_is_rejected_elsewhere(path: str) -> None:
+    assert main_module._request_token_allowed(path, (settings.wordpress_token, None)) is False
+
+
+def test_api_docs_are_disabled_by_default() -> None:
+    for path in ("/docs", "/redoc", "/openapi.json"):
+        assert client.get(path).status_code == 404
 
 
 @pytest.mark.parametrize("pair", PROTECTED_ROUTES, ids=_route_id)

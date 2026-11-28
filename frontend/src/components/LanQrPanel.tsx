@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { getLanUrl } from "../api/client";
+import { getLanAccess, setLanAccess, type LanAccessState } from "../api/network";
 import { isElectron } from "../platform/electronAdapter";
 
-// Desktop-only convenience: shows a QR code that opens this machine's LAN
-// address on a phone's camera, so it can be used as a thin client (see
-// core/main.py's static frontend mount + /api/voice/*). Pointless on the
-// phone itself, so it only renders inside the Electron shell.
+const MAX_ATTEMPTS = 5;
+const RETRY_DELAY_MS = 1000;
+
 export function LanQrPanel(): JSX.Element | null {
+  const [access, setAccess] = useState<LanAccessState | null>(null);
   const [url, setUrl] = useState<string>("");
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
   const [error, setError] = useState<string>("");
+  const [busy, setBusy] = useState<boolean>(false);
 
   useEffect(() => {
     if (!isElectron()) {
@@ -18,20 +20,18 @@ export function LanQrPanel(): JSX.Element | null {
     }
     let cancelled = false;
     let attempt = 0;
-    // This effect fires the moment the renderer's JS executes, which can
-    // beat the backend's ~1-2s uvicorn+plugin startup (see
-    // core.watchdog.supervisor) to the punch — see App.tsx's own
-    // /api/status poll, which shrugs off the same race by retrying every
-    // 1.5s forever. This effect used to run once and give up permanently
-    // on that single early failure. Retry a bounded number of times
-    // instead of forever, since a real (non-startup) failure should still
-    // surface.
-    const MAX_ATTEMPTS = 5;
-    const RETRY_DELAY_MS = 1000;
 
     async function load(): Promise<void> {
       attempt += 1;
       try {
+        const state = await getLanAccess();
+        if (cancelled) {
+          return;
+        }
+        setAccess(state);
+        if (!state.active) {
+          return;
+        }
         const { url: lanUrl } = await getLanUrl();
         if (cancelled) {
           return;
@@ -41,7 +41,7 @@ export function LanQrPanel(): JSX.Element | null {
         if (!cancelled) {
           setQrDataUrl(dataUrl);
         }
-      } catch (error) {
+      } catch (loadError) {
         if (cancelled) {
           return;
         }
@@ -49,7 +49,7 @@ export function LanQrPanel(): JSX.Element | null {
           setTimeout(() => void load(), RETRY_DELAY_MS);
           return;
         }
-        console.error("Failed to build the LAN QR code:", error);
+        console.error("Failed to build the LAN QR code:", loadError);
         setError("Не удалось определить адрес в локальной сети.");
       }
     }
@@ -60,15 +60,49 @@ export function LanQrPanel(): JSX.Element | null {
     };
   }, []);
 
+  async function handleToggle(enabled: boolean): Promise<void> {
+    setBusy(true);
+    setError("");
+    try {
+      setAccess(await setLanAccess(enabled));
+    } catch (toggleError) {
+      console.error("Failed to change LAN access:", toggleError);
+      setError("Не удалось изменить доступ из локальной сети.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   if (!isElectron()) {
     return null;
   }
 
   return (
     <div className="lan-qr-panel">
+      {access && (
+        <label className="lan-toggle">
+          <input
+            type="checkbox"
+            checked={access.enabled}
+            disabled={busy || access.env_override}
+            onChange={(event) => void handleToggle(event.target.checked)}
+          />
+          Доступ с телефона по локальной сети
+        </label>
+      )}
+      {access && !access.active && !access.restart_required && (
+        <p className="lan-url">Ассистент доступен только на этом компьютере.</p>
+      )}
+      {access?.enabled && (
+        <p className="lan-url">Включайте только в доверенной сети: соединение не шифруется.</p>
+      )}
+      {access?.restart_required && (
+        <p className="status-warning">Перезапустите приложение, чтобы изменение вступило в силу.</p>
+      )}
+      {access?.env_override && <p className="lan-url">Адрес задан переменной ASSISTANT_BIND_HOST.</p>}
       {error && <p className="status-error">{error}</p>}
-      {qrDataUrl && <img src={qrDataUrl} alt={`QR-код для ${url}`} width={160} height={160} />}
-      {url && <p className="lan-url">{url}</p>}
+      {access?.active && qrDataUrl && <img src={qrDataUrl} alt={`QR-код для ${url}`} width={160} height={160} />}
+      {access?.active && url && <p className="lan-url">{url}</p>}
     </div>
   );
 }

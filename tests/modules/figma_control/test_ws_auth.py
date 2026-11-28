@@ -37,7 +37,7 @@ class _HandshakeSocket:
 
 @pytest.fixture
 def server(monkeypatch: pytest.MonkeyPatch) -> FigmaWebSocketServer:
-    monkeypatch.setattr(ws_server_module, "settings", SimpleNamespace(api_token=_TOKEN))
+    monkeypatch.setattr(ws_server_module, "settings", SimpleNamespace(bridge_token=_TOKEN))
     return FigmaWebSocketServer(timeout_seconds=0.1)
 
 
@@ -136,7 +136,7 @@ def test_app_route_rejects_bad_token_with_4401(app_client: TestClient, suffix: s
 
 
 def test_app_route_accepts_valid_token(app_client: TestClient) -> None:
-    with app_client.websocket_connect(f"{WEBSOCKET_PATH}?token={settings.api_token}"):
+    with app_client.websocket_connect(f"{WEBSOCKET_PATH}?token={settings.bridge_token}"):
         assert core_main.figma_ws_server.is_plugin_connected is True
 
     assert core_main.figma_ws_server.is_plugin_connected is False

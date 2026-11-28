@@ -180,7 +180,7 @@ async def test_send_command_raises_when_status_key_missing() -> None:
 
 @pytest.mark.asyncio
 async def test_send_command_sends_bridge_token_header(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(bridge_auth_module, "settings", replace(bridge_auth_module.settings, api_token="secret-123"))
+    monkeypatch.setattr(bridge_auth_module, "settings", replace(bridge_auth_module.settings, bridge_token="secret-123"))
     _FakeAsyncClient.post_response = _FakeResponse(json_body={"status": "success"})
     client = BlenderWsClient(host="127.0.0.1", port=8766)
 

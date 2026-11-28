@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import asyncio
+import hmac
 import html
+import os
 from contextlib import asynccontextmanager
 from datetime import date
 from pathlib import Path
@@ -110,6 +112,7 @@ from core.lifecycle import http_api as lifecycle_http_api
 from core.lifecycle.shutdown import install_supervised_child_guard, run_bounded
 from core.voice.audio_io import stop_all_audio
 from modules.youtube_control import browser_control as youtube_browser_control
+from modules.network_access import http_api as network_http_api
 from modules.power_management import http_api as power_http_api
 from core.gpu_worker.client import get_gpu_worker_client
 from modules.ai_bridge.providers import keys as provider_keys
@@ -259,11 +262,19 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     logger.info("Assistant core service stopped")
 
 
-app = FastAPI(title="Assistant Core", lifespan=lifespan)
+_API_DOCS_ENABLED: bool = os.environ.get("ASSISTANT_API_DOCS", "").lower() in ("1", "true")
+app = FastAPI(
+    title="Assistant Core",
+    lifespan=lifespan,
+    docs_url="/docs" if _API_DOCS_ENABLED else None,
+    redoc_url="/redoc" if _API_DOCS_ENABLED else None,
+    openapi_url="/openapi.json" if _API_DOCS_ENABLED else None,
+)
 app.include_router(providers_http_api.router)
 app.include_router(english_http_api.router)
 app.include_router(lifecycle_http_api.router)
 app.include_router(power_http_api.router)
+app.include_router(network_http_api.router)
 
 app.add_middleware(
     CORSMiddleware,
@@ -285,10 +296,26 @@ _TOKEN_HEADER = "x-assistant-token"
 _UNAUTHENTICATED_PATHS = {"/api/spotify/callback"}
 
 
+_WORDPRESS_UPLOAD_PREFIX = "/api/wordpress/upload"
+
+
+def _token_matches(presented: str | None, expected: str) -> bool:
+    if not presented or not expected:
+        return False
+    return hmac.compare_digest(presented.encode("utf-8"), expected.encode("utf-8"))
+
+
+def _request_token_allowed(path: str, presented: tuple[str | None, ...]) -> bool:
+    if any(_token_matches(token, settings.api_token) for token in presented):
+        return True
+    is_wordpress_upload: bool = path == _WORDPRESS_UPLOAD_PREFIX or path.startswith(_WORDPRESS_UPLOAD_PREFIX + "/")
+    return is_wordpress_upload and any(_token_matches(token, settings.wordpress_token) for token in presented)
+
+
 @app.middleware("http")
 async def require_api_token(request: Request, call_next):  # type: ignore[no-untyped-def]
-    """bind_host defaults to 0.0.0.0 (see core/config.py's Settings.bind_host),
-    so every /api/* route below — including dangerous=True commands like
+    """With LAN access enabled (see core/config.py's resolve_bind_host) every
+    /api/* route below — including dangerous=True commands like
     ui_action/messaging_reply, gated only by a two-step dispatch+confirm
     that any device on the LAN could otherwise complete itself — must prove
     it knows this machine's api_token first. OPTIONS is always let through
@@ -298,15 +325,18 @@ async def require_api_token(request: Request, call_next):  # type: ignore[no-unt
     is attached (see frontend/src/api/client.ts). _UNAUTHENTICATED_PATHS is
     a narrow, explicit exception list for the handful of routes (currently
     just Spotify's OAuth callback) that a third party redirects straight to
-    and so can never carry our token."""
+    and so can never carry our token. The WordPress plugin's own token is
+    accepted only for /api/wordpress/upload*."""
     if (
         request.method != "OPTIONS"
         and request.url.path.startswith("/api/")
         and request.url.path not in _UNAUTHENTICATED_PATHS
     ):
-        header_token = request.headers.get(_TOKEN_HEADER)
-        query_token = request.query_params.get("token")
-        if settings.api_token not in (header_token, query_token):
+        presented: tuple[str | None, ...] = (
+            request.headers.get(_TOKEN_HEADER),
+            request.query_params.get("token"),
+        )
+        if not _request_token_allowed(request.url.path, presented):
             return JSONResponse(status_code=401, content={"detail": "Missing or invalid API token."})
     response: Response = await call_next(request)
     return response
@@ -923,6 +953,8 @@ async def get_lan_url() -> LanUrlResponse:
     frontend/src/api/client.ts's auth header from the URL — see
     require_api_token above; scanning the QR code is what "pairs" the
     phone, nothing else transfers the token to it."""
+    if not network_http_api.lan_access_active():
+        raise HTTPException(status_code=409, detail="Доступ из локальной сети выключен.")
     return LanUrlResponse(url=f"http://{detect_lan_ip()}:{settings.port}/?token={settings.api_token}")
 
 

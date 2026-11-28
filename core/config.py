@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import secrets
 from dataclasses import dataclass
@@ -19,28 +20,56 @@ DATA_DIR.mkdir(parents=True, exist_ok=True)
 LOGS_DIR.mkdir(parents=True, exist_ok=True)
 
 _API_TOKEN_PATH: Path = DATA_DIR / "api_token.txt"
+_BRIDGE_TOKEN_PATH: Path = DATA_DIR / "bridge_token.txt"
+_WORDPRESS_TOKEN_PATH: Path = DATA_DIR / "wordpress_token.txt"
+NETWORK_ACCESS_PATH: Path = DATA_DIR / "network_access.json"
+LOOPBACK_BIND_HOST: str = "127.0.0.1"
+LAN_BIND_HOST: str = "0.0.0.0"
+BIND_HOST_ENV_VAR: str = "ASSISTANT_BIND_HOST"
 
 
-def _load_or_create_api_token() -> str:
-    """bind_host defaults to 0.0.0.0 (see Settings.bind_host below), so
-    every /api/* route is reachable from anything on the LAN unless it
-    proves it knows this token (see core/main.py's auth middleware) — a
-    dangerous=True command otherwise only needs the two unauthenticated
-    HTTP calls (dispatch, then confirm) that the legitimate frontend itself
-    makes, which is no protection at all against another device on the
-    network. Persisted to disk (rather than regenerated per process) so a
-    restart doesn't invalidate every phone that already scanned the LAN QR
-    code (see /api/lan_url, which embeds this value in the URL)."""
-    env_token = os.environ.get("ASSISTANT_API_TOKEN")
+def _restrict_permissions(path: Path) -> None:
+    try:
+        os.chmod(path, 0o600)
+    except OSError:
+        pass
+
+
+def _load_or_create_token(path: Path, env_var: str) -> str:
+    env_token: str | None = os.environ.get(env_var)
     if env_token:
         return env_token
-    if _API_TOKEN_PATH.is_file():
-        stored = _API_TOKEN_PATH.read_text(encoding="utf-8").strip()
+    if path.is_file():
+        _restrict_permissions(path)
+        stored: str = path.read_text(encoding="utf-8").strip()
         if stored:
             return stored
-    token = secrets.token_urlsafe(32)
-    _API_TOKEN_PATH.write_text(token, encoding="utf-8")
+    token: str = secrets.token_urlsafe(32)
+    descriptor: int = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+        handle.write(token)
+    _restrict_permissions(path)
     return token
+
+
+def read_lan_access_enabled(path: Path = NETWORK_ACCESS_PATH) -> bool:
+    try:
+        data: object = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(data, dict) and data.get("lan_enabled") is True
+
+
+def write_lan_access_enabled(enabled: bool, path: Path = NETWORK_ACCESS_PATH) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"lan_enabled": enabled}), encoding="utf-8")
+
+
+def resolve_bind_host(path: Path = NETWORK_ACCESS_PATH) -> str:
+    env_host: str | None = os.environ.get(BIND_HOST_ENV_VAR)
+    if env_host:
+        return env_host
+    return LAN_BIND_HOST if read_lan_access_enabled(path) else LOOPBACK_BIND_HOST
 
 
 @dataclass(frozen=True)
@@ -49,17 +78,10 @@ class Settings:
     # always loopback, regardless of where the server actually binds.
     host: str = os.environ.get("ASSISTANT_HOST", "127.0.0.1")
     port: int = int(os.environ.get("ASSISTANT_PORT", "8756"))
-    # The address uvicorn actually binds to. Defaults to all interfaces so a
-    # phone on the same Wi-Fi/LAN can reach http://<pc-lan-ip>:{port} as a thin
-    # client (see core/main.py's static frontend mount and /api/voice/*).
-    # This is a LAN-only convenience, not internet exposure: nothing here opens
-    # a router port, so the server stays unreachable from outside the LAN
-    # unless something else (e.g. explicit port forwarding) does that.
-    bind_host: str = os.environ.get("ASSISTANT_BIND_HOST", "0.0.0.0")
-    # Shared secret every /api/* request must present (header X-Assistant-Token
-    # or ?token= query param) — see core/main.py's auth middleware and
-    # _load_or_create_api_token's docstring above for why this exists.
-    api_token: str = _load_or_create_api_token()
+    bind_host: str = resolve_bind_host()
+    api_token: str = _load_or_create_token(_API_TOKEN_PATH, "ASSISTANT_API_TOKEN")
+    bridge_token: str = _load_or_create_token(_BRIDGE_TOKEN_PATH, "ASSISTANT_BRIDGE_TOKEN")
+    wordpress_token: str = _load_or_create_token(_WORDPRESS_TOKEN_PATH, "ASSISTANT_WORDPRESS_TOKEN")
     log_file: Path = LOGS_DIR / "assistant.log"
     db_path: Path = DATA_DIR / "assistant.db"
     confirmation_ttl_seconds: int = int(os.environ.get("ASSISTANT_CONFIRM_TTL", "60"))

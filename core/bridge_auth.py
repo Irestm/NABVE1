@@ -9,8 +9,8 @@ BRIDGE_TOKEN_ENV_VAR: str = "NABVE_BRIDGE_TOKEN"
 
 
 def bridge_auth_headers() -> dict[str, str]:
-    return {BRIDGE_TOKEN_HEADER: settings.api_token}
+    return {BRIDGE_TOKEN_HEADER: settings.bridge_token}
 
 
 def bridge_spawn_env() -> dict[str, str]:
-    return {**os.environ, BRIDGE_TOKEN_ENV_VAR: settings.api_token}
+    return {**os.environ, BRIDGE_TOKEN_ENV_VAR: settings.bridge_token}
