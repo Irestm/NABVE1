@@ -41,7 +41,7 @@
     "@vitejs/plugin-react": "^4.3.1",
     "@vitest/coverage-v8": "^2.1.9",
     "concurrently": "^8.2.2",
-    "electron": "^43.0.0",
+    "electron": "^43.8.13",
     "electron-builder": "^26.0.0",
     "jsdom": "^25.0.1",
     "typescript": "^5.5.3",
