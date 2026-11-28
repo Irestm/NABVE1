@@ -1,6 +1,8 @@
 import { BrowserWindow } from "electron";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import type { SetupProgress } from "./setup";
+import { applyWindowSecurity } from "./windowSecurity";
 
 const WINDOW_WIDTH = 380;
 const WINDOW_HEIGHT = 220;
@@ -19,9 +21,12 @@ export function createSetupWindow(): BrowserWindow {
       preload: path.join(__dirname, "setup-preload.js"),
       contextIsolation: true,
       nodeIntegration: false,
+      sandbox: true,
     },
   });
-  void window.loadFile(path.join(__dirname, "..", "electron", "setup-ui", "index.html"));
+  const indexPath: string = path.join(__dirname, "..", "electron", "setup-ui", "index.html");
+  applyWindowSecurity(window, pathToFileURL(indexPath).href);
+  void window.loadFile(indexPath);
   return window;
 }
 

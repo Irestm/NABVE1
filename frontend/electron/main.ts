@@ -2,6 +2,7 @@ import { app, BrowserWindow, desktopCapturer, dialog, ipcMain, session, shell } 
 import { autoUpdater } from "electron-updater";
 import { randomBytes } from "node:crypto";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { registerAutostartIpc } from "./autostart";
 import { startBackend, stopBackend } from "./backend";
 import { startPowerSourceSync } from "./powerSource";
@@ -9,6 +10,7 @@ import { getSetupLogPath, needsSetup, runSetup } from "./setup";
 import { createSetupWindow, sendSetupError, sendSetupProgress } from "./setupWindow";
 import { createTray, TrayHandle } from "./tray";
 import { BACKEND_BASE_URL, DEV_SERVER_URL } from "./config";
+import { applyWindowSecurity } from "./windowSecurity";
 
 // Electron's app.getPath("userData") (used by electron/setup.ts for the
 // venv, and by backend.ts for ASSISTANT_DATA_DIR/ASSISTANT_LOGS_DIR) is
@@ -211,6 +213,7 @@ if (!app.requestSingleInstanceLock()) {
         preload: path.join(__dirname, "preload.js"),
         contextIsolation: true,
         nodeIntegration: false,
+        sandbox: true,
         backgroundThrottling: true,
         // How preload.ts learns `apiToken` (see its own comment) — Electron
         // appends these verbatim to the renderer process's argv, which a
@@ -219,10 +222,12 @@ if (!app.requestSingleInstanceLock()) {
       },
     });
 
+    const productionIndexPath: string = path.join(__dirname, "..", "dist", "index.html");
+    applyWindowSecurity(window, isDev ? DEV_SERVER_URL : pathToFileURL(productionIndexPath).href);
     if (isDev) {
       void window.loadURL(DEV_SERVER_URL);
     } else {
-      void window.loadFile(path.join(__dirname, "..", "dist", "index.html"));
+      void window.loadFile(productionIndexPath);
     }
 
     window.on("close", (event: Electron.Event) => {
