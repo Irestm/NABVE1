@@ -74,7 +74,9 @@ def test_add_and_list_measurements() -> None:
 
 def test_add_list_and_delete_goal() -> None:
     add_response = client.post(
-        "/api/fitness/goals", headers=AUTH, json={"goal_type": "weight", "description": "набрать 5 кг", "target_value": 83.0}
+        "/api/fitness/goals",
+        headers=AUTH,
+        json={"goal_type": "weight", "description": "набрать 5 кг", "target_value": 83.0},
     )
     assert add_response.status_code == 200
     goal_id = add_response.json()["id"]
@@ -99,7 +101,12 @@ def test_delete_goal_404s_for_unknown_id() -> None:
 
 async def test_log_meal_text_uses_the_analyzer(monkeypatch: pytest.MonkeyPatch) -> None:
     async def fake_estimate_from_text(description: str, grams: float | None = None) -> dict:
-        return {"description": description, "estimated_calories": 350.0, "confidence": "medium", "macros": {"protein_g": 10.0}}
+        return {
+            "description": description,
+            "estimated_calories": 350.0,
+            "confidence": "medium",
+            "macros": {"protein_g": 10.0},
+        }
 
     monkeypatch.setattr(fitness_meal_analyzer, "estimate_from_text", fake_estimate_from_text)
 

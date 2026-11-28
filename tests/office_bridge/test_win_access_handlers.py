@@ -149,9 +149,7 @@ def test_update_rows_places_where_value_parameter_last() -> None:
     query_def = database.CreateQueryDef.return_value
     parameters = _indexed_parameters(query_def)
 
-    handlers.ACTIONS["update_rows"](
-        session, {"table": "t", "set": {"a": "x"}, "where_column": "id", "where_value": 5}
-    )
+    handlers.ACTIONS["update_rows"](session, {"table": "t", "set": {"a": "x"}, "where_column": "id", "where_value": 5})
 
     sql = database.CreateQueryDef.call_args[0][1]
     assert sql == "UPDATE [t] SET [a] = ? WHERE [id] = ?"

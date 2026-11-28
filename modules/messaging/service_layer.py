@@ -77,9 +77,7 @@ def record_incoming_message(
             uow.commit()
             return existing
 
-        pending = PendingMessage(
-            source=source, sender_identifier=identifier, sender_label=sender_label, text=text
-        )
+        pending = PendingMessage(source=source, sender_identifier=identifier, sender_label=sender_label, text=text)
         pending.id = uow.messages.add(pending)
         uow.commit()
         return pending

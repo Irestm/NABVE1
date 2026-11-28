@@ -53,7 +53,9 @@ def test_build_context_summary_includes_profile_goals_and_meals(monkeypatch: pyt
     monkeypatch.setattr(
         service_layer,
         "list_meals",
-        lambda limit=None: [MealLogEntry(description="овсянка", estimated_calories=350.0, confidence="medium", source="text")],
+        lambda limit=None: [
+            MealLogEntry(description="овсянка", estimated_calories=350.0, confidence="medium", source="text")
+        ],
     )
 
     summary = fitness_chat.build_context_summary()
@@ -91,7 +93,9 @@ def test_save_important_fact_tags_the_key(monkeypatch: pytest.MonkeyPatch) -> No
 def test_learn_from_chat_saves_extracted_facts_with_the_fitness_tag(monkeypatch: pytest.MonkeyPatch) -> None:
     from core.voice.fact_extraction import ExtractedFact
 
-    monkeypatch.setattr(fitness_chat, "extract_facts", lambda text, language: [ExtractedFact(key="name", value="Даниил")])
+    monkeypatch.setattr(
+        fitness_chat, "extract_facts", lambda text, language: [ExtractedFact(key="name", value="Даниил")]
+    )
     saved = []
     monkeypatch.setattr(fitness_chat, "save_important_fact", lambda key, value: saved.append((key, value)))
 

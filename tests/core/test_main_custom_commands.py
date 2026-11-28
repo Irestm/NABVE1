@@ -73,7 +73,9 @@ def test_create_open_link_returns_the_command_and_refreshes_registry(
 def test_create_launch_app_and_text_instruction_store_their_payloads(
     attachments_dir: Path, refresh: RefreshCounter
 ) -> None:
-    launch = _create({"trigger_phrase": "запусти редактор", "action_type": "launch_app", "executable_path": "/usr/bin/gedit"})
+    launch = _create(
+        {"trigger_phrase": "запусти редактор", "action_type": "launch_app", "executable_path": "/usr/bin/gedit"}
+    )
     instruction = _create({"trigger_phrase": "утро", "action_type": "text_instruction", "instruction": "какая погода"})
 
     assert launch.status_code == 200
@@ -115,9 +117,7 @@ def test_create_without_required_form_fields_is_422(attachments_dir: Path, refre
     assert response.status_code == 422
 
 
-def test_create_play_audio_saves_attachment_under_command_dir(
-    attachments_dir: Path, refresh: RefreshCounter
-) -> None:
+def test_create_play_audio_saves_attachment_under_command_dir(attachments_dir: Path, refresh: RefreshCounter) -> None:
     response = _create(
         {"trigger_phrase": "сыграй гимн", "action_type": "play_audio"},
         files={"file": ("anthem.mp3", b"ID3-bytes", "audio/mpeg")},
@@ -162,7 +162,12 @@ def test_update_changes_action_type_and_payload(attachments_dir: Path, refresh: 
     created = _create({"trigger_phrase": "сайт", "action_type": "open_link", "url": "https://a.example"}).json()
 
     response = _create(
-        {"trigger_phrase": "сайт", "action_type": "launch_app", "executable_path": "/usr/bin/firefox", "command_id": created["id"]}
+        {
+            "trigger_phrase": "сайт",
+            "action_type": "launch_app",
+            "executable_path": "/usr/bin/firefox",
+            "command_id": created["id"],
+        }
     )
 
     assert response.status_code == 200
@@ -174,7 +179,12 @@ def test_update_with_unsafe_link_is_400_and_keeps_old_url(attachments_dir: Path,
     created = _create({"trigger_phrase": "сайт", "action_type": "open_link", "url": "https://a.example"}).json()
 
     response = _create(
-        {"trigger_phrase": "сайт", "action_type": "open_link", "url": "javascript:alert(1)", "command_id": created["id"]}
+        {
+            "trigger_phrase": "сайт",
+            "action_type": "open_link",
+            "url": "javascript:alert(1)",
+            "command_id": created["id"],
+        }
     )
 
     assert response.status_code == 400
@@ -184,7 +194,9 @@ def test_update_with_unsafe_link_is_400_and_keeps_old_url(attachments_dir: Path,
 
 
 def test_update_unknown_command_is_404(attachments_dir: Path, refresh: RefreshCounter) -> None:
-    response = _create({"trigger_phrase": "x", "action_type": "open_link", "url": "https://x.example", "command_id": "deadbeef"})
+    response = _create(
+        {"trigger_phrase": "x", "action_type": "open_link", "url": "https://x.example", "command_id": "deadbeef"}
+    )
 
     assert response.status_code == 404
     assert refresh.calls == 0

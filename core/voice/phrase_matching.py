@@ -20,11 +20,39 @@ def _fold_yo(word: str) -> str:
 
 
 _CYRILLIC_TO_LATIN = {
-    "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "e",
-    "ж": "zh", "з": "z", "и": "i", "й": "y", "к": "k", "л": "l", "м": "m",
-    "н": "n", "о": "o", "п": "p", "р": "r", "с": "s", "т": "t", "у": "u",
-    "ф": "f", "х": "h", "ц": "ts", "ч": "ch", "ш": "sh", "щ": "shch",
-    "ъ": "", "ы": "y", "ь": "", "э": "e", "ю": "yu", "я": "ya",
+    "а": "a",
+    "б": "b",
+    "в": "v",
+    "г": "g",
+    "д": "d",
+    "е": "e",
+    "ё": "e",
+    "ж": "zh",
+    "з": "z",
+    "и": "i",
+    "й": "y",
+    "к": "k",
+    "л": "l",
+    "м": "m",
+    "н": "n",
+    "о": "o",
+    "п": "p",
+    "р": "r",
+    "с": "s",
+    "т": "t",
+    "у": "u",
+    "ф": "f",
+    "х": "h",
+    "ц": "ts",
+    "ч": "ch",
+    "ш": "sh",
+    "щ": "shch",
+    "ъ": "",
+    "ы": "y",
+    "ь": "",
+    "э": "e",
+    "ю": "yu",
+    "я": "ya",
 }
 
 
@@ -98,5 +126,7 @@ def fuzzy_contains_phrase(text: str, phrase: str, *, threshold: float = PHRASE_S
     )
 
 
-def fuzzy_matches_any(text: str, phrases: set[str] | tuple[str, ...], *, threshold: float = PHRASE_SIMILARITY_THRESHOLD) -> bool:
+def fuzzy_matches_any(
+    text: str, phrases: set[str] | tuple[str, ...], *, threshold: float = PHRASE_SIMILARITY_THRESHOLD
+) -> bool:
     return any(fuzzy_contains_phrase(text, phrase, threshold=threshold) for phrase in phrases)

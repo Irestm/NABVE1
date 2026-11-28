@@ -62,9 +62,7 @@ async def test_redo() -> None:
 @pytest.mark.asyncio
 async def test_insert_text() -> None:
     parsed = await command_parser.parse_command("напиши привет мир")
-    assert parsed == command_parser.ParsedWriterCommand(
-        action="insert_text", params={"content": "привет мир"}
-    )
+    assert parsed == command_parser.ParsedWriterCommand(action="insert_text", params={"content": "привет мир"})
 
 
 @pytest.mark.asyncio
@@ -78,9 +76,7 @@ async def test_insert_text_append_at_end() -> None:
 @pytest.mark.asyncio
 async def test_replace_selection() -> None:
     parsed = await command_parser.parse_command("замени выделенное на новый текст")
-    assert parsed == command_parser.ParsedWriterCommand(
-        action="replace_selection", params={"content": "новый текст"}
-    )
+    assert parsed == command_parser.ParsedWriterCommand(action="replace_selection", params={"content": "новый текст"})
 
 
 @pytest.mark.asyncio
@@ -98,9 +94,7 @@ async def test_insert_page_break() -> None:
 @pytest.mark.asyncio
 async def test_insert_table() -> None:
     parsed = await command_parser.parse_command("вставь таблицу 3 на 4")
-    assert parsed == command_parser.ParsedWriterCommand(
-        action="insert_table", params={"rows": 3, "cols": 4}
-    )
+    assert parsed == command_parser.ParsedWriterCommand(action="insert_table", params={"rows": 3, "cols": 4})
 
 
 @pytest.mark.asyncio
@@ -138,17 +132,13 @@ async def test_insert_heading_default_level() -> None:
 @pytest.mark.asyncio
 async def test_insert_heading_explicit_level() -> None:
     parsed = await command_parser.parse_command("вставь заголовок уровня 3 детали")
-    assert parsed == command_parser.ParsedWriterCommand(
-        action="insert_heading", params={"text": "детали", "level": 3}
-    )
+    assert parsed == command_parser.ParsedWriterCommand(action="insert_heading", params={"text": "детали", "level": 3})
 
 
 @pytest.mark.asyncio
 async def test_insert_subheading() -> None:
     parsed = await command_parser.parse_command("подзаголовок детали")
-    assert parsed == command_parser.ParsedWriterCommand(
-        action="insert_heading", params={"text": "детали", "level": 2}
-    )
+    assert parsed == command_parser.ParsedWriterCommand(action="insert_heading", params={"text": "детали", "level": 2})
 
 
 @pytest.mark.asyncio

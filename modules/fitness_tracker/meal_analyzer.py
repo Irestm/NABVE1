@@ -19,7 +19,7 @@ _RESULT_INSTRUCTION = (
     "Ответь ТОЛЬКО одним JSON-объектом без пояснений вне него, со следующими полями: "
     '"description" (краткое описание блюда на русском), "estimated_calories" (число, примерная '
     'калорийность порции в ккал), "confidence" (строго одно из "high", "medium" или "low" — '
-    "насколько ты уверен в оценке; используй \"low\", если состав или размер порции не вполне "
+    'насколько ты уверен в оценке; используй "low", если состав или размер порции не вполне '
     'понятны), "macros" (объект с полями "protein_g", "fat_g", "carbs_g" — числа в граммах, если '
     "можешь их оценить, иначе не включай поле в объект)."
 )
@@ -60,7 +60,9 @@ def _build_result(parsed: dict[str, Any], fallback_description: str) -> dict[str
     if not isinstance(description, str) or not description.strip():
         description = fallback_description
     calories = parsed.get("estimated_calories")
-    estimated_calories = float(calories) if isinstance(calories, (int, float)) and not isinstance(calories, bool) else None
+    estimated_calories = (
+        float(calories) if isinstance(calories, (int, float)) and not isinstance(calories, bool) else None
+    )
     return {
         "description": description.strip(),
         "estimated_calories": estimated_calories,

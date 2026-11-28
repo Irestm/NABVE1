@@ -114,8 +114,16 @@ def _optional_text(value: Any) -> str | None:
     return text or None
 
 
-def _card(source: EpisodeWord, *, word: str, translations: list[str], definition: str, sense_label: str | None,
-          literal: str | None, example: Example) -> Card:
+def _card(
+    source: EpisodeWord,
+    *,
+    word: str,
+    translations: list[str],
+    definition: str,
+    sense_label: str | None,
+    literal: str | None,
+    example: Example,
+) -> Card:
     return Card(
         episode_id=source.episode_id,
         word=word,
@@ -155,8 +163,11 @@ def cards_from_reply(words: list[EpisodeWord], parsed: Any) -> list[Card]:
         existing = senses.setdefault(lemma, [])
         if existing:
             labels = [card.sense_label for card in existing]
-            if len(existing) >= MAX_SENSES or label is None or None in labels or label.lower() in (
-                (value or "").lower() for value in labels
+            if (
+                len(existing) >= MAX_SENSES
+                or label is None
+                or None in labels
+                or label.lower() in ((value or "").lower() for value in labels)
             ):
                 continue
         examples = _examples(source)

@@ -60,9 +60,7 @@ def tmp_db_path(tmp_path: Path) -> Iterator[Path]:
 
 
 @pytest.fixture(autouse=True)
-def _isolate_conversation_log(
-    tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def _isolate_conversation_log(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch) -> None:
     from modules.conversation_log import conversation_log
 
     log_path = tmp_path_factory.mktemp("conversation_log") / "conversation_log.jsonl"
@@ -70,14 +68,10 @@ def _isolate_conversation_log(
 
 
 @pytest.fixture(autouse=True)
-def _isolate_providers_config(
-    tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def _isolate_providers_config(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch) -> None:
     from modules.ai_bridge.providers import config as providers_config
 
-    monkeypatch.setattr(
-        providers_config, "USER_CONFIG_PATH", tmp_path_factory.mktemp("providers") / "providers.yaml"
-    )
+    monkeypatch.setattr(providers_config, "USER_CONFIG_PATH", tmp_path_factory.mktemp("providers") / "providers.yaml")
 
 
 @pytest.fixture(autouse=True)

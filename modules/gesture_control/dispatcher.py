@@ -122,14 +122,9 @@ class GestureController:
         self._preview_lock = threading.Lock()
         self._preview_source: tuple[object, list] | None = None
 
-
     def is_active(self) -> bool:
         thread = self._thread
-        return (
-            thread is not None
-            and thread.is_alive()
-            and not self._worker_done.is_set()
-        )
+        return thread is not None and thread.is_alive() and not self._worker_done.is_set()
 
     def last_error(self) -> str | None:
         return self._last_error
@@ -206,7 +201,6 @@ class GestureController:
         feedback to the running app loop instead of spinning its own."""
         self._loop = loop
 
-
     def _announce(self, message: str) -> None:
         """Enqueue spoken feedback and return immediately — the worker loop
         must never block for the length of a TTS utterance. A lazily-started
@@ -259,10 +253,13 @@ class GestureController:
         px_per_norm = screen_w / max(bounds[1] - bounds[0], 1e-6)
         cursor_px, cursor_py = (float(v) for v in cursor.current_pos())
         logger.info(
-            "Gesture: absolute + finger-state | zone %s%s | click-gap %.2f/%.2f | "
-            "deadzone %dpx cutoff %.2f",
-            tuple(round(b, 2) for b in bounds), " (calibrated)" if zone_bounds else "",
-            click_gap_eng, click_gap_rel, deadzone_px, min_cutoff,
+            "Gesture: absolute + finger-state | zone %s%s | click-gap %.2f/%.2f | deadzone %dpx cutoff %.2f",
+            tuple(round(b, 2) for b in bounds),
+            " (calibrated)" if zone_bounds else "",
+            click_gap_eng,
+            click_gap_rel,
+            deadzone_px,
+            min_cutoff,
         )
 
         session: calibration.CalibrationSession | None = None
@@ -412,9 +409,7 @@ class GestureController:
                     diag_n_moved += 1
                     diag_travel += step
                 actual = cursor.last_pos()
-                if actual is not None and (
-                    abs(actual[0] - tx) > 4 or abs(actual[1] - ty) > 4
-                ):
+                if actual is not None and (abs(actual[0] - tx) > 4 or abs(actual[1] - ty) > 4):
                     return float(actual[0]), float(actual[1])
                 return tx, ty
             cursor.sync_last_set()
@@ -436,31 +431,56 @@ class GestureController:
                     logger.info(
                         "Gesture cursor: at (%d,%d) on %dx%d | edge-dist L=%d R=%d T=%d B=%d | "
                         "travelled %d px over %.1fs | step %s | clamp hit %d/%d (cap %d px)",
-                        cxp, cyp, screen_w, screen_h,
-                        cxp, screen_w - cxp, cyp, screen_h - cyp,
-                        int(diag_travel), elapsed, _rng(diag_step_out, ".0f"),
-                        diag_clamped, diag_ticks, int(max_step_px),
+                        cxp,
+                        cyp,
+                        screen_w,
+                        screen_h,
+                        cxp,
+                        screen_w - cxp,
+                        cyp,
+                        screen_h - cyp,
+                        int(diag_travel),
+                        elapsed,
+                        _rng(diag_step_out, ".0f"),
+                        diag_clamped,
+                        diag_ticks,
+                        int(max_step_px),
                     )
                     logger.info(
                         "Gesture hand: tip x %s y %s | zone x[%.2f-%.2f] y[%.2f-%.2f] | "
                         "ticks: moved %d%% clutch %d%% scroll %d%% openpalm %d%% "
                         "preclick %d%% clickfreeze %d%% | phys-yield %d | bones %s",
-                        _rng(diag_hx), _rng(diag_hy),
-                        bounds[0], bounds[1], bounds[2], bounds[3],
-                        100 * diag_n_moved // n, 100 * diag_n_clutch // n,
-                        100 * diag_n_arm // n, 100 * diag_n_open // n,
-                        100 * diag_n_preclick // n, 100 * diag_n_clickfreeze // n,
-                        diag_phys, "ready" if bones.ready else "scanning",
+                        _rng(diag_hx),
+                        _rng(diag_hy),
+                        bounds[0],
+                        bounds[1],
+                        bounds[2],
+                        bounds[3],
+                        100 * diag_n_moved // n,
+                        100 * diag_n_clutch // n,
+                        100 * diag_n_arm // n,
+                        100 * diag_n_open // n,
+                        100 * diag_n_preclick // n,
+                        100 * diag_n_clickfreeze // n,
+                        diag_phys,
+                        "ready" if bones.ready else "scanning",
                     )
                     logger.info(
                         "Gesture click-signals: fist* %s (L-click eng<=%.2f rel>=%.2f, "
                         "👍 fb<=%.2f) | gap %s | hull %s (%s) | straight idx %s mid %s "
                         "(pt>%.2f) ring %s pinky %s",
-                        _rng(diag_fist), click_gap_eng, click_gap_rel, FIST_FALLBACK_RATIO,
+                        _rng(diag_fist),
+                        click_gap_eng,
+                        click_gap_rel,
+                        FIST_FALLBACK_RATIO,
                         _rng(diag_pinch2),
-                        _rng(diag_hull), "on" if CLICK_USE_HULL else "off",
-                        _rng(diag_idx), _rng(diag_mid), MOVE_FINGER_RATIO,
-                        _rng(diag_ring), _rng(diag_pnk),
+                        _rng(diag_hull),
+                        "on" if CLICK_USE_HULL else "off",
+                        _rng(diag_idx),
+                        _rng(diag_mid),
+                        MOVE_FINGER_RATIO,
+                        _rng(diag_ring),
+                        _rng(diag_pnk),
                     )
                     diag_since = loop_start
                     diag_ticks = 0
@@ -532,9 +552,7 @@ class GestureController:
                     hand_lost += 1
                     cursor.sync_last_set()
                     cursor_px, cursor_py = (float(v) for v in cursor.current_pos())
-                    coast_limit = (
-                        FIST_LOST_GRACE_FRAMES if cursor.is_holding else HAND_LOST_COAST_FRAMES
-                    )
+                    coast_limit = FIST_LOST_GRACE_FRAMES if cursor.is_holding else HAND_LOST_COAST_FRAMES
                     if hand_lost <= coast_limit:
                         self._pace(loop_start, frame_interval)
                         continue
@@ -543,9 +561,7 @@ class GestureController:
                         cursor_zoom.pulse()
                         if loop_start - hand_lost_voice_at > HAND_LOST_VOICE_COOLDOWN_S:
                             hand_lost_voice_at = loop_start
-                            self._announce(
-                                "Камера потеряла руку. Раскройте ладонь перед камерой."
-                            )
+                            self._announce("Камера потеряла руку. Раскройте ладонь перед камерой.")
                     _reset_tracking(hard=True)
                     self._pace(loop_start, frame_interval)
                     continue
@@ -568,9 +584,7 @@ class GestureController:
                             bones.observe(primary, skip=is_grip)
                         if bones.ready and not bone_ready_logged:
                             bone_ready_logged = True
-                            logger.info(
-                                "Gesture bone model: ready (%d clean frames)", bones.scanned
-                            )
+                            logger.info("Gesture bone model: ready (%d clean frames)", bones.scanned)
                     else:
                         primary = bones.fit(primary)
 
@@ -583,11 +597,7 @@ class GestureController:
                 if len(thumb_buf) > OPEN_PALM_WINDOW:
                     thumb_buf.pop(0)
                 thumb_med = sorted(thumb_buf)[len(thumb_buf) // 2]
-                open_palm_streak = (
-                    open_palm_streak + 1
-                    if (index_up and thumb_med >= OPEN_PALM_THUMB_MIN)
-                    else 0
-                )
+                open_palm_streak = open_palm_streak + 1 if (index_up and thumb_med >= OPEN_PALM_THUMB_MIN) else 0
                 open_palm = open_palm_streak >= OPEN_PALM_FRAMES
                 if open_palm_prev and not open_palm:
                     reanchor = True
@@ -655,10 +665,12 @@ class GestureController:
                                 bounds = applied.zone_bounds
                                 px_per_norm = screen_w / max(bounds[1] - bounds[0], 1e-6)
                             logger.info(
-                                "Gesture: calibration applied — zone %s click-gap %.2f/%.2f "
-                                "deadzone %dpx cutoff %.2f",
+                                "Gesture: calibration applied — zone %s click-gap %.2f/%.2f deadzone %dpx cutoff %.2f",
                                 tuple(round(b, 2) for b in bounds),
-                                click_gap_eng, click_gap_rel, deadzone_px, applied.min_cutoff,
+                                click_gap_eng,
+                                click_gap_rel,
+                                deadzone_px,
+                                applied.min_cutoff,
                             )
                         session = None
                         overlay_state.set_calibration(None)
@@ -686,11 +698,7 @@ class GestureController:
                     hull_buf.pop(0)
                 hull_med = sorted(hull_buf)[len(hull_buf) // 2]
 
-                closing = (
-                    fist_prev is not None
-                    and fist_prev - fist_med > PRECLICK_DELTA
-                    and fist_med < click_gap_eng
-                )
+                closing = fist_prev is not None and fist_prev - fist_med > PRECLICK_DELTA and fist_med < click_gap_eng
                 hull_prev, pinch_prev, fist_prev = hull_med, pinch_med, fist_med
                 if closing:
                     preclick_freeze = PRECLICK_FREEZE_FRAMES
@@ -736,11 +744,7 @@ class GestureController:
                         diag_n_clickfreeze += 1
 
                 can_move = move_pose or cursor.is_holding
-                hold_cursor = (
-                    not can_move
-                    or click_freeze > 0
-                    or (preclick_freeze > 0 and not cursor.is_holding)
-                )
+                hold_cursor = not can_move or click_freeze > 0 or (preclick_freeze > 0 and not cursor.is_holding)
                 if hold_cursor:
                     cursor.sync_last_set()
                     cursor_px, cursor_py = (float(v) for v in cursor.current_pos())
@@ -762,30 +766,18 @@ class GestureController:
 
                 if CLICK_USE_HULL:
                     if not hull_on:
-                        hull_engage_streak = (
-                            hull_engage_streak + 1 if hull_med <= HULL_ENGAGE else 0
-                        )
+                        hull_engage_streak = hull_engage_streak + 1 if hull_med <= HULL_ENGAGE else 0
                         if hull_engage_streak >= CLICK_ENGAGE_FRAMES:
                             hull_on, hull_engage_streak = True, 0
                     else:
-                        hull_release_streak = (
-                            hull_release_streak + 1 if hull_med >= HULL_RELEASE else 0
-                        )
+                        hull_release_streak = hull_release_streak + 1 if hull_med >= HULL_RELEASE else 0
                         if hull_release_streak >= CLICK_RELEASE_FRAMES:
                             hull_on, hull_release_streak = False, 0
 
                 thumb_tucked = thumb_g < THUMB_TUCKED_MAX
                 pinch_on = False
-                fist_closed = (
-                    thumb_tucked
-                    and idx_s < MOVE_FINGER_RATIO
-                    and mid_s < MOVE_FINGER_RATIO
-                )
-                fist_open = (
-                    not thumb_tucked
-                    or idx_s > MOVE_FINGER_RATIO
-                    or mid_s > MOVE_FINGER_RATIO
-                )
+                fist_closed = thumb_tucked and idx_s < MOVE_FINGER_RATIO and mid_s < MOVE_FINGER_RATIO
+                fist_open = not thumb_tucked or idx_s > MOVE_FINGER_RATIO or mid_s > MOVE_FINGER_RATIO
                 if not fist_on:
                     fist_engage_streak = fist_engage_streak + 1 if fist_closed else 0
                     if fist_engage_streak >= CLICK_ENGAGE_FRAMES:
@@ -798,9 +790,7 @@ class GestureController:
                 want_click = fist_on or (CLICK_USE_HULL and hull_on)
                 held = cursor.is_holding
                 still_squeezed = fist_closed or (CLICK_USE_HULL and hull_med <= HULL_ENGAGE)
-                hand_open_now = fist_open and (
-                    not CLICK_USE_HULL or hull_med >= HULL_RELEASE
-                )
+                hand_open_now = fist_open and (not CLICK_USE_HULL or hull_med >= HULL_RELEASE)
                 open_streak = open_streak + 1 if hand_open_now else 0
                 if open_streak >= CLICK_RELEASE_FRAMES:
                     click_held_through = False
@@ -814,7 +804,10 @@ class GestureController:
                     click_freeze = CLICK_FREEZE_FRAMES
                     logger.info(
                         "Gesture click: down via %s (hull=%.3f pinch=%.3f fist=%.2f)",
-                        sig, hull_med, pinch_med, fist_med,
+                        sig,
+                        hull_med,
+                        pinch_med,
+                        fist_med,
                     )
                 elif held and (not want_click or tap_done):
                     cursor.click_up()
@@ -827,8 +820,11 @@ class GestureController:
                     right_lock_until = loop_start + RIGHT_AFTER_LEFT_LOCKOUT_S
                     logger.info(
                         "Gesture click: up after %.2fs%s (hull=%.3f pinch=%.3f fist=%.2f)",
-                        held_for, " [tap]" if tap_done and want_click else "",
-                        hull_med, pinch_med, fist_med,
+                        held_for,
+                        " [tap]" if tap_done and want_click else "",
+                        hull_med,
+                        pinch_med,
+                        fist_med,
                     )
                 elif held and held_for > CLICK_MAX_HOLD_SECONDS:
                     cursor.click_up()
@@ -841,7 +837,10 @@ class GestureController:
                     right_lock_until = loop_start + RIGHT_AFTER_LEFT_LOCKOUT_S
                     logger.warning(
                         "Gesture click: force-released after %.1fs (hull=%.3f pinch=%.3f fist=%.2f)",
-                        held_for, hull_med, pinch_med, fist_med,
+                        held_for,
+                        hull_med,
+                        pinch_med,
+                        fist_med,
                     )
 
                 thumbs_up = fist_med <= FIST_FALLBACK_RATIO and thumb_g >= THUMB_GAP_MIN
@@ -858,7 +857,8 @@ class GestureController:
                         fist_engage_streak = 0
                         logger.info(
                             "Gesture click: RIGHT (thumbs-up, fist=%.2f thumb=%.2f)",
-                            fist_med, thumb_g,
+                            fist_med,
+                            thumb_g,
                         )
 
                 self._pace(loop_start, frame_interval)

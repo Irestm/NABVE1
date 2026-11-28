@@ -36,9 +36,7 @@ def _loop(monkeypatch, dispatcher, resolved: Command | None) -> tuple[VoiceAssis
     spy = _ScheduleSpy()
     spoken: list[str] = []
     monkeypatch.setattr(pipeline_module, "delayed_service_layer", spy)
-    monkeypatch.setattr(
-        pipeline_module.delayed_resolver, "resolve_command", lambda remainder, lang: resolved
-    )
+    monkeypatch.setattr(pipeline_module.delayed_resolver, "resolve_command", lambda remainder, lang: resolved)
     monkeypatch.setattr(
         pipeline_module.audio_io,
         "record_until_silence",

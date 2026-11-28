@@ -74,7 +74,20 @@ def episode(uow_factory: Callable[[], EnglishUnitOfWork]) -> tuple[int, int]:
     )
     assert result.episode.id is not None
     with uow_factory() as uow:
-        card = Card(result.episode.id, "give up", "give up", "MWE", "A2", ["сдаваться", "опускать руки"], "Stop trying.", "I will never give up.", 0, "core", kind="phrasal_verb", surface_form="give up")
+        card = Card(
+            result.episode.id,
+            "give up",
+            "give up",
+            "MWE",
+            "A2",
+            ["сдаваться", "опускать руки"],
+            "Stop trying.",
+            "I will never give up.",
+            0,
+            "core",
+            kind="phrasal_verb",
+            surface_form="give up",
+        )
         uow.cards.add(card)
         uow.commit()
     assert card.id is not None
@@ -92,9 +105,13 @@ def test_guard_masks_answers_split_across_chunks_and_yo() -> None:
     assert AnswerGuard([]).feed("free text") == "free text"
 
 
-def test_context_hides_current_translation_until_answered(uow_factory: Callable[[], EnglishUnitOfWork], episode: tuple[int, int]) -> None:
+def test_context_hides_current_translation_until_answered(
+    uow_factory: Callable[[], EnglishUnitOfWork], episode: tuple[int, int]
+) -> None:
     episode_id, card_id = episode
-    active = ScreenContext(screen="learn", episode_id=episode_id, card_id=card_id, answered=False, mistake_card_ids=[card_id])
+    active = ScreenContext(
+        screen="learn", episode_id=episode_id, card_id=card_id, answered=False, mistake_card_ids=[card_id]
+    )
 
     text, forbidden = build_context(active, uow_factory)
 
@@ -111,7 +128,9 @@ def test_context_hides_current_translation_until_answered(uow_factory: Callable[
     assert "сдаваться" in hinted
 
 
-def test_learn_chat_never_leaks_current_translation(uow_factory: Callable[[], EnglishUnitOfWork], episode: tuple[int, int]) -> None:
+def test_learn_chat_never_leaks_current_translation(
+    uow_factory: Callable[[], EnglishUnitOfWork], episode: tuple[int, int]
+) -> None:
     episode_id, card_id = episode
     stream = ScriptedStream(["Ответ: сдава", "ться! Или опускать руки."])
     assistant = EnglishAssistant(uow_factory, stream)
@@ -265,7 +284,10 @@ def test_fast_speech_and_foreign_lines_become_factors() -> None:
 
 
 def test_find_title_matches_loosely_and_by_year() -> None:
-    titles = [Title(name="Sherlock Holmes", kind="movie", year=1922, id=1), Title(name="Sherlock Holmes", kind="movie", year=2009, id=2)]
+    titles = [
+        Title(name="Sherlock Holmes", kind="movie", year=1922, id=1),
+        Title(name="Sherlock Holmes", kind="movie", year=2009, id=2),
+    ]
 
     assert difficulty.find_title(titles, "sherlock holmes", 2009).id == 2  # type: ignore[union-attr]
     assert difficulty.find_title(titles, "Sherlock", None, "movie").id == 1  # type: ignore[union-attr]
@@ -285,7 +307,9 @@ def test_mistakes_reduce_known_words(uow_factory: Callable[[], EnglishUnitOfWork
 
 
 @pytest.fixture
-def client(monkeypatch: pytest.MonkeyPatch, uow_factory: Callable[[], EnglishUnitOfWork]) -> tuple[TestClient, ScriptedStream]:
+def client(
+    monkeypatch: pytest.MonkeyPatch, uow_factory: Callable[[], EnglishUnitOfWork]
+) -> tuple[TestClient, ScriptedStream]:
     stream = ScriptedStream(["Привет", "! Чем помочь?"], ["Второй ", "вариант."])
     monkeypatch.setattr(assistant_http, "uow_factory", uow_factory)
     monkeypatch.setattr(assistant_http, "assistant_factory", lambda: EnglishAssistant(uow_factory, stream))
@@ -301,7 +325,10 @@ def _sse(response: Any) -> list[tuple[str, dict[str, Any]]]:
 def test_threads_messages_stream_and_regenerate(client: tuple[TestClient, ScriptedStream]) -> None:
     http, _ = client
     thread = http.post("/api/english/assistant/threads", json={"scope": "episode", "scope_id": 5}).json()
-    assert http.get("/api/english/assistant/threads", params={"scope": "episode", "scope_id": 5}).json()[0]["id"] == thread["id"]
+    assert (
+        http.get("/api/english/assistant/threads", params={"scope": "episode", "scope_id": 5}).json()[0]["id"]
+        == thread["id"]
+    )
 
     response = http.post(f"/api/english/assistant/threads/{thread['id']}/messages", json={"content": "hi"})
     assert response.headers["content-type"].startswith("text/event-stream")
@@ -314,7 +341,9 @@ def test_threads_messages_stream_and_regenerate(client: tuple[TestClient, Script
     messages = http.get(f"/api/english/assistant/threads/{thread['id']}/messages").json()
     assert [(item["role"], item["content"]) for item in messages] == [("user", "hi"), ("assistant", "Второй вариант.")]
 
-    assert http.post(f"/api/english/assistant/threads/{thread['id']}/messages", json={"content": " "}).status_code == 422
+    assert (
+        http.post(f"/api/english/assistant/threads/{thread['id']}/messages", json={"content": " "}).status_code == 422
+    )
     assert http.post("/api/english/assistant/threads/999/messages", json={"content": "x"}).status_code == 404
 
 
@@ -327,13 +356,20 @@ def test_ui_settings_round_trip(client: tuple[TestClient, ScriptedStream]) -> No
     assert http.get("/api/english/ui-settings/Bad-Key").status_code == 422
 
 
-def test_analyze_endpoint_reports_needs_input(client: tuple[TestClient, ScriptedStream], monkeypatch: pytest.MonkeyPatch) -> None:
+def test_analyze_endpoint_reports_needs_input(
+    client: tuple[TestClient, ScriptedStream], monkeypatch: pytest.MonkeyPatch
+) -> None:
     http, _ = client
 
     async def no_subs(title: str, kind: str | None, year: int | None) -> link_import.NeedsInput:
         from modules.english_learning.link_parser import LinkGuess
 
-        return link_import.NeedsInput(kind="subtitles", message="Субтитры не найдены.", guess=LinkGuess("", title, None, None), problems=["OpenSubtitles: лимит"])
+        return link_import.NeedsInput(
+            kind="subtitles",
+            message="Субтитры не найдены.",
+            guess=LinkGuess("", title, None, None),
+            problems=["OpenSubtitles: лимит"],
+        )
 
     monkeypatch.setattr(link_import, "import_by_title", no_subs)
 

@@ -56,9 +56,7 @@ async def test_create_section() -> None:
 @pytest.mark.asyncio
 async def test_create_page() -> None:
     parsed = await command_parser.parse_command("создай страницу встреча с клиентом")
-    assert parsed == command_parser.ParsedNotesCommand(
-        action="create_page", params={"text": "встреча с клиентом"}
-    )
+    assert parsed == command_parser.ParsedNotesCommand(action="create_page", params={"text": "встреча с клиентом"})
 
 
 @pytest.mark.asyncio

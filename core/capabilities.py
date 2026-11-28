@@ -30,11 +30,11 @@ CAPABILITIES_MESSAGES: dict[str, str] = {
     ),
     "en": (
         "Here's what I can do. Open apps and games by voice — just say \"open\" and the name, I'll "
-        "figure it out even if speech recognition garbles it. Close them — just say \"close\" and the "
+        'figure it out even if speech recognition garbles it. Close them — just say "close" and the '
         "name. Play music or video on YouTube: name "
         "something specific and I'll open it right away, or don't and I'll ask about your mood and "
-        "pick something myself. Add tasks and reminders to the planner — say \"remind me\" or \"add "
-        "to the planner\", what and when, I can work out dates like \"tomorrow\" or \"on Friday\". "
+        'pick something myself. Add tasks and reminders to the planner — say "remind me" or "add '
+        'to the planner", what and when, I can work out dates like "tomorrow" or "on Friday". '
         "Keep a calendar of events and announce them out loud ahead of time. Store passwords. "
         "Search the web. Control windows, the mouse, and the keyboard. "
         "Shut down and restart the computer. Answer ordinary questions like a regular AI when there's "

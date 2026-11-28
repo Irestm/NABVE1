@@ -56,7 +56,9 @@ def test_generates_cards_with_real_example_and_timestamp(uow_factory: Callable[[
     episode_id = _episode_id(uow_factory)
     seen: list[GenerationProgress] = []
 
-    progress = asyncio.run(generate_cards(episode_id, complete=_FakeModel(), uow_factory=uow_factory, on_progress=seen.append))
+    progress = asyncio.run(
+        generate_cards(episode_id, complete=_FakeModel(), uow_factory=uow_factory, on_progress=seen.append)
+    )
 
     cards = service_layer.episode_cards(episode_id, uow_factory)
     assert progress.created == 3 and progress.total == 3
@@ -124,7 +126,10 @@ def test_unknown_episode(uow_factory: Callable[[], EnglishUnitOfWork]) -> None:
 @pytest.mark.parametrize(
     ("raw", "expected"),
     [
-        (["понять.", " понять ", "figure", "разобраться", "осознать", "уяснить"], ["понять", "разобраться", "осознать"]),
+        (
+            ["понять.", " понять ", "figure", "разобраться", "осознать", "уяснить"],
+            ["понять", "разобраться", "осознать"],
+        ),
         ("не список", []),
         ([1, None, "ЧЕСТНЫЙ"], ["ЧЕСТНЫЙ"]),
     ],
@@ -152,7 +157,15 @@ def test_cards_from_reply_ignores_unknown_and_duplicate_lemmas() -> None:
 
 @pytest.mark.parametrize(
     ("count", "label"),
-    [(1, "1 слово"), (2, "2 слова"), (5, "5 слов"), (11, "11 слов"), (21, "21 слово"), (104, "104 слова"), (112, "112 слов")],
+    [
+        (1, "1 слово"),
+        (2, "2 слова"),
+        (5, "5 слов"),
+        (11, "11 слов"),
+        (21, "21 слово"),
+        (104, "104 слова"),
+        (112, "112 слов"),
+    ],
 )
 def test_words_label(count: int, label: str) -> None:
     assert words_label(count) == label

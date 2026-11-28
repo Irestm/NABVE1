@@ -93,7 +93,9 @@ def test_plugin_unsupported_status_falls_back(monkeypatch):
     _patch_parse(monkeypatch, "undo", {})
     fake_server = FakeWsServer(connected=True, response={"status": "unsupported", "message": ""})
     monkeypatch.setattr(dispatcher, "figma_ws_server", fake_server)
-    monkeypatch.setattr(dispatcher.screen_fallback, "execute", lambda action, params: "Отменено через управление экраном.")
+    monkeypatch.setattr(
+        dispatcher.screen_fallback, "execute", lambda action, params: "Отменено через управление экраном."
+    )
 
     assert _run("отмени") == "Отменено через управление экраном."
 
@@ -114,7 +116,9 @@ def test_plugin_unreachable_mid_send_falls_back(monkeypatch):
     _patch_parse(monkeypatch, "undo", {})
     fake_server = FakeWsServer(connected=True, raises=FigmaPluginUnavailableError("gone"))
     monkeypatch.setattr(dispatcher, "figma_ws_server", fake_server)
-    monkeypatch.setattr(dispatcher.screen_fallback, "execute", lambda action, params: "Отменено через управление экраном.")
+    monkeypatch.setattr(
+        dispatcher.screen_fallback, "execute", lambda action, params: "Отменено через управление экраном."
+    )
 
     assert _run("отмени") == "Отменено через управление экраном."
 

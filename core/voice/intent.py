@@ -19,16 +19,38 @@ _OPEN_APP_PATTERNS: dict[str, re.Pattern[str]] = {
 }
 
 _SOFTWARE_INSTALL_PATTERNS: dict[str, re.Pattern[str]] = {
-    "ru": re.compile(r"^(?:установи|установить|поставь|инсталлируй|доустанови)\s+(?:мне\s+|нам\s+|себе\s+)?(?P<marker>программу\s+|приложение\s+|прогу\s+)?(?P<app>.+)$"),
-    "uk": re.compile(r"^(?:встанови|встановити|інсталюй)\s+(?:мені\s+|нам\s+|собі\s+)?(?P<marker>програму\s+|застосунок\s+|додаток\s+)?(?P<app>.+)$"),
+    "ru": re.compile(
+        r"^(?:установи|установить|поставь|инсталлируй|доустанови)\s+(?:мне\s+|нам\s+|себе\s+)?(?P<marker>программу\s+|приложение\s+|прогу\s+)?(?P<app>.+)$"
+    ),
+    "uk": re.compile(
+        r"^(?:встанови|встановити|інсталюй)\s+(?:мені\s+|нам\s+|собі\s+)?(?P<marker>програму\s+|застосунок\s+|додаток\s+)?(?P<app>.+)$"
+    ),
     "en": re.compile(r"^install\s+(?:me\s+)?(?P<marker>the\s+app\s+|app\s+|program\s+|software\s+)?(?P<app>.+)$"),
 }
 
 _INSTALLER_BUTTON_KINDS: dict[str, str] = {
-    "далее": "next", "дальше": "next", "продолжить": "next", "next": "next", "continue": "next", "далі": "next",
-    "установить": "install", "установи": "install", "инсталлировать": "install", "install": "install", "встановити": "install",
-    "готово": "finish", "завершить": "finish", "finish": "finish", "done": "finish", "завершити": "finish",
-    "принять": "accept", "согласен": "accept", "принимаю": "accept", "accept": "accept", "agree": "accept", "прийняти": "accept",
+    "далее": "next",
+    "дальше": "next",
+    "продолжить": "next",
+    "next": "next",
+    "continue": "next",
+    "далі": "next",
+    "установить": "install",
+    "установи": "install",
+    "инсталлировать": "install",
+    "install": "install",
+    "встановити": "install",
+    "готово": "finish",
+    "завершить": "finish",
+    "finish": "finish",
+    "done": "finish",
+    "завершити": "finish",
+    "принять": "accept",
+    "согласен": "accept",
+    "принимаю": "accept",
+    "accept": "accept",
+    "agree": "accept",
+    "прийняти": "accept",
 }
 _INSTALLER_BUTTON_PATTERNS: dict[str, re.Pattern[str]] = {
     "ru": re.compile(r"^нажми(?:\s+кнопку)?\s+(?P<label>[\w'ії-]+)(?:\s+в\s+установщике)?$"),
@@ -61,9 +83,7 @@ _MEDIA_KIND_PATTERNS: dict[str, re.Pattern[str]] = {
 
 _SCHEDULE_PATTERNS: dict[str, re.Pattern[str]] = {
     "ru": re.compile(r"^(?:запиши в планировщик|добавь в планировщик|поставь напоминание|напомни мне)\s*(.*)$"),
-    "uk": re.compile(
-        r"^(?:запиши в планувальник|додай в планувальник|постав нагадування|нагадай мені)\s*(.*)$"
-    ),
+    "uk": re.compile(r"^(?:запиши в планувальник|додай в планувальник|постав нагадування|нагадай мені)\s*(.*)$"),
     "en": re.compile(r"^(?:add to (?:the )?planner|schedule a reminder|remind me)\s*(.*)$"),
 }
 
@@ -155,16 +175,25 @@ _WEATHER_TRIGGER_WORDS: dict[str, set[str]] = {
 
 _WEATHER_WHEN_MARKERS: dict[str, dict[str, str]] = {
     "ru": {
-        "послезавтра": "day_after_tomorrow", "завтра": "tomorrow",
-        "позавчера": "day_before_yesterday", "вчера": "yesterday", "сегодня": "today",
+        "послезавтра": "day_after_tomorrow",
+        "завтра": "tomorrow",
+        "позавчера": "day_before_yesterday",
+        "вчера": "yesterday",
+        "сегодня": "today",
     },
     "uk": {
-        "післязавтра": "day_after_tomorrow", "завтра": "tomorrow",
-        "позавчора": "day_before_yesterday", "вчора": "yesterday", "сьогодні": "today",
+        "післязавтра": "day_after_tomorrow",
+        "завтра": "tomorrow",
+        "позавчора": "day_before_yesterday",
+        "вчора": "yesterday",
+        "сьогодні": "today",
     },
     "en": {
-        "day after tomorrow": "day_after_tomorrow", "tomorrow": "tomorrow",
-        "day before yesterday": "day_before_yesterday", "yesterday": "yesterday", "today": "today",
+        "day after tomorrow": "day_after_tomorrow",
+        "tomorrow": "tomorrow",
+        "day before yesterday": "day_before_yesterday",
+        "yesterday": "yesterday",
+        "today": "today",
     },
 }
 
@@ -270,9 +299,7 @@ _SYSTEM_VOLUME_INCREASE_PATTERNS: dict[str, re.Pattern[str]] = {
         rf"^(?:увеличь|увеличи|прибавь|подними|повысь)\s+(?:мне\s+)?громкост[ьи]{_VOLUME_DEVICE_FILLER_RU}"
         rf"\s+на\s+(\d+)(?:\s*процент\w*)?$"
     ),
-    "uk": re.compile(
-        rf"^(?:збільш\w*|підніми)\s+гучність{_VOLUME_DEVICE_FILLER_UK}\s+на\s+(\d+)(?:\s*відсотк\w*)?$"
-    ),
+    "uk": re.compile(rf"^(?:збільш\w*|підніми)\s+гучність{_VOLUME_DEVICE_FILLER_UK}\s+на\s+(\d+)(?:\s*відсотк\w*)?$"),
     "en": re.compile(
         rf"^(?:increase|raise|turn\s+up)\s+(?:the\s+)?volume{_VOLUME_DEVICE_FILLER_EN}\s+by\s+(\d+)(?:\s*percent)?$"
     ),
@@ -283,9 +310,7 @@ _SYSTEM_VOLUME_DECREASE_PATTERNS: dict[str, re.Pattern[str]] = {
         rf"^(?:уменьши|убавь|сбавь|понизь)\s+(?:мне\s+)?громкост[ьи]{_VOLUME_DEVICE_FILLER_RU}"
         rf"\s+на\s+(\d+)(?:\s*процент\w*)?$"
     ),
-    "uk": re.compile(
-        rf"^(?:зменш\w*|знизь)\s+гучність{_VOLUME_DEVICE_FILLER_UK}\s+на\s+(\d+)(?:\s*відсотк\w*)?$"
-    ),
+    "uk": re.compile(rf"^(?:зменш\w*|знизь)\s+гучність{_VOLUME_DEVICE_FILLER_UK}\s+на\s+(\d+)(?:\s*відсотк\w*)?$"),
     "en": re.compile(
         rf"^(?:decrease|lower|turn\s+down)\s+volume{_VOLUME_DEVICE_FILLER_EN}\s+by\s+(\d+)(?:\s*percent)?$"
     ),
@@ -340,9 +365,7 @@ _SYSTEM_BRIGHTNESS_DECREASE_PATTERNS: dict[str, re.Pattern[str]] = {
         rf"^(?:уменьши|убавь|сбавь|понизь|снизь)\s+(?:мне\s+)?яркост[ьи]{_VOLUME_DEVICE_FILLER_RU}"
         rf"\s+на\s+(\d+)(?:\s*процент\w*)?$"
     ),
-    "uk": re.compile(
-        rf"^(?:зменш\w*|знизь)\s+яскравіст[ьі]{_VOLUME_DEVICE_FILLER_UK}\s+на\s+(\d+)(?:\s*відсотк\w*)?$"
-    ),
+    "uk": re.compile(rf"^(?:зменш\w*|знизь)\s+яскравіст[ьі]{_VOLUME_DEVICE_FILLER_UK}\s+на\s+(\d+)(?:\s*відсотк\w*)?$"),
     "en": re.compile(
         rf"^(?:decrease|lower|dim|turn\s+down)\s+(?:the\s+)?(?:screen\s+|display\s+)?brightness"
         rf"{_VOLUME_DEVICE_FILLER_EN}\s+by\s+(\d+)(?:\s*percent)?$"
@@ -409,17 +432,29 @@ _IMAGE_GENERATION_PATTERNS: dict[str, re.Pattern[str]] = {
 }
 
 _MEDIA_KIND_BY_WORD: dict[str, str] = {
-    "музыку": "music", "песню": "music", "музику": "music", "пісню": "music",
-    "music": "music", "a song": "music",
-    "видео": "video", "фильм": "video", "відео": "video", "фільм": "video",
-    "video": "video", "a movie": "video",
+    "музыку": "music",
+    "песню": "music",
+    "музику": "music",
+    "пісню": "music",
+    "music": "music",
+    "a song": "music",
+    "видео": "video",
+    "фильм": "video",
+    "відео": "video",
+    "фільм": "video",
+    "video": "video",
+    "a movie": "video",
 }
 
 _SHUTDOWN_PHRASES: dict[str, set[str]] = {
     "ru": {
-        "выключи компьютер", "выключи пк", "выключи систему",
-        "выруби компьютер", "вырубай компьютер",
-        "отруби компьютер", "отрубай компьютер",
+        "выключи компьютер",
+        "выключи пк",
+        "выключи систему",
+        "выруби компьютер",
+        "вырубай компьютер",
+        "отруби компьютер",
+        "отрубай компьютер",
     },
     "uk": {"вимкни комп'ютер", "вимкни пк", "вируби комп'ютер"},
     "en": {"shut down", "shutdown", "shut down the computer", "turn off the computer"},
@@ -427,21 +462,35 @@ _SHUTDOWN_PHRASES: dict[str, set[str]] = {
 
 _LOCK_SCREEN_PHRASES: dict[str, set[str]] = {
     "ru": {
-        "заблокируй компьютер", "заблокируй пк", "заблокируй систему",
-        "заблокируй экран", "блокировка экрана", "поставь блокировку экрана",
+        "заблокируй компьютер",
+        "заблокируй пк",
+        "заблокируй систему",
+        "заблокируй экран",
+        "блокировка экрана",
+        "поставь блокировку экрана",
     },
     "uk": {
-        "заблокуй комп'ютер", "заблокуй пк", "заблокуй екран", "блокування екрана",
+        "заблокуй комп'ютер",
+        "заблокуй пк",
+        "заблокуй екран",
+        "блокування екрана",
     },
     "en": {
-        "lock screen", "lock my screen", "lock the workstation", "lock the session",
+        "lock screen",
+        "lock my screen",
+        "lock the workstation",
+        "lock the session",
     },
 }
 
 _SUSPEND_PHRASES: dict[str, set[str]] = {
     "ru": {
-        "переведи в спящий режим", "спящий режим", "режим сна",
-        "уйти в сон", "уйди в сон", "усыпи",
+        "переведи в спящий режим",
+        "спящий режим",
+        "режим сна",
+        "уйти в сон",
+        "уйди в сон",
+        "усыпи",
     },
     "uk": {"режим сну", "переведи в сплячий режим", "приспати"},
     "en": {"go to sleep", "sleep mode", "suspend to ram"},
@@ -449,20 +498,28 @@ _SUSPEND_PHRASES: dict[str, set[str]] = {
 
 _POWER_PROFILE_PHRASES: dict[str, dict[str, str]] = {
     "ru": {
-        "включи экономию энергии": "power-saver", "режим экономии энергии": "power-saver",
-        "режим экономии": "power-saver", "энергосбережение": "power-saver",
+        "включи экономию энергии": "power-saver",
+        "режим экономии энергии": "power-saver",
+        "режим экономии": "power-saver",
+        "энергосбережение": "power-saver",
         "экономный режим": "power-saver",
-        "режим производительности": "performance", "максимальная производительность": "performance",
-        "режим максимальной производительности": "performance", "производительный режим": "performance",
-        "сбалансированный режим": "balanced", "сбалансированный режим питания": "balanced",
+        "режим производительности": "performance",
+        "максимальная производительность": "performance",
+        "режим максимальной производительности": "performance",
+        "производительный режим": "performance",
+        "сбалансированный режим": "balanced",
+        "сбалансированный режим питания": "balanced",
     },
     "uk": {
-        "режим економії енергії": "power-saver", "режим продуктивності": "performance",
+        "режим економії енергії": "power-saver",
+        "режим продуктивності": "performance",
         "збалансований режим": "balanced",
     },
     "en": {
-        "power saver mode": "power-saver", "battery saver mode": "power-saver",
-        "performance mode": "performance", "balanced power mode": "balanced",
+        "power saver mode": "power-saver",
+        "battery saver mode": "power-saver",
+        "performance mode": "performance",
+        "balanced power mode": "balanced",
     },
 }
 _POWER_PROFILE_GET_PHRASES: dict[str, set[str]] = {
@@ -473,7 +530,9 @@ _POWER_PROFILE_GET_PHRASES: dict[str, set[str]] = {
 
 _RESTART_PHRASES: dict[str, set[str]] = {
     "ru": {
-        "перезагрузи компьютер", "перезагрузи пк", "перезапусти компьютер",
+        "перезагрузи компьютер",
+        "перезагрузи пк",
+        "перезапусти компьютер",
         "ребутни компьютер",
     },
     "uk": {"перезавантаж комп'ютер", "перезавантаж пк"},
@@ -494,8 +553,13 @@ _HIDE_WINDOW_PHRASES: dict[str, set[str]] = {
 
 _CAPABILITIES_PHRASES: dict[str, set[str]] = {
     "ru": {
-        "что ты умеешь", "что ты умеешь делать", "что ты можешь", "что умеешь",
-        "какие у тебя команды", "расскажи что ты умеешь", "помощь",
+        "что ты умеешь",
+        "что ты умеешь делать",
+        "что ты можешь",
+        "что умеешь",
+        "какие у тебя команды",
+        "расскажи что ты умеешь",
+        "помощь",
     },
     "uk": {"що ти вмієш", "що ти можеш", "які в тебе команди", "допомога"},
     "en": {"what can you do", "what do you know how to do", "help", "list your commands"},
@@ -503,19 +567,36 @@ _CAPABILITIES_PHRASES: dict[str, set[str]] = {
 
 _BOARD_GAME_PHRASES: dict[str, set[str]] = {
     "ru": {
-        "давай сыграем партию", "давай сыграем", "сыграем партию", "сыграем",
-        "хочу поиграть", "хочу сыграть", "давай поиграем",
-        "сыграем в шахматы", "давай сыграем в шахматы", "хочу сыграть в шахматы",
-        "сыграем в шашки", "давай сыграем в шашки", "хочу сыграть в шашки",
+        "давай сыграем партию",
+        "давай сыграем",
+        "сыграем партию",
+        "сыграем",
+        "хочу поиграть",
+        "хочу сыграть",
+        "давай поиграем",
+        "сыграем в шахматы",
+        "давай сыграем в шахматы",
+        "хочу сыграть в шахматы",
+        "сыграем в шашки",
+        "давай сыграем в шашки",
+        "хочу сыграть в шашки",
     },
     "uk": {
-        "давай зіграємо партію", "давай зіграємо", "зіграємо партію", "зіграємо",
-        "хочу пограти", "хочу зіграти",
-        "зіграємо в шахи", "зіграємо в шашки",
+        "давай зіграємо партію",
+        "давай зіграємо",
+        "зіграємо партію",
+        "зіграємо",
+        "хочу пограти",
+        "хочу зіграти",
+        "зіграємо в шахи",
+        "зіграємо в шашки",
     },
     "en": {
-        "let's play a game", "let's play chess", "let's play checkers",
-        "i want to play chess", "i want to play checkers",
+        "let's play a game",
+        "let's play chess",
+        "let's play checkers",
+        "i want to play chess",
+        "i want to play checkers",
     },
 }
 
@@ -527,24 +608,94 @@ _BOARD_GAME_KIND_MARKERS: dict[str, dict[str, str]] = {
 
 AFFIRMATIVE_PHRASES: dict[str, set[str]] = {
     "ru": {
-        "да", "ага", "угу", "ок", "окей", "давай", "конечно", "подтверждаю", "согласен", "согласна",
-        "выполняй", "выключай", "перезагружай", "делай", "валяй", "хорошо", "ладно", "можно", "разумеется",
-        "естественно", "верно", "точно", "так точно", "не вопрос", "поехали", "yes", "yeah", "sure", "ok", "okay",
+        "да",
+        "ага",
+        "угу",
+        "ок",
+        "окей",
+        "давай",
+        "конечно",
+        "подтверждаю",
+        "согласен",
+        "согласна",
+        "выполняй",
+        "выключай",
+        "перезагружай",
+        "делай",
+        "валяй",
+        "хорошо",
+        "ладно",
+        "можно",
+        "разумеется",
+        "естественно",
+        "верно",
+        "точно",
+        "так точно",
+        "не вопрос",
+        "поехали",
+        "yes",
+        "yeah",
+        "sure",
+        "ok",
+        "okay",
     },
     "uk": {
-        "так", "ага", "угу", "ок", "окей", "давай", "звісно", "підтверджую", "згоден", "згодна", "виконуй",
-        "вимикай", "роби", "добре", "гаразд", "можна", "авжеж", "yes", "ok",
+        "так",
+        "ага",
+        "угу",
+        "ок",
+        "окей",
+        "давай",
+        "звісно",
+        "підтверджую",
+        "згоден",
+        "згодна",
+        "виконуй",
+        "вимикай",
+        "роби",
+        "добре",
+        "гаразд",
+        "можна",
+        "авжеж",
+        "yes",
+        "ok",
     },
     "en": {
-        "yes", "yeah", "yep", "yup", "sure", "ok", "okay", "confirm", "confirmed", "do it", "go ahead",
-        "of course", "absolutely", "right", "go",
+        "yes",
+        "yeah",
+        "yep",
+        "yup",
+        "sure",
+        "ok",
+        "okay",
+        "confirm",
+        "confirmed",
+        "do it",
+        "go ahead",
+        "of course",
+        "absolutely",
+        "right",
+        "go",
     },
 }
 
 NEGATIVE_PHRASES: dict[str, set[str]] = {
     "ru": {
-        "нет", "неа", "не надо", "не нужно", "не стоит", "не сейчас", "не выключай", "не делай", "отмена",
-        "отмени", "отменить", "отставить", "стоп", "подожди", "погоди",
+        "нет",
+        "неа",
+        "не надо",
+        "не нужно",
+        "не стоит",
+        "не сейчас",
+        "не выключай",
+        "не делай",
+        "отмена",
+        "отмени",
+        "отменить",
+        "отставить",
+        "стоп",
+        "подожди",
+        "погоди",
     },
     "uk": {"ні", "не треба", "не потрібно", "не вимикай", "скасуй", "скасувати", "відміна", "стоп", "зачекай"},
     "en": {"no", "nope", "don't", "do not", "cancel", "stop", "wait", "not now"},
@@ -591,14 +742,20 @@ _OS_AGENT_START_PHRASES: dict[str, set[str]] = {
     "ru": {"включи режим агента", "активируй режим агента"},
     "uk": {"увімкни режим агента", "активуй режим агента"},
     "en": {
-        "turn on agent mode", "enable agent mode", "start agent mode", "activate agent mode",
+        "turn on agent mode",
+        "enable agent mode",
+        "start agent mode",
+        "activate agent mode",
     },
 }
 
 _DISCUSSION_START_PHRASES: dict[str, set[str]] = {
     "ru": {
-        "давай подискутируем", "давай подискутируем втроём", "режим дискуссии",
-        "включи режим дискуссии", "давай обсудим втроём",
+        "давай подискутируем",
+        "давай подискутируем втроём",
+        "режим дискуссии",
+        "включи режим дискуссии",
+        "давай обсудим втроём",
     },
     "uk": {"давай подискутуємо", "режим дискусії", "увімкни режим дискусії"},
     "en": {"let's have a discussion", "discussion mode", "enable discussion mode"},
@@ -622,24 +779,31 @@ _GESTURE_CALIBRATE_MARKERS: dict[str, tuple[str, ...]] = {
 
 _FITNESS_START_PHRASES: dict[str, set[str]] = {
     "ru": {
-        "перейди в фитнес трекер", "открой фитнес трекер",
-        "включи режим отслеживания фитнеса", "открой модуль спорта",
+        "перейди в фитнес трекер",
+        "открой фитнес трекер",
+        "включи режим отслеживания фитнеса",
+        "открой модуль спорта",
         "запусти дневник тренировок",
     },
     "uk": {
-        "перейди в фітнес трекер", "відкрий фітнес трекер",
+        "перейди в фітнес трекер",
+        "відкрий фітнес трекер",
         "увімкни режим відстеження фітнесу",
     },
     "en": {
-        "open the fitness tracker", "switch to fitness tracking mode",
+        "open the fitness tracker",
+        "switch to fitness tracking mode",
         "activate fitness tracking mode",
     },
 }
 
 _FITNESS_EXIT_PHRASES: dict[str, set[str]] = {
     "ru": {
-        "выйди из фитнес трекера", "закончи с отслеживанием фитнеса",
-        "вернись в обычный режим работы", "хватит про фитнес", "хватит про спорт",
+        "выйди из фитнес трекера",
+        "закончи с отслеживанием фитнеса",
+        "вернись в обычный режим работы",
+        "хватит про фитнес",
+        "хватит про спорт",
     },
     "uk": {"вийди з фітнес трекера", "досить про фітнес"},
     "en": {"exit fitness tracker", "stop tracking fitness", "leave fitness mode"},
@@ -651,6 +815,7 @@ def is_fitness_exit_command(text: str, language: str) -> bool:
     if not normalized:
         return False
     return fuzzy_matches_any(normalized, _FITNESS_EXIT_PHRASES.get(language, set()))
+
 
 _FIGMA_TRIGGER_WORDS: dict[str, tuple[str, ...]] = {
     "ru": ("в фигме", "в figma", "фигма", "фигму", "слой", "фрейм", "прямоугольник"),
@@ -760,9 +925,7 @@ def interpret(text: str, language: str) -> Command | None:
     if assistant_increase_pattern:
         assistant_increase_match = assistant_increase_pattern.match(normalized)
         if assistant_increase_match:
-            return Command(
-                name="change_assistant_volume", params={"delta_percent": assistant_increase_match.group(1)}
-            )
+            return Command(name="change_assistant_volume", params={"delta_percent": assistant_increase_match.group(1)})
 
     assistant_decrease_pattern = _ASSISTANT_VOLUME_DECREASE_PATTERNS.get(language)
     if assistant_decrease_pattern:
@@ -813,9 +976,7 @@ def interpret(text: str, language: str) -> Command | None:
     if brightness_increase_pattern:
         brightness_increase_match = brightness_increase_pattern.match(normalized)
         if brightness_increase_match:
-            return Command(
-                name="change_brightness", params={"delta_percent": brightness_increase_match.group(1)}
-            )
+            return Command(name="change_brightness", params={"delta_percent": brightness_increase_match.group(1)})
 
     brightness_decrease_pattern = _SYSTEM_BRIGHTNESS_DECREASE_PATTERNS.get(language)
     if brightness_decrease_pattern:
@@ -860,17 +1021,13 @@ def interpret(text: str, language: str) -> Command | None:
     if youtube_search_pattern:
         youtube_search_match = youtube_search_pattern.match(normalized)
         if youtube_search_match:
-            return Command(
-                name="youtube_search_and_play", params={"query": youtube_search_match.group(1).strip()}
-            )
+            return Command(name="youtube_search_and_play", params={"query": youtube_search_match.group(1).strip()})
 
     spotify_search_pattern = _SPOTIFY_SEARCH_PATTERNS.get(language)
     if spotify_search_pattern:
         spotify_search_match = spotify_search_pattern.match(normalized)
         if spotify_search_match:
-            return Command(
-                name="spotify_search_and_play", params={"query": spotify_search_match.group(1).strip()}
-            )
+            return Command(name="spotify_search_and_play", params={"query": spotify_search_match.group(1).strip()})
 
     if fuzzy_matches_any(normalized, _PAUSE_VERB_PHRASES.get(language, set())):
         if _contains_any_word(normalized, _VIDEO_QUALIFIER_WORDS.get(language, set())):
@@ -916,7 +1073,9 @@ def interpret(text: str, language: str) -> Command | None:
     if seek_backward_pattern:
         seek_backward_match = seek_backward_pattern.match(normalized)
         if seek_backward_match:
-            seconds = int(seek_backward_match.group(1)) if seek_backward_match.group(1) else _YOUTUBE_DEFAULT_SEEK_SECONDS
+            seconds = (
+                int(seek_backward_match.group(1)) if seek_backward_match.group(1) else _YOUTUBE_DEFAULT_SEEK_SECONDS
+            )
             return Command(name="youtube_seek", params={"offset_seconds": str(-seconds)})
 
     volume_pattern = _YOUTUBE_VOLUME_PATTERNS.get(language)
@@ -946,7 +1105,7 @@ def interpret(text: str, language: str) -> Command | None:
             kind_match = media_kind_pattern.search(remainder)
             if kind_match:
                 kind = _MEDIA_KIND_BY_WORD.get(kind_match.group(1), "video")
-                query = remainder[kind_match.end():].strip()
+                query = remainder[kind_match.end() :].strip()
                 return Command(name="open_media", params={"kind": kind, "query": query})
 
     close_pattern = _CLOSE_APP_PATTERNS.get(language)
@@ -977,17 +1136,13 @@ def interpret(text: str, language: str) -> Command | None:
     if watch_pattern:
         watch_match = watch_pattern.match(normalized)
         if watch_match:
-            return Command(
-                name="messaging_watch_contact", params={"raw_text": watch_match.group(1).strip()}
-            )
+            return Command(name="messaging_watch_contact", params={"raw_text": watch_match.group(1).strip()})
 
     text_edit_pattern = _TEXT_EDIT_MESSAGE_PATTERNS.get(language)
     if text_edit_pattern:
         text_edit_match = text_edit_pattern.match(normalized)
         if text_edit_match:
-            return Command(
-                name="edit_pending_message", params={"raw_target": text_edit_match.group(1).strip()}
-            )
+            return Command(name="edit_pending_message", params={"raw_target": text_edit_match.group(1).strip()})
 
     code_analysis_pattern = _CODE_ANALYSIS_PATTERNS.get(language)
     if code_analysis_pattern and code_analysis_pattern.match(normalized):

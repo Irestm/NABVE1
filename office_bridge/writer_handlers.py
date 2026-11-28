@@ -58,9 +58,7 @@ def _to_file_url(path: str) -> str:
 def _open_document(session: OfficeSession, params: dict[str, Any]) -> dict[str, Any]:
     path = params.get("path")
     if path and os.path.exists(os.path.abspath(os.path.expanduser(path))):
-        document = session.desktop.loadComponentFromURL(
-            _to_file_url(path), "_blank", 0, (_prop("Hidden", False),)
-        )
+        document = session.desktop.loadComponentFromURL(_to_file_url(path), "_blank", 0, (_prop("Hidden", False),))
     else:
         document = session.desktop.loadComponentFromURL(
             "private:factory/swriter", "_blank", 0, (_prop("Hidden", False),)
@@ -140,9 +138,7 @@ def _set_format(session: OfficeSession, params: dict[str, Any]) -> dict[str, Any
     if "bold" in params:
         cursor.CharWeight = 150.0 if params["bold"] else 100.0
     if "italic" in params:
-        cursor.CharPosture = uno.Enum(
-            "com.sun.star.awt.FontSlant", "ITALIC" if params["italic"] else "NONE"
-        )
+        cursor.CharPosture = uno.Enum("com.sun.star.awt.FontSlant", "ITALIC" if params["italic"] else "NONE")
     if "underline" in params:
         cursor.CharUnderline = 1 if params["underline"] else 0
     if "font_size" in params:

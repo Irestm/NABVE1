@@ -107,16 +107,12 @@ def test_select_object(session: BlenderSession) -> None:
 
 def test_add_modifier(session: BlenderSession) -> None:
     result = parse("примени модификатор subdivision к Cube", session)
-    assert result == ParsedCommand(
-        "add_modifier", {"object_name": "Cube", "modifier_type": "SUBSURF", "settings": {}}
-    )
+    assert result == ParsedCommand("add_modifier", {"object_name": "Cube", "modifier_type": "SUBSURF", "settings": {}})
 
 
 def test_add_modifier_with_unknown_name_uppercases_it(session: BlenderSession) -> None:
     result = parse("добавь модификатор weld к Cube", session)
-    assert result == ParsedCommand(
-        "add_modifier", {"object_name": "Cube", "modifier_type": "WELD", "settings": {}}
-    )
+    assert result == ParsedCommand("add_modifier", {"object_name": "Cube", "modifier_type": "WELD", "settings": {}})
 
 
 def test_remove_modifier(session: BlenderSession) -> None:
@@ -161,9 +157,7 @@ def test_switch_viewport_shading(session: BlenderSession) -> None:
 
 def test_insert_keyframe_with_object_and_frame(session: BlenderSession) -> None:
     result = parse("поставь ключевой кадр для Cube на кадре 24", session)
-    assert result == ParsedCommand(
-        "insert_keyframe", {"object_name": "Cube", "property": "location", "frame": 24}
-    )
+    assert result == ParsedCommand("insert_keyframe", {"object_name": "Cube", "property": "location", "frame": 24})
 
 
 def test_insert_keyframe_without_object_uses_pronoun_default(session: BlenderSession) -> None:

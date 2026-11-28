@@ -239,9 +239,27 @@ def ffmpeg_command(video: Path, start_ms: int, end_ms: int, output: Path) -> lis
     start = max(0, start_ms - PAD_BEFORE_MS) / 1000
     duration = (end_ms + PAD_AFTER_MS) / 1000 - start
     return [
-        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
-        "-ss", f"{start:.3f}", "-i", str(video), "-t", f"{duration:.3f}",
-        "-vn", "-ac", "1", "-ar", "44100", "-c:a", "aac", "-b:a", "96k", str(output),
+        "ffmpeg",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-y",
+        "-ss",
+        f"{start:.3f}",
+        "-i",
+        str(video),
+        "-t",
+        f"{duration:.3f}",
+        "-vn",
+        "-ac",
+        "1",
+        "-ar",
+        "44100",
+        "-c:a",
+        "aac",
+        "-b:a",
+        "96k",
+        str(output),
     ]
 
 

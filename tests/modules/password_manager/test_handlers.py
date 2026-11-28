@@ -229,9 +229,7 @@ def test_manager_logs_never_contain_the_password(
     assert _SECRET not in logs.text
 
 
-def test_service_layer_store_rejects_empty_password_before_touching_store(
-    vault: dict[tuple[str, str], str]
-) -> None:
+def test_service_layer_store_rejects_empty_password_before_touching_store(vault: dict[tuple[str, str], str]) -> None:
     with pytest.raises(ValueError, match="password"):
         service_layer.store(KeyringCredentialStore(), "s", "u", "")
     assert vault == {}

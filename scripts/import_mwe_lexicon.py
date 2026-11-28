@@ -39,7 +39,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description="Импорт идиом и фразовых глаголов из Wiktionary (kaikki.org) в english_mwe_lexicon."
     )
-    parser.add_argument("--file", type=Path, action="append", default=[], help="локальный kaikki .jsonl (можно несколько)")
+    parser.add_argument(
+        "--file", type=Path, action="append", default=[], help="локальный kaikki .jsonl (можно несколько)"
+    )
     parser.add_argument("--with-nouns-adjs", action="store_true", help="также noun и adj (ещё ~2.2 ГБ трафика)")
     args = parser.parse_args()
 

@@ -43,9 +43,7 @@ async def search(query: str, num_results: int = 3) -> list[dict[str, str]]:
                         continue
                     snippet = ""
                     try:
-                        container = header.locator(
-                            "xpath=ancestor::div[@data-hveid or @data-sokoban-container][1]"
-                        )
+                        container = header.locator("xpath=ancestor::div[@data-hveid or @data-sokoban-container][1]")
                         snippet = await container.inner_text()
                         snippet = snippet.replace(title, "", 1).strip()
                         snippet = " ".join(snippet.splitlines()).strip()

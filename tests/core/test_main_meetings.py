@@ -55,7 +55,9 @@ def _mutate(factory: Callable[[], MeetingRecordingUnitOfWork], recording_id: int
         return Path(recording.dir_path)
 
 
-def test_create_allocates_directory_and_returns_id(uow_factory: Callable[[], MeetingRecordingUnitOfWork], tmp_path: Path) -> None:
+def test_create_allocates_directory_and_returns_id(
+    uow_factory: Callable[[], MeetingRecordingUnitOfWork], tmp_path: Path
+) -> None:
     recording_id: int = _create("планёрка")
 
     assert (tmp_path / "meeting_recordings" / str(recording_id)).is_dir()
@@ -158,7 +160,9 @@ def test_append_chunk_over_cumulative_limit_is_413_and_marks_error(
     assert not (tmp_path / "meeting_recordings" / str(recording_id)).exists()
 
 
-def test_finish_moves_recording_to_processing_with_mic_only(uow_factory: Callable[[], MeetingRecordingUnitOfWork]) -> None:
+def test_finish_moves_recording_to_processing_with_mic_only(
+    uow_factory: Callable[[], MeetingRecordingUnitOfWork],
+) -> None:
     recording_id: int = _create()
     client.post(f"{BASE}/{recording_id}/chunk", content=b"abc", headers=OCTET)
 

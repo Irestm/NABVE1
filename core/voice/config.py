@@ -28,9 +28,7 @@ class VoiceSettings:
 
     forced_language: str | None = os.environ.get("ASSISTANT_FORCED_LANGUAGE") or None
     response_language_override: str | None = (
-        os.environ.get("ASSISTANT_RESPONSE_LANGUAGE_OVERRIDE")
-        or os.environ.get("ASSISTANT_FORCED_LANGUAGE")
-        or None
+        os.environ.get("ASSISTANT_RESPONSE_LANGUAGE_OVERRIDE") or os.environ.get("ASSISTANT_FORCED_LANGUAGE") or None
     )
 
     piper_voice_models: dict[str, Path] = field(
@@ -43,16 +41,12 @@ class VoiceSettings:
     silero_ru_model_path: Path = VOICES_DIR / "silero_ru_v3.pt"
     silero_ru_speaker: str = os.environ.get("ASSISTANT_SILERO_SPEAKER", "eugene")
 
-    command_silence_timeout_seconds: float = float(
-        os.environ.get("ASSISTANT_COMMAND_SILENCE_TIMEOUT", "3.5")
-    )
+    command_silence_timeout_seconds: float = float(os.environ.get("ASSISTANT_COMMAND_SILENCE_TIMEOUT", "3.5"))
     command_max_seconds: float = float(os.environ.get("ASSISTANT_COMMAND_MAX_SECONDS", "90.0"))
     confirmation_max_seconds: float = float(os.environ.get("ASSISTANT_CONFIRMATION_MAX_SECONDS", "2.5"))
     confirmation_silence_seconds: float = float(os.environ.get("ASSISTANT_CONFIRMATION_SILENCE", "0.8"))
     confirmation_onset_seconds: float = float(os.environ.get("ASSISTANT_CONFIRMATION_ONSET", "8.0"))
-    follow_up_window_seconds: float = float(
-        os.environ.get("ASSISTANT_FOLLOW_UP_WINDOW_SECONDS", "5.0")
-    )
+    follow_up_window_seconds: float = float(os.environ.get("ASSISTANT_FOLLOW_UP_WINDOW_SECONDS", "5.0"))
     vad_aggressiveness: int = int(os.environ.get("ASSISTANT_VAD_AGGRESSIVENESS", "2"))
     wake_word_check_interval_seconds: float = 1.0
     wake_gate_min_voiced_ratio: float = float(os.environ.get("ASSISTANT_WAKE_GATE_MIN_VOICED_RATIO", "0.05"))

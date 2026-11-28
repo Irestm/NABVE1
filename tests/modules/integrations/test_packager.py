@@ -14,9 +14,7 @@ def wordpress_dir(tmp_path, monkeypatch):
     directory = tmp_path / "wordpress-plugin"
     (directory / "assets").mkdir(parents=True)
     (directory / "jarvis-bridge.php").write_text(
-        "<?php\n"
-        "$url = get_option(JARVIS_OPTION_BACKEND_URL, '');\n"
-        "$token = get_option(JARVIS_OPTION_API_TOKEN, '');\n",
+        "<?php\n$url = get_option(JARVIS_OPTION_BACKEND_URL, '');\n$token = get_option(JARVIS_OPTION_API_TOKEN, '');\n",
         encoding="utf-8",
     )
     (directory / "assets" / "upload.js").write_text("// upload.js", encoding="utf-8")
@@ -29,9 +27,7 @@ def figma_dir(tmp_path, monkeypatch):
     directory = tmp_path / "figma_plugin"
     directory.mkdir()
     (directory / "manifest.json").write_text('{"name": "test"}', encoding="utf-8")
-    (directory / "ui.html").write_text(
-        'const WS_TOKEN = "REPLACE_WITH_YOUR_ASSISTANT_API_TOKEN";', encoding="utf-8"
-    )
+    (directory / "ui.html").write_text('const WS_TOKEN = "REPLACE_WITH_YOUR_ASSISTANT_API_TOKEN";', encoding="utf-8")
     (directory / "code.js").write_text("// already built", encoding="utf-8")
     monkeypatch.setattr(packager, "_FIGMA_DIR", directory)
     return directory
@@ -52,13 +48,17 @@ def blender_dir(tmp_path, monkeypatch):
 @pytest.fixture(autouse=True)
 def _fixed_backend_address(monkeypatch):
     monkeypatch.setattr(packager, "detect_lan_ip", lambda: "192.168.1.50")
-    monkeypatch.setattr(packager, "settings", replace(
+    monkeypatch.setattr(
+        packager,
+        "settings",
+        replace(
             packager.settings,
             api_token="master-token-000",
             bridge_token="bridge-token-456",
             wordpress_token="test-token-123",
             port=8756,
-        ))
+        ),
+    )
 
 
 def test_build_wordpress_plugin_zip_bakes_in_the_address_and_token(wordpress_dir) -> None:

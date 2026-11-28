@@ -327,9 +327,7 @@ def test_voice_query_dangerous_command_returns_token_without_running(
 def test_voice_confirmation_with_unknown_token_fails(stt: _FakeStt, spoken: list[tuple[str, str]]) -> None:
     stt.text = "да"
 
-    result = asyncio.run(
-        web_pipeline.process_voice_confirmation(CommandDispatcher(), b"x", "a.webm", "missing", "ru")
-    )
+    result = asyncio.run(web_pipeline.process_voice_confirmation(CommandDispatcher(), b"x", "a.webm", "missing", "ru"))
 
     assert result.status == "failed"
     assert result.transcribed_text == "да"

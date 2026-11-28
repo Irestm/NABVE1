@@ -48,9 +48,7 @@ def test_build_draft_content_mixes_text_and_images(tmp_path: Path) -> None:
     inline_image_path = tmp_path / "inline.jpg"
     inline_image_path.write_bytes(b"\xff\xd8\xff fake jpg")
 
-    draft = content_processor.build_draft_content(
-        [str(docx_path), str(image_path), str(inline_image_path)]
-    )
+    draft = content_processor.build_draft_content([str(docx_path), str(image_path), str(inline_image_path)])
 
     assert draft.title == "Article"
     assert "Текст статьи." in draft.html_body

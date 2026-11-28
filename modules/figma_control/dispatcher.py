@@ -51,7 +51,9 @@ async def _try_plugin(action: str, params: dict) -> str | None:
         return None
 
     if status == "success":
-        _update_session_state(action, params, response.get("result") if isinstance(response.get("result"), dict) else None)
+        _update_session_state(
+            action, params, response.get("result") if isinstance(response.get("result"), dict) else None
+        )
         return message or "Готово."
 
     return message or "Не удалось выполнить команду в Figma."

@@ -137,8 +137,26 @@ def test_real_stockfish_engine_start_and_play_a_move() -> None:
     try:
         engine_move = chess_adapter.apply_engine_move(session)
         assert engine_move.notation in [
-            "a3", "a4", "b3", "b4", "c3", "c4", "d3", "d4", "e3", "e4", "f3", "f4",
-            "g3", "g4", "h3", "h4", "Na3", "Nc3", "Nf3", "Nh3",
+            "a3",
+            "a4",
+            "b3",
+            "b4",
+            "c3",
+            "c4",
+            "d3",
+            "d4",
+            "e3",
+            "e4",
+            "f3",
+            "f4",
+            "g3",
+            "g4",
+            "h3",
+            "h4",
+            "Na3",
+            "Nc3",
+            "Nf3",
+            "Nh3",
         ]
         assert engine_move.from_square and engine_move.to_square
         assert len(session.board.move_stack) == 1

@@ -116,7 +116,9 @@ def add_goal(
     deadline: date | None = None,
 ) -> Goal:
     with FitnessUnitOfWork() as uow:
-        goal = Goal(goal_type=goal_type, description=description, target_value=target_value, unit=unit, deadline=deadline)
+        goal = Goal(
+            goal_type=goal_type, description=description, target_value=target_value, unit=unit, deadline=deadline
+        )
         goal.id = uow.goals.add(goal)
         uow.commit()
         return goal

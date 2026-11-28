@@ -49,15 +49,11 @@ def test_extract_change_brightness_detects_dim_word() -> None:
 
 def test_extract_change_brightness_defaults_to_increase() -> None:
     assert cc._extract_change_brightness("прибавь яркость на 10") == {"delta_percent": "10"}
-    assert cc._extract_change_brightness("сделай экран ярче") == {
-        "delta_percent": str(cc._DEFAULT_BRIGHTNESS_STEP)
-    }
+    assert cc._extract_change_brightness("сделай экран ярче") == {"delta_percent": str(cc._DEFAULT_BRIGHTNESS_STEP)}
 
 
 def test_extract_change_brightness_uses_default_step_when_dimming_without_a_number() -> None:
-    assert cc._extract_change_brightness("сделай потемнее") == {
-        "delta_percent": str(-cc._DEFAULT_BRIGHTNESS_STEP)
-    }
+    assert cc._extract_change_brightness("сделай потемнее") == {"delta_percent": str(-cc._DEFAULT_BRIGHTNESS_STEP)}
 
 
 def test_extract_minimize_window_with_app_name() -> None:

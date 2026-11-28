@@ -29,7 +29,20 @@ def test_tmdb_search_external_ids_and_episode_title() -> None:
         seen.append(request)
         path = request.url.path
         if path.endswith("/search/tv"):
-            return httpx.Response(200, json={"results": [{"id": 1396, "name": "Breaking Bad", "original_name": "Breaking Bad", "first_air_date": "2008-01-20", "popularity": 300}]})
+            return httpx.Response(
+                200,
+                json={
+                    "results": [
+                        {
+                            "id": 1396,
+                            "name": "Breaking Bad",
+                            "original_name": "Breaking Bad",
+                            "first_air_date": "2008-01-20",
+                            "popularity": 300,
+                        }
+                    ]
+                },
+            )
         if path.endswith("/external_ids"):
             return httpx.Response(200, json={"imdb_id": "tt0903747"})
         if path.endswith("/season/1/episode/3"):
@@ -71,9 +84,30 @@ def _opensubtitles(handler: Handler, *, account: bool = True) -> OpenSubtitlesCl
 def _search_payload() -> dict[str, object]:
     return {
         "data": [
-            {"attributes": {"release": "HI", "download_count": 900, "hearing_impaired": True, "files": [{"file_id": 1}]}},
-            {"attributes": {"release": "best", "download_count": 500, "hearing_impaired": False, "files": [{"file_id": 2}]}},
-            {"attributes": {"release": "mt", "download_count": 9999, "machine_translated": True, "files": [{"file_id": 3}]}},
+            {
+                "attributes": {
+                    "release": "HI",
+                    "download_count": 900,
+                    "hearing_impaired": True,
+                    "files": [{"file_id": 1}],
+                }
+            },
+            {
+                "attributes": {
+                    "release": "best",
+                    "download_count": 500,
+                    "hearing_impaired": False,
+                    "files": [{"file_id": 2}],
+                }
+            },
+            {
+                "attributes": {
+                    "release": "mt",
+                    "download_count": 9999,
+                    "machine_translated": True,
+                    "files": [{"file_id": 3}],
+                }
+            },
         ]
     }
 

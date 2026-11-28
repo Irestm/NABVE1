@@ -111,7 +111,9 @@ def _upsert_title(
             title.year = year
             uow.titles.update(title)
         return title
-    title = Title(name=name.strip(), kind="movie" if kind == "movie" else "series", year=year, imdb_id=imdb_id, tmdb_id=tmdb_id)
+    title = Title(
+        name=name.strip(), kind="movie" if kind == "movie" else "series", year=year, imdb_id=imdb_id, tmdb_id=tmdb_id
+    )
     uow.titles.add(title)
     return title
 
@@ -232,9 +234,13 @@ def import_movie(
         uow.commit()
     first = episodes[0]
     assert first.id is not None
-    rebuilt = pipeline.rebuild(first.id, uow_factory=uow_factory, deps=_deps(lemmatizer, detector, ensure_cefr), cues=cues)
+    rebuilt = pipeline.rebuild(
+        first.id, uow_factory=uow_factory, deps=_deps(lemmatizer, detector, ensure_cefr), cues=cues
+    )
     words = [word for episode in episodes if episode.id is not None for word in rebuilt.words.get(episode.id, [])]
-    logger.info("Imported movie %s: %d cues, %d parts, %d candidates", title.display_name, len(cues), len(episodes), len(words))
+    logger.info(
+        "Imported movie %s: %d cues, %d parts, %d candidates", title.display_name, len(cues), len(episodes), len(words)
+    )
     return ImportResult(title=title, episode=first, words=words, episodes=episodes)
 
 
@@ -303,7 +309,9 @@ def stored_source(
         return stored.source if stored is not None else None
 
 
-def stored_movie_source(title_name: str, imdb_id: str | None, uow_factory: UowFactory = EnglishUnitOfWork) -> EpisodeSource | None:
+def stored_movie_source(
+    title_name: str, imdb_id: str | None, uow_factory: UowFactory = EnglishUnitOfWork
+) -> EpisodeSource | None:
     with uow_factory() as uow:
         title = uow.titles.find(imdb_id=imdb_id, name=title_name, kind="movie")
         if title is None or title.id is None:
@@ -344,7 +352,11 @@ def _episode_summary(uow: EnglishUnitOfWork, title: Title, episode: Episode) -> 
         raise ValueError("Episode has no id")
     settings = effective_filter(uow, title.id, episode.id)
     words, phrases = count_items(_episode_items(uow, episode.id), settings)
-    name = part_name(episode, words, phrases) if title.kind == "movie" else folder_name(title.display_name, episode, words, phrases)
+    name = (
+        part_name(episode, words, phrases)
+        if title.kind == "movie"
+        else folder_name(title.display_name, episode, words, phrases)
+    )
     return EpisodeSummary(
         episode=episode,
         word_count=uow.words.count_for_episode(episode.id),
@@ -369,7 +381,9 @@ def library(uow_factory: UowFactory = EnglishUnitOfWork) -> list[TitleSummary]:
                 TitleSummary(
                     title=title,
                     episodes=episodes,
-                    display_name=movie_folder_name(title, words, phrases) if title.kind == "movie" else title.display_name,
+                    display_name=movie_folder_name(title, words, phrases)
+                    if title.kind == "movie"
+                    else title.display_name,
                     words=words,
                     phrases=phrases,
                     has_override=uow.filters.get("title", title.id) is not None,
@@ -481,7 +495,10 @@ def get_module_settings(uow_factory: UowFactory = EnglishUnitOfWork) -> ModuleSe
 
 
 def save_module_settings(
-    *, user_level: str | None = None, allow_answer_hints: bool | None = None, uow_factory: UowFactory = EnglishUnitOfWork
+    *,
+    user_level: str | None = None,
+    allow_answer_hints: bool | None = None,
+    uow_factory: UowFactory = EnglishUnitOfWork,
 ) -> ModuleSettings:
     if user_level is not None and user_level not in CEFR_LEVELS:
         raise ValueError("Уровень должен быть от A1 до C2")

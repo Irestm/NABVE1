@@ -146,11 +146,11 @@ def start(host: str = HOST, port: int = PORT) -> None:
     if _server is not None:
         return
     if not _bridge_token:
-        print("[jarvis-blender-addon] bridge token is missing, every command will be rejected; reinstall the addon from NABVE integrations")
+        print(
+            "[jarvis-blender-addon] bridge token is missing, every command will be rejected; reinstall the addon from NABVE integrations"
+        )
     _server = ThreadingHTTPServer((host, port), _RequestHandler)
-    _server_thread = threading.Thread(
-        target=_server.serve_forever, name="jarvis-blender-addon-server", daemon=True
-    )
+    _server_thread = threading.Thread(target=_server.serve_forever, name="jarvis-blender-addon-server", daemon=True)
     _server_thread.start()
     print(f"[jarvis-blender-addon] listening on http://{host}:{port}")
 

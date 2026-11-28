@@ -46,7 +46,13 @@ class CustomCommandRepository(AbstractRepository[CustomCommand, str]):
             INSERT INTO {_TABLE} (id, trigger_phrase, action_type, action_payload, created_at)
             VALUES (?, ?, ?, ?, ?)
             """,
-            (item.id, item.trigger_phrase, item.action_type.value, json.dumps(item.action_payload), created_at.isoformat()),
+            (
+                item.id,
+                item.trigger_phrase,
+                item.action_type.value,
+                json.dumps(item.action_payload),
+                created_at.isoformat(),
+            ),
         )
         item.created_at = created_at
         return item.id

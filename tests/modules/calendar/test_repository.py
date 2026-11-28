@@ -160,9 +160,7 @@ def test_critical_flag_round_trips(tmp_db_path: Path) -> None:
     repo = CalendarEventRepository(conn)
 
     normal_id = repo.add(CalendarEvent(title="Normal", event_time=datetime(2030, 1, 1)))
-    critical_id = repo.add(
-        CalendarEvent(title="Critical", event_time=datetime(2030, 1, 2), critical=True)
-    )
+    critical_id = repo.add(CalendarEvent(title="Critical", event_time=datetime(2030, 1, 2), critical=True))
 
     assert repo.get(normal_id).critical is False
     assert repo.get(critical_id).critical is True

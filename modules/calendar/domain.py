@@ -62,9 +62,7 @@ class CalendarEvent:
             periods_elapsed = -(-elapsed // period)
             return self.event_time + periods_elapsed * period
         if self.recurrence == RecurrenceRule.MONTHLY:
-            months_elapsed = (reference.year - self.event_time.year) * 12 + (
-                reference.month - self.event_time.month
-            )
+            months_elapsed = (reference.year - self.event_time.year) * 12 + (reference.month - self.event_time.month)
             occurrence = _add_months(self.event_time, months_elapsed)
             if occurrence < reference:
                 occurrence = _add_months(self.event_time, months_elapsed + 1)

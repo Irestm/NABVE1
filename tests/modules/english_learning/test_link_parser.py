@@ -8,11 +8,19 @@ from modules.english_learning.link_parser import merge, parse_link, youtube_id
 @pytest.mark.parametrize(
     ("url", "title", "expected"),
     [
-        ("https://www.netflix.com/watch/70196252", "Breaking Bad: Season 1, Episode 3 - Netflix", ("Breaking Bad", 1, 3)),
+        (
+            "https://www.netflix.com/watch/70196252",
+            "Breaking Bad: Season 1, Episode 3 - Netflix",
+            ("Breaking Bad", 1, 3),
+        ),
         ("https://example.tv/shows/the-office-us/season-2/episode-5", None, ("The Office Us", 2, 5)),
         ("https://site.ru/serial/friends-s03e10-online", None, ("Friends", 3, 10)),
         ("https://www.hbo.com/the-last-of-us/season-1/episode-3", "The Last of Us", ("The Last Of Us", 1, 3)),
-        ("https://x.ru/646-vo-vse-tyazhkie/", "Во все тяжкие (2008) 1 сезон 3 серия смотреть онлайн", ("Во Все Тяжкие", 1, 3)),
+        (
+            "https://x.ru/646-vo-vse-tyazhkie/",
+            "Во все тяжкие (2008) 1 сезон 3 серия смотреть онлайн",
+            ("Во Все Тяжкие", 1, 3),
+        ),
         ("https://x.tv/watch", "Dark 2x04 | Stream", ("Dark", 2, 4)),
     ],
 )

@@ -327,9 +327,7 @@ async def get_status() -> StatusResponse:
         detail=state_manager.detail,
         active_module_context=voice_module_context.current(),
         gesture_mode_active=gesture_overlay_state.active,
-        gesture_calibration=(
-            GestureCalibrationState(**vars(calibration)) if calibration is not None else None
-        ),
+        gesture_calibration=(GestureCalibrationState(**vars(calibration)) if calibration is not None else None),
     )
 
 
@@ -375,18 +373,14 @@ async def clear_conversation() -> CommandResponse:
     short-term memory (the "Контекст" button)."""
     await asyncio.to_thread(conversation_log.clear)
     voice_loop.clear_dialog_context()
-    return CommandResponse(
-        status=CommandStatus.EXECUTED, command="conversation_clear", message="Контекст очищен."
-    )
+    return CommandResponse(status=CommandStatus.EXECUTED, command="conversation_clear", message="Контекст очищен.")
 
 
 @app.get("/api/delayed", response_model=list[DelayedTaskResponse])
 async def list_delayed_tasks() -> list[DelayedTaskResponse]:
     """Pending delayed commands ("открой браузер через 10 минут"), soonest
     first — see modules/delayed_execution."""
-    tasks = await asyncio.to_thread(
-        delayed_execution_service_layer.list_pending, DelayedExecutionUnitOfWork()
-    )
+    tasks = await asyncio.to_thread(delayed_execution_service_layer.list_pending, DelayedExecutionUnitOfWork())
     return [
         DelayedTaskResponse(
             id=task.id,
@@ -400,9 +394,7 @@ async def list_delayed_tasks() -> list[DelayedTaskResponse]:
 
 @app.post("/api/delayed/{task_id}/cancel", response_model=CommandResponse)
 async def cancel_delayed_task(task_id: int) -> CommandResponse:
-    cancelled = await asyncio.to_thread(
-        delayed_execution_service_layer.cancel, DelayedExecutionUnitOfWork(), task_id
-    )
+    cancelled = await asyncio.to_thread(delayed_execution_service_layer.cancel, DelayedExecutionUnitOfWork(), task_id)
     if not cancelled:
         return CommandResponse(
             status=CommandStatus.FAILED,
@@ -429,9 +421,7 @@ async def list_command_buttons() -> list[CommandButtonDescriptor]:
         if meta is None:
             continue
         params_schema = (
-            [CommandParamField(**field.__dict__) for field in meta.params_schema]
-            if meta.params_schema
-            else None
+            [CommandParamField(**field.__dict__) for field in meta.params_schema] if meta.params_schema else None
         )
         buttons.append(
             CommandButtonDescriptor(
@@ -522,9 +512,7 @@ async def pause_voice() -> VoiceLoopSignalResult:
 
 
 @app.post("/api/voice/query", response_model=VoiceQueryResponse)
-async def voice_query(
-    audio: UploadFile = File(...), language: str | None = Form(None)
-) -> VoiceQueryResponse:
+async def voice_query(audio: UploadFile = File(...), language: str | None = Form(None)) -> VoiceQueryResponse:
     """Thin-client voice endpoint: a phone/browser records audio with
     MediaRecorder and posts the blob here. All processing (STT, intent
     resolution, command dispatch, TTS) runs on this machine — see
@@ -534,23 +522,17 @@ async def voice_query(
     Whisper decoding to that language instead of relying on autodetect."""
     data = await audio.read()
     try:
-        result = await web_pipeline.process_voice_query(
-            dispatcher, data, audio.filename or "audio.webm", language
-        )
+        result = await web_pipeline.process_voice_query(dispatcher, data, audio.filename or "audio.webm", language)
     except web_pipeline.InvalidAudioError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception:
         logger.exception("Unhandled error processing /api/voice/query")
-        raise HTTPException(
-            status_code=500, detail="Internal error while processing the voice query."
-        ) from None
+        raise HTTPException(status_code=500, detail="Internal error while processing the voice query.") from None
     return result
 
 
 @app.post("/api/voice/transcribe", response_model=TranscribeResponse)
-async def voice_transcribe(
-    audio: UploadFile = File(...), language: str | None = Form(None)
-) -> TranscribeResponse:
+async def voice_transcribe(audio: UploadFile = File(...), language: str | None = Form(None)) -> TranscribeResponse:
     """Transcription only — no intent resolution or command dispatch, unlike
     /api/voice/query above. For one-shot mic-to-field voice input (see
     frontend/src/hooks/useOneShotVoiceInput.ts): dictating an instruction
@@ -674,9 +656,7 @@ async def create_or_update_custom_command(
                 raise HTTPException(status_code=400, detail="media_type must be 'photo' or 'video'")
             payload["media_type"] = media_type
         if file is None:
-            existing = command_id and custom_commands_service_layer.get_command(
-                CustomCommandsUnitOfWork(), command_id
-            )
+            existing = command_id and custom_commands_service_layer.get_command(CustomCommandsUnitOfWork(), command_id)
             if not existing or "file_path" not in existing.action_payload:
                 raise HTTPException(status_code=400, detail="file is required")
             payload["file_path"] = existing.action_payload["file_path"]
@@ -836,9 +816,7 @@ async def voice_confirm(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception:
         logger.exception("Unhandled error processing /api/voice/confirm")
-        raise HTTPException(
-            status_code=500, detail="Internal error while processing the voice confirmation."
-        ) from None
+        raise HTTPException(status_code=500, detail="Internal error while processing the voice confirmation.") from None
     return VoiceQueryResponse(
         transcribed_text=result.transcribed_text,
         reply_text=result.reply_text,
@@ -858,9 +836,7 @@ async def text_query(request: TextQueryRequest) -> VoiceQueryResponse:
         result = await web_pipeline.process_text_query(dispatcher, request.text, request.language)
     except Exception:
         logger.exception("Unhandled error processing /api/voice/text_query")
-        raise HTTPException(
-            status_code=500, detail="Internal error while processing the text query."
-        ) from None
+        raise HTTPException(status_code=500, detail="Internal error while processing the text query.") from None
     return VoiceQueryResponse(
         transcribed_text=result.transcribed_text,
         reply_text=result.reply_text,
@@ -877,9 +853,7 @@ async def voice_speak(request: SpeakRequest) -> SpeakResponse:
     the result of a confirm/cancel action taken via POST /api/command/confirm
     (which itself returns text only), or to preview a voice (request.speaker)
     without changing the persisted default."""
-    audio_b64 = await asyncio.to_thread(
-        web_pipeline.synthesize_speech, request.text, request.language, request.speaker
-    )
+    audio_b64 = await asyncio.to_thread(web_pipeline.synthesize_speech, request.text, request.language, request.speaker)
     return SpeakResponse(audio_wav_base64=audio_b64)
 
 
@@ -1025,9 +999,7 @@ async def delete_gemini_api_key() -> GeminiKeyStatusResponse:
 
 
 def _claude_key_status_response() -> ClaudeKeyStatusResponse:
-    return ClaudeKeyStatusResponse(
-        key_configured=get_secret(provider_keys.CLAUDE_API_KEY_SECRET_NAME) is not None
-    )
+    return ClaudeKeyStatusResponse(key_configured=get_secret(provider_keys.CLAUDE_API_KEY_SECRET_NAME) is not None)
 
 
 @app.get("/api/ai_bridge/claude_api_key", response_model=ClaudeKeyStatusResponse)
@@ -1275,9 +1247,7 @@ async def add_telegram_contact(request: TelegramContactRequest) -> TelegramConta
 
 @app.delete("/api/telegram/contacts/{contact_id}")
 async def delete_telegram_contact(contact_id: int) -> dict[str, bool]:
-    removed = await asyncio.to_thread(
-        messaging_service_layer.remove_watched_contact, MessagingUnitOfWork(), contact_id
-    )
+    removed = await asyncio.to_thread(messaging_service_layer.remove_watched_contact, MessagingUnitOfWork(), contact_id)
     if not removed:
         raise HTTPException(status_code=404, detail="Contact not found")
     return {"deleted": True}
@@ -1292,7 +1262,10 @@ async def list_pending_messages() -> list[PendingMessageResponse]:
     pending = await asyncio.to_thread(messaging_service_layer.list_pending, MessagingUnitOfWork())
     return [
         PendingMessageResponse(
-            id=m.id, source=m.source, sender_label=m.sender_label, text=m.text,
+            id=m.id,
+            source=m.source,
+            sender_label=m.sender_label,
+            text=m.text,
             received_at=m.received_at.isoformat() if m.received_at else "",
         )
         for m in pending
@@ -1335,9 +1308,7 @@ async def create_meeting_recording(
 
 
 @app.post("/api/meetings/recordings/{recording_id}/chunk", response_model=MeetingRecordingChunkResponse)
-async def append_meeting_recording_chunk(
-    recording_id: int, request: Request
-) -> MeetingRecordingChunkResponse:
+async def append_meeting_recording_chunk(recording_id: int, request: Request) -> MeetingRecordingChunkResponse:
     """Appends one raw audio chunk (the request body, sent as
     application/octet-stream — MediaRecorder's periodic `ondataavailable`
     blob, not a JSON envelope) to the recording's raw file. Streaming
@@ -1381,9 +1352,7 @@ async def finish_meeting_recording(
 
 @app.get("/api/meetings/recordings", response_model=list[MeetingRecordingResponse])
 async def list_meeting_recordings() -> list[MeetingRecordingResponse]:
-    recordings = await asyncio.to_thread(
-        meeting_service_layer.list_recordings, MeetingRecordingUnitOfWork()
-    )
+    recordings = await asyncio.to_thread(meeting_service_layer.list_recordings, MeetingRecordingUnitOfWork())
     return [_meeting_recording_response(recording) for recording in recordings]
 
 
@@ -1391,9 +1360,7 @@ async def list_meeting_recordings() -> list[MeetingRecordingResponse]:
 async def get_meeting_recording(recording_id: int) -> MeetingRecordingResponse:
     """Polled by the client while a recording is PROCESSING/transcribing to
     learn about progress/completion/errors on both background phases."""
-    recording = await asyncio.to_thread(
-        meeting_service_layer.get_recording, MeetingRecordingUnitOfWork(), recording_id
-    )
+    recording = await asyncio.to_thread(meeting_service_layer.get_recording, MeetingRecordingUnitOfWork(), recording_id)
     if recording is None:
         raise HTTPException(status_code=404, detail="Recording not found")
     return _meeting_recording_response(recording)
@@ -1401,23 +1368,15 @@ async def get_meeting_recording(recording_id: int) -> MeetingRecordingResponse:
 
 @app.get("/api/meetings/recordings/{recording_id}/audio")
 async def get_meeting_recording_audio(recording_id: int) -> FileResponse:
-    recording = await asyncio.to_thread(
-        meeting_service_layer.get_recording, MeetingRecordingUnitOfWork(), recording_id
-    )
-    if (
-        recording is None
-        or recording.status != MeetingRecordingStatus.READY
-        or not recording.audio_path.is_file()
-    ):
+    recording = await asyncio.to_thread(meeting_service_layer.get_recording, MeetingRecordingUnitOfWork(), recording_id)
+    if recording is None or recording.status != MeetingRecordingStatus.READY or not recording.audio_path.is_file():
         raise HTTPException(status_code=404, detail="Recording audio not available")
     return FileResponse(recording.audio_path, media_type="audio/ogg")
 
 
 @app.get("/api/meetings/recordings/{recording_id}/transcript", response_model=MeetingTranscriptResponse)
 async def get_meeting_recording_transcript(recording_id: int) -> MeetingTranscriptResponse:
-    recording = await asyncio.to_thread(
-        meeting_service_layer.get_recording, MeetingRecordingUnitOfWork(), recording_id
-    )
+    recording = await asyncio.to_thread(meeting_service_layer.get_recording, MeetingRecordingUnitOfWork(), recording_id)
     if recording is None or recording.transcript_status != MeetingTranscriptStatus.DONE:
         raise HTTPException(status_code=404, detail="Transcript not available")
     text = await asyncio.to_thread(recording.transcript_path.read_text, "utf-8")
@@ -1426,9 +1385,7 @@ async def get_meeting_recording_transcript(recording_id: int) -> MeetingTranscri
 
 @app.get("/api/meetings/recordings/{recording_id}/summary", response_model=MeetingSummaryResponse)
 async def get_meeting_recording_summary(recording_id: int) -> MeetingSummaryResponse:
-    recording = await asyncio.to_thread(
-        meeting_service_layer.get_recording, MeetingRecordingUnitOfWork(), recording_id
-    )
+    recording = await asyncio.to_thread(meeting_service_layer.get_recording, MeetingRecordingUnitOfWork(), recording_id)
     if recording is None or recording.summary_status != MeetingSummaryStatus.DONE:
         raise HTTPException(status_code=404, detail="Summary not available")
     text = await asyncio.to_thread(recording.summary_path.read_text, "utf-8")

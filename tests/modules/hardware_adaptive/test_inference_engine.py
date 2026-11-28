@@ -82,9 +82,7 @@ def test_load_model_raises_for_unknown_tier() -> None:
 
 def test_load_model_pulls_when_not_already_installed(monkeypatch: pytest.MonkeyPatch) -> None:
     engine = LocalInferenceEngine()
-    monkeypatch.setattr(
-        inference_engine.httpx, "get", lambda url, timeout: _FakeResponse({"models": []})
-    )
+    monkeypatch.setattr(inference_engine.httpx, "get", lambda url, timeout: _FakeResponse({"models": []}))
     pulled: list[str] = []
     monkeypatch.setattr(engine, "_pull", lambda model_name: pulled.append(model_name))
 
@@ -169,9 +167,7 @@ def test_pull_raises_when_ollama_reports_an_error(monkeypatch: pytest.MonkeyPatc
 def test_pull_succeeds_through_progress_lines_with_no_error(monkeypatch: pytest.MonkeyPatch) -> None:
     engine = LocalInferenceEngine()
     monkeypatch.setattr(inference_engine.httpx, "get", lambda url, timeout: _FakeResponse({"models": []}))
-    fake_client = _FakeClient(
-        _FakeStreamResponse([_pull_line(status="pulling"), _pull_line(status="success")])
-    )
+    fake_client = _FakeClient(_FakeStreamResponse([_pull_line(status="pulling"), _pull_line(status="success")]))
     monkeypatch.setattr(inference_engine.httpx, "Client", lambda timeout: fake_client)
 
     engine.load_model(TIER_MID)
@@ -183,9 +179,7 @@ def test_pull_succeeds_through_progress_lines_with_no_error(monkeypatch: pytest.
 def test_pull_skips_blank_keepalive_lines(monkeypatch: pytest.MonkeyPatch) -> None:
     engine = LocalInferenceEngine()
     monkeypatch.setattr(inference_engine.httpx, "get", lambda url, timeout: _FakeResponse({"models": []}))
-    fake_client = _FakeClient(
-        _FakeStreamResponse(["", _pull_line(status="pulling"), "", _pull_line(status="success")])
-    )
+    fake_client = _FakeClient(_FakeStreamResponse(["", _pull_line(status="pulling"), "", _pull_line(status="success")]))
     monkeypatch.setattr(inference_engine.httpx, "Client", lambda timeout: fake_client)
 
     engine.load_model(TIER_MID)

@@ -85,9 +85,7 @@ _SENTENCE_END = re.compile(r"(?<=[.!?…])\s+")
 
 _TELEGRAM_SUFFIX_PATTERN = re.compile(r"\s*(?:в\s+телеграм[е]?|in\s+telegram)\s*$", re.IGNORECASE)
 
-_GMAIL_SUFFIX_PATTERN = re.compile(
-    r"\s*(?:на\s+почте|в\s+gmail|на\s+email|in\s+gmail)\s*$", re.IGNORECASE
-)
+_GMAIL_SUFFIX_PATTERN = re.compile(r"\s*(?:на\s+почте|в\s+gmail|на\s+email|in\s+gmail)\s*$", re.IGNORECASE)
 
 _AI_ADAPTER_PROGRESS_DETAIL = {
     "ollama": "Пробую локальную модель",
@@ -578,7 +576,10 @@ class VoiceAssistantLoop:
                 await speaker.feed(chunk)
 
             command, answer = await ai_router.resolve_free_text(
-                text, commands, on_stream_chunk=on_chunk, on_progress=on_progress,
+                text,
+                commands,
+                on_stream_chunk=on_chunk,
+                on_progress=on_progress,
                 context_hint=self._last_exchange,
             )
             if speaker is None or speaker.aborted:
@@ -651,9 +652,7 @@ class VoiceAssistantLoop:
             return None, False
 
         state_manager.set_state(AssistantState.LISTENING, "Слушаю продолжение")
-        audio = audio_io.record_until_silence(
-            self._settings, self._stop_event, onset_timeout_seconds=window
-        )
+        audio = audio_io.record_until_silence(self._settings, self._stop_event, onset_timeout_seconds=window)
         if audio.size == 0:
             return None, False
 
@@ -667,7 +666,12 @@ class VoiceAssistantLoop:
         return self._classify_via_ai_bridge(result.text, command_stt, tts, response_language)
 
     def _resolve_open_app_target(
-        self, command: Command, command_stt: SpeechToText, tts: TextToSpeech, response_language: str, spoken_language: str
+        self,
+        command: Command,
+        command_stt: SpeechToText,
+        tts: TextToSpeech,
+        response_language: str,
+        spoken_language: str,
     ) -> tuple[Command | None, bool]:
         """Called for an "open_app" command before it's dispatched: tries to
         map its raw, possibly speech-garbled `target` param (e.g. "дед
@@ -705,9 +709,7 @@ class VoiceAssistantLoop:
         if resolved is None:
             return command, False
 
-        resolved_command = Command(
-            name=command.name, params={**command.params, "target": resolved.app.launch_target}
-        )
+        resolved_command = Command(name=command.name, params={**command.params, "target": resolved.app.launch_target})
         if resolved.is_confident:
             return resolved_command, False
 
@@ -746,9 +748,7 @@ class VoiceAssistantLoop:
         query = command.params.get("query", "").strip()
 
         if query:
-            query = run_cancellable(
-                media_query_correction.correct_query(query), self._barge_in, response_language
-            )
+            query = run_cancellable(media_query_correction.correct_query(query), self._barge_in, response_language)
         else:
             state_manager.set_state(AssistantState.SPEAKING)
             if self._speak_safely(tts, "Какое у вас сегодня настроение?", response_language):
@@ -761,9 +761,7 @@ class VoiceAssistantLoop:
                 return None, False
 
             try:
-                query = run_cancellable(
-                    media_recommender.recommend(kind, mood_text), self._barge_in, response_language
-                )
+                query = run_cancellable(media_recommender.recommend(kind, mood_text), self._barge_in, response_language)
             except TurnCancelled:
                 raise
             except Exception:
@@ -812,9 +810,7 @@ class VoiceAssistantLoop:
                 return None, False
 
         try:
-            extracted = run_cancellable(
-                calendar_extraction.extract_event(raw_text), self._barge_in, response_language
-            )
+            extracted = run_cancellable(calendar_extraction.extract_event(raw_text), self._barge_in, response_language)
         except TurnCancelled:
             raise
         except Exception:
@@ -903,9 +899,7 @@ class VoiceAssistantLoop:
         interrupted = self._speak_safely(tts, localize_response(response, response_language), response_language)
         return None, interrupted
 
-    def _dispatch_ui_steps(
-        self, steps: list[UIStep], announcement: str, response_language: str
-    ) -> CommandResponse:
+    def _dispatch_ui_steps(self, steps: list[UIStep], announcement: str, response_language: str) -> CommandResponse:
         """Shared tail of _resolve_ui_action and
         modules.os_agent's end-of-task apply step
         (_resolve_os_agent_task below): dispatches an already-resolved list
@@ -915,9 +909,7 @@ class VoiceAssistantLoop:
         announcement for _resolve_ui_action, a real spoken yes for the
         os-agent's queued-actions confirmation), never a second prompt here."""
         params = {"steps": ui_service_layer.to_command_params(steps), "announcement": announcement}
-        response = run_cancellable(
-            self._dispatcher.dispatch("ui_action", params), self._barge_in, response_language
-        )
+        response = run_cancellable(self._dispatcher.dispatch("ui_action", params), self._barge_in, response_language)
         if response.status == CommandStatus.CONFIRMATION_REQUIRED and response.token:
             response = run_cancellable(
                 self._dispatcher.confirm(response.token, True), self._barge_in, response_language
@@ -982,9 +974,7 @@ class VoiceAssistantLoop:
             "steps": [{"command": step.command, "params": step.params} for step in task_plan.steps],
             "announcement": announcement,
         }
-        response = run_cancellable(
-            self._dispatcher.dispatch(command.name, params), self._barge_in, response_language
-        )
+        response = run_cancellable(self._dispatcher.dispatch(command.name, params), self._barge_in, response_language)
         if response.status == CommandStatus.CONFIRMATION_REQUIRED and response.token:
             response = run_cancellable(
                 self._dispatcher.confirm(response.token, True), self._barge_in, response_language
@@ -1255,9 +1245,7 @@ class VoiceAssistantLoop:
         got barge-in-cut off."""
         state_manager.set_state(AssistantState.SPEAKING)
         if not os_agent_planner.has_configured_key():
-            return self._speak_safely(
-                tts, os_agent_announce.no_key_refusal_text(response_language), response_language
-            )
+            return self._speak_safely(tts, os_agent_announce.no_key_refusal_text(response_language), response_language)
         os_agent_session.start()
         return self._speak_safely(tts, os_agent_announce.mode_started_text(response_language), response_language)
 
@@ -1399,9 +1387,7 @@ class VoiceAssistantLoop:
         if approved:
             response = self._dispatch_ui_steps(session.pending, announcement, response_language)
             state_manager.set_state(AssistantState.SPEAKING)
-            interrupted = self._speak_safely(
-                tts, localize_response(response, response_language), response_language
-            )
+            interrupted = self._speak_safely(tts, localize_response(response, response_language), response_language)
         else:
             state_manager.set_state(AssistantState.SPEAKING)
             interrupted = self._speak_safely(
@@ -1534,9 +1520,7 @@ class VoiceAssistantLoop:
         Always returns (None, interrupted) — there's nothing left for
         _handle_command to do afterward regardless of outcome."""
         raw_target = command.params.get("raw_target", "")
-        target, interrupted = self._resolve_pending_message_target(
-            raw_target, tts, command_stt, response_language
-        )
+        target, interrupted = self._resolve_pending_message_target(raw_target, tts, command_stt, response_language)
         if target is None:
             return None, interrupted
 
@@ -1606,9 +1590,7 @@ class VoiceAssistantLoop:
         escalation, see modules/messaging/duration.py's own reasoning for
         why a second, smarter attempt isn't warranted here."""
         raw_text = command.params.get("raw_text", "")
-        target, interrupted = self._resolve_pending_message_target(
-            raw_text, tts, command_stt, response_language
-        )
+        target, interrupted = self._resolve_pending_message_target(raw_text, tts, command_stt, response_language)
         if target is None:
             return None, interrupted
 
@@ -1646,9 +1628,7 @@ class VoiceAssistantLoop:
         *what* to do with it, same division of labor as
         _resolve_messaging_snooze."""
         raw_target = command.params.get("raw_target", "")
-        target, interrupted = self._resolve_pending_message_target(
-            raw_target, tts, command_stt, response_language
-        )
+        target, interrupted = self._resolve_pending_message_target(raw_target, tts, command_stt, response_language)
         if target is None:
             return None, interrupted
 
@@ -1808,7 +1788,9 @@ class VoiceAssistantLoop:
         result = command_stt.transcribe(audio)
         logger.info(
             "STT transcribed: %r (detected_language=%s, probability=%.2f)",
-            result.text, result.detected_language, result.language_probability,
+            result.text,
+            result.detected_language,
+            result.language_probability,
         )
 
         if self._pause_if_stop_word(result.text, context="as the command itself"):
@@ -1863,9 +1845,7 @@ class VoiceAssistantLoop:
         command = delayed_resolver.resolve_command(delay.remainder, decision.resolved)
         if command is None:
             state_manager.set_state(AssistantState.SPEAKING)
-            return self._speak_safely(
-                tts, f"Не понял, что именно отложить: «{delay.remainder}».", response_language
-            )
+            return self._speak_safely(tts, f"Не понял, что именно отложить: «{delay.remainder}».", response_language)
 
         pre_confirmed = False
         if self._dispatcher.is_dangerous(command.name):
@@ -1888,9 +1868,7 @@ class VoiceAssistantLoop:
             DelayedExecutionUnitOfWork(), command, delay.run_at, original_text, pre_confirmed
         )
         state_manager.set_state(AssistantState.SPEAKING)
-        return self._speak_safely(
-            tts, f"Хорошо, «{delay.remainder}» — через {delay.spoken_delay}.", response_language
-        )
+        return self._speak_safely(tts, f"Хорошо, «{delay.remainder}» — через {delay.spoken_delay}.", response_language)
 
     def _resolve_and_run_one(
         self,
@@ -1934,9 +1912,7 @@ class VoiceAssistantLoop:
                 custom_match = None
 
         if custom_match is not None:
-            command: Command | None = Command(
-                name=custom_commands.dispatcher_command_name(custom_match.id), params={}
-            )
+            command: Command | None = Command(name=custom_commands.dispatcher_command_name(custom_match.id), params={})
         else:
             command = self._resolve_active_board_game_utterance(text_to_interpret, response_language)
             if command is None:
@@ -1963,9 +1939,7 @@ class VoiceAssistantLoop:
                 if command is None:
                     if part_of_multi and not interrupted:
                         state_manager.set_state(AssistantState.SPEAKING)
-                        interrupted = self._speak_safely(
-                            tts, f"Часть «{raw_text}» не понял.", response_language
-                        )
+                        interrupted = self._speak_safely(tts, f"Часть «{raw_text}» не понял.", response_language)
                     state_manager.set_state(AssistantState.IDLE)
                     return interrupted
 
@@ -2055,23 +2029,17 @@ class VoiceAssistantLoop:
                     state_manager.set_state(AssistantState.IDLE)
                     return interrupted
             elif command.name == "messaging_snooze":
-                command, interrupted = self._resolve_messaging_snooze(
-                    command, command_stt, tts, response_language
-                )
+                command, interrupted = self._resolve_messaging_snooze(command, command_stt, tts, response_language)
                 if command is None:
                     state_manager.set_state(AssistantState.IDLE)
                     return interrupted
             elif command.name == "edit_pending_message":
-                command, interrupted = self._resolve_edit_pending_message(
-                    command, command_stt, tts, response_language
-                )
+                command, interrupted = self._resolve_edit_pending_message(command, command_stt, tts, response_language)
                 if command is None:
                     state_manager.set_state(AssistantState.IDLE)
                     return interrupted
             elif command.name == "analyze_active_editor":
-                command, interrupted = self._resolve_analyze_active_editor(
-                    command, command_stt, tts, response_language
-                )
+                command, interrupted = self._resolve_analyze_active_editor(command, command_stt, tts, response_language)
                 if command is None:
                     state_manager.set_state(AssistantState.IDLE)
                     return interrupted

@@ -143,17 +143,17 @@ def _time_stretch(samples: np.ndarray, sample_rate: int, stretch: float) -> np.n
     delta = 0
     while syn + frame <= out_len:
         start = min(max(int(ana) + delta, 0), max_start)
-        out[syn:syn + frame] += samples[start:start + frame] * window
-        norm[syn:syn + frame] += window
+        out[syn : syn + frame] += samples[start : start + frame] * window
+        norm[syn : syn + frame] += window
 
-        reference = samples[start + syn_hop:start + syn_hop + frame]
+        reference = samples[start + syn_hop : start + syn_hop + frame]
 
         ana += ana_hop
         syn += syn_hop
 
         nominal = int(ana)
         if reference.size == frame and nominal - seek >= 0 and nominal + frame + seek <= samples.size:
-            search = samples[nominal - seek:nominal + frame + seek]
+            search = samples[nominal - seek : nominal + frame + seek]
             scores = np.correlate(search, reference, mode="valid")
             delta = int(np.argmax(scores)) - seek
         else:
@@ -215,9 +215,7 @@ class TextToSpeech:
         if self._silero is None:
             if not self._settings.silero_ru_model_path.exists():
                 return None
-            self._silero = SileroVoice(
-                self._settings.silero_ru_model_path, speaker=self._settings.silero_ru_speaker
-            )
+            self._silero = SileroVoice(self._settings.silero_ru_model_path, speaker=self._settings.silero_ru_speaker)
         return self._silero
 
     def prewarm(self) -> None:
@@ -265,9 +263,7 @@ class TextToSpeech:
             try:
                 from piper.voice import PiperVoice
             except ImportError as exc:
-                raise RuntimeError(
-                    "piper-tts is not installed. Install it with: pip install piper-tts"
-                ) from exc
+                raise RuntimeError("piper-tts is not installed. Install it with: pip install piper-tts") from exc
             self._voices[resolved] = PiperVoice.load(str(model_path))
 
         return self._voices[resolved]

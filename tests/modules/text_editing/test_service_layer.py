@@ -47,9 +47,7 @@ async def test_edit_text_skips_an_empty_reply(monkeypatch) -> None:
 
 
 async def test_edit_text_raises_when_every_adapter_fails(monkeypatch) -> None:
-    monkeypatch.setattr(
-        service_layer, "candidate_chain", lambda text: [_FakeAdapter("a", should_raise=True)]
-    )
+    monkeypatch.setattr(service_layer, "candidate_chain", lambda text: [_FakeAdapter("a", should_raise=True)])
 
     with pytest.raises(service_layer.TextEditingError):
         await service_layer.edit_text("текст", "исправь")

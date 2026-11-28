@@ -124,9 +124,7 @@ class GpuWorkerClient:
                 return
             self._policy = policy
             self._changed.notify_all()
-        logger.info(
-            "GPU worker policy: gpu_allowed=%s idle_timeout=%.0fs", policy.gpu_allowed, policy.idle_timeout_s
-        )
+        logger.info("GPU worker policy: gpu_allowed=%s idle_timeout=%.0fs", policy.gpu_allowed, policy.idle_timeout_s)
 
     def status(self) -> WorkerState:
         with self._lock:

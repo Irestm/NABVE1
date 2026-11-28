@@ -44,7 +44,9 @@ def _patch_no_barge_in(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def _patch_no_recording(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        pipeline_module.audio_io, "record_until_silence", lambda settings, stop_event, **kwargs: np.ones(1, dtype=np.float32)
+        pipeline_module.audio_io,
+        "record_until_silence",
+        lambda settings, stop_event, **kwargs: np.ones(1, dtype=np.float32),
     )
 
 
@@ -68,9 +70,7 @@ def test_active_utterance_treats_other_text_as_the_task() -> None:
 
     command = loop._resolve_active_os_agent_utterance("открой настройки и включи тёмную тему", "ru")
 
-    assert command == Command(
-        name="os_agent_run_task", params={"raw_text": "открой настройки и включи тёмную тему"}
-    )
+    assert command == Command(name="os_agent_run_task", params={"raw_text": "открой настройки и включи тёмную тему"})
 
 
 def test_resolve_os_agent_start_refuses_without_a_configured_key(monkeypatch: pytest.MonkeyPatch) -> None:

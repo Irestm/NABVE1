@@ -166,9 +166,7 @@ def test_generation_fails_when_no_plugin_file_was_produced(generation_env: dict[
     assert "did not produce" in (result.error or "")
 
 
-def test_generation_success_runs_safety_scan_on_pending_file(
-    generation_env: dict[str, Any], tmp_path: Path
-) -> None:
+def test_generation_success_runs_safety_scan_on_pending_file(generation_env: dict[str, Any], tmp_path: Path) -> None:
     pending = tmp_path / "modules" / "plugins" / "_pending"
     pending.mkdir(parents=True)
     (pending / "show_uptime.py").write_text("import socket\nplugin = None\n", encoding="utf-8")

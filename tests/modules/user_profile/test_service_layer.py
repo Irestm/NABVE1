@@ -160,13 +160,9 @@ def test_format_context_summary_is_none_for_no_facts() -> None:
 def test_save_about_me_stores_raw_text_and_extracts_facts() -> None:
     uow = FakeProfileUnitOfWork()
 
-    extracted_keys = service_layer.save_about_me(
-        uow, "Меня зовут Даниил, я работаю программистом и я живу в Киеве."
-    )
+    extracted_keys = service_layer.save_about_me(uow, "Меня зовут Даниил, я работаю программистом и я живу в Киеве.")
 
-    assert service_layer.get_fact(uow, "about_me") == (
-        "Меня зовут Даниил, я работаю программистом и я живу в Киеве."
-    )
+    assert service_layer.get_fact(uow, "about_me") == ("Меня зовут Даниил, я работаю программистом и я живу в Киеве.")
     assert set(extracted_keys) == {"about_name", "about_work", "about_location"}
     assert service_layer.get_fact(uow, "about_name") == "Даниил"
     assert service_layer.get_fact(uow, "about_work") == "программистом"
@@ -196,6 +192,7 @@ def test_real_sqlite_repository_roundtrip_and_schema_migration(tmp_db_path: Path
     """Integration test against the real repository/uow (sqlite + keyring),
     not the fake — confirms the additive schema migration in
     repository.ensure_schema actually works end to end."""
+
     def uow_factory():
         return ProfileUnitOfWork(db_path=tmp_db_path)
 

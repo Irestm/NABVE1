@@ -56,7 +56,9 @@ class FigmaWebSocketServer:
         caller doesn't present this machine's bridge_token (the token baked
         into the downloaded plugin, separate from the master api_token)."""
         token: str = websocket.query_params.get("token") or ""
-        if not settings.bridge_token or not hmac.compare_digest(token.encode("utf-8"), settings.bridge_token.encode("utf-8")):
+        if not settings.bridge_token or not hmac.compare_digest(
+            token.encode("utf-8"), settings.bridge_token.encode("utf-8")
+        ):
             logger.warning("Rejected Figma plugin WebSocket connection: bad or missing token")
             await websocket.close(code=4401)
             return

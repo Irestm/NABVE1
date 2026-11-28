@@ -53,9 +53,7 @@ def test_get_silero_returns_none_without_reconstructing_once_failed(monkeypatch,
     tts._silero_failed = True
 
     construct_calls: list[object] = []
-    monkeypatch.setattr(
-        tts_module, "SileroVoice", lambda *a, **k: construct_calls.append(1) or object()
-    )
+    monkeypatch.setattr(tts_module, "SileroVoice", lambda *a, **k: construct_calls.append(1) or object())
 
     assert tts._get_silero() is None
     assert construct_calls == []

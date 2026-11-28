@@ -51,9 +51,7 @@ def append_chunk(
         if recording is None:
             raise ValueError(f"Запись {recording_id} не найдена.")
         if recording.status != RecordingStatus.UPLOADING:
-            raise ValueError(
-                f"Запись {recording_id} не принимает аудио (статус={recording.status.value})."
-            )
+            raise ValueError(f"Запись {recording_id} не принимает аудио (статус={recording.status.value}).")
 
         new_size = recording.size_bytes + len(chunk)
         if new_size > max_size_bytes:
@@ -78,9 +76,7 @@ def finish_recording(uow: MeetingRecordingUnitOfWork, recording_id: int, mic_onl
         if recording is None:
             raise ValueError(f"Запись {recording_id} не найдена.")
         if recording.status != RecordingStatus.UPLOADING:
-            raise ValueError(
-                f"Запись {recording_id} уже завершена (статус={recording.status.value})."
-            )
+            raise ValueError(f"Запись {recording_id} уже завершена (статус={recording.status.value}).")
         recording.status = RecordingStatus.PROCESSING
         recording.mic_only = mic_only
         uow.recordings.update(recording)
@@ -162,9 +158,7 @@ def process_next(
         converter.convert_to_ogg(recording.raw_path, recording.audio_path)
         duration = converter.probe_duration_seconds(recording.audio_path)
         if duration > max_duration_seconds:
-            error_message = (
-                f"Запись длиннее максимально допустимой ({max_duration_seconds / 60:.0f} мин)."
-            )
+            error_message = f"Запись длиннее максимально допустимой ({max_duration_seconds / 60:.0f} мин)."
     except Exception as exc:
         logger.exception("Processing failed for recording %s", recording_id)
         error_message = f"Не удалось обработать запись: {exc}"

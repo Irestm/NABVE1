@@ -66,7 +66,9 @@ def _deps(
         captured.update(kwargs)
         return ImportResult(
             title=Title(name=kwargs["series_title"], id=1),
-            episode=Episode(title_id=1, season=kwargs["season"], episode=kwargs["episode"], source=kwargs["source"], id=7),
+            episode=Episode(
+                title_id=1, season=kwargs["season"], episode=kwargs["episode"], source=kwargs["source"], id=7
+            ),
             words=[],
         )
 
@@ -122,7 +124,9 @@ def test_ai_fills_missing_details() -> None:
     async def resolve(guess: LinkGuess) -> tuple[LinkGuess, list[str]]:
         return LinkGuess(guess.url, "Breaking Bad", 2, 1), ["Breaking Bad (2008)"]
 
-    deps, captured = _deps(page_title="Some random page", tmdb=_Tmdb([BB]), opensubtitles=_OpenSubtitles(), resolve=resolve)
+    deps, captured = _deps(
+        page_title="Some random page", tmdb=_Tmdb([BB]), opensubtitles=_OpenSubtitles(), resolve=resolve
+    )
 
     result = _run(LinkImportRequest(url="https://x.tv/watch/1"), deps)
 

@@ -47,8 +47,7 @@ def _uow(world: dict[str, Any]) -> PluginAgentUnitOfWork:
 def _write_plugin(directory: Path, stem: str, triggers: list[str], prelude: str = "") -> Path:
     path = directory / f"{stem}.py"
     path.write_text(
-        prelude
-        + "class _P:\n"
+        prelude + "class _P:\n"
         f"    name = {stem!r}\n"
         "    description = 'автоплагин'\n"
         f"    trigger_patterns = {triggers!r}\n"
@@ -149,7 +148,10 @@ async def test_flagged_generation_goes_to_requires_review_and_stays_open(
     _stub_generator(
         monkeypatch,
         GenerationResult(
-            success=True, plugin_path=pending, plugin_name="risky", safety_report=SafetyReport(flags=["Сетевой модуль: socket"])
+            success=True,
+            plugin_path=pending,
+            plugin_name="risky",
+            safety_report=SafetyReport(flags=["Сетевой модуль: socket"]),
         ),
     )
 

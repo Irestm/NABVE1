@@ -37,9 +37,7 @@ async def _edit_pending_message(params: dict[str, Any]) -> dict[str, Any]:
 
 
 def register_commands(dispatcher: CommandDispatcher) -> None:
-    dispatcher.register(
-        COMMAND_EDIT_TEXT, _edit_text, description="Отредактировать вставленный текст по инструкции"
-    )
+    dispatcher.register(COMMAND_EDIT_TEXT, _edit_text, description="Отредактировать вставленный текст по инструкции")
     dispatcher.register(
         COMMAND_EDIT_PENDING_MESSAGE,
         _edit_pending_message,

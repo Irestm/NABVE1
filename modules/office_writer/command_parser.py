@@ -153,9 +153,7 @@ def _parse_with_patterns(text: str) -> ParsedWriterCommand | None:
 
     match = re.match(r"^допиши\s+(.+)$", normalized)
     if match:
-        return ParsedWriterCommand(
-            action="insert_text", params={"content": match.group(1).strip(), "position": "end"}
-        )
+        return ParsedWriterCommand(action="insert_text", params={"content": match.group(1).strip(), "position": "end"})
 
     match = re.match(r"^замени\s+(?:выделенное|выделение)\s+на\s+(.+)$", normalized)
     if match:
@@ -225,7 +223,7 @@ def _build_ai_prompt(text: str) -> str:
         "align [left|right|center|justify], text, level [1-10], items [список строк], ordered "
         "[true|false], rows, cols, count — только те, что применимы к выбранному действию и упомянуты "
         "в фразе). Если команда не про управление Writer вообще или не подходит ни одно действие — "
-        'верни null. Ответь ТОЛЬКО JSON-объектом без пояснений, строго в формате '
+        "верни null. Ответь ТОЛЬКО JSON-объектом без пояснений, строго в формате "
         '{"action": "<имя_или_null>", "params": {}}.'
     )
 

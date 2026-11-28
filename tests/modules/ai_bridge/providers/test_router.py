@@ -213,12 +213,16 @@ def test_provider_instance_is_rebuilt_when_its_model_changes() -> None:
         built.append(model)
         return _FakeProvider("a")
 
-    config_holder = {"config": ProvidersConfig(chains={"default": ["a"], "complex": []}, enabled={"a": True}, models={"a": "m1"})}
+    config_holder = {
+        "config": ProvidersConfig(chains={"default": ["a"], "complex": []}, enabled={"a": True}, models={"a": "m1"})
+    }
     router = ProviderRouter(config_loader=lambda: config_holder["config"], factories={"a": factory})
 
     router.chain()
     router.chain()
-    config_holder["config"] = ProvidersConfig(chains={"default": ["a"], "complex": []}, enabled={"a": True}, models={"a": "m2"})
+    config_holder["config"] = ProvidersConfig(
+        chains={"default": ["a"], "complex": []}, enabled={"a": True}, models={"a": "m2"}
+    )
     router.chain()
 
     assert built == ["m1", "m2"]
@@ -229,7 +233,10 @@ def test_health_all_reports_disabled_and_failing_checks() -> None:
         async def health(self) -> ProviderHealth:
             raise RuntimeError("boom")
 
-    router = _router([_FakeProvider("ok"), _FakeProvider("off"), _Hanging("bad")], _config(["ok", "off", "bad"], enabled={"ok": True, "off": False, "bad": True}))
+    router = _router(
+        [_FakeProvider("ok"), _FakeProvider("off"), _Hanging("bad")],
+        _config(["ok", "off", "bad"], enabled={"ok": True, "off": False, "bad": True}),
+    )
 
     statuses = {health.name: health.status for health in asyncio.run(router.health_all())}
 

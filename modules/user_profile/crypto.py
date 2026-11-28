@@ -14,9 +14,7 @@ def get_or_create_fernet_key() -> bytes:
     try:
         import keyring
     except ImportError as exc:
-        raise RuntimeError(
-            "keyring is not installed. Install it with: pip install keyring"
-        ) from exc
+        raise RuntimeError("keyring is not installed. Install it with: pip install keyring") from exc
 
     existing = keyring.get_password(_KEYRING_SERVICE, _KEYRING_USERNAME)
     if existing is not None:
@@ -25,9 +23,7 @@ def get_or_create_fernet_key() -> bytes:
     try:
         from cryptography.fernet import Fernet
     except ImportError as exc:
-        raise RuntimeError(
-            "cryptography is not installed. Install it with: pip install cryptography"
-        ) from exc
+        raise RuntimeError("cryptography is not installed. Install it with: pip install cryptography") from exc
 
     key = Fernet.generate_key()
     keyring.set_password(_KEYRING_SERVICE, _KEYRING_USERNAME, key.decode())
@@ -39,7 +35,5 @@ def get_fernet() -> Any:
     try:
         from cryptography.fernet import Fernet
     except ImportError as exc:
-        raise RuntimeError(
-            "cryptography is not installed. Install it with: pip install cryptography"
-        ) from exc
+        raise RuntimeError("cryptography is not installed. Install it with: pip install cryptography") from exc
     return Fernet(get_or_create_fernet_key())

@@ -181,14 +181,18 @@ class CursorZoom:
             except (subprocess.SubprocessError, OSError):
                 logger.debug(
                     "gsettings set cursor-size failed (attempt %d/%d)",
-                    attempt, _SET_ATTEMPTS, exc_info=True,
+                    attempt,
+                    _SET_ATTEMPTS,
+                    exc_info=True,
                 )
             else:
                 if self._read_gnome_cursor_size() == size:
                     return True
                 logger.debug(
                     "gsettings set cursor-size %d did not stick (attempt %d/%d)",
-                    size, attempt, _SET_ATTEMPTS,
+                    size,
+                    attempt,
+                    _SET_ATTEMPTS,
                 )
             if attempt < _SET_ATTEMPTS:
                 time.sleep(0.2 * attempt)

@@ -112,9 +112,7 @@ def _run_login() -> None:
     if _needs_confirmation(old_email, new_email):
         assert old_email is not None
         if not confirm_identity_mismatch("Gmail", {"Email": old_email}, {"Email": new_email}):
-            print_error_panel(
-                "Gmail login cancelled", "Keeping the existing stored credentials — nothing was changed."
-            )
+            print_error_panel("Gmail login cancelled", "Keeping the existing stored credentials — nothing was changed.")
             return
 
     keyring.set_password(KEYRING_SERVICE, KEYRING_USERNAME, credentials_to_blob(creds))

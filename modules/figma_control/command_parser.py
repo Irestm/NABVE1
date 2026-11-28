@@ -121,12 +121,8 @@ _CREATE_FRAME = re.compile(
 _CREATE_TEXT = re.compile(r"текст(?:а|ом)?\s+(?:с текстом|со словами|:)?\s*[«\"']?(.+?)[»\"']?$")
 _SELECT_LAYER = re.compile(r"выдели\s+слой\s+(.+)")
 _DELETE_LAYER = re.compile(r"удали\s+слой\s+(.+)")
-_MOVE_LAYER = re.compile(
-    r"(?:перемести|подвинь|передвинь)\s+слой\s+(.+?)\s+(?:на|в)\s+(\d+)\s*[, ]\s*(\d+)"
-)
-_RESIZE_LAYER = re.compile(
-    r"измени\s+размер\s+слоя\s+(.+?)\s+на\s+(\d+)\s*(?:на|x|х|\*)\s*(\d+)"
-)
+_MOVE_LAYER = re.compile(r"(?:перемести|подвинь|передвинь)\s+слой\s+(.+?)\s+(?:на|в)\s+(\d+)\s*[, ]\s*(\d+)")
+_RESIZE_LAYER = re.compile(r"измени\s+размер\s+слоя\s+(.+?)\s+на\s+(\d+)\s*(?:на|x|х|\*)\s*(\d+)")
 _GROUP_SELECTION = re.compile(r"сгруппируй")
 _ALIGN = re.compile(r"выровняй")
 _EXPORT_SELECTION = re.compile(r"экспортируй\s+(?:выделение|слой)(?:\s+в\s+(\w+))?")
@@ -193,9 +189,7 @@ def _parse_with_patterns(text: str) -> ParsedFigmaCommand | None:
             explicit_match = _CHANGE_COLOR_WITH_LAYER.search(normalized)
             layer_name = _resolve_layer_name(explicit_match.group(1).strip() if explicit_match else None)
             if layer_name:
-                return ParsedFigmaCommand(
-                    action="change_color", params={"layer_name": layer_name, "color": color}
-                )
+                return ParsedFigmaCommand(action="change_color", params={"layer_name": layer_name, "color": color})
             logger.info("Color-change command with no explicit or remembered layer name: %r", text)
             return None
 

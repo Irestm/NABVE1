@@ -7,11 +7,26 @@ from modules.gesture_control.hand_tracker import Landmarks, _require_cv2
 logger = get_logger(__name__)
 
 _CONNECTIONS = (
-    (0, 1), (1, 2), (2, 3), (3, 4),
-    (0, 5), (5, 6), (6, 7), (7, 8),
-    (5, 9), (9, 10), (10, 11), (11, 12),
-    (9, 13), (13, 14), (14, 15), (15, 16),
-    (13, 17), (17, 18), (18, 19), (19, 20),
+    (0, 1),
+    (1, 2),
+    (2, 3),
+    (3, 4),
+    (0, 5),
+    (5, 6),
+    (6, 7),
+    (7, 8),
+    (5, 9),
+    (9, 10),
+    (10, 11),
+    (11, 12),
+    (9, 13),
+    (13, 14),
+    (14, 15),
+    (15, 16),
+    (13, 17),
+    (17, 18),
+    (18, 19),
+    (19, 20),
     (0, 17),
 )
 
@@ -56,26 +71,14 @@ def render_jpeg(frame, hands: list[Landmarks]) -> bytes | None:
                 p = pts[idx]
                 cv2.circle(img, p, 8, colour, -1)
                 cv2.circle(img, p, 8, (255, 255, 255), 1)
-                cv2.putText(
-                    img, label, (p[0] + 10, p[1] + 4),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, colour, 2, cv2.LINE_AA
-                )
+                cv2.putText(img, label, (p[0] + 10, p[1] + 4), cv2.FONT_HERSHEY_SIMPLEX, 0.5, colour, 2, cv2.LINE_AA)
 
             if len(hand) >= 21:
                 s_idx, s_mid, s_ring, s_pnk = finger_straightness(hand)
                 tg = thumb_gap(hand)
-                text = (
-                    f"idx {s_idx:.2f}  mid {s_mid:.2f}  ring {s_ring:.2f}  "
-                    f"pnk {s_pnk:.2f}  tgap {tg:.2f}"
-                )
-                cv2.putText(
-                    img, text, (8, 20),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.45, (0, 0, 0), 3, cv2.LINE_AA
-                )
-                cv2.putText(
-                    img, text, (8, 20),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.45, (255, 255, 255), 1, cv2.LINE_AA
-                )
+                text = f"idx {s_idx:.2f}  mid {s_mid:.2f}  ring {s_ring:.2f}  pnk {s_pnk:.2f}  tgap {tg:.2f}"
+                cv2.putText(img, text, (8, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (0, 0, 0), 3, cv2.LINE_AA)
+                cv2.putText(img, text, (8, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (255, 255, 255), 1, cv2.LINE_AA)
 
         ok, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, _JPEG_QUALITY])
         if not ok:

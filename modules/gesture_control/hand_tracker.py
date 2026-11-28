@@ -129,12 +129,7 @@ class _CameraReader:
     def _adapt_exposure(self) -> None:
         """Called from the reader loop: if the feed is delivering under
         CAMERA_MIN_ACCEPTABLE_FPS, step the shutter down one notch."""
-        if (
-            not _IS_LINUX
-            or self._exposure_forced
-            or not CAMERA_ADAPTIVE_EXPOSURE
-            or self._adapt_exhausted
-        ):
+        if not _IS_LINUX or self._exposure_forced or not CAMERA_ADAPTIVE_EXPOSURE or self._adapt_exhausted:
             return
         now = time.monotonic()
         elapsed = now - self._adapt_since
@@ -253,9 +248,7 @@ def _hand_reject_reason(landmarks: Landmarks) -> str | None:
     real hand at any angle must pass."""
     if len(landmarks) < 18:
         return "few_points"
-    if any(
-        not (-(LANDMARK_BOUND - 1.0) <= c <= LANDMARK_BOUND) for p in landmarks for c in p
-    ):
+    if any(not (-(LANDMARK_BOUND - 1.0) <= c <= LANDMARK_BOUND) for p in landmarks for c in p):
         return "blowup"
     scale = math.hypot(landmarks[9][0] - landmarks[0][0], landmarks[9][1] - landmarks[0][1])
     if scale < HAND_MIN_SCALE:
@@ -267,10 +260,7 @@ def _hand_reject_reason(landmarks: Landmarks) -> str | None:
         return "bbox"
 
     wrist = landmarks[0]
-    radii = [
-        math.hypot(landmarks[k][0] - wrist[0], landmarks[k][1] - wrist[1])
-        for k in (5, 9, 13, 17)
-    ]
+    radii = [math.hypot(landmarks[k][0] - wrist[0], landmarks[k][1] - wrist[1]) for k in (5, 9, 13, 17)]
     mean_radius = sum(radii) / len(radii)
     if mean_radius < 1e-3:
         return "knuckles"
@@ -287,9 +277,7 @@ def _require_cv2() -> ModuleType:
     try:
         import cv2  # type: ignore[import-untyped]
     except ImportError as exc:
-        raise RuntimeError(
-            "Gesture control needs OpenCV. Install: pip install opencv-contrib-python"
-        ) from exc
+        raise RuntimeError("Gesture control needs OpenCV. Install: pip install opencv-contrib-python") from exc
     return cv2
 
 
@@ -308,19 +296,13 @@ def ensure_model() -> None:
     logger.info("Downloading MediaPipe HandLandmarker model to %s", HAND_LANDMARKER_TASK_PATH)
     tmp = HAND_LANDMARKER_TASK_PATH.with_suffix(".task.part")
     try:
-        with urllib.request.urlopen(
-            HAND_LANDMARKER_TASK_URL, timeout=MODEL_DOWNLOAD_TIMEOUT_S
-        ) as response:
+        with urllib.request.urlopen(HAND_LANDMARKER_TASK_URL, timeout=MODEL_DOWNLOAD_TIMEOUT_S) as response:
             data = response.read()
     except OSError as exc:
-        raise RuntimeError(
-            f"Не удалось скачать модель распознавания рук (проверьте интернет): {exc}"
-        ) from exc
+        raise RuntimeError(f"Не удалось скачать модель распознавания рук (проверьте интернет): {exc}") from exc
     if len(data) < MODEL_MIN_BYTES:
         tmp.unlink(missing_ok=True)
-        raise RuntimeError(
-            f"Скачанная модель распознавания рук неполна ({len(data)} байт) — повторите позже."
-        )
+        raise RuntimeError(f"Скачанная модель распознавания рук неполна ({len(data)} байт) — повторите позже.")
     tmp.write_bytes(data)
     tmp.replace(HAND_LANDMARKER_TASK_PATH)
 
@@ -379,7 +361,10 @@ class HandTracker:
         _configure(cap)
         logger.info(
             "Gesture camera: requested %dx%d@%d %s, driver granted %dx%d@%.0f",
-            CAMERA_WIDTH, CAMERA_HEIGHT, CAMERA_FPS, CAMERA_FOURCC,
+            CAMERA_WIDTH,
+            CAMERA_HEIGHT,
+            CAMERA_FPS,
+            CAMERA_FOURCC,
             int(cap.get(self._cv2.CAP_PROP_FRAME_WIDTH)),
             int(cap.get(self._cv2.CAP_PROP_FRAME_HEIGHT)),
             cap.get(self._cv2.CAP_PROP_FPS),
@@ -388,15 +373,11 @@ class HandTracker:
         self._capture = True
 
         self._image_mode = GESTURE_MP_MODE == "image"
-        run_mode = (
-            mp_vision.RunningMode.IMAGE if self._image_mode else mp_vision.RunningMode.VIDEO
-        )
+        run_mode = mp_vision.RunningMode.IMAGE if self._image_mode else mp_vision.RunningMode.VIDEO
 
         def _make_options(delegate):
             return mp_vision.HandLandmarkerOptions(
-                base_options=mp_python.BaseOptions(
-                    model_asset_path=str(HAND_LANDMARKER_TASK_PATH), delegate=delegate
-                ),
+                base_options=mp_python.BaseOptions(model_asset_path=str(HAND_LANDMARKER_TASK_PATH), delegate=delegate),
                 running_mode=run_mode,
                 num_hands=HAND_NUM_HANDS,
                 min_hand_detection_confidence=HAND_DETECTION_CONFIDENCE,
@@ -488,13 +469,18 @@ class HandTracker:
             fps = self._diag_frames / elapsed
             logger.info(
                 "Gesture worker: %.1f fps, detect %.1f ms (%s), brightness %.0f/255, %d hand(s)",
-                fps, self._diag_detect_ms, self.delegate, brightness, len(hands),
+                fps,
+                self._diag_detect_ms,
+                self.delegate,
+                brightness,
+                len(hands),
             )
             if fps < 15.0 or (0 <= brightness < 40.0):
                 logger.warning(
                     "Gesture input is poor (%.1f fps, brightness %.0f/255) — a slow or dark "
                     "camera feed is the usual cause of shaky/missed tracking; add light on the hand.",
-                    fps, brightness,
+                    fps,
+                    brightness,
                 )
             if GESTURE_DIAG:
                 new_reads, self._diag_reads_mark = (
@@ -509,8 +495,14 @@ class HandTracker:
                     "Gesture camera: %.1f fps delivered (exposure %s), %.0f%% ticks skipped a "
                     "stale frame | raw hands %d, accepted %d, rejected bbox %d / knuckles %d "
                     "/ blowup %d",
-                    cam_fps, exposure, dup_pct, self._diag_raw_hands, self._diag_accepted,
-                    self._diag_rej_bbox, self._diag_rej_knuckles, self._diag_rej_blowup,
+                    cam_fps,
+                    exposure,
+                    dup_pct,
+                    self._diag_raw_hands,
+                    self._diag_accepted,
+                    self._diag_rej_bbox,
+                    self._diag_rej_knuckles,
+                    self._diag_rej_blowup,
                 )
                 self._diag_ticks = 0
                 self._diag_dup = 0
@@ -526,7 +518,15 @@ class HandTracker:
             logger.debug(
                 "raw landmarks: wrist=(%.3f,%.3f) thumb=(%.3f,%.3f) index=(%.3f,%.3f) "
                 "mid_mcp=(%.3f,%.3f) [%d raw hands]",
-                h[0][0], h[0][1], h[4][0], h[4][1], h[8][0], h[8][1], h[9][0], h[9][1], raw_count,
+                h[0][0],
+                h[0][1],
+                h[4][0],
+                h[4][1],
+                h[8][0],
+                h[8][1],
+                h[9][0],
+                h[9][1],
+                raw_count,
             )
 
     def close(self) -> None:

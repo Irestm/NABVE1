@@ -47,21 +47,21 @@ def _install(
 
 
 SUCCESS_CASES: list[tuple[str, dict[str, Any], dict[str, Any], str]] = [
-    ('open_presentation', {}, {'opened': 'c.odp'}, 'Открыт c.odp'),
-    ('save_presentation', {}, {}, 'Презентация сохранена'),
-    ('close_presentation', {}, {}, 'Презентация закрыта'),
-    ('impress_undo', {}, {}, 'Действие отменено'),
-    ('impress_redo', {}, {}, 'Действие повторено'),
-    ('add_slide', {}, {'index': 3}, 'Добавлен слайд 3'),
-    ('add_slide', {}, {}, 'Добавлен слайд'),
-    ('delete_slide', {}, {}, 'Слайд удалён'),
-    ('duplicate_slide', {}, {}, 'Слайд продублирован'),
-    ('go_to_slide', {'index': 2}, {}, 'Переключено на другой слайд'),
-    ('set_slide_title', {'text': 'T'}, {}, 'Заголовок обновлён'),
-    ('set_slide_body', {'text': 'B'}, {}, 'Текст слайда обновлён'),
-    ('set_slide_layout', {}, {}, 'Макет слайда изменён'),
-    ('set_slide_text_format', {}, {}, 'Форматирование применено'),
-    ('future_action', {}, {}, 'Готово.'),
+    ("open_presentation", {}, {"opened": "c.odp"}, "Открыт c.odp"),
+    ("save_presentation", {}, {}, "Презентация сохранена"),
+    ("close_presentation", {}, {}, "Презентация закрыта"),
+    ("impress_undo", {}, {}, "Действие отменено"),
+    ("impress_redo", {}, {}, "Действие повторено"),
+    ("add_slide", {}, {"index": 3}, "Добавлен слайд 3"),
+    ("add_slide", {}, {}, "Добавлен слайд"),
+    ("delete_slide", {}, {}, "Слайд удалён"),
+    ("duplicate_slide", {}, {}, "Слайд продублирован"),
+    ("go_to_slide", {"index": 2}, {}, "Переключено на другой слайд"),
+    ("set_slide_title", {"text": "T"}, {}, "Заголовок обновлён"),
+    ("set_slide_body", {"text": "B"}, {}, "Текст слайда обновлён"),
+    ("set_slide_layout", {}, {}, "Макет слайда изменён"),
+    ("set_slide_text_format", {}, {}, "Форматирование применено"),
+    ("future_action", {}, {}, "Готово."),
 ]
 
 

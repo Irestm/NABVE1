@@ -19,7 +19,9 @@ def _seed() -> tuple[int, int]:
         episode = Episode(title_id=series.id, season=1, episode=1, source="ai_guess")
         uow.episodes.add(episode)
         assert episode.id is not None
-        card_id = uow.cards.add(Card(episode.id, "decide", "decide", "VERB", "A2", ["решить"], "Choose.", "We decided.", 0, "core"))
+        card_id = uow.cards.add(
+            Card(episode.id, "decide", "decide", "VERB", "A2", ["решить"], "Choose.", "We decided.", 0, "core")
+        )
         uow.commit()
         return episode.id, card_id
 
@@ -33,10 +35,14 @@ def test_learn_session_round_trip() -> None:
     assert session.json()["settings"]["mode"] == "input"
 
     wrong = client.post(
-        f"/api/english/sessions/{session_id}/answers", json={"card_id": card_id, "mode": "input", "answer": "нет"}, headers=AUTH
+        f"/api/english/sessions/{session_id}/answers",
+        json={"card_id": card_id, "mode": "input", "answer": "нет"},
+        headers=AUTH,
     ).json()
     right = client.post(
-        f"/api/english/sessions/{session_id}/answers", json={"card_id": card_id, "mode": "input", "answer": "Решить"}, headers=AUTH
+        f"/api/english/sessions/{session_id}/answers",
+        json={"card_id": card_id, "mode": "input", "answer": "Решить"},
+        headers=AUTH,
     ).json()
     summary = client.post(f"/api/english/sessions/{session_id}/finish", headers=AUTH).json()
 

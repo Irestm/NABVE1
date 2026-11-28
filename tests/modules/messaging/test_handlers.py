@@ -47,9 +47,7 @@ def test_watch_contact_accepts_a_phone_number_for_telegram() -> None:
 
 
 def test_watch_contact_cyrillic_identifier_still_allowed_for_gmail() -> None:
-    result = asyncio.run(
-        handlers._handle_watch_contact({"identifier": "ира@example.com", "source": "gmail"})
-    )
+    result = asyncio.run(handlers._handle_watch_contact({"identifier": "ира@example.com", "source": "gmail"}))
     assert result["identifier"] == "ира@example.com"
 
 

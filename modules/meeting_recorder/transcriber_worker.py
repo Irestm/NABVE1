@@ -41,9 +41,7 @@ class RecordingTranscriber:
         if self.is_running:
             return
         self._stop_event.clear()
-        self._thread = threading.Thread(
-            target=self._run, daemon=True, name="meeting-recording-transcriber"
-        )
+        self._thread = threading.Thread(target=self._run, daemon=True, name="meeting-recording-transcriber")
         self._thread.start()
         logger.info("Meeting recording transcriber started")
 
@@ -62,9 +60,7 @@ class RecordingTranscriber:
     def _drain_pending(self) -> None:
         while not self._stop_event.is_set():
             try:
-                recording = service_layer.transcribe_next(
-                    self._uow_factory, self._transcriber, self._summarizer
-                )
+                recording = service_layer.transcribe_next(self._uow_factory, self._transcriber, self._summarizer)
             except Exception:
                 logger.exception("Meeting recording transcriber tick failed")
                 return

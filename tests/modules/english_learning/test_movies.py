@@ -249,7 +249,9 @@ def test_fetch_movie_prefers_downloads_then_matching_runtime() -> None:
 @pytest.mark.parametrize("runtime", [None, 128])
 def test_fetch_movie_stops_after_first_match(runtime: int | None) -> None:
     full = _srt([(0, "a"), (120 * MINUTE, "b")])
-    client = _StubClient([SubtitleFile(1, "x", 10, False, False), SubtitleFile(2, "y", 5, False, False)], {1: full, 2: full})
+    client = _StubClient(
+        [SubtitleFile(1, "x", 10, False, False), SubtitleFile(2, "y", 5, False, False)], {1: full, 2: full}
+    )
 
     client.fetch_movie("tt1", runtime)
 

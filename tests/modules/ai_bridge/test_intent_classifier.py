@@ -88,9 +88,7 @@ async def test_classify_marks_unparseable_output_as_classification_failed() -> N
 @pytest.mark.asyncio
 async def test_classify_does_not_mark_a_genuine_question_verdict_as_failed() -> None:
     manager = AsyncMock()
-    manager.send_prompt.return_value = (
-        '{"matched_command": null, "params": {}, "is_direct_question": true}'
-    )
+    manager.send_prompt.return_value = '{"matched_command": null, "params": {}, "is_direct_question": true}'
 
     result = await intent_classifier.classify("какая погода в москве", _commands(), manager)
 
@@ -128,8 +126,7 @@ def test_build_prompt_context_section_includes_a_few_shot_example() -> None:
 async def test_classify_passes_context_hint_into_the_prompt_sent_to_the_provider() -> None:
     manager = AsyncMock()
     manager.send_prompt.return_value = (
-        '{"matched_command": "weather_get", "params": {"city": "Киев", "when": "today"}, '
-        '"is_direct_question": false}'
+        '{"matched_command": "weather_get", "params": {"city": "Киев", "when": "today"}, "is_direct_question": false}'
     )
 
     result = await intent_classifier.classify(

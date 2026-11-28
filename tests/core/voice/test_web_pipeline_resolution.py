@@ -279,9 +279,7 @@ def test_ui_action_without_steps_replies_not_understood(
     monkeypatch: pytest.MonkeyPatch, resolution: _Resolution, outcome: str
 ) -> None:
     dispatcher, _calls = _dispatcher(dangerous=("ui_action",))
-    resolution.interpret = Command(
-        name="ui_action", params={"raw_text": "" if outcome == "blank" else "нажми что-то"}
-    )
+    resolution.interpret = Command(name="ui_action", params={"raw_text": "" if outcome == "blank" else "нажми что-то"})
 
     async def ground(raw_text: str) -> list[str]:
         if outcome == "error":
@@ -387,9 +385,7 @@ def test_multi_command_reports_done_failed_and_deferred_parts(
     reply, status, token = _run(dispatcher, "выключи звук, абракадабра, выключи компьютер")
 
     assert (status, token) == (None, None)
-    assert reply == (
-        "Mute ok. Не понял: «абракадабра». Требуют отдельного подтверждения: «выключи компьютер»"
-    )
+    assert reply == ("Mute ok. Не понял: «абракадабра». Требуют отдельного подтверждения: «выключи компьютер»")
     assert calls["mute"] == [{}]
     assert calls["shutdown"] == []
     assert dispatcher._pending == {}

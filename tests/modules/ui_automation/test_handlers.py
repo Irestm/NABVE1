@@ -60,9 +60,7 @@ def test_handle_ui_action_default_message_when_no_announcement(monkeypatch) -> N
     adapter = _RecordingAdapter()
     monkeypatch.setattr(handlers, "get_os_adapter", lambda: adapter)
 
-    result = asyncio.run(
-        handlers._handle_ui_action({"steps": [{"action": "press_key", "key": "Escape"}]})
-    )
+    result = asyncio.run(handlers._handle_ui_action({"steps": [{"action": "press_key", "key": "Escape"}]}))
 
     assert result["message"] == "Готово."
 

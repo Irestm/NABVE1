@@ -33,7 +33,9 @@ def merge_followup(parsed: ParsedIntent, followup_text: str) -> ParsedIntent:
                 entities["sex"] = sex
                 missing.remove(field_name)
 
-    return ParsedIntent(category=parsed.category, entities=entities, missing_fields=missing, confidence=parsed.confidence)
+    return ParsedIntent(
+        category=parsed.category, entities=entities, missing_fields=missing, confidence=parsed.confidence
+    )
 
 
 async def _apply_meal(entities: dict, language: str) -> str:

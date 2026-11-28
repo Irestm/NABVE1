@@ -68,9 +68,7 @@ def test_falls_back_to_next_adapter_on_failure(monkeypatch) -> None:
             raise RuntimeError("down")
 
     good_reply = '{"steps": [{"command": "open_app", "params": {}}]}'
-    monkeypatch.setattr(
-        planner, "candidate_chain", lambda text: [_RaisingAdapter(), _FakeAdapter(good_reply)]
-    )
+    monkeypatch.setattr(planner, "candidate_chain", lambda text: [_RaisingAdapter(), _FakeAdapter(good_reply)])
 
     result = asyncio.run(planner.plan("открой что-то", _COMMANDS))
 

@@ -81,9 +81,7 @@ async def test_insert_row() -> None:
 
 @pytest.mark.asyncio
 async def test_update_rows() -> None:
-    parsed = await command_parser.parse_command(
-        "измени в таблице контакты, где id равно 3, поставь возраст равно 31"
-    )
+    parsed = await command_parser.parse_command("измени в таблице контакты, где id равно 3, поставь возраст равно 31")
     assert parsed == command_parser.ParsedAccessCommand(
         action="update_rows",
         params={"table": "контакты", "where_column": "id", "where_value": 3, "set": {"возраст": 31}},
@@ -107,9 +105,7 @@ async def test_list_rows_default_limit() -> None:
 @pytest.mark.asyncio
 async def test_list_rows_with_limit() -> None:
     parsed = await command_parser.parse_command("покажи 5 записей из таблицы контакты")
-    assert parsed == command_parser.ParsedAccessCommand(
-        action="list_rows", params={"table": "контакты", "limit": 5}
-    )
+    assert parsed == command_parser.ParsedAccessCommand(action="list_rows", params={"table": "контакты", "limit": 5})
 
 
 def test_parse_value_boolean_words() -> None:

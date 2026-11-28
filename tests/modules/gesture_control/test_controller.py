@@ -387,6 +387,4 @@ def test_commands_register() -> None:
     dispatcher = CommandDispatcher()
     gd.register_commands(dispatcher)
     names = {c.name for c in dispatcher.list_commands()}
-    assert {
-        "gesture_start", "gesture_stop", "gesture_calibrate", "gesture_calibrate_cancel"
-    } <= names
+    assert {"gesture_start", "gesture_stop", "gesture_calibrate", "gesture_calibrate_cancel"} <= names

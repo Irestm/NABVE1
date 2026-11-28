@@ -229,9 +229,7 @@ class PluginRegistry:
 
     def unregister_by_path(self, path: Path) -> None:
         with self._lock:
-            name = next(
-                (n for n, p in self._plugins.items() if p.file_path == path), None
-            )
+            name = next((n for n, p in self._plugins.items() if p.file_path == path), None)
         if name:
             self.unregister(name)
             logger.info("Unregistered plugin '%s' after file removal: %s", name, path.name)
@@ -287,10 +285,7 @@ def start_hot_reload() -> Any | None:
         from watchdog.events import FileSystemEvent, FileSystemEventHandler
         from watchdog.observers import Observer
     except ImportError:
-        logger.warning(
-            "watchdog is not installed; plugin hot-reload disabled. "
-            "Install it with: pip install watchdog"
-        )
+        logger.warning("watchdog is not installed; plugin hot-reload disabled. Install it with: pip install watchdog")
         return None
 
     registry = get_registry()

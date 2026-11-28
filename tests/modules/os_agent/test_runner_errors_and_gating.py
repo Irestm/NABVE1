@@ -134,7 +134,11 @@ def test_free_navigation_key_executes_and_is_journaled(monkeypatch: pytest.Monke
 def test_enter_key_is_queued_never_pressed(monkeypatch: pytest.MonkeyPatch) -> None:
     adapter = _FakeOsAdapter()
     step = UIStep(action="press_key", key="Return")
-    _install(monkeypatch, adapter, [AgentDecision(kind="step", step=step, reason="отправить форму"), AgentDecision(kind="done")])
+    _install(
+        monkeypatch,
+        adapter,
+        [AgentDecision(kind="step", step=step, reason="отправить форму"), AgentDecision(kind="done")],
+    )
 
     session = asyncio.run(runner.run_task("отправь форму"))
 
@@ -219,7 +223,18 @@ def test_other_or_missing_keys_are_write(key: str | None) -> None:
 
 @pytest.mark.parametrize(
     "name",
-    ["Отправить", "Надіслати", "Підтвердити", "Оплатить", "Купить сейчас", "SUBMIT", "Send", "Pay now", "Checkout", "Удалить"],
+    [
+        "Отправить",
+        "Надіслати",
+        "Підтвердити",
+        "Оплатить",
+        "Купить сейчас",
+        "SUBMIT",
+        "Send",
+        "Pay now",
+        "Checkout",
+        "Удалить",
+    ],
 )
 def test_commit_keywords_force_write_on_nav_roles(name: str) -> None:
     assert is_write_action(UIStep(action="click", element=_element(role="link", name=name))) is True

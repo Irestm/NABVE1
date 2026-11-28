@@ -45,9 +45,7 @@ def cancel(uow: DelayedExecutionUnitOfWork, task_id: int) -> bool:
     return cancelled
 
 
-async def run_due(
-    uow: DelayedExecutionUnitOfWork, dispatcher: CommandDispatcher, now: datetime | None = None
-) -> int:
+async def run_due(uow: DelayedExecutionUnitOfWork, dispatcher: CommandDispatcher, now: datetime | None = None) -> int:
     """Fires every pending command whose run_at has arrived. Each is marked
     DONE/FAILED first (so a crash mid-dispatch can't replay it on the next
     poll) and dispatched through dispatch_preconfirmed when it was confirmed
@@ -70,9 +68,7 @@ async def run_due(
             else:
                 response = await dispatcher.dispatch(task.command_name, task.command_params)
             failed = response.status is CommandStatus.FAILED
-            logger.info(
-                "Delayed command %s (%s) fired: status=%s", task.id, task.command_name, response.status.value
-            )
+            logger.info("Delayed command %s (%s) fired: status=%s", task.id, task.command_name, response.status.value)
         except Exception:
             logger.exception("Delayed command %s (%s) failed to fire", task.id, task.command_name)
             failed = True

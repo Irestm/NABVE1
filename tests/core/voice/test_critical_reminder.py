@@ -85,9 +85,7 @@ def test_critical_event_pauses_speaks_waits_ack_and_resumes(monkeypatch) -> None
     tts = _wire(monkeypatch, adapter, ["понял"])
     handler = CriticalReminderHandler(_FakeLoop())
 
-    asyncio.run(
-        handler.handle(ReminderDue(event_id=1, title="Позвонить врачу", event_time=None, critical=True))
-    )
+    asyncio.run(handler.handle(ReminderDue(event_id=1, title="Позвонить врачу", event_time=None, critical=True)))
 
     assert adapter.paused_calls == 1
     assert adapter.resumed_with == [["firefox"]]

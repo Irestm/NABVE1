@@ -64,9 +64,7 @@ async def test_resolve_free_text_reports_progress_for_each_adapter_tried(monkeyp
     monkeypatch.setattr(ai_router, "_with_memory_context", lambda text, context_hint=None: text)
 
     progress_calls: list[str] = []
-    command, answer = await ai_router.resolve_free_text(
-        "вопрос", [], on_progress=progress_calls.append
-    )
+    command, answer = await ai_router.resolve_free_text("вопрос", [], on_progress=progress_calls.append)
 
     assert command is None
     assert answer == "Ответ от облака"
@@ -128,9 +126,7 @@ def test_with_memory_context_prepends_context_hint_when_no_facts_summary(monkeyp
 def test_with_memory_context_combines_facts_summary_and_context_hint(monkeypatch) -> None:
     monkeypatch.setattr(ai_router.profile_service_layer, "get_context_facts", lambda uow, budget=10: ["x"])
     monkeypatch.setattr(ai_router.profile_service_layer, "format_context_summary", lambda facts: "Зовут Даниил.")
-    monkeypatch.setattr(
-        ai_router.profile_service_layer, "get_fact", lambda uow, key: None
-    )
+    monkeypatch.setattr(ai_router.profile_service_layer, "get_fact", lambda uow, key: None)
 
     prompt = ai_router._with_memory_context("вопрос", "Обсуждали погоду.")
 

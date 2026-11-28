@@ -63,7 +63,15 @@ def test_empty_expected_token_rejects_everything() -> None:
 
 @pytest.mark.parametrize(
     "host",
-    [None, "", "evil.example.com", f"evil.example.com:{_PORT}", "127.0.0.1", "127.0.0.1:9999", f"127.0.0.1.nip.io:{_PORT}"],
+    [
+        None,
+        "",
+        "evil.example.com",
+        f"evil.example.com:{_PORT}",
+        "127.0.0.1",
+        "127.0.0.1:9999",
+        f"127.0.0.1.nip.io:{_PORT}",
+    ],
 )
 def test_foreign_host_is_forbidden(host: str | None) -> None:
     headers = _headers(X_Bridge_Token=_TOKEN, Content_Type="application/json")
@@ -76,7 +84,9 @@ def test_foreign_host_is_forbidden(host: str | None) -> None:
     assert rejection.status_code == 403
 
 
-@pytest.mark.parametrize("content_type", [None, "text/plain", "application/x-www-form-urlencoded", "multipart/form-data"])
+@pytest.mark.parametrize(
+    "content_type", [None, "text/plain", "application/x-www-form-urlencoded", "multipart/form-data"]
+)
 def test_non_json_content_type_is_unsupported(content_type: str | None) -> None:
     headers = _headers(Host=f"127.0.0.1:{_PORT}", X_Bridge_Token=_TOKEN)
     if content_type is not None:

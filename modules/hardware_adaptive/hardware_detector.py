@@ -58,7 +58,7 @@ def _detect_ram_gb() -> int:
             status = _MemoryStatusEx()
             status.dwLength = ctypes.sizeof(_MemoryStatusEx)
             ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status))  # type: ignore[attr-defined]
-            return round(status.ullTotalPhys / (1024 ** 3))
+            return round(status.ullTotalPhys / (1024**3))
         except (OSError, AttributeError, ValueError) as exc:
             logger.warning("Failed to detect RAM via Windows API: %s", exc)
 

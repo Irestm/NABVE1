@@ -26,9 +26,7 @@ def _poller(tmp_path, bus: MessageBus | None = None) -> tuple[GmailPoller, calla
 
 def test_check_once_skips_silently_when_credentials_missing(monkeypatch, tmp_path) -> None:
     poller, *_ = _poller(tmp_path)
-    monkeypatch.setattr(
-        gmail_client, "ensure_credentials", lambda: (_ for _ in ()).throw(RuntimeError("no creds"))
-    )
+    monkeypatch.setattr(gmail_client, "ensure_credentials", lambda: (_ for _ in ()).throw(RuntimeError("no creds")))
     poller._check_once()
 
 

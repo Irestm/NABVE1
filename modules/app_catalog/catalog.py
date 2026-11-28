@@ -23,9 +23,7 @@ def _scan() -> list[InstalledApp]:
     elif system == "Windows":
         from modules.app_catalog.windows import list_installed_apps as scan
     else:
-        logger.info(
-            "No app catalog scanner for OS '%s'; open_app resolution will have no local candidates", system
-        )
+        logger.info("No app catalog scanner for OS '%s'; open_app resolution will have no local candidates", system)
         return []
 
     try:

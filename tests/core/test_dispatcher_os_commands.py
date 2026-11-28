@@ -115,7 +115,16 @@ def test_delete_folder_defaults_force_admin_to_false(adapter: _FakeAdapter) -> N
 
 @pytest.mark.parametrize(
     ("raw", "expected"),
-    [(True, True), ("true", True), ("1", True), ("да", True), ("YES", True), (False, False), ("нет", False), ("0", False)],
+    [
+        (True, True),
+        ("true", True),
+        ("1", True),
+        ("да", True),
+        ("YES", True),
+        (False, False),
+        ("нет", False),
+        ("0", False),
+    ],
 )
 def test_delete_folder_parses_force_admin(adapter: _FakeAdapter, raw: Any, expected: bool) -> None:
     _run(dispatcher_module._handle_delete_folder({"path": "/p", "force_admin": raw}))
@@ -201,7 +210,9 @@ def test_open_app_success_returns_target(adapter: _FakeAdapter) -> None:
 def test_open_app_passes_catalog_argv_explicitly(adapter: _FakeAdapter, monkeypatch: pytest.MonkeyPatch) -> None:
     argv = ("flatpak", "run", "org.telegram.desktop")
     monkeypatch.setattr(
-        catalog_module, "find_launch_argv", lambda target: argv if target == "flatpak run org.telegram.desktop" else None
+        catalog_module,
+        "find_launch_argv",
+        lambda target: argv if target == "flatpak run org.telegram.desktop" else None,
     )
 
     _run(dispatcher_module._handle_open_app({"target": "flatpak run org.telegram.desktop"}))

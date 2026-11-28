@@ -125,24 +125,16 @@ class KeywordWakeWordDetector(WakeWordDetector):
 class PorcupineWakeWordDetector(WakeWordDetector):
     def __init__(self, settings: VoiceSettings) -> None:
         if not settings.porcupine_access_key:
-            raise RuntimeError(
-                "Porcupine wake-word backend selected but PORCUPINE_ACCESS_KEY is not set."
-            )
+            raise RuntimeError("Porcupine wake-word backend selected but PORCUPINE_ACCESS_KEY is not set.")
         self._settings = settings
 
     def listen(self, stop_event: threading.Event) -> bool:
         try:
             import pvporcupine
         except ImportError as exc:
-            raise RuntimeError(
-                "pvporcupine is not installed. Install it with: pip install pvporcupine"
-            ) from exc
+            raise RuntimeError("pvporcupine is not installed. Install it with: pip install pvporcupine") from exc
 
-        keyword_paths = (
-            [self._settings.porcupine_keyword_path]
-            if self._settings.porcupine_keyword_path
-            else None
-        )
+        keyword_paths = [self._settings.porcupine_keyword_path] if self._settings.porcupine_keyword_path else None
         porcupine = pvporcupine.create(
             access_key=self._settings.porcupine_access_key,
             keyword_paths=keyword_paths,

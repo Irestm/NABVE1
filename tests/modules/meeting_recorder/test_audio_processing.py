@@ -62,9 +62,7 @@ def test_convert_to_ogg_falls_back_to_plain_reencode_when_loudnorm_fails(
 
 def test_convert_to_ogg_raises_when_both_passes_fail(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(audio_processing.shutil, "which", _fake_which({"ffmpeg": "/usr/bin/ffmpeg"}))
-    monkeypatch.setattr(
-        audio_processing.subprocess, "run", lambda args, **kwargs: _completed(1, stderr="broken input")
-    )
+    monkeypatch.setattr(audio_processing.subprocess, "run", lambda args, **kwargs: _completed(1, stderr="broken input"))
 
     with pytest.raises(RuntimeError, match="ffmpeg conversion failed"):
         audio_processing.convert_to_ogg(Path("in.webm"), Path("out.ogg"))
@@ -89,9 +87,7 @@ def test_probe_duration_seconds_parses_stdout(monkeypatch: pytest.MonkeyPatch) -
 
 def test_probe_duration_seconds_raises_on_nonzero_exit(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(audio_processing.shutil, "which", _fake_which({"ffprobe": "/usr/bin/ffprobe"}))
-    monkeypatch.setattr(
-        audio_processing.subprocess, "run", lambda args, **kwargs: _completed(1, stderr="no such file")
-    )
+    monkeypatch.setattr(audio_processing.subprocess, "run", lambda args, **kwargs: _completed(1, stderr="no such file"))
 
     with pytest.raises(RuntimeError, match="ffprobe failed"):
         audio_processing.probe_duration_seconds(Path("audio.ogg"))

@@ -74,21 +74,17 @@ def record_until_silence(
     elapsed_seconds = 0.0
     speech_seconds = 0.0
     speech_detected = False
-    silence_limit = silence_timeout_seconds if silence_timeout_seconds is not None else settings.command_silence_timeout_seconds
+    silence_limit = (
+        silence_timeout_seconds if silence_timeout_seconds is not None else settings.command_silence_timeout_seconds
+    )
 
-    with sd.InputStream(
-        samplerate=settings.sample_rate, channels=1, dtype="float32", latency="low"
-    ) as stream:
+    with sd.InputStream(samplerate=settings.sample_rate, channels=1, dtype="float32", latency="low") as stream:
         while (
             elapsed_seconds < settings.command_max_seconds
             and not stop_event.is_set()
             and (barge_in_stop_event is None or not barge_in_stop_event.is_set())
         ):
-            if (
-                onset_timeout_seconds is not None
-                and not speech_detected
-                and elapsed_seconds >= onset_timeout_seconds
-            ):
+            if onset_timeout_seconds is not None and not speech_detected and elapsed_seconds >= onset_timeout_seconds:
                 return np.zeros(0, dtype=np.float32)
 
             chunk, _overflowed = stream.read(vad.frame_samples)

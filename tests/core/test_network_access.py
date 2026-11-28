@@ -89,7 +89,9 @@ def test_lan_api_reports_and_persists_toggle(tmp_path: Path, monkeypatch: pytest
     path: Path = tmp_path / "network_access.json"
     monkeypatch.delenv(config.BIND_HOST_ENV_VAR, raising=False)
     monkeypatch.setattr(http_api, "read_lan_access_enabled", lambda: config.read_lan_access_enabled(path))
-    monkeypatch.setattr(http_api, "write_lan_access_enabled", lambda enabled: config.write_lan_access_enabled(enabled, path))
+    monkeypatch.setattr(
+        http_api, "write_lan_access_enabled", lambda enabled: config.write_lan_access_enabled(enabled, path)
+    )
     monkeypatch.setattr(http_api, "lan_access_active", lambda: False)
 
     initial = client.get("/api/network/lan", headers=AUTH)

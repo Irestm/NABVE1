@@ -113,9 +113,7 @@ def get_context_facts(uow: ProfileUnitOfWork, budget: int = 10) -> list[ProfileF
     how much has been learned over time."""
     with uow:
         core_facts = [
-            fact
-            for fact in uow.facts.list_by_category(FactCategory.CORE)
-            if fact.key != ONBOARDING_COMPLETE_KEY
+            fact for fact in uow.facts.list_by_category(FactCategory.CORE) if fact.key != ONBOARDING_COMPLETE_KEY
         ]
         episodic_facts = uow.facts.list_by_category(FactCategory.EPISODIC)
 

@@ -48,10 +48,7 @@ async def _handle_list_watched(_params: dict[str, Any]) -> dict[str, Any]:
     else:
         message = "Список отслеживаемых контактов пуст."
     return {
-        "contacts": [
-            {"id": c.id, "source": c.source, "identifier": c.identifier, "note": c.note}
-            for c in contacts
-        ],
+        "contacts": [{"id": c.id, "source": c.source, "identifier": c.identifier, "note": c.note} for c in contacts],
         "message": message,
     }
 

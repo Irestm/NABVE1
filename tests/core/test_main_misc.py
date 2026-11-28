@@ -85,9 +85,7 @@ def test_command_ui_lists_only_commands_with_metadata(handlers: Handlers) -> Non
 
 
 def test_run_safe_command_executes_with_params(handlers: Handlers) -> None:
-    response = client.post(
-        "/api/command", json={"command": "set_power_profile", "params": {"mode": "x"}}, headers=AUTH
-    )
+    response = client.post("/api/command", json={"command": "set_power_profile", "params": {"mode": "x"}}, headers=AUTH)
 
     assert response.status_code == 200
     assert response.json()["status"] == "executed"
@@ -329,9 +327,7 @@ def test_figma_plugin_download_is_zip_with_token(figma_dir: Path) -> None:
     assert settings.bridge_token in archive.read("figma_plugin/ui.html").decode("utf-8")
 
 
-def test_figma_plugin_download_without_npm_is_500_with_reason(
-    figma_dir: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_figma_plugin_download_without_npm_is_500_with_reason(figma_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(packager.shutil, "which", lambda _name: None)
 
     response = client.get("/api/integrations/figma/plugin.zip", headers=AUTH)
@@ -366,7 +362,9 @@ def test_wordpress_and_blender_downloads_are_zips(monkeypatch: pytest.MonkeyPatc
     assert wordpress.status_code == 200
     assert blender.status_code == 200
     assert zipfile.ZipFile(io.BytesIO(wordpress.content)).namelist()
-    assert all(name.startswith("jarvis_voice_control/") for name in zipfile.ZipFile(io.BytesIO(blender.content)).namelist())
+    assert all(
+        name.startswith("jarvis_voice_control/") for name in zipfile.ZipFile(io.BytesIO(blender.content)).namelist()
+    )
 
 
 def test_integration_downloads_require_auth() -> None:
@@ -406,7 +404,9 @@ class FakeProviderManager:
 def lifecycle(monkeypatch: pytest.MonkeyPatch) -> LifecycleLog:
     log: LifecycleLog = LifecycleLog()
     monkeypatch.setattr(main_module, "settings", dataclasses.replace(settings, voice_autostart=True))
-    monkeypatch.setattr(main_module, "install_supervised_child_guard", lambda: FakeStoppable(log, "parent_watcher.stop"))
+    monkeypatch.setattr(
+        main_module, "install_supervised_child_guard", lambda: FakeStoppable(log, "parent_watcher.stop")
+    )
     monkeypatch.setattr(main_module.conversation_log, "clear", log.mark("conversation_log.clear"))
     monkeypatch.setattr(main_module.gesture_controller, "bind_loop", log.mark("gesture.bind_loop"))
     monkeypatch.setattr(main_module.gesture_controller, "stop", log.mark("gesture.stop"))
@@ -453,7 +453,7 @@ def test_lifespan_starts_and_stops_every_service(lifecycle: LifecycleLog) -> Non
         startup: list[str] = list(lifecycle.events)
         assert running.get("/api/status", headers=AUTH).status_code == 200
 
-    shutdown: list[str] = lifecycle.events[len(startup):]
+    shutdown: list[str] = lifecycle.events[len(startup) :]
     for expected in (
         "conversation_log.clear",
         "gesture.bind_loop",
@@ -492,9 +492,7 @@ def test_lifespan_starts_and_stops_every_service(lifecycle: LifecycleLog) -> Non
         assert expected in shutdown
 
 
-def test_lifespan_skips_voice_autostart_when_disabled(
-    lifecycle: LifecycleLog, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_lifespan_skips_voice_autostart_when_disabled(lifecycle: LifecycleLog, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(main_module, "settings", dataclasses.replace(settings, voice_autostart=False))
 
     with TestClient(app):

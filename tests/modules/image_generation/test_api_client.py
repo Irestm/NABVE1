@@ -41,9 +41,7 @@ def _install(monkeypatch, response: _FakeResponse) -> _FakeAsyncClient:
 
 async def test_generate_image_returns_decoded_bytes(monkeypatch) -> None:
     encoded = base64.b64encode(b"fake-png-bytes").decode("ascii")
-    response = _FakeResponse(
-        200, {"candidates": [{"content": {"parts": [{"inlineData": {"data": encoded}}]}}]}
-    )
+    response = _FakeResponse(200, {"candidates": [{"content": {"parts": [{"inlineData": {"data": encoded}}]}}]})
     _install(monkeypatch, response)
 
     image_bytes = await api_client.generate_image("fake-key", "a cat")
@@ -53,9 +51,7 @@ async def test_generate_image_returns_decoded_bytes(monkeypatch) -> None:
 
 async def test_generate_image_sends_the_key_as_a_query_param(monkeypatch) -> None:
     encoded = base64.b64encode(b"x").decode("ascii")
-    response = _FakeResponse(
-        200, {"candidates": [{"content": {"parts": [{"inlineData": {"data": encoded}}]}}]}
-    )
+    response = _FakeResponse(200, {"candidates": [{"content": {"parts": [{"inlineData": {"data": encoded}}]}}]})
     fake_client = _install(monkeypatch, response)
 
     await api_client.generate_image("my-key", "a cat")

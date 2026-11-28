@@ -65,7 +65,5 @@ def list_steam_games(steam_root: Path) -> list[InstalledApp]:
             name = find_value(data, "name")
             if not appid or not name:
                 continue
-            apps.append(
-                InstalledApp(display_name=name, launch_target=f"steam://rungameid/{appid}", source="steam")
-            )
+            apps.append(InstalledApp(display_name=name, launch_target=f"steam://rungameid/{appid}", source="steam"))
     return apps

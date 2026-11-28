@@ -54,9 +54,7 @@ def test_resolve_ui_action_dispatches_and_confirms_after_announcing(monkeypatch)
     loop = _make_loop(dispatcher)
 
     spoken: list[str] = []
-    monkeypatch.setattr(
-        loop, "_speak_safely", lambda tts, text, language: spoken.append(text) or False
-    )
+    monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: spoken.append(text) or False)
 
     command = Command(name="ui_action", params={"raw_text": "нажми эскейп"})
 

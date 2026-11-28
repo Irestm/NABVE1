@@ -225,11 +225,7 @@ def test_shutdown_without_any_tool_raises(monkeypatch: pytest.MonkeyPatch, no_po
 
 def test_list_windows_parses_wmctrl_listing(monkeypatch: pytest.MonkeyPatch, no_popen: None) -> None:
     monkeypatch.setattr(linux_module.shutil, "which", _which_only("wmctrl"))
-    listing = (
-        "0x01 0 host Mozilla Firefox — Новая вкладка\n"
-        "0x02 -1 host Desktop\n"
-        "broken\n"
-    )
+    listing = "0x01 0 host Mozilla Firefox — Новая вкладка\n0x02 -1 host Desktop\nbroken\n"
     recorder = _install_run(monkeypatch, _RunRecorder(lambda _a: MagicMock(returncode=0, stdout=listing)))
 
     assert LinuxAdapter().list_windows() == ["Mozilla Firefox — Новая вкладка", "Desktop"]

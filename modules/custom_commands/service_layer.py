@@ -71,7 +71,9 @@ def create_command(
         filename, data = attachment
         payload["file_path"] = str(save_attachment(command_id, filename, data))
 
-    command = CustomCommand(id=command_id, trigger_phrase=trigger_phrase, action_type=action_type, action_payload=payload)
+    command = CustomCommand(
+        id=command_id, trigger_phrase=trigger_phrase, action_type=action_type, action_payload=payload
+    )
     with uow:
         uow.commands.add(command)
         uow.commit()

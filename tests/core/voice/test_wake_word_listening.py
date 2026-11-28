@@ -99,7 +99,10 @@ def test_silence_never_reaches_stt_and_listener_stops_on_event() -> None:
     stt = _ScriptedSTT([])
 
     result = wake_word_module._listen_for_any(
-        stt, _settings(wake_gate_min_voiced_ratio=0.05), {"wake": "привет"}, _StopAfterReads(3)  # type: ignore[arg-type]
+        stt,
+        _settings(wake_gate_min_voiced_ratio=0.05),
+        {"wake": "привет"},
+        _StopAfterReads(3),  # type: ignore[arg-type]
     )
 
     assert result is None
@@ -126,7 +129,10 @@ def test_unrelated_speech_keeps_listening_until_a_phrase_matches() -> None:
     stt = _ScriptedSTT(["какая сегодня погода", "", "стоп"])
 
     result = wake_word_module._listen_for_any(
-        stt, _settings(), {"wake": "привет джарвис", "pause": "стоп"}, threading.Event()  # type: ignore[arg-type]
+        stt,
+        _settings(),
+        {"wake": "привет джарвис", "pause": "стоп"},
+        threading.Event(),  # type: ignore[arg-type]
     )
 
     assert result == "pause"
@@ -138,7 +144,10 @@ def test_disabled_gate_transcribes_even_silence() -> None:
     stt = _ScriptedSTT(["привет"])
 
     result = wake_word_module._listen_for_any(
-        stt, _settings(wake_gate_min_voiced_ratio=0.0), {"wake": "привет"}, threading.Event()  # type: ignore[arg-type]
+        stt,
+        _settings(wake_gate_min_voiced_ratio=0.0),
+        {"wake": "привет"},
+        threading.Event(),  # type: ignore[arg-type]
     )
 
     assert result == "wake"
@@ -150,7 +159,10 @@ def test_empty_window_is_skipped_even_with_disabled_gate() -> None:
     stt = _ScriptedSTT(["привет"])
 
     result = wake_word_module._listen_for_any(
-        stt, _settings(wake_gate_min_voiced_ratio=0.0), {"wake": "привет"}, threading.Event()  # type: ignore[arg-type]
+        stt,
+        _settings(wake_gate_min_voiced_ratio=0.0),
+        {"wake": "привет"},
+        threading.Event(),  # type: ignore[arg-type]
     )
 
     assert result == "wake"

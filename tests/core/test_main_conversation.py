@@ -47,9 +47,7 @@ def test_confirming_a_command_records_its_outcome_message(monkeypatch) -> None:
 
     monkeypatch.setattr(main_module.dispatcher, "confirm", fake_confirm)
 
-    response = client.post(
-        "/api/command/confirm", headers=AUTH, json={"token": "abc", "approved": True}
-    )
+    response = client.post("/api/command/confirm", headers=AUTH, json={"token": "abc", "approved": True})
 
     assert response.status_code == 200
     log = client.get("/api/conversation", headers=AUTH).json()

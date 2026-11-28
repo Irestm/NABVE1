@@ -77,7 +77,13 @@ def test_measurement_repository_add_list_and_filter(tmp_path) -> None:
 def test_goal_repository_add_list_and_delete(tmp_path) -> None:
     with FitnessUnitOfWork(db_path=tmp_path / "state.db") as uow:
         goal_id = uow.goals.add(
-            Goal(goal_type=GoalType.WEIGHT, description="набрать 5 кг", target_value=83.0, unit="kg", deadline=date(2026, 12, 1))
+            Goal(
+                goal_type=GoalType.WEIGHT,
+                description="набрать 5 кг",
+                target_value=83.0,
+                unit="kg",
+                deadline=date(2026, 12, 1),
+            )
         )
         uow.commit()
 
@@ -142,7 +148,9 @@ def test_meal_log_repository_add_list_and_delete(tmp_path) -> None:
 def test_meal_log_repository_list_all_respects_limit(tmp_path) -> None:
     with FitnessUnitOfWork(db_path=tmp_path / "state.db") as uow:
         for i in range(3):
-            uow.meals.add(MealLogEntry(description=f"meal {i}", estimated_calories=100.0, confidence="low", source="manual"))
+            uow.meals.add(
+                MealLogEntry(description=f"meal {i}", estimated_calories=100.0, confidence="low", source="manual")
+            )
         uow.commit()
 
     with FitnessUnitOfWork(db_path=tmp_path / "state.db") as uow:

@@ -120,18 +120,14 @@ def test_messaging_snooze_trigger_bare_ru() -> None:
 
 
 def test_messaging_snooze_trigger_with_duration_ru() -> None:
-    assert interpret("отложи на 10 минут", "ru") == Command(
-        name="messaging_snooze", params={"raw_text": "на 10 минут"}
-    )
+    assert interpret("отложи на 10 минут", "ru") == Command(name="messaging_snooze", params={"raw_text": "на 10 минут"})
 
 
 def test_messaging_watch_trigger_ru() -> None:
     assert interpret("следи за ira в телеграме", "ru") == Command(
         name="messaging_watch_contact", params={"raw_text": "ira в телеграме"}
     )
-    assert interpret("отслеживай ira", "ru") == Command(
-        name="messaging_watch_contact", params={"raw_text": "ira"}
-    )
+    assert interpret("отслеживай ira", "ru") == Command(name="messaging_watch_contact", params={"raw_text": "ira"})
 
 
 def test_ui_action_trigger_click_ru() -> None:
@@ -140,19 +136,13 @@ def test_ui_action_trigger_click_ru() -> None:
 
 
 def test_ui_action_trigger_type_ru() -> None:
-    assert interpret("напечатай привет мир", "ru") == Command(
-        name="ui_action", params={"raw_text": "привет мир"}
-    )
-    assert interpret("введи текст письма", "ru") == Command(
-        name="ui_action", params={"raw_text": "текст письма"}
-    )
+    assert interpret("напечатай привет мир", "ru") == Command(name="ui_action", params={"raw_text": "привет мир"})
+    assert interpret("введи текст письма", "ru") == Command(name="ui_action", params={"raw_text": "текст письма"})
 
 
 def test_ui_action_trigger_en() -> None:
     assert interpret("click on trends", "en") == Command(name="ui_action", params={"raw_text": "trends"})
-    assert interpret("type hello world", "en") == Command(
-        name="ui_action", params={"raw_text": "hello world"}
-    )
+    assert interpret("type hello world", "en") == Command(name="ui_action", params={"raw_text": "hello world"})
 
 
 def test_ui_action_does_not_shadow_open_app() -> None:
@@ -354,9 +344,7 @@ def test_power_profile_set_phrases() -> None:
     assert interpret("режим производительности", "ru") == Command(
         name="set_power_profile", params={"mode": "performance"}
     )
-    assert interpret("сбалансированный режим", "ru") == Command(
-        name="set_power_profile", params={"mode": "balanced"}
-    )
+    assert interpret("сбалансированный режим", "ru") == Command(name="set_power_profile", params={"mode": "balanced"})
 
 
 def test_power_profile_get_phrase() -> None:
@@ -382,9 +370,7 @@ def test_install_does_not_steal_set_music() -> None:
 
 
 def test_installer_button_next_ru() -> None:
-    assert interpret("нажми далее", "ru") == Command(
-        name="installer_click_button", params={"button": "next"}
-    )
+    assert interpret("нажми далее", "ru") == Command(name="installer_click_button", params={"button": "next"})
 
 
 def test_installer_button_install_with_knopku() -> None:
@@ -394,27 +380,19 @@ def test_installer_button_install_with_knopku() -> None:
 
 
 def test_installer_button_finish_en() -> None:
-    assert interpret("click finish", "en") == Command(
-        name="installer_click_button", params={"button": "finish"}
-    )
+    assert interpret("click finish", "en") == Command(name="installer_click_button", params={"button": "finish"})
 
 
 def test_installer_button_ignores_unrecognized_label() -> None:
-    assert interpret("нажми сохранить", "ru") != Command(
-        name="installer_click_button", params={"button": "next"}
-    )
+    assert interpret("нажми сохранить", "ru") != Command(name="installer_click_button", params={"button": "next"})
 
 
-@pytest.mark.parametrize(
-    "text", ["давай подискутируем", "режим дискуссии", "включи режим дискуссии"]
-)
+@pytest.mark.parametrize("text", ["давай подискутируем", "режим дискуссии", "включи режим дискуссии"])
 def test_discussion_mode_enter_phrase(text: str) -> None:
     assert interpret(text, "ru") == Command(name="start_discussion", params={})
 
 
-@pytest.mark.parametrize(
-    "text", ["включи управление жестами", "жестовый режим", "включи режим жестов"]
-)
+@pytest.mark.parametrize("text", ["включи управление жестами", "жестовый режим", "включи режим жестов"])
 def test_gesture_start_phrases(text: str) -> None:
     assert interpret(text, "ru") == Command(name="gesture_start", params={})
 
@@ -497,9 +475,7 @@ def test_weather_arbitrary_day_range_forward_and_backward() -> None:
 
 
 def test_weather_yesterday_and_arbitrary_range_ukrainian() -> None:
-    assert interpret("яка погода вчора", "uk") == Command(
-        name="weather_get", params={"city": "", "when": "yesterday"}
-    )
+    assert interpret("яка погода вчора", "uk") == Command(name="weather_get", params={"city": "", "when": "yesterday"})
     assert interpret("погода через 4 дні у Львові", "uk") == Command(
         name="weather_get", params={"city": "львові", "when": "4"}
     )
@@ -523,9 +499,7 @@ def test_system_volume_set_bare_number() -> None:
 
 
 def test_system_volume_set_with_percent_word() -> None:
-    assert interpret("установи громкость 30 процентов", "ru") == Command(
-        name="set_volume", params={"percent": "30"}
-    )
+    assert interpret("установи громкость 30 процентов", "ru") == Command(name="set_volume", params={"percent": "30"})
 
 
 def test_system_volume_set_with_do_regardless_of_verb() -> None:
@@ -536,30 +510,20 @@ def test_system_volume_set_with_do_regardless_of_verb() -> None:
 
 
 def test_system_volume_increase_by_na_is_relative() -> None:
-    assert interpret("увеличь громкость на 20", "ru") == Command(
-        name="change_volume", params={"delta_percent": "20"}
-    )
+    assert interpret("увеличь громкость на 20", "ru") == Command(name="change_volume", params={"delta_percent": "20"})
     assert interpret("увеличь мне громкость на 20", "ru") == Command(
         name="change_volume", params={"delta_percent": "20"}
     )
 
 
 def test_system_volume_decrease_by_na_is_relative_and_negative() -> None:
-    assert interpret("уменьши громкость на 30", "ru") == Command(
-        name="change_volume", params={"delta_percent": "-30"}
-    )
-    assert interpret("убавь громкость на 15", "ru") == Command(
-        name="change_volume", params={"delta_percent": "-15"}
-    )
+    assert interpret("уменьши громкость на 30", "ru") == Command(name="change_volume", params={"delta_percent": "-30"})
+    assert interpret("убавь громкость на 15", "ru") == Command(name="change_volume", params={"delta_percent": "-15"})
 
 
 def test_system_volume_does_not_shadow_video_or_music_volume() -> None:
-    assert interpret("громкость видео на 50", "ru") == Command(
-        name="youtube_set_volume", params={"percent": "50"}
-    )
-    assert interpret("громкость музыки на 50", "ru") == Command(
-        name="spotify_set_volume", params={"percent": "50"}
-    )
+    assert interpret("громкость видео на 50", "ru") == Command(name="youtube_set_volume", params={"percent": "50"})
+    assert interpret("громкость музыки на 50", "ru") == Command(name="spotify_set_volume", params={"percent": "50"})
 
 
 def test_system_volume_english() -> None:
@@ -600,16 +564,12 @@ def test_assistant_volume_set_and_change() -> None:
 
 
 def test_assistant_volume_does_not_collide_with_system_volume() -> None:
-    assert interpret("подними громкость на 20", "ru") == Command(
-        name="change_volume", params={"delta_percent": "20"}
-    )
+    assert interpret("подними громкость на 20", "ru") == Command(name="change_volume", params={"delta_percent": "20"})
     assert interpret("поставь громкость на 30", "ru") == Command(name="set_volume", params={"percent": "30"})
 
 
 def test_system_brightness_set_with_na_and_bare_number() -> None:
-    assert interpret("поставь яркость на 50", "ru") == Command(
-        name="set_brightness", params={"percent": "50"}
-    )
+    assert interpret("поставь яркость на 50", "ru") == Command(name="set_brightness", params={"percent": "50"})
     assert interpret("яркость 40", "ru") == Command(name="set_brightness", params={"percent": "40"})
 
 
@@ -617,18 +577,12 @@ def test_system_brightness_set_to_is_absolute_regardless_of_verb() -> None:
     assert interpret("увеличь яркость до 80 процентов", "ru") == Command(
         name="set_brightness", params={"percent": "80"}
     )
-    assert interpret("уменьши яркость до 20", "ru") == Command(
-        name="set_brightness", params={"percent": "20"}
-    )
+    assert interpret("уменьши яркость до 20", "ru") == Command(name="set_brightness", params={"percent": "20"})
 
 
 def test_system_brightness_increase_and_decrease_by_na_are_relative() -> None:
-    assert interpret("прибавь яркость на 15", "ru") == Command(
-        name="change_brightness", params={"delta_percent": "15"}
-    )
-    assert interpret("убавь яркость на 30", "ru") == Command(
-        name="change_brightness", params={"delta_percent": "-30"}
-    )
+    assert interpret("прибавь яркость на 15", "ru") == Command(name="change_brightness", params={"delta_percent": "15"})
+    assert interpret("убавь яркость на 30", "ru") == Command(name="change_brightness", params={"delta_percent": "-30"})
 
 
 def test_system_brightness_tolerates_device_filler() -> None:
@@ -641,9 +595,7 @@ def test_system_brightness_tolerates_device_filler() -> None:
 
 
 def test_system_brightness_ukrainian_and_english() -> None:
-    assert interpret("постав яскравість на 60", "uk") == Command(
-        name="set_brightness", params={"percent": "60"}
-    )
+    assert interpret("постав яскравість на 60", "uk") == Command(name="set_brightness", params={"percent": "60"})
     assert interpret("set the screen brightness to 50", "en") == Command(
         name="set_brightness", params={"percent": "50"}
     )
@@ -657,9 +609,7 @@ def test_system_brightness_ukrainian_and_english() -> None:
 
 def test_system_brightness_does_not_collide_with_system_volume() -> None:
     assert interpret("поставь громкость на 30", "ru") == Command(name="set_volume", params={"percent": "30"})
-    assert interpret("прибавь громкость на 15", "ru") == Command(
-        name="change_volume", params={"delta_percent": "15"}
-    )
+    assert interpret("прибавь громкость на 15", "ru") == Command(name="change_volume", params={"delta_percent": "15"})
 
 
 def test_bare_brighter_without_a_number_is_not_matched_by_rules() -> None:
@@ -780,9 +730,7 @@ def test_generate_image_english() -> None:
 
 
 def test_edit_pending_message_bare() -> None:
-    assert interpret("отредактируй сообщение", "ru") == Command(
-        name="edit_pending_message", params={"raw_target": ""}
-    )
+    assert interpret("отредактируй сообщение", "ru") == Command(name="edit_pending_message", params={"raw_target": ""})
 
 
 def test_edit_pending_message_with_target() -> None:
@@ -815,8 +763,24 @@ def test_analyze_code_trigger_does_not_match_with_extra_words() -> None:
 
 @pytest.mark.parametrize(
     "answer",
-    ["да", "Да.", "давай", "ок", "окей", "угу", "ага", "конечно", "выключай", "хорошо", "ладно", "да, не вопрос",
-     "Да. Продолжение следует...", "да шшш там кто-то говорит на фоне", "Yes", "sure"],
+    [
+        "да",
+        "Да.",
+        "давай",
+        "ок",
+        "окей",
+        "угу",
+        "ага",
+        "конечно",
+        "выключай",
+        "хорошо",
+        "ладно",
+        "да, не вопрос",
+        "Да. Продолжение следует...",
+        "да шшш там кто-то говорит на фоне",
+        "Yes",
+        "sure",
+    ],
 )
 def test_any_agreement_counts_as_yes(answer: str) -> None:
     assert is_affirmative(answer, "ru")

@@ -30,4 +30,6 @@ async def generate_image(api_key: str, prompt: str) -> bytes:
         inline_data = part.get("inlineData")
         if inline_data and inline_data.get("data"):
             return base64.b64decode(inline_data["data"])
-    raise GeminiImageGenerationError("Gemini вернул ответ без изображения — возможно, запрос отклонён политикой безопасности.")
+    raise GeminiImageGenerationError(
+        "Gemini вернул ответ без изображения — возможно, запрос отклонён политикой безопасности."
+    )

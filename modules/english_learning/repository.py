@@ -383,7 +383,9 @@ class MweLexiconRepository:
         return int(self._conn.execute("SELECT COUNT(*) FROM english_mwe_lexicon").fetchone()[0])
 
     def list_all(self) -> list[LexiconEntry]:
-        rows = self._conn.execute("SELECT expression, normalized, kind, cefr, source FROM english_mwe_lexicon").fetchall()
+        rows = self._conn.execute(
+            "SELECT expression, normalized, kind, cefr, source FROM english_mwe_lexicon"
+        ).fetchall()
         return [
             LexiconEntry(
                 expression=row["expression"],
@@ -595,7 +597,10 @@ class ReviewRepository:
         ).fetchall()
         return [
             LemmaRecord(
-                lemma=row["lemma"], correct=int(row["correct"] or 0), wrong=int(row["wrong"] or 0), learned=bool(row["learned"])
+                lemma=row["lemma"],
+                correct=int(row["correct"] or 0),
+                wrong=int(row["wrong"] or 0),
+                learned=bool(row["learned"]),
             )
             for row in rows
         ]
@@ -672,7 +677,9 @@ class AssistantRepository:
             for row in rows
         ]
 
-    def add_message(self, thread_id: int, role: str, content: str, meta: dict[str, Any] | None = None) -> AssistantMessage:
+    def add_message(
+        self, thread_id: int, role: str, content: str, meta: dict[str, Any] | None = None
+    ) -> AssistantMessage:
         ts = datetime.now()
         cursor = self._conn.execute(
             "INSERT INTO assistant_messages (thread_id, role, content, meta, ts) VALUES (?, ?, ?, ?, ?)",

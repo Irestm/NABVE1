@@ -37,9 +37,7 @@ async def run_upload_job(job_id: str, file_paths: list[str], *, rewrite_with_ai:
 
         job.status = UploadJobStatus.DRAFT_READY
         job.edit_url = result.edit_url
-        job.message = (
-            f'Черновик «{result.title}» готов и ждёт вашей проверки и публикации: {result.edit_url}'
-        )
+        job.message = f"Черновик «{result.title}» готов и ждёт вашей проверки и публикации: {result.edit_url}"
     except Exception as exc:
         logger.exception("WordPress draft preparation failed for job %s", job_id)
         job.status = UploadJobStatus.FAILED

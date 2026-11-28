@@ -41,7 +41,9 @@ def test_stop_phrase_during_dispatch_prevents_command_from_executing(monkeypatch
 
     monkeypatch.setattr(pipeline_module, "interpret", lambda text, language: Command(name="noop", params={}))
     monkeypatch.setattr(
-        pipeline_module.audio_io, "record_until_silence", lambda settings, stop_event, **kwargs: np.ones(1, dtype=np.float32)
+        pipeline_module.audio_io,
+        "record_until_silence",
+        lambda settings, stop_event, **kwargs: np.ones(1, dtype=np.float32),
     )
     monkeypatch.setattr(loop, "_learn_facts", lambda text, language: None)
     monkeypatch.setattr(pipeline_module, "run_cancellable", _fake_run_cancellable_always_cancels)
@@ -67,7 +69,9 @@ def test_stop_phrase_during_open_app_resolution_is_not_swallowed_as_a_resolution
         pipeline_module, "interpret", lambda text, language: Command(name="open_app", params={"target": "стим"})
     )
     monkeypatch.setattr(
-        pipeline_module.audio_io, "record_until_silence", lambda settings, stop_event, **kwargs: np.ones(1, dtype=np.float32)
+        pipeline_module.audio_io,
+        "record_until_silence",
+        lambda settings, stop_event, **kwargs: np.ones(1, dtype=np.float32),
     )
     monkeypatch.setattr(loop, "_learn_facts", lambda text, language: None)
     monkeypatch.setattr(pipeline_module, "run_cancellable", _fake_run_cancellable_always_cancels)
@@ -96,7 +100,9 @@ def test_stop_word_spoken_as_the_command_itself_pauses_instead_of_running_anythi
     )
     monkeypatch.setattr(pipeline_module, "interpret", lambda text, language: Command(name="noop", params={}))
     monkeypatch.setattr(
-        pipeline_module.audio_io, "record_until_silence", lambda settings, stop_event, **kwargs: np.ones(1, dtype=np.float32)
+        pipeline_module.audio_io,
+        "record_until_silence",
+        lambda settings, stop_event, **kwargs: np.ones(1, dtype=np.float32),
     )
 
     result = loop._handle_command(_FakeSTT(["стоп"]), _FakeTTS())
@@ -181,7 +187,9 @@ def test_stop_phrase_during_ai_bridge_classification_is_not_swallowed_as_a_class
     monkeypatch.setattr(pipeline_module, "match_plugin_command", lambda text: None)
     monkeypatch.setattr(pipeline_module.command_classifier, "match_system_command", lambda text: None)
     monkeypatch.setattr(
-        pipeline_module.audio_io, "record_until_silence", lambda settings, stop_event, **kwargs: np.ones(1, dtype=np.float32)
+        pipeline_module.audio_io,
+        "record_until_silence",
+        lambda settings, stop_event, **kwargs: np.ones(1, dtype=np.float32),
     )
     monkeypatch.setattr(loop, "_learn_facts", lambda text, language: None)
     monkeypatch.setattr(pipeline_module, "run_cancellable", _fake_run_cancellable_always_cancels)

@@ -63,7 +63,9 @@ def _ensure_figma_code_js() -> Path:
     install = subprocess.run([npm, "install"], cwd=_FIGMA_DIR, capture_output=True, text=True, check=False)
     if install.returncode != 0:
         logger.error("figma_plugin npm install failed: %s", install.stderr.strip() or install.stdout.strip())
-        raise RuntimeError("Не удалось установить зависимости плагина Figma (npm install) — подробности в логе бэкенда.")
+        raise RuntimeError(
+            "Не удалось установить зависимости плагина Figma (npm install) — подробности в логе бэкенда."
+        )
     result = subprocess.run([npm, "run", "build"], cwd=_FIGMA_DIR, capture_output=True, text=True, check=False)
     if result.returncode != 0 or not code_js.is_file():
         logger.error("figma_plugin build failed: %s", result.stderr.strip() or result.stdout.strip())
@@ -96,6 +98,8 @@ def build_blender_addon_zip() -> bytes:
         for path in sorted(_BLENDER_DIR.glob("*.py")):
             source: str = path.read_text(encoding="utf-8")
             if path.name == "bridge_auth.py":
-                source = source.replace(_BLENDER_EMBEDDED_TOKEN_LINE, f"EMBEDDED_TOKEN: str = {json.dumps(settings.bridge_token)}")
+                source = source.replace(
+                    _BLENDER_EMBEDDED_TOKEN_LINE, f"EMBEDDED_TOKEN: str = {json.dumps(settings.bridge_token)}"
+                )
             archive.writestr(f"jarvis_voice_control/{path.name}", source)
     return buffer.getvalue()

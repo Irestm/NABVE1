@@ -37,27 +37,37 @@ def test_merge_followup_leaves_field_missing_when_still_unresolvable() -> None:
 
 async def test_apply_intent_weight(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        service_layer, "update_weight", lambda value: BioProfileSnapshot(sex=None, age=None, height_cm=None, weight_kg=value, bmi=None)
+        service_layer,
+        "update_weight",
+        lambda value: BioProfileSnapshot(sex=None, age=None, height_cm=None, weight_kg=value, bmi=None),
     )
 
-    result = await voice_commands.apply_intent(ParsedIntent(category=IntentCategory.WEIGHT, entities={"weight_kg": 78.0}), "ru")
+    result = await voice_commands.apply_intent(
+        ParsedIntent(category=IntentCategory.WEIGHT, entities={"weight_kg": 78.0}), "ru"
+    )
 
     assert "78" in result
 
 
 async def test_apply_intent_height(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        service_layer, "update_height", lambda value: BioProfileSnapshot(sex=None, age=None, height_cm=value, weight_kg=None, bmi=None)
+        service_layer,
+        "update_height",
+        lambda value: BioProfileSnapshot(sex=None, age=None, height_cm=value, weight_kg=None, bmi=None),
     )
 
-    result = await voice_commands.apply_intent(ParsedIntent(category=IntentCategory.HEIGHT, entities={"height_cm": 180.0}), "ru")
+    result = await voice_commands.apply_intent(
+        ParsedIntent(category=IntentCategory.HEIGHT, entities={"height_cm": 180.0}), "ru"
+    )
 
     assert "180" in result
 
 
 async def test_apply_intent_age(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        service_layer, "update_age", lambda value: BioProfileSnapshot(sex=None, age=value, height_cm=None, weight_kg=None, bmi=None)
+        service_layer,
+        "update_age",
+        lambda value: BioProfileSnapshot(sex=None, age=value, height_cm=None, weight_kg=None, bmi=None),
     )
 
     result = await voice_commands.apply_intent(ParsedIntent(category=IntentCategory.AGE, entities={"age": 30}), "ru")
@@ -67,17 +77,23 @@ async def test_apply_intent_age(monkeypatch: pytest.MonkeyPatch) -> None:
 
 async def test_apply_intent_sex(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        service_layer, "update_sex", lambda value: BioProfileSnapshot(sex=value, age=None, height_cm=None, weight_kg=None, bmi=None)
+        service_layer,
+        "update_sex",
+        lambda value: BioProfileSnapshot(sex=value, age=None, height_cm=None, weight_kg=None, bmi=None),
     )
 
-    result = await voice_commands.apply_intent(ParsedIntent(category=IntentCategory.SEX, entities={"sex": "male"}), "ru")
+    result = await voice_commands.apply_intent(
+        ParsedIntent(category=IntentCategory.SEX, entities={"sex": "male"}), "ru"
+    )
 
     assert "мужской" in result
 
 
 async def test_apply_intent_measurement(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        service_layer, "add_measurement", lambda body_part, value_cm: BodyMeasurement(body_part=body_part, value_cm=value_cm)
+        service_layer,
+        "add_measurement",
+        lambda body_part, value_cm: BodyMeasurement(body_part=body_part, value_cm=value_cm),
     )
 
     result = await voice_commands.apply_intent(
@@ -99,7 +115,12 @@ async def test_apply_intent_goal(monkeypatch: pytest.MonkeyPatch) -> None:
     result = await voice_commands.apply_intent(
         ParsedIntent(
             category=IntentCategory.GOAL,
-            entities={"description": "набрать 5 кг", "goal_type": GoalType.WEIGHT.value, "target_value": 83.0, "unit": "kg"},
+            entities={
+                "description": "набрать 5 кг",
+                "goal_type": GoalType.WEIGHT.value,
+                "target_value": 83.0,
+                "unit": "kg",
+            },
         ),
         "ru",
     )
@@ -138,7 +159,9 @@ async def test_apply_intent_meal_still_logs_when_analysis_fails(monkeypatch: pyt
     def fake_log_meal(description, estimated_calories, confidence, source, **kwargs):
         logged["description"] = description
         logged["estimated_calories"] = estimated_calories
-        return MealLogEntry(description=description, estimated_calories=estimated_calories, confidence=confidence, source=source)
+        return MealLogEntry(
+            description=description, estimated_calories=estimated_calories, confidence=confidence, source=source
+        )
 
     monkeypatch.setattr(service_layer, "log_meal", fake_log_meal)
 

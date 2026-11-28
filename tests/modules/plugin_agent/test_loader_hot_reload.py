@@ -125,10 +125,7 @@ def test_forbidden_plugin_is_refused_and_not_executed(
     plugins_dir: Path, registry: PluginRegistry, tmp_path: Path, loader_logs: pytest.LogCaptureFixture
 ) -> None:
     marker = tmp_path / "executed.marker"
-    source = (
-        f"open({str(marker)!r}, 'w').close()\n"
-        "import keyring\n" + _plugin_source("hr_forbidden", ["секрет"])
-    )
+    source = f"open({str(marker)!r}, 'w').close()\nimport keyring\n" + _plugin_source("hr_forbidden", ["секрет"])
     path = _write(plugins_dir, "hr_forbidden.py", source)
 
     assert registry.load_file(path) is None
@@ -221,9 +218,7 @@ class _FakeObserver:
 
 
 @pytest.fixture
-def hot_reload(
-    plugins_dir: Path, registry: PluginRegistry, monkeypatch: pytest.MonkeyPatch
-) -> Iterator[Any]:
+def hot_reload(plugins_dir: Path, registry: PluginRegistry, monkeypatch: pytest.MonkeyPatch) -> Iterator[Any]:
     import watchdog.observers
 
     _FakeObserver.instances = []
@@ -261,9 +256,7 @@ def test_hot_reload_created_and_modified_events_register_and_update(
     assert registry.match_command("первая версия") is None
 
 
-def test_hot_reload_broken_file_does_not_raise(
-    plugins_dir: Path, registry: PluginRegistry, hot_reload: Any
-) -> None:
+def test_hot_reload_broken_file_does_not_raise(plugins_dir: Path, registry: PluginRegistry, hot_reload: Any) -> None:
     path = _write(plugins_dir, "hr_live_broken.py", "raise SystemError('half written')\n")
 
     hot_reload.on_modified(_event(path))
@@ -298,9 +291,7 @@ def test_hot_reload_ignores_directories_private_and_foreign_files(
     assert registry.plugins == {}
 
 
-def test_hot_reload_deleted_event_unregisters(
-    plugins_dir: Path, registry: PluginRegistry, hot_reload: Any
-) -> None:
+def test_hot_reload_deleted_event_unregisters(plugins_dir: Path, registry: PluginRegistry, hot_reload: Any) -> None:
     path = _write(plugins_dir, "hr_del.py", _plugin_source("hr_del", ["удали меня"]))
     hot_reload.on_created(_event(path))
     path.unlink()

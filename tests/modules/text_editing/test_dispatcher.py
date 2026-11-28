@@ -54,9 +54,7 @@ async def test_edit_pending_message_handler_edits_the_found_message(monkeypatch)
 
     monkeypatch.setattr(service_layer, "edit_text", fake_edit_text)
 
-    result = await text_dispatcher._edit_pending_message(
-        {"message_id": "7", "instruction": "сделай формальнее"}
-    )
+    result = await text_dispatcher._edit_pending_message({"message_id": "7", "instruction": "сделай формальнее"})
 
     assert result["edited_text"] == "Здравствуйте, как ваши дела?"
     assert result["message_id"] == 7

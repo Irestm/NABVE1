@@ -33,8 +33,7 @@ async def _handle_toggle_timer(params: dict[str, Any]) -> dict[str, Any]:
             "timer_id": timer_id,
             "running": True,
             "message": (
-                f"«{label}» поставлен на {_format_duration(timedelta(minutes=minutes))} — "
-                "сообщу, когда время выйдет."
+                f"«{label}» поставлен на {_format_duration(timedelta(minutes=minutes))} — сообщу, когда время выйдет."
             ),
         }
 

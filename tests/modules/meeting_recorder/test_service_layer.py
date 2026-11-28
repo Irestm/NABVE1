@@ -181,7 +181,7 @@ def _uploaded_and_finished(uow_factory) -> Recording:
 
 def test_process_next_success_marks_ready_and_removes_raw(uow_factory) -> None:
     recording = _uploaded_and_finished(uow_factory)
-    result = service_layer.process_next(uow_factory,FakeConverter(duration_seconds=42.0), 9000)
+    result = service_layer.process_next(uow_factory, FakeConverter(duration_seconds=42.0), 9000)
     assert result.status == RecordingStatus.READY
     assert result.duration_seconds == 42.0
     assert not recording.raw_path.exists()
@@ -190,7 +190,7 @@ def test_process_next_success_marks_ready_and_removes_raw(uow_factory) -> None:
 
 def test_process_next_rejects_over_max_duration(uow_factory) -> None:
     recording = _uploaded_and_finished(uow_factory)
-    result = service_layer.process_next(uow_factory,FakeConverter(duration_seconds=99_999.0), 9000)
+    result = service_layer.process_next(uow_factory, FakeConverter(duration_seconds=99_999.0), 9000)
     assert result.status == RecordingStatus.ERROR
     assert "максимально" in result.error
     assert not recording.raw_path.exists()
@@ -199,7 +199,7 @@ def test_process_next_rejects_over_max_duration(uow_factory) -> None:
 
 def test_process_next_converter_failure_marks_error(uow_factory) -> None:
     _uploaded_and_finished(uow_factory)
-    result = service_layer.process_next(uow_factory,FakeConverter(fail=True), 9000)
+    result = service_layer.process_next(uow_factory, FakeConverter(fail=True), 9000)
     assert result.status == RecordingStatus.ERROR
 
 
@@ -209,7 +209,7 @@ def test_process_next_honors_delete_requested_mid_conversion(uow_factory, repo) 
     deleted, pending = service_layer.request_delete(uow_factory(), recording.id)
     assert (deleted, pending) == (False, True)
 
-    result = service_layer.process_next(uow_factory,FakeConverter(duration_seconds=5.0), 9000)
+    result = service_layer.process_next(uow_factory, FakeConverter(duration_seconds=5.0), 9000)
     assert result is None
     assert repo.get(recording.id) is None
     assert not Path(recording.dir_path).exists()
@@ -229,7 +229,7 @@ def test_request_delete_unknown_recording_returns_false_false(uow_factory) -> No
 
 def _ready_recording(uow_factory) -> Recording:
     recording = _uploaded_and_finished(uow_factory)
-    service_layer.process_next(uow_factory,FakeConverter(duration_seconds=3.0), 9000)
+    service_layer.process_next(uow_factory, FakeConverter(duration_seconds=3.0), 9000)
     return recording
 
 

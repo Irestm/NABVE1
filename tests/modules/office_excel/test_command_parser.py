@@ -28,9 +28,7 @@ async def test_save_spreadsheet_no_path() -> None:
 @pytest.mark.asyncio
 async def test_save_spreadsheet_as() -> None:
     parsed = await command_parser.parse_command("сохрани как /tmp/out.xlsx")
-    assert parsed == command_parser.ParsedExcelCommand(
-        action="save_spreadsheet", params={"path": "/tmp/out.xlsx"}
-    )
+    assert parsed == command_parser.ParsedExcelCommand(action="save_spreadsheet", params={"path": "/tmp/out.xlsx"})
 
 
 @pytest.mark.asyncio
@@ -60,25 +58,19 @@ async def test_redo() -> None:
 @pytest.mark.asyncio
 async def test_set_cell_value_text() -> None:
     parsed = await command_parser.parse_command("впиши в А1 итого")
-    assert parsed == command_parser.ParsedExcelCommand(
-        action="set_cell_value", params={"cell": "A1", "value": "итого"}
-    )
+    assert parsed == command_parser.ParsedExcelCommand(action="set_cell_value", params={"cell": "A1", "value": "итого"})
 
 
 @pytest.mark.asyncio
 async def test_set_cell_value_number() -> None:
     parsed = await command_parser.parse_command("впиши в B2 250")
-    assert parsed == command_parser.ParsedExcelCommand(
-        action="set_cell_value", params={"cell": "B2", "value": 250.0}
-    )
+    assert parsed == command_parser.ParsedExcelCommand(action="set_cell_value", params={"cell": "B2", "value": 250.0})
 
 
 @pytest.mark.asyncio
 async def test_set_cell_value_decimal_with_comma() -> None:
     parsed = await command_parser.parse_command("впиши в C3 12,5")
-    assert parsed == command_parser.ParsedExcelCommand(
-        action="set_cell_value", params={"cell": "C3", "value": 12.5}
-    )
+    assert parsed == command_parser.ParsedExcelCommand(action="set_cell_value", params={"cell": "C3", "value": 12.5})
 
 
 @pytest.mark.asyncio

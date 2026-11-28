@@ -101,7 +101,9 @@ class OpenMeteoAdapter:
         except (KeyError, IndexError) as exc:
             raise WeatherLookupError(f"Прогноз на этот период для «{city}» недоступен.") from exc
         wind_speed_values = daily.get("windspeed_10m_max")
-        wind_speed_max = wind_speed_values[day_index] if wind_speed_values and len(wind_speed_values) > day_index else None
+        wind_speed_max = (
+            wind_speed_values[day_index] if wind_speed_values and len(wind_speed_values) > day_index else None
+        )
 
         return WeatherForecast(
             city=resolved_name,

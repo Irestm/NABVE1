@@ -89,7 +89,9 @@ def test_list_new_messages_returns_messages_and_new_cursor() -> None:
     }
     details = {
         "m1": {
-            "payload": {"headers": [{"name": "From", "value": "Ira <ira@example.com>"}, {"name": "Subject", "value": "Hi"}]},
+            "payload": {
+                "headers": [{"name": "From", "value": "Ira <ira@example.com>"}, {"name": "Subject", "value": "Hi"}]
+            },
             "snippet": "hello there",
         },
         "m2": {
@@ -250,7 +252,9 @@ def test_search_messages_returns_expected_shape() -> None:
     list_response = {"messages": [{"id": "m1"}, {"id": "m2"}]}
     details = {
         "m1": {
-            "payload": {"headers": [{"name": "From", "value": "Ira <ira@example.com>"}, {"name": "Subject", "value": "Hi"}]},
+            "payload": {
+                "headers": [{"name": "From", "value": "Ira <ira@example.com>"}, {"name": "Subject", "value": "Hi"}]
+            },
             "snippet": "hello there",
         },
         "m2": {

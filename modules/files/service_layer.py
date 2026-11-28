@@ -18,9 +18,7 @@ def read_docx_text(converter: FileConverterPort, path: str | None) -> str:
     return converter.read_docx_text(path)
 
 
-def read_xlsx_sheet(
-    converter: FileConverterPort, path: str | None, sheet_name: str | None
-) -> list[list[Any]]:
+def read_xlsx_sheet(converter: FileConverterPort, path: str | None, sheet_name: str | None) -> list[list[Any]]:
     if not path:
         raise ValueError("Не указан путь к файлу.")
     return converter.read_xlsx_sheet(path, sheet_name)

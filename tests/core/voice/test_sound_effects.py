@@ -12,9 +12,7 @@ _EXHALE_SECONDS = 1.2
 def test_generates_expected_total_duration_at_given_sample_rate() -> None:
     sample_rate = 48000
     breath = generate_breath_sound(sample_rate)
-    expected = (
-        int(sample_rate * _DRAG_SECONDS) + int(sample_rate * _HOLD_SECONDS) + int(sample_rate * _EXHALE_SECONDS)
-    )
+    expected = int(sample_rate * _DRAG_SECONDS) + int(sample_rate * _HOLD_SECONDS) + int(sample_rate * _EXHALE_SECONDS)
     assert breath.size == expected
 
 

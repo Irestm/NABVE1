@@ -35,9 +35,7 @@ class GmailSyncRepository:
         self._conn = connection
 
     def get_last_history_id(self) -> str | None:
-        row = self._conn.execute(
-            f"SELECT last_history_id FROM {_TABLE} WHERE id = ?", (_SINGLETON_ID,)
-        ).fetchone()
+        row = self._conn.execute(f"SELECT last_history_id FROM {_TABLE} WHERE id = ?", (_SINGLETON_ID,)).fetchone()
         return row["last_history_id"] if row is not None else None
 
     def set_last_history_id(self, value: str) -> None:

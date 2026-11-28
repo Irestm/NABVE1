@@ -249,7 +249,9 @@ def test_get_active_window_none(monkeypatch: pytest.MonkeyPatch) -> None:
     assert WindowsAdapter().get_active_window() is None
 
 
-@pytest.mark.parametrize(("app_name", "method", "event"), [("Edit", "hide_window", "minimize"), (None, "close_window", "close")])
+@pytest.mark.parametrize(
+    ("app_name", "method", "event"), [("Edit", "hide_window", "minimize"), (None, "close_window", "close")]
+)
 def test_hide_and_close_window_resolve_by_name_or_active(
     monkeypatch: pytest.MonkeyPatch, app_name: str | None, method: str, event: str
 ) -> None:

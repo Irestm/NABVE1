@@ -43,7 +43,9 @@ COMMAND_UI_METADATA: dict[str, CommandUIMeta] = {
         "BatteryCharging",
         (
             ParamField(
-                "mode", "select", "Профиль",
+                "mode",
+                "select",
+                "Профиль",
                 options=("Экономия энергии", "Сбалансированный", "Производительность"),
             ),
         ),

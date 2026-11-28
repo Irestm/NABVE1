@@ -37,7 +37,9 @@ def _make_dispatched_loop(monkeypatch, *, command: Command) -> VoiceAssistantLoo
 
     monkeypatch.setattr(pipeline_module, "interpret", lambda text, language: command)
     monkeypatch.setattr(
-        pipeline_module.audio_io, "record_until_silence", lambda settings, stop_event, **kwargs: np.ones(1, dtype=np.float32)
+        pipeline_module.audio_io,
+        "record_until_silence",
+        lambda settings, stop_event, **kwargs: np.ones(1, dtype=np.float32),
     )
     monkeypatch.setattr(loop, "_learn_facts", lambda text, language: None)
     return loop
@@ -89,7 +91,9 @@ def test_classify_via_ai_bridge_records_last_exchange_for_a_direct_answer(monkey
 
     loop._classify_via_ai_bridge("столица франции", _FakeSTT([]), _FakeTTS(), "ru")
 
-    assert loop._last_exchange == "Пользователь спросил: «столица франции». Ассистент ответил: «Столица Франции — Париж.»."
+    assert (
+        loop._last_exchange == "Пользователь спросил: «столица франции». Ассистент ответил: «Столица Франции — Париж.»."
+    )
 
 
 def test_run_resets_last_exchange_on_each_fresh_activation(monkeypatch) -> None:

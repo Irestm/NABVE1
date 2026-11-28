@@ -27,8 +27,7 @@ _OK_PLUGIN = (
 
 def _plugin_with_execute(body: str, prelude: str = "") -> str:
     return (
-        prelude
-        + "class _P:\n"
+        prelude + "class _P:\n"
         "    name = 'p'\n"
         "    description = 'd'\n"
         "    trigger_patterns = []\n"
@@ -40,9 +39,7 @@ def _plugin_with_execute(body: str, prelude: str = "") -> str:
     )
 
 
-def _run_main(
-    monkeypatch: pytest.MonkeyPatch, plugin_path: Path, stdin_text: str
-) -> tuple[int, str]:
+def _run_main(monkeypatch: pytest.MonkeyPatch, plugin_path: Path, stdin_text: str) -> tuple[int, str]:
     stdout = io.StringIO()
     monkeypatch.setattr(sys, "argv", ["sandbox_runner", str(plugin_path)])
     monkeypatch.setattr(sys, "stdin", io.StringIO(stdin_text))

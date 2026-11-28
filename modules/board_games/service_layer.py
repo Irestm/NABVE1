@@ -36,9 +36,7 @@ def _adapter(kind: GameKind):
 
 
 def start_game(kind: GameKind, difficulty: Difficulty | None = None) -> GameSession:
-    inner = (
-        chess_adapter.start(difficulty) if kind == GameKind.CHESS else checkers_adapter.start(difficulty)
-    )
+    inner = chess_adapter.start(difficulty) if kind == GameKind.CHESS else checkers_adapter.start(difficulty)
     return GameSession(kind=kind, inner=inner, difficulty=difficulty)
 
 

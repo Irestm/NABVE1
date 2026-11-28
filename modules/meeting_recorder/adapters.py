@@ -101,7 +101,5 @@ class LocalFirstSummarizer:
                 return answer
             except Exception as exc:
                 last_error = exc
-                logger.warning(
-                    "Summarizer adapter '%s' failed, trying next: %s", adapter.name, exc, exc_info=exc
-                )
+                logger.warning("Summarizer adapter '%s' failed, trying next: %s", adapter.name, exc, exc_info=exc)
         raise RuntimeError("All summary adapters failed") from last_error

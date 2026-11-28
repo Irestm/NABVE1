@@ -62,8 +62,10 @@ class BlenderWsClient:
         every failure mode (connection refused, timeout, malformed reply) —
         callers never have to distinguish "Blender is off" from "Blender
         didn't answer in time", both mean the same thing to the caller."""
-        effective_timeout = timeout if timeout is not None else (
-            RENDER_START_TIMEOUT_SECONDS if action == "start_render" else DEFAULT_COMMAND_TIMEOUT_SECONDS
+        effective_timeout = (
+            timeout
+            if timeout is not None
+            else (RENDER_START_TIMEOUT_SECONDS if action == "start_render" else DEFAULT_COMMAND_TIMEOUT_SECONDS)
         )
         try:
             async with httpx.AsyncClient(timeout=effective_timeout) as client:
@@ -73,9 +75,7 @@ class BlenderWsClient:
                     headers=bridge_auth_headers(),
                 )
         except httpx.TimeoutException as exc:
-            raise BlenderUnavailableError(
-                f"Blender did not respond to '{action}' within {effective_timeout}s"
-            ) from exc
+            raise BlenderUnavailableError(f"Blender did not respond to '{action}' within {effective_timeout}s") from exc
         except httpx.HTTPError as exc:
             raise BlenderUnavailableError(f"Could not reach the Blender addon: {exc}") from exc
 

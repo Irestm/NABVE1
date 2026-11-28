@@ -210,9 +210,7 @@ def test_stt_load_uses_cuda_for_auto_when_available(monkeypatch: pytest.MonkeyPa
     _install_whisper(monkeypatch)
     _install_ctranslate2(monkeypatch, 1)
 
-    result = operations.stt_load(
-        WorkerContext(gpu_allowed=True), {"model_size": "small", "compute_type": "float16"}
-    )
+    result = operations.stt_load(WorkerContext(gpu_allowed=True), {"model_size": "small", "compute_type": "float16"})
 
     assert result == {"device": "cuda"}
     assert _FakeWhisperModel.instances[0].compute_type == "float16"
@@ -265,7 +263,12 @@ def test_stt_transcribe_requires_model_size() -> None:
 def test_tts_silero_loads_model_on_cpu_and_returns_float32(monkeypatch: pytest.MonkeyPatch) -> None:
     torch = _install_torch(monkeypatch, cuda_available=True)
     context = WorkerContext(gpu_allowed=False)
-    args: dict[str, Any] = {"model_path": "/models/v4_ru.pt", "text": "привет", "speaker": "eugene", "sample_rate": 48000}
+    args: dict[str, Any] = {
+        "model_path": "/models/v4_ru.pt",
+        "text": "привет",
+        "speaker": "eugene",
+        "sample_rate": 48000,
+    }
 
     audio, sample_rate = operations.tts_silero(context, args)
     operations.tts_silero(context, args)

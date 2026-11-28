@@ -9,7 +9,9 @@ from modules.custom_commands import dispatcher as custom_commands_registry
 from modules.custom_commands.domain import ActionType, CustomCommand
 
 
-def _command(command_id: str, trigger_phrase: str, action_type: ActionType, payload: dict | None = None) -> CustomCommand:
+def _command(
+    command_id: str, trigger_phrase: str, action_type: ActionType, payload: dict | None = None
+) -> CustomCommand:
     return CustomCommand(
         id=command_id,
         trigger_phrase=trigger_phrase,
@@ -31,9 +33,7 @@ def test_matched_open_link_custom_command_dispatches_over_the_stateless_endpoint
 
     dispatcher.register("custom_abc123", _handler, dangerous=False, description="")
 
-    reply_text, status, _token = asyncio.run(
-        web_pipeline._resolve_and_dispatch(dispatcher, "открой почту", "ru", "ru")
-    )
+    reply_text, status, _token = asyncio.run(web_pipeline._resolve_and_dispatch(dispatcher, "открой почту", "ru", "ru"))
 
     assert status == "executed"
     assert "Открываю почту" in reply_text
@@ -48,9 +48,7 @@ def test_launch_app_custom_command_needing_confirmation_is_not_supported_over_th
 
     dispatcher = CommandDispatcher()
 
-    reply_text, status, token = asyncio.run(
-        web_pipeline._resolve_and_dispatch(dispatcher, "запусти игру", "ru", "ru")
-    )
+    reply_text, status, token = asyncio.run(web_pipeline._resolve_and_dispatch(dispatcher, "запусти игру", "ru", "ru"))
 
     assert status is None
     assert token is None
@@ -114,9 +112,7 @@ def test_text_instruction_custom_command_needing_confirmation_is_not_supported(m
     monkeypatch.setattr(web_pipeline, "interpret", _fake_interpret)
 
     dispatcher = CommandDispatcher()
-    reply_text, status, token = asyncio.run(
-        web_pipeline._resolve_and_dispatch(dispatcher, "напиши маме", "ru", "ru")
-    )
+    reply_text, status, token = asyncio.run(web_pipeline._resolve_and_dispatch(dispatcher, "напиши маме", "ru", "ru"))
 
     assert status is None
     assert token is None

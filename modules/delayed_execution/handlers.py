@@ -35,9 +35,7 @@ async def _handle_delayed_cancel(params: dict[str, Any]) -> dict[str, Any]:
     task_id = params.get("task_id")
     if task_id is None:
         raise ValueError("Не указан номер отложенной задачи.")
-    cancelled = await asyncio.to_thread(
-        service_layer.cancel, DelayedExecutionUnitOfWork(), int(task_id)
-    )
+    cancelled = await asyncio.to_thread(service_layer.cancel, DelayedExecutionUnitOfWork(), int(task_id))
     if not cancelled:
         raise RuntimeError(f"Отложенная задача №{task_id} не найдена или уже выполнена.")
     return {"task_id": int(task_id), "cancelled": True, "message": f"Отложенная задача №{task_id} отменена."}

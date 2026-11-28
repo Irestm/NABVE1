@@ -74,7 +74,9 @@ def _execute(
     operation = operations.get(request.op)
     if operation is None:
         writer.send(
-            WorkerResponse(request.request_id, ok=False, error=f"Unknown operation {request.op!r}", error_type="KeyError")
+            WorkerResponse(
+                request.request_id, ok=False, error=f"Unknown operation {request.op!r}", error_type="KeyError"
+            )
         )
         return
     try:

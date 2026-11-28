@@ -49,9 +49,7 @@ async def search_track(query: str) -> TrackResult | None:
 
 async def play(track_uri: str) -> None:
     async with httpx.AsyncClient(timeout=_REQUEST_TIMEOUT_SECONDS) as client:
-        response = await client.put(
-            f"{_API_BASE}/me/player/play", headers=await _headers(), json={"uris": [track_uri]}
-        )
+        response = await client.put(f"{_API_BASE}/me/player/play", headers=await _headers(), json={"uris": [track_uri]})
     _raise_for_playback_error(response)
 
 

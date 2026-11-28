@@ -84,7 +84,9 @@ def test_import_starts_a_job_and_cards_endpoints(uow_factory: Callable[[], Engli
     assert body["job"]["episode_id"] == episode_id
 
     with uow_factory() as uow:
-        card = Card(episode_id, "figure", "figure", "VERB", "B1", ["понять"], "Understand.", "I figured it out.", 1000, "core")
+        card = Card(
+            episode_id, "figure", "figure", "VERB", "B1", ["понять"], "Understand.", "I figured it out.", 1000, "core"
+        )
         uow.cards.add(card)
         uow.commit()
 
@@ -136,7 +138,12 @@ def test_reanalyze_and_stats_endpoints(monkeypatch: pytest.MonkeyPatch) -> None:
 
     reanalyzed = client.post("/api/english/episodes/1/reanalyze").json()
     assert reanalyzed["archived"] == 2 and reanalyzed["job"]["episode_id"] == 1
-    assert client.post("/api/english/reanalyze").json() == {"candidates": 4, "archived": 1, "restored": 0, "failed": ["x"]}
+    assert client.post("/api/english/reanalyze").json() == {
+        "candidates": 4,
+        "archived": 1,
+        "restored": 0,
+        "failed": ["x"],
+    }
     body = client.get("/api/english/episodes/1/stats").json()
     assert body["words_per_minute"] == 150.0 and body["top_above_b2"] == [["ubiquitous", 2]]
     assert client.get("/api/english/episodes/2/stats").status_code == 404

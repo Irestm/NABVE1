@@ -78,9 +78,7 @@ def _require_atspi() -> Any:
 
 
 def _active_window_pid() -> int | None:
-    result = subprocess.run(
-        ["xdotool", "getactivewindow", "getwindowpid"], capture_output=True, text=True
-    )
+    result = subprocess.run(["xdotool", "getactivewindow", "getwindowpid"], capture_output=True, text=True)
     text = result.stdout.strip()
     return int(text) if result.returncode == 0 and text.isdigit() else None
 
@@ -183,9 +181,7 @@ def dump_tree(atspi: Any, pid: int) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
-    )
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--pid", type=int, help="dump the element tree for this PID")
     parser.add_argument(
         "--active",

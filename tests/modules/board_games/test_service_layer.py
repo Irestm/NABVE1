@@ -30,7 +30,10 @@ class _FailingAdapter:
 
 
 def _checkers_game_session() -> GameSession:
-    return GameSession(kind=GameKind.CHECKERS, inner=CheckersSession(board=draughts.RussianBoard(), engine=draughts.SimpleEngine(depth_limit=4)))
+    return GameSession(
+        kind=GameKind.CHECKERS,
+        inner=CheckersSession(board=draughts.RussianBoard(), engine=draughts.SimpleEngine(depth_limit=4)),
+    )
 
 
 def test_start_game_checkers_returns_a_playable_session() -> None:

@@ -108,9 +108,7 @@ async def get_display() -> str | None:
 
         process = await _spawn_xvfb()
         if process is None:
-            logger.warning(
-                "Xvfb failed to bind on the first attempt; clearing stale display files and retrying once"
-            )
+            logger.warning("Xvfb failed to bind on the first attempt; clearing stale display files and retrying once")
             _clear_stale_display_files()
             process = await _spawn_xvfb()
 

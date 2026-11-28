@@ -104,7 +104,7 @@ def is_over(session: CheckersSession) -> bool:
 
 
 def result_string(session: CheckersSession) -> str:
-    """"1-0" / "0-1" / "1/2-1/2" for a finished game, "-" while ongoing —
+    """ "1-0" / "0-1" / "1/2-1/2" for a finished game, "-" while ongoing —
     almost the same convention chess_adapter.result_string uses (that one
     returns "*" for ongoing instead of "-"), so
     modules.board_games.announce.result_text checks for both rather than

@@ -129,10 +129,7 @@ async def transcribe_uploaded_audio(audio_bytes: bytes, filename: str, language:
 def list_voices() -> tuple[list[dict[str, str]], str]:
     """All selectable voices plus the currently selected speaker id, for the
     voice-settings UI."""
-    voices = [
-        {"speaker": option.speaker, "label": option.label, "gender": option.gender}
-        for option in VOICE_OPTIONS
-    ]
+    voices = [{"speaker": option.speaker, "label": option.label, "gender": option.gender} for option in VOICE_OPTIONS]
     return voices, voice_preference.get_selected_speaker()
 
 
@@ -153,11 +150,7 @@ async def _resolve_and_dispatch(
         return await _schedule_delayed(dispatcher, delay, text, input_language, response_language)
 
     parts = multi_command_parser.split_commands(text, input_language)
-    if (
-        len(parts) > 1
-        and custom_commands_registry.match(text) is None
-        and interpret(text, input_language) is None
-    ):
+    if len(parts) > 1 and custom_commands_registry.match(text) is None and interpret(text, input_language) is None:
         return await _resolve_and_dispatch_multi(dispatcher, parts, input_language, response_language)
 
     text_to_interpret = text
@@ -282,8 +275,7 @@ async def _resolve_and_dispatch(
     if command is not None and command.name in ("messaging_reply", "messaging_snooze"):
         command = None
         reply_text = (
-            "Ответить или отложить сообщение можно только через голосового ассистента "
-            "на компьютере, не отсюда."
+            "Ответить или отложить сообщение можно только через голосового ассистента на компьютере, не отсюда."
         )
 
     status: str | None = None
@@ -345,9 +337,7 @@ async def _resolve_and_dispatch_multi(
     deferred: list[str] = []
     failed: list[str] = []
     for part in parts:
-        reply_text, status, token = await _resolve_and_dispatch(
-            dispatcher, part, input_language, response_language
-        )
+        reply_text, status, token = await _resolve_and_dispatch(dispatcher, part, input_language, response_language)
         if status == CommandStatus.CONFIRMATION_REQUIRED.value:
             if token:
                 await dispatcher.confirm(token, approved=False)
@@ -363,9 +353,7 @@ async def _resolve_and_dispatch_multi(
     if failed:
         segments.append("не понял: " + ", ".join(f"«{part}»" for part in failed))
     if deferred:
-        segments.append(
-            "требуют отдельного подтверждения: " + ", ".join(f"«{part}»" for part in deferred)
-        )
+        segments.append("требуют отдельного подтверждения: " + ", ".join(f"«{part}»" for part in deferred))
     combined = ". ".join(segment[:1].upper() + segment[1:] for segment in segments if segment)
     return combined or not_understood(response_language), None, None
 
@@ -391,7 +379,9 @@ async def process_voice_query(
     text = transcription.text.strip()
     logger.info(
         "STT transcribed (web/phone client): %r (detected_language=%s, probability=%.2f)",
-        text, transcription.detected_language, transcription.language_probability,
+        text,
+        transcription.detected_language,
+        transcription.language_probability,
     )
 
     decision = resolve_language(
@@ -442,7 +432,9 @@ async def process_voice_confirmation(
     text = transcription.text.strip()
     logger.info(
         "STT transcribed (voice confirmation turn): %r (detected_language=%s, probability=%.2f)",
-        text, transcription.detected_language, transcription.language_probability,
+        text,
+        transcription.detected_language,
+        transcription.language_probability,
     )
 
     decision = resolve_language(
@@ -464,9 +456,7 @@ async def process_voice_confirmation(
     )
 
 
-async def process_text_query(
-    dispatcher: CommandDispatcher, text: str, language: str | None = None
-) -> VoiceQueryResult:
+async def process_text_query(dispatcher: CommandDispatcher, text: str, language: str | None = None) -> VoiceQueryResult:
     """Typed-text counterpart of process_voice_query, for the desktop UI's
     keyboard input box: skips audio decoding and speech recognition
     entirely since the text is already known, but resolves it through the

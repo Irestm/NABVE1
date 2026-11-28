@@ -23,9 +23,7 @@ async def _send_one(message: OutboundMessage) -> None:
                 messaging_service_layer.mark_outbound_delivered, MessagingUnitOfWork(), message.id, True
             )
             return
-    await asyncio.to_thread(
-        messaging_service_layer.mark_outbound_delivered, MessagingUnitOfWork(), message.id, False
-    )
+    await asyncio.to_thread(messaging_service_layer.mark_outbound_delivered, MessagingUnitOfWork(), message.id, False)
 
 
 async def run_forever() -> None:
@@ -33,9 +31,7 @@ async def run_forever() -> None:
     _running = True
     while _running:
         try:
-            pending = await asyncio.to_thread(
-                messaging_service_layer.list_pending_outbound, MessagingUnitOfWork()
-            )
+            pending = await asyncio.to_thread(messaging_service_layer.list_pending_outbound, MessagingUnitOfWork())
             for message in pending:
                 if message.source == client_manager.SOURCE:
                     await _send_one(message)

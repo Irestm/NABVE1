@@ -10,9 +10,7 @@ import httpx
 _EPISODE_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\bs(?P<season>\d{1,2})[ ._-]?e(?P<episode>\d{1,3})\b", re.IGNORECASE),
     re.compile(r"\b(?P<season>\d{1,2})x(?P<episode>\d{1,3})\b", re.IGNORECASE),
-    re.compile(
-        r"season[ _/-]?(?P<season>\d{1,2})[ _/,-]*(?:episode|ep)[ _/-]?(?P<episode>\d{1,3})", re.IGNORECASE
-    ),
+    re.compile(r"season[ _/-]?(?P<season>\d{1,2})[ _/,-]*(?:episode|ep)[ _/-]?(?P<episode>\d{1,3})", re.IGNORECASE),
     re.compile(
         r"(?P<season>\d{1,2})[ -]?(?:сезон|season)[ ,-]*(?P<episode>\d{1,3})[ -]?(?:серия|episode)", re.IGNORECASE
     ),

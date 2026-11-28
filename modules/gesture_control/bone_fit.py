@@ -7,11 +7,26 @@ from modules.gesture_control.hand_tracker import Landmarks
 
 _PARENT = (
     -1,
-    0, 1, 2, 3,
-    0, 5, 6, 7,
-    0, 9, 10, 11,
-    0, 13, 14, 15,
-    0, 17, 18, 19,
+    0,
+    1,
+    2,
+    3,
+    0,
+    5,
+    6,
+    7,
+    0,
+    9,
+    10,
+    11,
+    0,
+    13,
+    14,
+    15,
+    0,
+    17,
+    18,
+    19,
 )
 
 
@@ -62,9 +77,7 @@ class BoneModel:
             scale = _hand_scale(hand)
             for i in range(1, len(_PARENT)):
                 p = _PARENT[i]
-                self._samples[i].append(
-                    math.hypot(hand[i][0] - hand[p][0], hand[i][1] - hand[p][1]) / scale
-                )
+                self._samples[i].append(math.hypot(hand[i][0] - hand[p][0], hand[i][1] - hand[p][1]) / scale)
             self._good += 1
         enough = self._good >= BONE_SCAN_FRAMES
         timed_out = self._seen >= BONE_SCAN_FRAMES * 3 and self._good >= BONE_SCAN_FRAMES // 3
@@ -92,8 +105,6 @@ class BoneModel:
             fy = parent[1] + direction[1] * length
             rx, ry = hand[i]
             err = math.hypot(rx - fx, ry - fy)
-            blend = BONE_FIT_BLEND + (1.0 - BONE_FIT_BLEND) * min(
-                err / max(length, 1e-6), 1.0
-            )
+            blend = BONE_FIT_BLEND + (1.0 - BONE_FIT_BLEND) * min(err / max(length, 1e-6), 1.0)
             fitted.append((rx + (fx - rx) * blend, ry + (fy - ry) * blend))
         return fitted

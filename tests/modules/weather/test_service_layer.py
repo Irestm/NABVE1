@@ -18,8 +18,12 @@ class _FakeEngine:
 
 def _forecast(**overrides) -> WeatherForecast:
     defaults = dict(
-        city="Киев", when=resolve_day_offset(WHEN_TODAY), temperature_max_c=20.0, temperature_min_c=10.0,
-        description="ясно", wind_speed_max_kph=15.0,
+        city="Киев",
+        when=resolve_day_offset(WHEN_TODAY),
+        temperature_max_c=20.0,
+        temperature_min_c=10.0,
+        description="ясно",
+        wind_speed_max_kph=15.0,
     )
     defaults.update(overrides)
     return WeatherForecast(**defaults)
@@ -75,9 +79,7 @@ async def test_get_weather_falls_back_to_geolocation_when_profile_has_no_city() 
     async def geolocate() -> str:
         return "Львов"
 
-    await service_layer.get_weather(
-        engine, None, None, profile_city_lookup=lambda: None, geolocate=geolocate
-    )
+    await service_layer.get_weather(engine, None, None, profile_city_lookup=lambda: None, geolocate=geolocate)
 
     assert engine.last_call == ("Львов", WHEN_TODAY)
 
@@ -89,6 +91,4 @@ async def test_get_weather_raises_when_every_fallback_comes_up_empty() -> None:
         return None
 
     with pytest.raises(ValueError):
-        await service_layer.get_weather(
-            engine, None, None, profile_city_lookup=lambda: None, geolocate=geolocate
-        )
+        await service_layer.get_weather(engine, None, None, profile_city_lookup=lambda: None, geolocate=geolocate)

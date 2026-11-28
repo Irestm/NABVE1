@@ -72,9 +72,5 @@ def register_commands(dispatcher: CommandDispatcher) -> None:
     dispatcher.register(
         COMMAND_PAUSE, _pause, description="Поставить на паузу то, что сейчас играет (видео или музыку)"
     )
-    dispatcher.register(
-        COMMAND_RESUME, _resume, description="Продолжить воспроизведение (видео или музыку)"
-    )
-    dispatcher.register(
-        COMMAND_NEXT, _next, description="Переключить на следующее (видео или трек)"
-    )
+    dispatcher.register(COMMAND_RESUME, _resume, description="Продолжить воспроизведение (видео или музыку)")
+    dispatcher.register(COMMAND_NEXT, _next, description="Переключить на следующее (видео или трек)")

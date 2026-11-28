@@ -20,14 +20,18 @@ _MESSAGES: list[Any] = [{"role": "system", "content": "SYS"}, {"role": "user", "
 
 
 class _Runner:
-    def __init__(self, payload: Any = None, *, returncode: int = 0, stderr: bytes = b"", error: Exception | None = None) -> None:
+    def __init__(
+        self, payload: Any = None, *, returncode: int = 0, stderr: bytes = b"", error: Exception | None = None
+    ) -> None:
         self.payload = payload
         self.returncode = returncode
         self.stderr = stderr
         self.error = error
         self.calls: list[dict[str, Any]] = []
 
-    async def __call__(self, command: list[str], stdin: bytes, env: dict[str, str], cwd: Path, timeout: float) -> CliOutput:
+    async def __call__(
+        self, command: list[str], stdin: bytes, env: dict[str, str], cwd: Path, timeout: float
+    ) -> CliOutput:
         self.calls.append({"command": command, "stdin": stdin, "env": env, "cwd": cwd})
         if self.error is not None:
             raise self.error
@@ -76,7 +80,9 @@ def test_json_schema_uses_structured_output() -> None:
     schema = {"type": "object", "properties": {"a": {"type": "integer"}}}
     runner = _Runner(_ok("", {"a": 1}))
 
-    result = asyncio.run(AnthropicSubscriptionProvider(runner=runner).complete(_MESSAGES, json_schema=schema, max_tokens=10))
+    result = asyncio.run(
+        AnthropicSubscriptionProvider(runner=runner).complete(_MESSAGES, json_schema=schema, max_tokens=10)
+    )
 
     command = runner.calls[0]["command"]
     assert json.loads(command[command.index("--json-schema") + 1]) == schema
@@ -87,7 +93,9 @@ def test_json_schema_uses_structured_output() -> None:
 def test_json_schema_falls_back_to_parsing_text() -> None:
     runner = _Runner(_ok('{"a": 2}'))
 
-    result = asyncio.run(AnthropicSubscriptionProvider(runner=runner).complete(_MESSAGES, json_schema={}, max_tokens=10))
+    result = asyncio.run(
+        AnthropicSubscriptionProvider(runner=runner).complete(_MESSAGES, json_schema={}, max_tokens=10)
+    )
 
     assert result.parsed_json == {"a": 2}
 

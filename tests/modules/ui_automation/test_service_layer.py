@@ -74,9 +74,7 @@ def test_ground_instruction_returns_none_when_get_active_window_raises(monkeypat
 
 
 def test_ground_instruction_returns_none_when_no_elements(monkeypatch) -> None:
-    monkeypatch.setattr(
-        service_layer, "get_os_adapter", lambda: _FakeOsAdapter(ActiveWindow(title="PyCharm", pid=123))
-    )
+    monkeypatch.setattr(service_layer, "get_os_adapter", lambda: _FakeOsAdapter(ActiveWindow(title="PyCharm", pid=123)))
     monkeypatch.setattr(service_layer, "_atspi_inspector", _FakeInspector([]))
     monkeypatch.setattr(service_layer, "_ocr_inspector", _FakeInspector([]))
     assert asyncio.run(service_layer.ground_instruction("нажми на тренды")) is None
@@ -87,18 +85,14 @@ def test_ground_instruction_returns_none_when_inspector_raises(monkeypatch) -> N
         def list_elements(self, active: ActiveWindow) -> list[UIElement]:
             raise RuntimeError("no AT-SPI")
 
-    monkeypatch.setattr(
-        service_layer, "get_os_adapter", lambda: _FakeOsAdapter(ActiveWindow(title="PyCharm", pid=123))
-    )
+    monkeypatch.setattr(service_layer, "get_os_adapter", lambda: _FakeOsAdapter(ActiveWindow(title="PyCharm", pid=123)))
     monkeypatch.setattr(service_layer, "_atspi_inspector", _RaisingInspector())
     assert asyncio.run(service_layer.ground_instruction("нажми на тренды")) is None
 
 
 def test_ground_instruction_delegates_to_grounding_with_active_window_context(monkeypatch) -> None:
     element = UIElement(index=0, role="link", name="Тренды", bbox=(0, 0, 10, 10))
-    monkeypatch.setattr(
-        service_layer, "get_os_adapter", lambda: _FakeOsAdapter(ActiveWindow(title="Chrome", pid=456))
-    )
+    monkeypatch.setattr(service_layer, "get_os_adapter", lambda: _FakeOsAdapter(ActiveWindow(title="Chrome", pid=456)))
     inspector = _FakeInspector([element])
     monkeypatch.setattr(service_layer, "_atspi_inspector", inspector)
 

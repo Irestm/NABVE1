@@ -165,7 +165,6 @@ def list_new_messages(service: Any, start_history_id: str) -> tuple[list[dict[st
         for added in history_record.get("messagesAdded", []):
             message_ids.append(added["message"]["id"])
 
-
     messages: list[dict[str, str]] = []
     for message_id in dict.fromkeys(message_ids):
         detail = (
@@ -197,9 +196,7 @@ def search_messages(service: Any, query: str, max_results: int = 5) -> list[dict
     "subject:y", "is:unread", or free text) built by the caller. Returns
     the same from_email/from_name/subject/snippet shape as
     list_new_messages, newest first (Gmail's own default order)."""
-    response = (
-        service.users().messages().list(userId="me", q=query, maxResults=max_results).execute()
-    )
+    response = service.users().messages().list(userId="me", q=query, maxResults=max_results).execute()
     messages: list[dict[str, str]] = []
     for stub in response.get("messages", []):
         detail = (

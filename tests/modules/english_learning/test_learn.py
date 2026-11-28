@@ -49,7 +49,9 @@ def test_ru_en_direction_expects_the_english_word(uow_factory: Callable[[], Engl
     session = learn.start_session(episode_id, learn.LearnSettings(direction="ru_en"), uow_factory)
     assert session.id is not None
 
-    outcome = learn.answer(session.id, decide, "input", "decided", lemmatize=lambda text: "decide", uow_factory=uow_factory)
+    outcome = learn.answer(
+        session.id, decide, "input", "decided", lemmatize=lambda text: "decide", uow_factory=uow_factory
+    )
 
     assert outcome.result.correct
     assert outcome.expected == ["decide"]

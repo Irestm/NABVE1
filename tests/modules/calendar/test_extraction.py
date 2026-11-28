@@ -60,7 +60,9 @@ def test_unknown_recurrence_value_falls_back_to_none() -> None:
 
 
 def test_extracts_json_from_surrounding_text() -> None:
-    raw = 'Конечно! {"title": "Позвонить маме", "event_time": "2026-08-07T18:00:00", "remind_before_minutes": 10} готово'
+    raw = (
+        'Конечно! {"title": "Позвонить маме", "event_time": "2026-08-07T18:00:00", "remind_before_minutes": 10} готово'
+    )
     result = _parse_extraction(raw)
     assert result is not None
     assert result.title == "Позвонить маме"
@@ -95,7 +97,9 @@ def test_negative_remind_before_is_clamped_to_zero() -> None:
 
 
 def test_extract_event_uses_local_adapter_first(monkeypatch: pytest.MonkeyPatch) -> None:
-    local = _FakeAdapter("local", '{"title": "Купить молока", "event_time": "2026-08-06T09:00:00", "remind_before_minutes": 15}')
+    local = _FakeAdapter(
+        "local", '{"title": "Купить молока", "event_time": "2026-08-06T09:00:00", "remind_before_minutes": 15}'
+    )
     use_ai_chain(monkeypatch, local, _FailingAdapter())
 
     result = asyncio.run(extract_event("купить молока завтра утром", now=datetime(2026, 8, 5, 12, 0, 0)))
@@ -105,7 +109,9 @@ def test_extract_event_uses_local_adapter_first(monkeypatch: pytest.MonkeyPatch)
 
 
 def test_extract_event_falls_through_to_cloud(monkeypatch: pytest.MonkeyPatch) -> None:
-    cloud = _FakeAdapter("ai_bridge", '{"title": "Позвонить маме", "event_time": "2026-08-07T18:00:00", "remind_before_minutes": 5}')
+    cloud = _FakeAdapter(
+        "ai_bridge", '{"title": "Позвонить маме", "event_time": "2026-08-07T18:00:00", "remind_before_minutes": 5}'
+    )
     use_ai_chain(monkeypatch, _FailingAdapter(), cloud)
 
     result = asyncio.run(extract_event("позвонить маме в пятницу вечером"))

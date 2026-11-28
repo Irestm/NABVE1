@@ -79,7 +79,9 @@ class ExpressionHit:
 
 def _surface(tokens: Sequence[AnalyzedToken], indices: Iterable[int]) -> str:
     ordered = sorted(indices)
-    return " ".join(tokens[i].text for i in range(ordered[0], ordered[-1] + 1)).replace(" '", "'").replace(" n't", "n't")
+    return (
+        " ".join(tokens[i].text for i in range(ordered[0], ordered[-1] + 1)).replace(" '", "'").replace(" n't", "n't")
+    )
 
 
 def phrasal_verbs(cue: SubtitleCue, tokens: Sequence[AnalyzedToken]) -> list[ExpressionHit]:
@@ -209,7 +211,9 @@ def locate(surface: str, tokens: Sequence[AnalyzedToken]) -> tuple[int, ...] | N
 
 
 def ai_hits(
-    items: Iterable[AiExpression], cues_by_index: dict[int, SubtitleCue], tokens_by_index: dict[int, list[AnalyzedToken]]
+    items: Iterable[AiExpression],
+    cues_by_index: dict[int, SubtitleCue],
+    tokens_by_index: dict[int, list[AnalyzedToken]],
 ) -> list[ExpressionHit]:
     hits: list[ExpressionHit] = []
     for item in items:

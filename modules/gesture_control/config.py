@@ -103,9 +103,7 @@ CAMERA_HEIGHT = 720
 CAMERA_FPS = 30
 CAMERA_FOURCC = "MJPG"
 
-CAMERA_ADAPTIVE_EXPOSURE = (
-    os.environ.get("NABVE_GESTURE_ADAPTIVE_EXPOSURE", "1").strip() not in ("0", "false", "no")
-)
+CAMERA_ADAPTIVE_EXPOSURE = os.environ.get("NABVE_GESTURE_ADAPTIVE_EXPOSURE", "1").strip() not in ("0", "false", "no")
 CAMERA_MIN_ACCEPTABLE_FPS = 15.0
 CAMERA_EXPOSURE_STEPS = (400, 300, 200, 120)
 CAMERA_MANUAL_BRIGHTNESS = 200
@@ -163,6 +161,5 @@ MODEL_MIN_BYTES = 1_000_000
 MODELS_DIR = DATA_DIR / "models"
 HAND_LANDMARKER_TASK_PATH = MODELS_DIR / "hand_landmarker.task"
 HAND_LANDMARKER_TASK_URL = (
-    "https://storage.googleapis.com/mediapipe-models/hand_landmarker/"
-    "hand_landmarker/float16/1/hand_landmarker.task"
+    "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"
 )

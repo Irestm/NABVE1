@@ -339,7 +339,9 @@ def start_render(params: dict[str, Any]) -> dict[str, Any]:
 
     try:
         bpy.ops.render.render(
-            "INVOKE_DEFAULT", write_still=not params.get("animation", False), animation=bool(params.get("animation", False))
+            "INVOKE_DEFAULT",
+            write_still=not params.get("animation", False),
+            animation=bool(params.get("animation", False)),
         )
     except RuntimeError as exc:
         _render_status["state"] = RENDER_STATUS_FAILED

@@ -22,8 +22,7 @@ _VOLUME_TOOL_INSTALL_HINT = (
 _PERCENT_RE = re.compile(r"(\d+)%")
 
 _BRIGHTNESS_TOOL_INSTALL_HINT = (
-    "Brightness control requires brightnessctl or xrandr. "
-    "Install with: sudo apt-get install brightnessctl"
+    "Brightness control requires brightnessctl or xrandr. Install with: sudo apt-get install brightnessctl"
 )
 _MIN_BRIGHTNESS_PERCENT = 5
 _XRANDR_BRIGHTNESS_RE = re.compile(r"Brightness:\s*([\d.]+)")
@@ -73,30 +72,32 @@ def _run_elevated(cmd: list[str]) -> subprocess.CompletedProcess[str]:
     respond to it) without risking an unbounded hang either way."""
     try:
         return subprocess.run(
-            cmd, capture_output=True, text=True,
-            stdin=subprocess.DEVNULL, timeout=_ELEVATED_COMMAND_TIMEOUT_SECONDS,
+            cmd,
+            capture_output=True,
+            text=True,
+            stdin=subprocess.DEVNULL,
+            timeout=_ELEVATED_COMMAND_TIMEOUT_SECONDS,
         )
     except subprocess.TimeoutExpired:
         return subprocess.CompletedProcess(
-            cmd, returncode=124, stdout="",
+            cmd,
+            returncode=124,
+            stdout="",
             stderr=f"Timed out after {_ELEVATED_COMMAND_TIMEOUT_SECONDS}s waiting for elevated command",
         )
+
 
 _OPEN_APPLICATION_GRACE_SECONDS = 0.6
 
 
 def _require_wmctrl() -> None:
     if not shutil.which("wmctrl"):
-        raise RuntimeError(
-            "Window management requires wmctrl. Install it with: sudo apt-get install wmctrl"
-        )
+        raise RuntimeError("Window management requires wmctrl. Install it with: sudo apt-get install wmctrl")
 
 
 def _require_xdotool() -> None:
     if not shutil.which("xdotool"):
-        raise RuntimeError(
-            "Active-window detection requires xdotool. Install it with: sudo apt-get install xdotool"
-        )
+        raise RuntimeError("Active-window detection requires xdotool. Install it with: sudo apt-get install xdotool")
 
 
 def _resolve_launch_argv(target: str) -> list[str]:
@@ -170,9 +171,7 @@ class LinuxAdapter(OSAdapter):
 
     def list_windows(self) -> list[str]:
         _require_wmctrl()
-        output = subprocess.run(
-            ["wmctrl", "-l"], check=True, capture_output=True, text=True
-        ).stdout
+        output = subprocess.run(["wmctrl", "-l"], check=True, capture_output=True, text=True).stdout
         titles: list[str] = []
         for line in output.splitlines():
             parts = line.split(None, 3)
@@ -187,15 +186,11 @@ class LinuxAdapter(OSAdapter):
 
     def get_active_window(self) -> ActiveWindow | None:
         _require_xdotool()
-        name_result = subprocess.run(
-            ["xdotool", "getactivewindow", "getwindowname"], capture_output=True, text=True
-        )
+        name_result = subprocess.run(["xdotool", "getactivewindow", "getwindowname"], capture_output=True, text=True)
         if name_result.returncode != 0:
             return None
 
-        pid_result = subprocess.run(
-            ["xdotool", "getactivewindow", "getwindowpid"], capture_output=True, text=True
-        )
+        pid_result = subprocess.run(["xdotool", "getactivewindow", "getwindowpid"], capture_output=True, text=True)
         pid_text = pid_result.stdout.strip()
         pid = int(pid_text) if pid_result.returncode == 0 and pid_text.isdigit() else None
 
@@ -206,7 +201,8 @@ class LinuxAdapter(OSAdapter):
 
         geometry_result = subprocess.run(
             ["xdotool", "getactivewindow", "getwindowgeometry", "--shell"],
-            capture_output=True, text=True,
+            capture_output=True,
+            text=True,
         )
         bbox: tuple[int, int, int, int] | None = None
         if geometry_result.returncode == 0:
@@ -219,10 +215,7 @@ class LinuxAdapter(OSAdapter):
             if {"X", "Y", "WIDTH", "HEIGHT"} <= geometry.keys():
                 bbox = (geometry["X"], geometry["Y"], geometry["WIDTH"], geometry["HEIGHT"])
 
-        return ActiveWindow(
-            title=name_result.stdout.strip(), pid=pid, wm_class=wm_class or None, bbox=bbox
-        )
-
+        return ActiveWindow(title=name_result.stdout.strip(), pid=pid, wm_class=wm_class or None, bbox=bbox)
 
     @staticmethod
     def _volume_backend() -> str:
@@ -250,9 +243,7 @@ class LinuxAdapter(OSAdapter):
                 ["pactl", "get-sink-volume", "@DEFAULT_SINK@"], capture_output=True, text=True, check=True
             ).stdout
         else:
-            output = subprocess.run(
-                ["amixer", "get", "Master"], capture_output=True, text=True, check=True
-            ).stdout
+            output = subprocess.run(["amixer", "get", "Master"], capture_output=True, text=True, check=True).stdout
         match = _PERCENT_RE.search(output)
         if not match:
             raise RuntimeError(f"Could not parse volume from {backend} output")
@@ -284,7 +275,6 @@ class LinuxAdapter(OSAdapter):
         ).stdout
         return "[off]" in output.lower()
 
-
     def _brightness_backend(self) -> str:
         if not getattr(self, "_brightness_force_xrandr", False) and shutil.which("brightnessctl"):
             return "brightnessctl"
@@ -296,9 +286,7 @@ class LinuxAdapter(OSAdapter):
 
     @staticmethod
     def _primary_xrandr_output() -> str:
-        query = subprocess.run(
-            ["xrandr", "--query"], capture_output=True, text=True, check=True
-        ).stdout
+        query = subprocess.run(["xrandr", "--query"], capture_output=True, text=True, check=True).stdout
         connected = [line for line in query.splitlines() if " connected" in line]
         for line in connected:
             if " connected primary" in line:
@@ -335,40 +323,34 @@ class LinuxAdapter(OSAdapter):
 
     def get_brightness(self) -> int:
         if self._brightness_backend() == "brightnessctl":
-            output = subprocess.run(
-                ["brightnessctl", "-m"], capture_output=True, text=True, check=True
-            ).stdout
+            output = subprocess.run(["brightnessctl", "-m"], capture_output=True, text=True, check=True).stdout
             match = _PERCENT_RE.search(output)
             if not match:
                 raise RuntimeError("Could not parse brightness from brightnessctl output")
             return int(match.group(1))
-        output = subprocess.run(
-            ["xrandr", "--verbose"], capture_output=True, text=True, check=True
-        ).stdout
+        output = subprocess.run(["xrandr", "--verbose"], capture_output=True, text=True, check=True).stdout
         match = _XRANDR_BRIGHTNESS_RE.search(output)
         if not match:
             raise RuntimeError("Could not parse brightness from xrandr output")
         return round(float(match.group(1)) * 100)
 
-
     def pause_media(self) -> list[str]:
         if not shutil.which("playerctl"):
             logger.info("pause_media: playerctl not installed, nothing paused")
             return []
-        listing = subprocess.run(
-            ["playerctl", "--list-all"], capture_output=True, text=True
-        )
+        listing = subprocess.run(["playerctl", "--list-all"], capture_output=True, text=True)
         if listing.returncode != 0:
             return []
         paused: list[str] = []
         for player in (line.strip() for line in listing.stdout.splitlines() if line.strip()):
-            status = subprocess.run(
-                ["playerctl", "--player", player, "status"], capture_output=True, text=True
-            )
+            status = subprocess.run(["playerctl", "--player", player, "status"], capture_output=True, text=True)
             if status.returncode == 0 and status.stdout.strip().lower() == "playing":
-                if subprocess.run(
-                    ["playerctl", "--player", player, "pause"], capture_output=True, text=True
-                ).returncode == 0:
+                if (
+                    subprocess.run(
+                        ["playerctl", "--player", player, "pause"], capture_output=True, text=True
+                    ).returncode
+                    == 0
+                ):
                     paused.append(player)
         return paused
 
@@ -376,10 +358,7 @@ class LinuxAdapter(OSAdapter):
         if not tokens or not shutil.which("playerctl"):
             return
         for player in tokens:
-            subprocess.run(
-                ["playerctl", "--player", player, "play"], capture_output=True, text=True
-            )
-
+            subprocess.run(["playerctl", "--player", player, "play"], capture_output=True, text=True)
 
     def suspend(self) -> None:
         if shutil.which("systemctl"):
@@ -389,7 +368,6 @@ class LinuxAdapter(OSAdapter):
             subprocess.run(["loginctl", "suspend"], check=True)
             return
         raise RuntimeError("Suspend requires systemctl or loginctl (systemd).")
-
 
     def _require_powerprofilesctl(self) -> str:
         path = shutil.which("powerprofilesctl")
@@ -414,7 +392,6 @@ class LinuxAdapter(OSAdapter):
         ctl = self._require_powerprofilesctl()
         subprocess.run([ctl, "set", profile], check=True)
 
-
     def lock_screen(self) -> None:
         for command in _SCREEN_LOCK_COMMANDS:
             if not shutil.which(command[0]):
@@ -424,36 +401,30 @@ class LinuxAdapter(OSAdapter):
                 return
             logger.warning(
                 "Screen lock via '%s' failed (code %s): %s — trying next backend",
-                command[0], result.returncode, result.stderr.strip() or result.stdout.strip(),
+                command[0],
+                result.returncode,
+                result.stderr.strip() or result.stdout.strip(),
             )
         raise RuntimeError(_SCREEN_LOCK_INSTALL_HINT)
-
 
     def hide_window(self, app_name: str | None) -> bool:
         if app_name:
             _require_wmctrl()
-            result = subprocess.run(
-                ["wmctrl", "-r", app_name, "-b", "add,hidden"], capture_output=True, text=True
-            )
+            result = subprocess.run(["wmctrl", "-r", app_name, "-b", "add,hidden"], capture_output=True, text=True)
             return result.returncode == 0
         _require_xdotool()
-        result = subprocess.run(
-            ["xdotool", "getactivewindow", "windowminimize"], capture_output=True, text=True
-        )
+        result = subprocess.run(["xdotool", "getactivewindow", "windowminimize"], capture_output=True, text=True)
         return result.returncode == 0
 
     def close_window(self, app_name: str | None) -> bool:
         if app_name:
             return self.close_application(app_name)
         _require_xdotool()
-        result = subprocess.run(
-            ["xdotool", "getactivewindow", "windowclose"], capture_output=True, text=True
-        )
+        result = subprocess.run(["xdotool", "getactivewindow", "windowclose"], capture_output=True, text=True)
         return result.returncode == 0
 
     def close_tab(self) -> None:
         screen.hotkey("ctrl", "w")
-
 
     def create_folder(self, path: str) -> dict[str, Any]:
         target = Path(path).expanduser()
@@ -483,7 +454,10 @@ class LinuxAdapter(OSAdapter):
         except PermissionError:
             if not force_admin:
                 log_privileged_action(
-                    "delete_folder", path=str(target), elevation=None, success=False,
+                    "delete_folder",
+                    path=str(target),
+                    elevation=None,
+                    success=False,
                     detail="PermissionError and force_admin was not set",
                 )
                 raise
@@ -499,7 +473,10 @@ class LinuxAdapter(OSAdapter):
             cmd, mechanism = ["sudo", "rm", "-rf", "--", str(target)], "sudo"
         else:
             log_privileged_action(
-                "delete_folder", path=str(target), elevation=None, success=False,
+                "delete_folder",
+                path=str(target),
+                elevation=None,
+                success=False,
                 detail="neither pkexec nor sudo is available",
             )
             raise RuntimeError("Elevated deletion requires pkexec or sudo, neither is available.")
@@ -507,13 +484,15 @@ class LinuxAdapter(OSAdapter):
         result = _run_elevated(cmd)
         success = result.returncode == 0 and not target.exists()
         log_privileged_action(
-            "delete_folder", path=str(target), elevation=mechanism, success=success,
+            "delete_folder",
+            path=str(target),
+            elevation=mechanism,
+            success=success,
             detail="" if success else (result.stderr.strip() or "unknown error"),
         )
         if not success:
             raise RuntimeError(f"Elevated deletion failed: {result.stderr.strip() or 'unknown error'}")
         return {"path": str(target), "deleted": True, "used_elevation": True, "elevation_mechanism": mechanism}
-
 
     def switch_keyboard_layout(self, language_code: str) -> dict[str, Any]:
         layout = _KEYBOARD_LAYOUT_CODES.get(language_code, language_code)
@@ -528,7 +507,8 @@ class LinuxAdapter(OSAdapter):
             source = f"[('xkb','{layout}')]"
             result = subprocess.run(
                 ["gsettings", "set", "org.gnome.desktop.input-sources", "sources", source],
-                capture_output=True, text=True,
+                capture_output=True,
+                text=True,
             )
             if result.returncode == 0:
                 return {
@@ -560,7 +540,10 @@ class LinuxAdapter(OSAdapter):
         result = _run_elevated(cmd) if mechanism else subprocess.run(cmd, capture_output=True, text=True)
         success = result.returncode == 0
         log_privileged_action(
-            "change_system_locale", path=None, elevation=mechanism, success=success,
+            "change_system_locale",
+            path=None,
+            elevation=mechanism,
+            success=success,
             detail=locale if success else (result.stderr.strip() or "unknown error"),
         )
         if not success:
@@ -570,7 +553,6 @@ class LinuxAdapter(OSAdapter):
             "elevation_mechanism": mechanism,
             "message": "Локаль изменена. Полностью изменения вступят в силу после перезахода в систему.",
         }
-
 
     def get_battery_status(self) -> dict[str, Any]:
         battery = psutil.sensors_battery()
@@ -605,9 +587,7 @@ class LinuxAdapter(OSAdapter):
 
     @staticmethod
     def _check_updates_apt() -> dict[str, Any]:
-        result = subprocess.run(
-            ["apt", "list", "--upgradable"], capture_output=True, text=True, timeout=60
-        )
+        result = subprocess.run(["apt", "list", "--upgradable"], capture_output=True, text=True, timeout=60)
         lines = [line for line in result.stdout.splitlines() if line and not line.startswith("Listing...")]
         count = len(lines)
         return {
@@ -622,7 +602,8 @@ class LinuxAdapter(OSAdapter):
         if result.returncode not in (0, 100):
             raise RuntimeError(f"dnf check-update failed: {result.stderr.strip() or result.stdout.strip()}")
         lines = [
-            line for line in result.stdout.splitlines()
+            line
+            for line in result.stdout.splitlines()
             if line.strip() and not line.startswith(("Last metadata", "Obsoleting"))
         ]
         count = len(lines) if result.returncode == 100 else 0

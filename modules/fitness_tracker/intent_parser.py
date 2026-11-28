@@ -34,38 +34,62 @@ class ParsedIntent:
 
 _CATALOG: dict[str, tuple[str, ...]] = {
     IntentCategory.WEIGHT.value: (
-        "поменяй мой вес на 78", "я сегодня вешу 78 кг", "весы показали 78",
-        "вес 78 килограмм записывай", "стал 78 кг", "запиши вес 82",
-        "мой текущий вес 90 кг", "похудел до 70 килограмм",
+        "поменяй мой вес на 78",
+        "я сегодня вешу 78 кг",
+        "весы показали 78",
+        "вес 78 килограмм записывай",
+        "стал 78 кг",
+        "запиши вес 82",
+        "мой текущий вес 90 кг",
+        "похудел до 70 килограмм",
     ),
     IntentCategory.HEIGHT.value: (
-        "мой рост 180 см", "рост сто восемьдесят сантиметров", "я ростом 175",
+        "мой рост 180 см",
+        "рост сто восемьдесят сантиметров",
+        "я ростом 175",
         "запиши мой рост 182 сантиметра",
     ),
     IntentCategory.AGE.value: (
-        "мне 30 лет", "мне исполнилось 25", "запиши мой возраст 28",
+        "мне 30 лет",
+        "мне исполнилось 25",
+        "запиши мой возраст 28",
         "мой возраст 40 лет",
     ),
     IntentCategory.SEX.value: (
-        "я мужчина", "я женщина", "запиши что я мужчина", "я парень", "я девушка",
+        "я мужчина",
+        "я женщина",
+        "запиши что я мужчина",
+        "я парень",
+        "я девушка",
     ),
     IntentCategory.MEASUREMENT.value: (
-        "замерь бицепс 35 см", "обхват талии 80 сантиметров", "замерь грудь 100 см",
-        "замерь бедро 55 см", "мой бицепс стал 36 сантиметров", "талия 75 см",
+        "замерь бицепс 35 см",
+        "обхват талии 80 сантиметров",
+        "замерь грудь 100 см",
+        "замерь бедро 55 см",
+        "мой бицепс стал 36 сантиметров",
+        "талия 75 см",
     ),
     IntentCategory.MEAL.value: (
-        "я съел овсянку с бананом", "сейчас поел курицу с рисом, было грамм 300",
-        "на завтрак было яйцо и тост", "я перекусил яблоком", "съел на обед суп",
+        "я съел овсянку с бананом",
+        "сейчас поел курицу с рисом, было грамм 300",
+        "на завтрак было яйцо и тост",
+        "я перекусил яблоком",
+        "съел на обед суп",
         "выпил протеиновый коктейль",
     ),
     IntentCategory.GOAL.value: (
-        "поставь цель набрать 5 кг до декабря", "хочу поднять 100 кг в жиме до конца года",
-        "поставь цель похудеть на 10 кг", "моя цель подтягиваться 15 раз",
+        "поставь цель набрать 5 кг до декабря",
+        "хочу поднять 100 кг в жиме до конца года",
+        "поставь цель похудеть на 10 кг",
+        "моя цель подтягиваться 15 раз",
         "хочу накачать бицепс до 40 сантиметров",
     ),
     IntentCategory.QUESTION.value: (
-        "сколько калорий в яблоке", "что мне лучше съесть перед тренировкой",
-        "нормальный ли у меня вес", "как часто нужно тренироваться",
+        "сколько калорий в яблоке",
+        "что мне лучше съесть перед тренировкой",
+        "нормальный ли у меня вес",
+        "как часто нужно тренироваться",
         "что такое индекс массы тела",
     ),
 }
@@ -73,28 +97,89 @@ _CATALOG: dict[str, tuple[str, ...]] = {
 _NUMBER_PATTERN = re.compile(r"(\d+(?:[.,]\d+)?)")
 
 _SEX_STEMS = (
-    ("женщин", "female"), ("девушк", "female"), ("жінк", "female"), ("дівчин", "female"),
-    ("woman", "female"), ("female", "female"), ("girl", "female"),
-    ("мужчин", "male"), ("парен", "male"), ("чоловік", "male"), ("хлопц", "male"), ("хлопець", "male"),
-    ("man", "male"), ("male", "male"), ("guy", "male"), ("boy", "male"),
+    ("женщин", "female"),
+    ("девушк", "female"),
+    ("жінк", "female"),
+    ("дівчин", "female"),
+    ("woman", "female"),
+    ("female", "female"),
+    ("girl", "female"),
+    ("мужчин", "male"),
+    ("парен", "male"),
+    ("чоловік", "male"),
+    ("хлопц", "male"),
+    ("хлопець", "male"),
+    ("man", "male"),
+    ("male", "male"),
+    ("guy", "male"),
+    ("boy", "male"),
 )
 
 _BODY_PART_STEMS = (
-    ("бицепс", "bicep"), ("трицепс", "tricep"), ("тали", "waist"), ("живот", "waist"),
-    ("груд", "chest"), ("бедр", "thigh"), ("плеч", "shoulder"), ("икр", "calf"),
-    ("запясть", "wrist"), ("шея", "neck"), ("шеи", "neck"),
-    ("біцепс", "bicep"), ("тріцепс", "tricep"), ("талі", "waist"), ("живіт", "waist"), ("живот", "waist"),
-    ("стегн", "thigh"), ("литк", "calf"), ("зап'яст", "wrist"), ("шия", "neck"), ("шиї", "neck"),
-    ("bicep", "bicep"), ("tricep", "tricep"), ("waist", "waist"), ("belly", "waist"), ("stomach", "waist"),
-    ("chest", "chest"), ("thigh", "thigh"), ("shoulder", "shoulder"), ("calf", "calf"), ("calves", "calf"),
-    ("wrist", "wrist"), ("neck", "neck"),
+    ("бицепс", "bicep"),
+    ("трицепс", "tricep"),
+    ("тали", "waist"),
+    ("живот", "waist"),
+    ("груд", "chest"),
+    ("бедр", "thigh"),
+    ("плеч", "shoulder"),
+    ("икр", "calf"),
+    ("запясть", "wrist"),
+    ("шея", "neck"),
+    ("шеи", "neck"),
+    ("біцепс", "bicep"),
+    ("тріцепс", "tricep"),
+    ("талі", "waist"),
+    ("живіт", "waist"),
+    ("живот", "waist"),
+    ("стегн", "thigh"),
+    ("литк", "calf"),
+    ("зап'яст", "wrist"),
+    ("шия", "neck"),
+    ("шиї", "neck"),
+    ("bicep", "bicep"),
+    ("tricep", "tricep"),
+    ("waist", "waist"),
+    ("belly", "waist"),
+    ("stomach", "waist"),
+    ("chest", "chest"),
+    ("thigh", "thigh"),
+    ("shoulder", "shoulder"),
+    ("calf", "calf"),
+    ("calves", "calf"),
+    ("wrist", "wrist"),
+    ("neck", "neck"),
 )
 
 _STRENGTH_GOAL_STEMS = (
-    "жим", "присед", "тяг", "подтягив", "отжима", "присід", "підтяг", "віджим",
-    "bench", "press", "squat", "deadlift", "pull-up", "pull up", "push-up", "push up",
+    "жим",
+    "присед",
+    "тяг",
+    "подтягив",
+    "отжима",
+    "присід",
+    "підтяг",
+    "віджим",
+    "bench",
+    "press",
+    "squat",
+    "deadlift",
+    "pull-up",
+    "pull up",
+    "push-up",
+    "push up",
 )
-_VOLUME_GOAL_STEMS = ("объём", "объем", "накачать", "нарастить", "об'єм", "накачати", "наростити", "build muscle", "bulk")
+_VOLUME_GOAL_STEMS = (
+    "объём",
+    "объем",
+    "накачать",
+    "нарастить",
+    "об'єм",
+    "накачати",
+    "наростити",
+    "build muscle",
+    "bulk",
+)
 
 _KG_MARKERS: tuple[str, ...] = ("кг", "килограм", "кілограм", "kg", "kilogram")
 
@@ -168,7 +253,9 @@ def _parse_measurement(text: str, score: float) -> ParsedIntent:
         entities["body_part"] = body_part
     if value is not None:
         entities["value_cm"] = value
-    return ParsedIntent(category=IntentCategory.MEASUREMENT, entities=entities, missing_fields=missing, confidence=score)
+    return ParsedIntent(
+        category=IntentCategory.MEASUREMENT, entities=entities, missing_fields=missing, confidence=score
+    )
 
 
 def _parse_meal(text: str, score: float) -> ParsedIntent:
@@ -212,7 +299,10 @@ def parse(text: str) -> ParsedIntent:
     if score < _SIMILARITY_THRESHOLD:
         logger.info(
             "Fitness intent parser: no confident match for %r (closest was '%s', score=%.3f < threshold=%.2f)",
-            text, label, score, _SIMILARITY_THRESHOLD,
+            text,
+            label,
+            score,
+            _SIMILARITY_THRESHOLD,
         )
         return ParsedIntent(category=None, confidence=score)
 

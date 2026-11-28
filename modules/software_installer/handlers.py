@@ -11,9 +11,7 @@ from modules.software_installer.screen_fallback_installer import (
     click_installer_button,
 )
 
-_MANUAL_HINT = (
-    "Запусти установщик вручную и скажи «нажми далее» / «нажми установить» — помогу пройти мастер."
-)
+_MANUAL_HINT = "Запусти установщик вручную и скажи «нажми далее» / «нажми установить» — помогу пройти мастер."
 
 
 async def _handle_software_install(params: dict[str, Any]) -> dict[str, Any]:

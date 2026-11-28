@@ -40,9 +40,7 @@ class RecordingProcessor:
         if self.is_running:
             return
         self._stop_event.clear()
-        self._thread = threading.Thread(
-            target=self._run, daemon=True, name="meeting-recording-processor"
-        )
+        self._thread = threading.Thread(target=self._run, daemon=True, name="meeting-recording-processor")
         self._thread.start()
         logger.info("Meeting recording processor started")
 

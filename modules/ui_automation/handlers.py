@@ -25,9 +25,7 @@ async def _handle_ui_action(params: dict[str, Any]) -> dict[str, Any]:
     for step in steps:
         action = step.get("action")
         if action == "click":
-            await asyncio.to_thread(
-                adapter.click, int(step["x"]), int(step["y"]), step.get("button", "left")
-            )
+            await asyncio.to_thread(adapter.click, int(step["x"]), int(step["y"]), step.get("button", "left"))
         elif action == "type_text":
             await asyncio.to_thread(adapter.type_text, step["text"])
         elif action == "press_key":

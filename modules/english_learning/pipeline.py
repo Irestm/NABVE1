@@ -94,7 +94,9 @@ def _cues_of(cues: Sequence[SubtitleCue], episodes: Sequence[Episode], episode: 
 
 
 def _localize(candidate: WordCandidate, episode_id: int, episodes: Sequence[Episode]) -> EpisodeWord:
-    own: list[Example] = [example for example in candidate.examples if owner_of(episodes, example.timestamp_ms).id == episode_id]
+    own: list[Example] = [
+        example for example in candidate.examples if owner_of(episodes, example.timestamp_ms).id == episode_id
+    ]
     examples = own or list(candidate.examples)
     first = examples[0] if examples else None
     return EpisodeWord(
@@ -152,7 +154,9 @@ def rebuild(
     deps = deps or PipelineDeps()
     with uow_factory() as uow:
         unit = load_unit(uow, episode_id)
-        ai_items = [item for episode in unit.episodes if episode.id for item in uow.ai_expressions.list_for_episode(episode.id)]
+        ai_items = [
+            item for episode in unit.episodes if episode.id for item in uow.ai_expressions.list_for_episode(episode.id)
+        ]
     source_cues = list(cues) if cues is not None else load_cues(unit.episodes[0])
     analysis = analyze_unit(unit, source_cues, ai_items, uow_factory=uow_factory, deps=deps)
     lookup = cefr.load_lookup(uow_factory)
@@ -185,7 +189,9 @@ def rebuild(
             )
             keys = {(word.lemma, word.pos) for word in words}
             cards = uow.cards.list_for_episode(episode.id, include_archived=True)
-            to_archive = [card.id for card in cards if not card.archived and (card.lemma, card.pos) not in keys and card.id]
+            to_archive = [
+                card.id for card in cards if not card.archived and (card.lemma, card.pos) not in keys and card.id
+            ]
             to_restore = [card.id for card in cards if card.archived and (card.lemma, card.pos) in keys and card.id]
             archived += uow.cards.set_archived(to_archive, True)
             restored += uow.cards.set_archived(to_restore, False)

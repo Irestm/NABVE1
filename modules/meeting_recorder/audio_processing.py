@@ -64,8 +64,7 @@ def convert_to_ogg(raw_path: Path, output_path: Path) -> None:
     plain = _run([*base_args, str(output_path)], timeout_seconds=_FFMPEG_TIMEOUT_SECONDS)
     if plain.returncode != 0:
         raise RuntimeError(
-            f"ffmpeg conversion failed (exit code {plain.returncode}): "
-            f"{plain.stderr.strip() or plain.stdout.strip()}"
+            f"ffmpeg conversion failed (exit code {plain.returncode}): {plain.stderr.strip() or plain.stdout.strip()}"
         )
 
 
@@ -91,8 +90,7 @@ def probe_duration_seconds(path: Path) -> float:
     )
     if result.returncode != 0:
         raise RuntimeError(
-            f"ffprobe failed to read duration of '{path}' (exit code {result.returncode}): "
-            f"{result.stderr.strip()}"
+            f"ffprobe failed to read duration of '{path}' (exit code {result.returncode}): {result.stderr.strip()}"
         )
     try:
         return float(result.stdout.strip())

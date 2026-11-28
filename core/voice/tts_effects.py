@@ -39,7 +39,7 @@ def _moving_average(samples: np.ndarray, sample_rate: int, cutoff_hz: float) -> 
 
 
 def tunnel_voice_effect(samples: np.ndarray, sample_rate: int) -> np.ndarray:
-    """"Голос как в тоннеле": a crude band-pass (high-pass via
+    """ "Голос как в тоннеле": a crude band-pass (high-pass via
     signal-minus-lowpass, then low-pass the result) to muffle both highs and
     lows, plus a couple of short decaying echo taps for a closed-space
     feel. Pure numpy, matching the rest of the TTS effects pipeline."""
@@ -68,7 +68,7 @@ def tunnel_voice_effect(samples: np.ndarray, sample_rate: int) -> np.ndarray:
 
 
 def robotic_voice_effect(samples: np.ndarray, sample_rate: int) -> np.ndarray:
-    """"Роботизированный голос": classic ring modulation (multiply by a
+    """ "Роботизированный голос": classic ring modulation (multiply by a
     sine carrier) plus light amplitude quantization (bit-crush) for a
     mechanical, stepped texture."""
     samples = samples.astype(np.float32, copy=False)

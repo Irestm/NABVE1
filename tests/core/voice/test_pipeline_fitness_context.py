@@ -157,7 +157,9 @@ def test_resolve_fitness_utterance_clarifies_a_missing_field_then_applies(monkey
     incomplete = ParsedIntent(category=IntentCategory.WEIGHT, entities={}, missing_fields=["weight_kg"])
     completed = ParsedIntent(category=IntentCategory.WEIGHT, entities={"weight_kg": 80.0})
     monkeypatch.setattr(pipeline_module.fitness_intent_parser, "parse", lambda text: incomplete)
-    monkeypatch.setattr(pipeline_module.fitness_voice_commands, "clarify_question_text", lambda p, lang: "Уточни число.")
+    monkeypatch.setattr(
+        pipeline_module.fitness_voice_commands, "clarify_question_text", lambda p, lang: "Уточни число."
+    )
     monkeypatch.setattr(
         pipeline_module.fitness_voice_commands,
         "merge_followup",
@@ -189,7 +191,9 @@ def test_resolve_fitness_utterance_gives_up_when_clarification_fails(monkeypatch
 
     incomplete = ParsedIntent(category=IntentCategory.WEIGHT, entities={}, missing_fields=["weight_kg"])
     monkeypatch.setattr(pipeline_module.fitness_intent_parser, "parse", lambda text: incomplete)
-    monkeypatch.setattr(pipeline_module.fitness_voice_commands, "clarify_question_text", lambda p, lang: "Уточни число.")
+    monkeypatch.setattr(
+        pipeline_module.fitness_voice_commands, "clarify_question_text", lambda p, lang: "Уточни число."
+    )
     monkeypatch.setattr(pipeline_module.fitness_voice_commands, "merge_followup", lambda p, followup: p)
 
     loop = _make_loop()

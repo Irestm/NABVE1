@@ -68,9 +68,7 @@ def read_docx_text(path: str) -> str:
     try:
         import docx
     except ImportError as exc:
-        raise RuntimeError(
-            "python-docx is not installed. Install it with: pip install python-docx"
-        ) from exc
+        raise RuntimeError("python-docx is not installed. Install it with: pip install python-docx") from exc
 
     source = Path(path)
     if not source.is_file():
@@ -84,9 +82,7 @@ def write_docx_text(path: str, text: str) -> Path:
     try:
         import docx
     except ImportError as exc:
-        raise RuntimeError(
-            "python-docx is not installed. Install it with: pip install python-docx"
-        ) from exc
+        raise RuntimeError("python-docx is not installed. Install it with: pip install python-docx") from exc
 
     output_path = Path(path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -102,9 +98,7 @@ def read_xlsx_sheet(path: str, sheet_name: str | None = None) -> list[list[Any]]
     try:
         import openpyxl
     except ImportError as exc:
-        raise RuntimeError(
-            "openpyxl is not installed. Install it with: pip install openpyxl"
-        ) from exc
+        raise RuntimeError("openpyxl is not installed. Install it with: pip install openpyxl") from exc
 
     source = Path(path)
     if not source.is_file():
@@ -119,9 +113,7 @@ def write_xlsx_sheet(path: str, rows: list[list[Any]], sheet_name: str = "Sheet1
     try:
         import openpyxl
     except ImportError as exc:
-        raise RuntimeError(
-            "openpyxl is not installed. Install it with: pip install openpyxl"
-        ) from exc
+        raise RuntimeError("openpyxl is not installed. Install it with: pip install openpyxl") from exc
 
     output_path = Path(path)
     output_path.parent.mkdir(parents=True, exist_ok=True)

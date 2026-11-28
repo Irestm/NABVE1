@@ -22,9 +22,7 @@ def print_identity_panel(title: str, fields: dict[str, str]) -> None:
     _console.print(Panel(table, title=title, border_style="green"))
 
 
-def confirm_identity_mismatch(
-    source_label: str, old_identity: dict[str, str], new_identity: dict[str, str]
-) -> bool:
+def confirm_identity_mismatch(source_label: str, old_identity: dict[str, str], new_identity: dict[str, str]) -> bool:
     """Shown when a login helper finds a credential already stored for a
     DIFFERENT account than the one just authenticated (see
     modules/telegram/login.py, modules/gmail/login.py — both compare a
@@ -41,9 +39,7 @@ def confirm_identity_mismatch(
     for field in dict.fromkeys([*old_identity, *new_identity]):
         table.add_row(field, old_identity.get(field, "—"), new_identity.get(field, "—"))
     _console.print(table)
-    return Confirm.ask(
-        "Заменить сохранённые данные на новый аккаунт?", default=False, console=_console
-    )
+    return Confirm.ask("Заменить сохранённые данные на новый аккаунт?", default=False, console=_console)
 
 
 def print_error_panel(title: str, message: str, hint: str | None = None) -> None:

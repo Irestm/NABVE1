@@ -103,4 +103,3 @@ class AnthropicApiProvider:
         except anthropic.AnthropicError as exc:
             return health_from_error(self.name, map_anthropic_error(self.name, exc))
         return ProviderHealth(self.name, "ok", self._model, int((time.monotonic() - started) * 1000))
-

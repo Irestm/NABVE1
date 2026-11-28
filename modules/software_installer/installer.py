@@ -42,8 +42,13 @@ def _install_argv(backend: str, package_id: str) -> tuple[list[str], bool]:
         return ["snap", "install", package_id], True
     if backend == "winget":
         return [
-            "winget", "install", "--exact", "--id", package_id,
-            "--accept-package-agreements", "--accept-source-agreements",
+            "winget",
+            "install",
+            "--exact",
+            "--id",
+            package_id,
+            "--accept-package-agreements",
+            "--accept-source-agreements",
         ], False
     raise ValueError(f"Unknown install backend '{backend}'")
 
@@ -68,16 +73,8 @@ def plan_install(app_name: str, *, system: str | None = None) -> InstallPlan | N
     if system == "Windows":
         candidates = [("winget", ids.get("winget"))] if shutil.which("winget") else []
     else:
-        native = [
-            (backend, ids.get(backend))
-            for backend in _LINUX_NATIVE_BACKENDS
-            if shutil.which(backend)
-        ]
-        universal = [
-            (backend, ids.get(backend))
-            for backend in _LINUX_UNIVERSAL_BACKENDS
-            if shutil.which(backend)
-        ]
+        native = [(backend, ids.get(backend)) for backend in _LINUX_NATIVE_BACKENDS if shutil.which(backend)]
+        universal = [(backend, ids.get(backend)) for backend in _LINUX_UNIVERSAL_BACKENDS if shutil.which(backend)]
         candidates = native + universal
 
     for backend, package_id in candidates:
@@ -98,9 +95,7 @@ def run_install_sync(plan: InstallPlan) -> tuple[bool, str]:
     """Blocking install. Returns (success, human-readable Russian message)."""
     logger.info("Installing %s via %s: %s", plan.app, plan.backend, " ".join(plan.argv))
     try:
-        result = subprocess.run(
-            plan.argv, capture_output=True, text=True, timeout=_INSTALL_TIMEOUT_SECONDS
-        )
+        result = subprocess.run(plan.argv, capture_output=True, text=True, timeout=_INSTALL_TIMEOUT_SECONDS)
     except subprocess.TimeoutExpired:
         return False, f"Установка «{plan.app}» не завершилась за отведённое время."
     except OSError as exc:

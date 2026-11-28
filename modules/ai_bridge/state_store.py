@@ -22,9 +22,7 @@ class StateStore:
         conn = self._connect()
         try:
             with conn:
-                conn.execute(
-                    "CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY, value TEXT NOT NULL)"
-                )
+                conn.execute("CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
         finally:
             conn.close()
 

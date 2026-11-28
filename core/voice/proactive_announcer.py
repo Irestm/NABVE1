@@ -12,9 +12,7 @@ from modules.hardware_adaptive.events import HardwareAlertRaised
 
 logger = get_logger(__name__)
 
-BUSY_STATES = frozenset(
-    {AssistantState.SPEAKING, AssistantState.PROCESSING, AssistantState.ONBOARDING}
-)
+BUSY_STATES = frozenset({AssistantState.SPEAKING, AssistantState.PROCESSING, AssistantState.ONBOARDING})
 
 
 class ProactiveAnnouncer:

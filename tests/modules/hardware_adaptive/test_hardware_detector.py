@@ -41,9 +41,7 @@ def test_detect_ram_gb_uses_windows_api_when_proc_unavailable(monkeypatch: pytes
     monkeypatch.setattr("builtins.open", _fake_open_for({}))
     monkeypatch.setattr(hd.platform, "system", lambda: "Windows")
 
-    fake_kernel32 = SimpleNamespace(
-        GlobalMemoryStatusEx=lambda ref: setattr(ref._obj, "ullTotalPhys", 8 * (1024**3))
-    )
+    fake_kernel32 = SimpleNamespace(GlobalMemoryStatusEx=lambda ref: setattr(ref._obj, "ullTotalPhys", 8 * (1024**3)))
     fake_windll = SimpleNamespace(kernel32=fake_kernel32)
     monkeypatch.setattr("ctypes.windll", fake_windll, raising=False)
 

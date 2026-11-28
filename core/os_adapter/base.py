@@ -88,7 +88,6 @@ class OSAdapter(ABC):
     def get_active_window(self) -> ActiveWindow | None:
         raise NotImplementedError
 
-
     @abstractmethod
     def set_volume(self, percent: int) -> None:
         raise NotImplementedError
@@ -114,7 +113,6 @@ class OSAdapter(ABC):
         """Returns the new muted state (True = now muted)."""
         raise NotImplementedError
 
-
     @abstractmethod
     def set_brightness(self, percent: int) -> None:
         """Sets the primary display's brightness to an exact level. Callers
@@ -129,7 +127,6 @@ class OSAdapter(ABC):
     @abstractmethod
     def get_brightness(self) -> int:
         raise NotImplementedError
-
 
     @abstractmethod
     def pause_media(self) -> list[str]:
@@ -148,7 +145,6 @@ class OSAdapter(ABC):
         error."""
         raise NotImplementedError
 
-
     @abstractmethod
     def lock_screen(self) -> None:
         """Locks the desktop session (requires the user's password to return),
@@ -164,7 +160,6 @@ class OSAdapter(ABC):
         from lock_screen() (screen only) and shutdown()."""
         raise NotImplementedError
 
-
     @abstractmethod
     def get_power_profile(self) -> str:
         """Returns the active platform power profile: "power-saver",
@@ -178,7 +173,6 @@ class OSAdapter(ABC):
         "power-saver" / "balanced" / "performance". Raises RuntimeError on an
         unknown value or when the platform has no switchable profiles."""
         raise NotImplementedError
-
 
     @abstractmethod
     def hide_window(self, app_name: str | None) -> bool:
@@ -199,7 +193,6 @@ class OSAdapter(ABC):
         API for an individual browser tab without a browser extension."""
         raise NotImplementedError
 
-
     @abstractmethod
     def create_folder(self, path: str) -> dict[str, Any]:
         raise NotImplementedError
@@ -217,7 +210,6 @@ class OSAdapter(ABC):
         whenever force_admin is used."""
         raise NotImplementedError
 
-
     @abstractmethod
     def switch_keyboard_layout(self, language_code: str) -> dict[str, Any]:
         """Cheap, immediate: just the active keyboard input layout, not the
@@ -231,7 +223,6 @@ class OSAdapter(ABC):
         logout/restart to fully apply — the returned dict's "message" key
         says so when relevant."""
         raise NotImplementedError
-
 
     @abstractmethod
     def get_battery_status(self) -> dict[str, Any]:

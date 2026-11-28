@@ -32,9 +32,7 @@ async def test_new_mail_phrasing() -> None:
 @pytest.mark.asyncio
 async def test_search_by_sender() -> None:
     parsed = await command_parser.parse_command("найди письма от Иван Иванов")
-    assert parsed == command_parser.ParsedGmailCommand(
-        action="search_emails", params={"query": "from:иван иванов"}
-    )
+    assert parsed == command_parser.ParsedGmailCommand(action="search_emails", params={"query": "from:иван иванов"})
 
 
 @pytest.mark.asyncio

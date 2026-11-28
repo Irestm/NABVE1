@@ -87,9 +87,7 @@ def test_background_listening_state_is_set_while_waiting(monkeypatch) -> None:
     monkeypatch.setattr(pipeline_module.wake_word, "listen_for_phrases", lambda *a, **k: "wake")
 
     states = []
-    monkeypatch.setattr(
-        pipeline_module.state_manager, "set_state", lambda state, detail="": states.append(state)
-    )
+    monkeypatch.setattr(pipeline_module.state_manager, "set_state", lambda state, detail="": states.append(state))
 
     result = loop._wait_for_wake_or_pause(_FakeTTS())
 
@@ -171,9 +169,7 @@ def test_barge_in_interruption_pauses_instead_of_listening_immediately(monkeypat
     monkeypatch.setattr(loop, "_handle_command", lambda command_stt, tts: True)
 
     states = []
-    monkeypatch.setattr(
-        pipeline_module.state_manager, "set_state", lambda state, detail="": states.append(state)
-    )
+    monkeypatch.setattr(pipeline_module.state_manager, "set_state", lambda state, detail="": states.append(state))
 
     loop._run()
 
@@ -309,9 +305,7 @@ def test_paused_with_no_stop_word_self_clears(monkeypatch) -> None:
     loop._paused_event.set()
     _mock_facts(monkeypatch)
     calls = []
-    monkeypatch.setattr(
-        pipeline_module.wake_word, "listen_for_phrases", lambda *a, **k: calls.append(1) or "wake"
-    )
+    monkeypatch.setattr(pipeline_module.wake_word, "listen_for_phrases", lambda *a, **k: calls.append(1) or "wake")
 
     result = loop._wait_for_wake_or_pause(_FakeTTS())
 
@@ -338,10 +332,9 @@ def test_stop_word_set_while_running_takes_effect_without_restart(monkeypatch) -
     monkeypatch.setattr(
         pipeline_module.wake_word,
         "listen_for_phrases",
-        lambda settings, phrases, stop_event, *, model_size=None, extra_stop_event=None: listen_for_phrases_calls.append(
-            (phrases, model_size)
-        )
-        or "wake",
+        lambda settings, phrases, stop_event, *, model_size=None, extra_stop_event=None: (
+            listen_for_phrases_calls.append((phrases, model_size)) or "wake"
+        ),
     )
 
     first_result = loop._wait_for_wake_or_pause(_FakeTTS())
@@ -387,9 +380,7 @@ def test_tray_hide_phrase_speaks_ack_and_requests_hide(monkeypatch) -> None:
     monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: spoken.append(text) or False)
 
     hide_calls = []
-    monkeypatch.setattr(
-        pipeline_module.ui_control_service_layer, "hide_window", lambda state: hide_calls.append(state)
-    )
+    monkeypatch.setattr(pipeline_module.ui_control_service_layer, "hide_window", lambda state: hide_calls.append(state))
 
     result = loop._wait_for_wake_or_pause(_FakeTTS())
 
@@ -508,9 +499,7 @@ def test_paused_branch_reasserts_paused_state_on_every_pass(monkeypatch) -> None
     _mock_facts(monkeypatch, stop_word="стоп")
     loop._paused_event.set()
     states = []
-    monkeypatch.setattr(
-        pipeline_module.state_manager, "set_state", lambda state, detail="": states.append(state)
-    )
+    monkeypatch.setattr(pipeline_module.state_manager, "set_state", lambda state, detail="": states.append(state))
 
     responses = iter([None, "resume"])
 
@@ -538,9 +527,7 @@ def test_tray_show_phrase_speaks_ack_and_requests_show(monkeypatch) -> None:
     monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: spoken.append(text) or False)
 
     show_calls = []
-    monkeypatch.setattr(
-        pipeline_module.ui_control_service_layer, "show_window", lambda state: show_calls.append(state)
-    )
+    monkeypatch.setattr(pipeline_module.ui_control_service_layer, "show_window", lambda state: show_calls.append(state))
 
     result = loop._wait_for_wake_or_pause(_FakeTTS())
 

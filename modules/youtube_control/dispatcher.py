@@ -43,9 +43,7 @@ async def _set_speed(params: dict[str, Any]) -> dict[str, Any]:
 
 
 def register_commands(dispatcher: CommandDispatcher) -> None:
-    dispatcher.register(
-        COMMAND_SEARCH_AND_PLAY, _search_and_play, description="Найти и включить видео на YouTube"
-    )
+    dispatcher.register(COMMAND_SEARCH_AND_PLAY, _search_and_play, description="Найти и включить видео на YouTube")
     dispatcher.register(COMMAND_PAUSE, _pause, description="Поставить видео на YouTube на паузу")
     dispatcher.register(COMMAND_RESUME, _resume, description="Продолжить воспроизведение на YouTube")
     dispatcher.register(COMMAND_NEXT, _next, description="Переключить на следующее видео на YouTube")

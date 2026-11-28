@@ -422,9 +422,11 @@ async def put_credentials(update: CredentialsUpdate) -> CredentialsStatusModel:
 async def get_episode_cards(episode_id: int, include_archived: bool = False) -> list[CardModel]:
     try:
         cards = await asyncio.to_thread(
-            lambda: service_layer.episode_cards(episode_id, include_archived=include_archived)
-            if include_archived
-            else service_layer.episode_cards(episode_id)
+            lambda: (
+                service_layer.episode_cards(episode_id, include_archived=include_archived)
+                if include_archived
+                else service_layer.episode_cards(episode_id)
+            )
         )
     except LookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
@@ -728,7 +730,9 @@ async def get_filter(scope: FilterScopeParam, scope_id: int | None = None) -> Fi
 
 @router.put("/filters/{scope}", response_model=FilterViewModel)
 async def put_filter(scope: FilterScopeParam, body: FilterModel, scope_id: int | None = None) -> FilterViewModel:
-    settings = FilterSettings(levels=tuple(body.levels), include_unleveled=body.include_unleveled, mwe_mode=body.mwe_mode)
+    settings = FilterSettings(
+        levels=tuple(body.levels), include_unleveled=body.include_unleveled, mwe_mode=body.mwe_mode
+    )
     try:
         return _filter_view(await asyncio.to_thread(service_layer.save_filter, scope, scope_id, settings))
     except ValueError as exc:
@@ -754,7 +758,9 @@ async def get_module_settings() -> ModuleSettingsModel:
 @router.put("/settings", response_model=ModuleSettingsModel)
 async def put_module_settings(body: ModuleSettingsUpdate) -> ModuleSettingsModel:
     settings = await asyncio.to_thread(
-        lambda: service_layer.save_module_settings(user_level=body.user_level, allow_answer_hints=body.allow_answer_hints)
+        lambda: service_layer.save_module_settings(
+            user_level=body.user_level, allow_answer_hints=body.allow_answer_hints
+        )
     )
     return ModuleSettingsModel(user_level=settings.user_level, allow_answer_hints=settings.allow_answer_hints)  # type: ignore[arg-type]
 

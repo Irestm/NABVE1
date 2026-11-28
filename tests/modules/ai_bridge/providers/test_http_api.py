@@ -37,7 +37,11 @@ class _Provider:
 def _isolated(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> dict[str, str]:
     user_path = tmp_path / "providers.yaml"
     monkeypatch.setattr(config_module, "USER_CONFIG_PATH", user_path)
-    providers = {"ollama": _Provider("ollama"), "gemini_api": _Provider("gemini_api"), "browser_chain": _Provider("browser_chain", True)}
+    providers = {
+        "ollama": _Provider("ollama"),
+        "gemini_api": _Provider("gemini_api"),
+        "browser_chain": _Provider("browser_chain", True),
+    }
     router = ProviderRouter(
         config_loader=lambda: load_config(user_path),
         factories={name: (lambda model, provider=provider: provider) for name, provider in providers.items()},

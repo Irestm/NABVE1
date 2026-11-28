@@ -79,9 +79,7 @@ class LinkImportDeps:
     fetch_page_title: Callable[[str], str | None] = link_parser.fetch_page_title
     resolve_link: Callable[[LinkGuess], Awaitable[tuple[LinkGuess, list[str]]]] = ai_assist.resolve_link
     guess_dialogue: Callable[..., Awaitable[list[SubtitleCue]]] = ai_assist.guess_dialogue
-    tmdb_factory: Callable[[], TmdbClient | None] = lambda: (
-        TmdbClient(key) if (key := credentials.tmdb_key()) else None
-    )
+    tmdb_factory: Callable[[], TmdbClient | None] = lambda: TmdbClient(key) if (key := credentials.tmdb_key()) else None
     opensubtitles_factory: Callable[[], OpenSubtitlesClient | None] = lambda: (
         OpenSubtitlesClient(creds) if (creds := credentials.opensubtitles()) else None
     )
@@ -155,9 +153,7 @@ def _movie_options(movies: list[TmdbMovie]) -> list[ShowOption]:
     ]
 
 
-def _resolve_show(
-    tmdb: TmdbClient, request: LinkImportRequest, guess: LinkGuess
-) -> ResolvedShow | list[ShowOption]:
+def _resolve_show(tmdb: TmdbClient, request: LinkImportRequest, guess: LinkGuess) -> ResolvedShow | list[ShowOption]:
     assert guess.series_title is not None and guess.season is not None and guess.episode is not None
     if request.tmdb_id is not None:
         tmdb_id = request.tmdb_id
@@ -177,9 +173,7 @@ def _resolve_show(
     )
 
 
-def _resolve_movie(
-    tmdb: TmdbClient, request: LinkImportRequest, guess: LinkGuess
-) -> ResolvedMovie | list[ShowOption]:
+def _resolve_movie(tmdb: TmdbClient, request: LinkImportRequest, guess: LinkGuess) -> ResolvedMovie | list[ShowOption]:
     assert guess.series_title is not None
     if request.tmdb_id is not None:
         tmdb_id = request.tmdb_id
@@ -244,12 +238,16 @@ async def _determine_kind(
                 logger.warning("TMDB could not classify %s: %s", guess.series_title, exc)
                 verdict = None
             if isinstance(verdict, list):
-                return guess, alternatives, NeedsInput(
-                    kind="title",
-                    message="Это фильм или сериал? Выберите нужный вариант.",
-                    guess=guess,
-                    options=verdict,
-                    alternatives=alternatives,
+                return (
+                    guess,
+                    alternatives,
+                    NeedsInput(
+                        kind="title",
+                        message="Это фильм или сериал? Выберите нужный вариант.",
+                        guess=guess,
+                        options=verdict,
+                        alternatives=alternatives,
+                    ),
                 )
             if verdict is not None:
                 guess = replace(guess, kind=verdict)
@@ -356,7 +354,9 @@ async def _import_series(
                 source = "opensubtitles"
 
     if srt_text is None:
-        guessed = await _ai_guess(request, guess, show.title, guess.season, guess.episode, show.episode_title, problems, deps)
+        guessed = await _ai_guess(
+            request, guess, show.title, guess.season, guess.episode, show.episode_title, problems, deps
+        )
         if isinstance(guessed, NeedsInput):
             return guessed
         srt_text = guessed
@@ -389,8 +389,7 @@ async def _ai_guess(
         return NeedsInput(
             kind="subtitles",
             message=(
-                "Субтитры не найдены автоматически — загрузите .srt вручную "
-                "или разрешите примерный вариант от ИИ."
+                "Субтитры не найдены автоматически — загрузите .srt вручную или разрешите примерный вариант от ИИ."
             ),
             guess=link_parser.merge(guess, series_title=title, season=None, episode=None),
             problems=problems,
@@ -428,7 +427,9 @@ async def _import_movie(
             if isinstance(resolved, list):
                 return NeedsInput(
                     kind="title",
-                    message="Найдено несколько фильмов — выберите нужный." if resolved else "TMDB не нашёл такой фильм.",
+                    message="Найдено несколько фильмов — выберите нужный."
+                    if resolved
+                    else "TMDB не нашёл такой фильм.",
                     guess=guess,
                     options=resolved,
                     alternatives=alternatives,

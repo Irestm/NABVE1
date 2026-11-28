@@ -9,8 +9,18 @@ from core.log_redaction import REDACTED, is_secret_key, redact
 
 @pytest.mark.parametrize(
     "key",
-    ["password", "Password", "master_password", "passwd", "client_secret", "api_token", "API_KEY", "apikey",
-     "credentials", "Authorization"],
+    [
+        "password",
+        "Password",
+        "master_password",
+        "passwd",
+        "client_secret",
+        "api_token",
+        "API_KEY",
+        "apikey",
+        "credentials",
+        "Authorization",
+    ],
 )
 def test_secret_keys_are_recognized(key: str) -> None:
     assert is_secret_key(key)

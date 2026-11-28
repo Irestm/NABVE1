@@ -31,6 +31,8 @@ router = APIRouter(tags=["english-assistant"])
 
 UI_KEY_PATTERN = r"^[a-z][a-z0-9_]{0,39}$"
 uow_factory: Callable[[], EnglishUnitOfWork] = EnglishUnitOfWork
+
+
 def assistant_factory() -> EnglishAssistant:
     return EnglishAssistant(uow_factory)
 
@@ -263,7 +265,8 @@ async def analyze_title(body: AnalyzeBody) -> AnalyzeResult:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     if isinstance(outcome, link_import.NeedsInput):
         options = [
-            f"{option.name} ({option.year}, {'фильм' if option.kind == 'movie' else 'сериал'})" for option in outcome.options
+            f"{option.name} ({option.year}, {'фильм' if option.kind == 'movie' else 'сериал'})"
+            for option in outcome.options
         ]
         problems = "; ".join(outcome.problems)
         return AnalyzeResult(

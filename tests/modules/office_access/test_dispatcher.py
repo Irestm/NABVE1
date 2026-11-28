@@ -47,24 +47,24 @@ def _install(
 
 
 SUCCESS_CASES: list[tuple[str, dict[str, Any], dict[str, Any], str]] = [
-    ('open_database', {}, {'opened': 'd.odb'}, 'Открыта база d.odb'),
-    ('save_database', {}, {}, 'База данных сохранена'),
-    ('close_database', {}, {}, 'База данных закрыта'),
-    ('create_table', {'name': 'Клиенты'}, {}, 'Таблица Клиенты создана'),
-    ('delete_table', {'name': 'Клиенты'}, {}, 'Таблица Клиенты удалена'),
-    ('list_tables', {}, {'tables': ['A', 'B']}, 'Таблицы: A, B'),
-    ('list_tables', {}, {}, 'В базе нет таблиц.'),
-    ('insert_row', {}, {}, 'Запись добавлена'),
-    ('update_rows', {}, {}, 'Записи обновлены'),
-    ('delete_rows', {}, {}, 'Записи удалены'),
-    ('list_rows', {}, {'rows': []}, 'Записей не найдено.'),
+    ("open_database", {}, {"opened": "d.odb"}, "Открыта база d.odb"),
+    ("save_database", {}, {}, "База данных сохранена"),
+    ("close_database", {}, {}, "База данных закрыта"),
+    ("create_table", {"name": "Клиенты"}, {}, "Таблица Клиенты создана"),
+    ("delete_table", {"name": "Клиенты"}, {}, "Таблица Клиенты удалена"),
+    ("list_tables", {}, {"tables": ["A", "B"]}, "Таблицы: A, B"),
+    ("list_tables", {}, {}, "В базе нет таблиц."),
+    ("insert_row", {}, {}, "Запись добавлена"),
+    ("update_rows", {}, {}, "Записи обновлены"),
+    ("delete_rows", {}, {}, "Записи удалены"),
+    ("list_rows", {}, {"rows": []}, "Записей не найдено."),
     (
-        'list_rows',
+        "list_rows",
         {},
-        {'columns': ['id', 'name'], 'rows': [{'id': 1, 'name': 'Аня'}, {'id': 2}]},
-        'Нашёл 2 записей. 1. id: 1, name: Аня 2. id: 2, name: ',
+        {"columns": ["id", "name"], "rows": [{"id": 1, "name": "Аня"}, {"id": 2}]},
+        "Нашёл 2 записей. 1. id: 1, name: Аня 2. id: 2, name: ",
     ),
-    ('future_action', {}, {}, 'Готово.'),
+    ("future_action", {}, {}, "Готово."),
 ]
 
 

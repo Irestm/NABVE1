@@ -175,9 +175,7 @@ async def test_publish_draft_uploads_featured_image(monkeypatch: pytest.MonkeyPa
     image = tmp_path / "cover.png"
     image.write_bytes(b"png")
 
-    content = DraftContent(
-        title="t", html_body="b", image_paths=[str(image)], featured_image_path=str(image)
-    )
+    content = DraftContent(title="t", html_body="b", image_paths=[str(image)], featured_image_path=str(image))
     await wp_draft_publisher.publish_draft("https://blog.example.com", content)
 
     uploads = [(selector, value) for kind, selector, value in page.calls if kind == "set_input_files"]
@@ -195,7 +193,8 @@ async def test_not_logged_in_waits_for_manual_login(monkeypatch: pytest.MonkeyPa
     await wp_draft_publisher.publish_draft("https://blog.example.com", DraftContent(title="t", html_body="b"))
 
     admin_waits = [
-        timeout for kind, selector, timeout in page.calls
+        timeout
+        for kind, selector, timeout in page.calls
         if kind == "wait" and selector == wp_draft_publisher._ADMIN_BAR_SELECTOR
     ]
     assert admin_waits == [3_000, wp_draft_publisher.LOGIN_WAIT_TIMEOUT_MS]

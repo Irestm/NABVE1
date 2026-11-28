@@ -72,7 +72,12 @@ async def _handle_ai_bridge_provider_import_session(params: dict[str, Any]) -> d
     message = f"Сессия импортирована из {result.source} ({result.cookies_written} cookie)."
     if result.warnings:
         message += " " + " ".join(result.warnings)
-    return {"provider": provider, "source": result.source, "cookies_written": result.cookies_written, "message": message}
+    return {
+        "provider": provider,
+        "source": result.source,
+        "cookies_written": result.cookies_written,
+        "message": message,
+    }
 
 
 def register_commands(dispatcher: CommandDispatcher) -> None:

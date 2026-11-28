@@ -15,9 +15,21 @@ logger = get_logger(__name__)
 _CHROME_EPOCH_OFFSET_SECONDS = 11_644_473_600
 
 _FIREFOX_COOKIE_COLUMNS = (
-    "originAttributes", "name", "value", "host", "path", "expiry",
-    "lastAccessed", "creationTime", "isSecure", "isHttpOnly",
-    "inBrowserElement", "sameSite", "schemeMap", "isPartitionedAttributeSet", "updateTime",
+    "originAttributes",
+    "name",
+    "value",
+    "host",
+    "path",
+    "expiry",
+    "lastAccessed",
+    "creationTime",
+    "isSecure",
+    "isHttpOnly",
+    "inBrowserElement",
+    "sameSite",
+    "schemeMap",
+    "isPartitionedAttributeSet",
+    "updateTime",
 )
 
 
@@ -120,8 +132,14 @@ def _read_firefox_cookies(profile_dir: Path, domain_suffixes: list[str]) -> list
 
     return [
         CookieRow(
-            host=host, name=name, value=value, path=path, expiry_unix=expiry,
-            is_secure=bool(is_secure), is_http_only=bool(is_http_only), same_site=same_site or 0,
+            host=host,
+            name=name,
+            value=value,
+            path=path,
+            expiry_unix=expiry,
+            is_secure=bool(is_secure),
+            is_http_only=bool(is_http_only),
+            same_site=same_site or 0,
         )
         for host, name, value, path, expiry, is_secure, is_http_only, same_site in rows
     ]
@@ -233,8 +251,13 @@ def _read_chrome_cookies(db_path: Path, domain_suffixes: list[str]) -> tuple[lis
         expiry_unix = int(expires_utc / 1_000_000 - _CHROME_EPOCH_OFFSET_SECONDS) if expires_utc else 0
         rows.append(
             CookieRow(
-                host=host, name=name, value=value, path=path, expiry_unix=expiry_unix,
-                is_secure=bool(is_secure), is_http_only=bool(is_httponly),
+                host=host,
+                name=name,
+                value=value,
+                path=path,
+                expiry_unix=expiry_unix,
+                is_secure=bool(is_secure),
+                is_http_only=bool(is_httponly),
                 same_site=max(0, samesite or 0),
             )
         )
@@ -264,10 +287,19 @@ def _write_cookies_into_firefox_profile(profile_dir: Path, domain_suffixes: list
         values = [
             (
                 "",
-                row.name, row.value, row.host, row.path, row.expiry_unix,
-                now_us, now_us,
-                int(row.is_secure), int(row.is_http_only),
-                0, row.same_site, 0, 0,
+                row.name,
+                row.value,
+                row.host,
+                row.path,
+                row.expiry_unix,
+                now_us,
+                now_us,
+                int(row.is_secure),
+                int(row.is_http_only),
+                0,
+                row.same_site,
+                0,
+                0,
                 now_us,
             )
             for row in rows

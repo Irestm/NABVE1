@@ -86,7 +86,9 @@ def _find_app_by_pid(atspi: Any, pid: int) -> Any | None:
     return None
 
 
-def _collect(atspi: Any, node: Any, depth: int, candidates: list[tuple[str, str, tuple]], stats: dict[str, int]) -> None:
+def _collect(
+    atspi: Any, node: Any, depth: int, candidates: list[tuple[str, str, tuple]], stats: dict[str, int]
+) -> None:
     if depth > _MAX_DEPTH or len(candidates) >= _MAX_ELEMENTS * 3:
         return
     stats["visited_nodes"] += 1
@@ -162,7 +164,4 @@ class AtspiElementInspector:
         candidates.sort(key=lambda item: item[1] == "")
         trimmed = candidates[:_MAX_ELEMENTS]
 
-        return [
-            UIElement(index=i, role=role, name=name, bbox=bbox)
-            for i, (role, name, bbox) in enumerate(trimmed)
-        ]
+        return [UIElement(index=i, role=role, name=name, bbox=bbox) for i, (role, name, bbox) in enumerate(trimmed)]

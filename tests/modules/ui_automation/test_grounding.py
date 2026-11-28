@@ -47,10 +47,7 @@ def test_parse_grounding_extracts_json_from_surrounding_text() -> None:
 
 def test_parse_grounding_click_then_type_sequence() -> None:
     elements = _elements()
-    raw = (
-        '{"steps": [{"action": "click", "target_index": 0}, '
-        '{"action": "type_text", "text": "привет"}]}'
-    )
+    raw = '{"steps": [{"action": "click", "target_index": 0}, {"action": "type_text", "text": "привет"}]}'
     steps = _parse_grounding(raw, elements)
     assert steps == [
         UIStep(action="click", element=elements[0]),
@@ -97,10 +94,7 @@ def test_parse_grounding_too_many_steps_is_none() -> None:
 
 
 def test_parse_grounding_one_invalid_step_rejects_whole_response() -> None:
-    raw = (
-        '{"steps": [{"action": "click", "target_index": 0}, '
-        '{"action": "click", "target_index": 99}]}'
-    )
+    raw = '{"steps": [{"action": "click", "target_index": 0}, {"action": "click", "target_index": 99}]}'
     assert _parse_grounding(raw, _elements()) is None
 
 

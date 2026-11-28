@@ -226,8 +226,7 @@ async def test_delayed_list_describes_pending_in_run_order(
     assert [task["id"] for task in result["tasks"]] == [sooner, later]
     assert result["tasks"][0]["run_at"] == "2026-08-30T13:00:00"
     assert result["message"] == (
-        f"Отложенные задачи: №{sooner}: открой почту через час — в 13:00; "
-        f"№{later}: выключи свет в 18:05 — в 18:05."
+        f"Отложенные задачи: №{sooner}: открой почту через час — в 13:00; №{later}: выключи свет в 18:05 — в 18:05."
     )
 
 

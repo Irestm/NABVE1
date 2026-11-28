@@ -32,7 +32,9 @@ async def test_run_upload_job_success_sets_draft_ready() -> None:
         patch.object(
             service_layer.wp_draft_publisher,
             "publish_draft",
-            new=AsyncMock(return_value=DraftResult(edit_url="https://example.com/wp-admin/post.php?post=1", title="Заголовок")),
+            new=AsyncMock(
+                return_value=DraftResult(edit_url="https://example.com/wp-admin/post.php?post=1", title="Заголовок")
+            ),
         ),
     ):
         await service_layer.run_upload_job(job.job_id, ["/tmp/fake.docx"])

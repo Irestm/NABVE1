@@ -82,9 +82,7 @@ class CommandDispatcher:
     def _purge_expired(self) -> None:
         now = time.monotonic()
         expired = [
-            token
-            for token, pending in self._pending.items()
-            if now - pending.created_at > self._confirmation_ttl
+            token for token, pending in self._pending.items() if now - pending.created_at > self._confirmation_ttl
         ]
         for token in expired:
             del self._pending[token]
@@ -96,9 +94,7 @@ class CommandDispatcher:
         if command in self._dangerous:
             self._purge_expired()
             token = uuid.uuid4().hex
-            self._pending[token] = PendingConfirmation(
-                command=command, params=params, created_at=time.monotonic()
-            )
+            self._pending[token] = PendingConfirmation(command=command, params=params, created_at=time.monotonic())
             logger.info("Command '%s' requires confirmation (token=%s)", command, token)
             return CommandResponse(
                 status=CommandStatus.CONFIRMATION_REQUIRED,
@@ -215,10 +211,19 @@ async def _handle_suspend(_params: dict[str, Any]) -> dict[str, Any]:
 
 
 _POWER_PROFILE_ALIASES: dict[str, str] = {
-    "power-saver": "power-saver", "power_saver": "power-saver", "powersave": "power-saver",
-    "экономия": "power-saver", "экономия энергии": "power-saver", "энергосбережение": "power-saver",
-    "balanced": "balanced", "баланс": "balanced", "сбалансированный": "balanced", "обычный": "balanced",
-    "performance": "performance", "производительность": "performance", "макс": "performance",
+    "power-saver": "power-saver",
+    "power_saver": "power-saver",
+    "powersave": "power-saver",
+    "экономия": "power-saver",
+    "экономия энергии": "power-saver",
+    "энергосбережение": "power-saver",
+    "balanced": "balanced",
+    "баланс": "balanced",
+    "сбалансированный": "balanced",
+    "обычный": "balanced",
+    "performance": "performance",
+    "производительность": "performance",
+    "макс": "performance",
     "максимальная производительность": "performance",
 }
 _POWER_PROFILE_LABELS: dict[str, str] = {
@@ -414,9 +419,7 @@ async def _handle_minimize_window(params: dict[str, Any]) -> dict[str, Any]:
     adapter = get_os_adapter()
     ok = await asyncio.to_thread(adapter.hide_window, app_name)
     if not ok:
-        raise RuntimeError(
-            f"Не найдено окно, подходящее под «{app_name}»." if app_name else "Нет активного окна."
-        )
+        raise RuntimeError(f"Не найдено окно, подходящее под «{app_name}»." if app_name else "Нет активного окна.")
     message = f"Окно {app_name} свёрнуто." if app_name else "Окно свёрнуто."
     return {"app_name": app_name, "message": message}
 
@@ -426,9 +429,7 @@ async def _handle_close_os_window(params: dict[str, Any]) -> dict[str, Any]:
     adapter = get_os_adapter()
     ok = await asyncio.to_thread(adapter.close_window, app_name)
     if not ok:
-        raise RuntimeError(
-            f"Не найдено окно, подходящее под «{app_name}»." if app_name else "Нет активного окна."
-        )
+        raise RuntimeError(f"Не найдено окно, подходящее под «{app_name}»." if app_name else "Нет активного окна.")
     return {"app_name": app_name}
 
 
@@ -549,8 +550,7 @@ def build_dispatcher(confirmation_ttl_seconds: int = 60) -> CommandDispatcher:
         _handle_set_power_profile,
         dangerous=False,
         description=(
-            "Switch the laptop power profile (mode: power-saver/balanced/performance, "
-            "Russian synonyms accepted)."
+            "Switch the laptop power profile (mode: power-saver/balanced/performance, Russian synonyms accepted)."
         ),
     )
     dispatcher.register(

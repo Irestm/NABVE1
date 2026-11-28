@@ -40,9 +40,7 @@ class ProviderManager:
     name = "ai_bridge"
 
     def __init__(self, state_store: StateStore | None = None) -> None:
-        self._adapters: dict[str, BrowserProviderAdapter] = {
-            name: cls() for name, cls in PROVIDER_CLASSES.items()
-        }
+        self._adapters: dict[str, BrowserProviderAdapter] = {name: cls() for name, cls in PROVIDER_CLASSES.items()}
         self._store = state_store or StateStore()
         self._lock = asyncio.Lock()
         self._limit_hit: dict[str, bool] = {name: False for name in PROVIDER_ORDER}
@@ -114,10 +112,7 @@ class ProviderManager:
                     )
                     self._limit_hit[name] = False
                     if switched:
-                        reply = (
-                            "Переключаюсь на другой источник — это может занять немного "
-                            f"больше времени. {reply}"
-                        )
+                        reply = f"Переключаюсь на другой источник — это может занять немного больше времени. {reply}"
                     return reply
                 except Exception as exc:
                     last_error = exc
@@ -125,7 +120,8 @@ class ProviderManager:
                     if timed_out:
                         logger.error(
                             "Provider '%s' timed out after %ss; resetting its browser context",
-                            name, _PROVIDER_ATTEMPT_TIMEOUT_SECONDS,
+                            name,
+                            _PROVIDER_ATTEMPT_TIMEOUT_SECONDS,
                         )
                         try:
                             await asyncio.wait_for(adapter.close(), timeout=10)

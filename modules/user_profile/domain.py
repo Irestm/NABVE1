@@ -54,8 +54,6 @@ class ProfileFact:
         was judged to be with how recently it was last relevant, so a
         frequently-referenced low-importance fact can outlive a
         never-reused higher-importance one, and vice versa."""
-        age_hours = max(
-            (datetime.now(UTC) - self.last_used_at).total_seconds() / 3600.0, 0.0
-        )
+        age_hours = max((datetime.now(UTC) - self.last_used_at).total_seconds() / 3600.0, 0.0)
         recency_weight = 1.0 / (1.0 + age_hours / 24.0)
         return self.importance * recency_weight

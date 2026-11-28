@@ -37,9 +37,7 @@ class OcrElementInspector:
             return []
 
         try:
-            data = pytesseract.image_to_data(
-                image, lang="rus+eng", output_type=pytesseract.Output.DICT
-            )
+            data = pytesseract.image_to_data(image, lang="rus+eng", output_type=pytesseract.Output.DICT)
         except Exception:
             logger.exception("OCR failed for active window '%s'", active.title)
             return []

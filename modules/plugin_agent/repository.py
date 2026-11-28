@@ -75,9 +75,7 @@ class GapCandidateRepository(AbstractRepository[GapCandidate, int]):
         return int(cursor.lastrowid)
 
     def get(self, key: int) -> GapCandidate | None:
-        row = self._conn.execute(
-            f"SELECT * FROM {_TABLE_CANDIDATES} WHERE id = ?", (key,)
-        ).fetchone()
+        row = self._conn.execute(f"SELECT * FROM {_TABLE_CANDIDATES} WHERE id = ?", (key,)).fetchone()
         return _row_to_candidate(row) if row is not None else None
 
     def list_open(self) -> list[GapCandidate]:

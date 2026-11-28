@@ -214,7 +214,7 @@ def _build_ai_prompt(text: str) -> str:
         "[title_content|blank], bold/italic/underline [true|false], font_size, color [hex без решётки], "
         "align [left|right|center|justify] — только те, что применимы к выбранному действию и упомянуты "
         "в фразе). Если команда не про управление Impress/PowerPoint вообще или не подходит ни одно "
-        'действие — верни null. Ответь ТОЛЬКО JSON-объектом без пояснений, строго в формате '
+        "действие — верни null. Ответь ТОЛЬКО JSON-объектом без пояснений, строго в формате "
         '{"action": "<имя_или_null>", "params": {}}.'
     )
 

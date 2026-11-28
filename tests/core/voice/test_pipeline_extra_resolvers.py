@@ -18,9 +18,7 @@ from core.voice.transcription import TranscriptionResult
 
 
 class _IdleBargeIn:
-    def run(
-        self, language: str, stop_event: threading.Event, interrupted: threading.Event, **kwargs: Any
-    ) -> None:
+    def run(self, language: str, stop_event: threading.Event, interrupted: threading.Event, **kwargs: Any) -> None:
         stop_event.wait(5.0)
 
 
@@ -115,9 +113,7 @@ def test_open_app_confident_match_replaces_target_silently(monkeypatch: pytest.M
     assert speech.said == []
 
 
-def test_open_app_unsure_match_is_used_after_spoken_yes(
-    monkeypatch: pytest.MonkeyPatch, recordings: list[str]
-) -> None:
+def test_open_app_unsure_match_is_used_after_spoken_yes(monkeypatch: pytest.MonkeyPatch, recordings: list[str]) -> None:
     speech = _Speech()
     _patch_resolver(monkeypatch, _resolved(False))
     stt = _ScriptedStt("да")

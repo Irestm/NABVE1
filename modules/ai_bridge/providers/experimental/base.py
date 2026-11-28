@@ -267,9 +267,7 @@ class BrowserProviderAdapter(ABC):
                 try:
                     await self._context.close()
                 except Exception as context_already_gone:
-                    logger.debug(
-                        "Error closing %s browser context: %s", self.name, context_already_gone, exc_info=True
-                    )
+                    logger.debug("Error closing %s browser context: %s", self.name, context_already_gone, exc_info=True)
                 finally:
                     self._context = None
                     self._page = None

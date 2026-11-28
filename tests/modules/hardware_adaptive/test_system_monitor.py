@@ -52,9 +52,7 @@ async def test_low_but_plugged_in_battery_does_not_alert(monkeypatch) -> None:
 
 async def test_no_battery_sensor_does_not_crash(monkeypatch) -> None:
     monitor, received = _monitor()
-    monkeypatch.setattr(
-        "modules.hardware_adaptive.system_monitor.psutil.sensors_battery", lambda: None
-    )
+    monkeypatch.setattr("modules.hardware_adaptive.system_monitor.psutil.sensors_battery", lambda: None)
     monkeypatch.setattr(
         "modules.hardware_adaptive.system_monitor.psutil.disk_usage",
         lambda path: SimpleNamespace(percent=50),
@@ -110,9 +108,7 @@ async def test_alert_fires_again_after_cooldown_elapses(monkeypatch) -> None:
     )
 
     fake_time = [1000.0]
-    monkeypatch.setattr(
-        "modules.hardware_adaptive.system_monitor.time.monotonic", lambda: fake_time[0]
-    )
+    monkeypatch.setattr("modules.hardware_adaptive.system_monitor.time.monotonic", lambda: fake_time[0])
 
     await monitor._check_once_async()
     fake_time[0] += 31 * 60

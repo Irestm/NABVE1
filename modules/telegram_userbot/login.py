@@ -56,9 +56,7 @@ def pending_login_info(token: str) -> tuple[str, str] | None:
 async def start_login(label: str, phone_number: str) -> str:
     credentials = get_app_credentials()
     if credentials is None:
-        raise TelegramLoginError(
-            "Сначала укажите api_id/api_hash с my.telegram.org/apps в Настройках → Интеграции."
-        )
+        raise TelegramLoginError("Сначала укажите api_id/api_hash с my.telegram.org/apps в Настройках → Интеграции.")
     api_id, api_hash = credentials
 
     client = TelegramClient(StringSession(), api_id, api_hash)

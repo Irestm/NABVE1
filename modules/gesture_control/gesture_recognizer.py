@@ -30,10 +30,7 @@ def _finger_ratios(hand: Landmarks) -> list[float]:
     """Per non-thumb finger: tip-distance-from-wrist over PIP-distance-from-
     wrist. >1 = extended, <1 = curled in. Scale-invariant. SORTED."""
     wrist = hand[_WRIST]
-    return sorted(
-        _distance(hand[tip], wrist) / max(_distance(hand[pip], wrist), 1e-4)
-        for tip, pip in _FINGERS
-    )
+    return sorted(_distance(hand[tip], wrist) / max(_distance(hand[pip], wrist), 1e-4) for tip, pip in _FINGERS)
 
 
 def finger_curl_ratios(hand: Landmarks) -> tuple[float, float, float, float]:
@@ -42,8 +39,7 @@ def finger_curl_ratios(hand: Landmarks) -> tuple[float, float, float, float]:
     finger reads the same as a curled one. Use finger_straightness()."""
     wrist = hand[_WRIST]
     return tuple(  # type: ignore[return-value]
-        _distance(hand[tip], wrist) / max(_distance(hand[pip], wrist), 1e-4)
-        for tip, pip in _FINGERS
+        _distance(hand[tip], wrist) / max(_distance(hand[pip], wrist), 1e-4) for tip, pip in _FINGERS
     )
 
 
@@ -233,11 +229,7 @@ def curled_finger_count(hand: Landmarks) -> int:
     wrist than that finger's PIP joint). A discrete 0-4 fist signal, robust
     where the continuous fist_score ratio is not — for the diagnostics."""
     wrist = hand[_WRIST]
-    return sum(
-        1
-        for tip, pip in _FINGERS
-        if _distance(hand[tip], wrist) < _distance(hand[pip], wrist)
-    )
+    return sum(1 for tip, pip in _FINGERS if _distance(hand[tip], wrist) < _distance(hand[pip], wrist))
 
 
 def hand_centre(hand: Landmarks) -> tuple[float, float]:
@@ -253,9 +245,7 @@ def two_hand_spread(hand1: Landmarks, hand2: Landmarks) -> float:
     return _distance(hand_centre(hand1), hand_centre(hand2))
 
 
-def two_hand_spread_delta(
-    hand1: Landmarks, hand2: Landmarks, previous_distance: float | None
-) -> tuple[float, float]:
+def two_hand_spread_delta(hand1: Landmarks, hand2: Landmarks, previous_distance: float | None) -> tuple[float, float]:
     """Returns (current_spread, delta_since_previous). Positive delta = hands
     moving apart (zoom in), negative = together (zoom out); 0 on the first
     frame a second hand appears."""

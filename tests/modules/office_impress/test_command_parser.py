@@ -28,9 +28,7 @@ async def test_save_presentation_no_path() -> None:
 @pytest.mark.asyncio
 async def test_save_presentation_as() -> None:
     parsed = await command_parser.parse_command("сохрани как /tmp/out.pptx")
-    assert parsed == command_parser.ParsedImpressCommand(
-        action="save_presentation", params={"path": "/tmp/out.pptx"}
-    )
+    assert parsed == command_parser.ParsedImpressCommand(action="save_presentation", params={"path": "/tmp/out.pptx"})
 
 
 @pytest.mark.asyncio
@@ -90,9 +88,7 @@ async def test_set_slide_title_current() -> None:
 @pytest.mark.asyncio
 async def test_set_slide_title_with_index() -> None:
     parsed = await command_parser.parse_command("заголовок слайда 2 итоги")
-    assert parsed == command_parser.ParsedImpressCommand(
-        action="set_slide_title", params={"text": "итоги", "index": 2}
-    )
+    assert parsed == command_parser.ParsedImpressCommand(action="set_slide_title", params={"text": "итоги", "index": 2})
 
 
 @pytest.mark.asyncio

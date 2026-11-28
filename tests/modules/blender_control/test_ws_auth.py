@@ -149,9 +149,7 @@ def test_unauthorized_or_cross_site_request_is_rejected(
     assert recorder.calls == []
 
 
-def test_request_is_rejected_when_addon_has_no_token(
-    addon_server: ModuleType, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_request_is_rejected_when_addon_has_no_token(addon_server: ModuleType, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(addon_server, "_bridge_token", "")
     status, _payload, recorder = _request(addon_server, "POST", "/command", _command_body(), _VALID_HEADERS)
 

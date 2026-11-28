@@ -37,7 +37,7 @@ def build_generation_prompt(gap_candidate: dict[str, Any]) -> str:
         "В проекте Jarvis нужно создать новый плагин по интерфейсу "
         f"{INTERFACE_PATH} (Protocol Plugin: атрибуты name, description, "
         "trigger_patterns: list[str], метод execute(params: dict) -> dict). "
-        f"Пользователь часто просит следующее: \"{description}\". "
+        f'Пользователь часто просит следующее: "{description}". '
         "Проанализируй существующие плагины в modules/plugins/ (файлы "
         "верхнего уровня, НЕ трогай modules/plugins/_pending/) чтобы понять "
         "стиль кода и конвенции проекта, и создай новый плагин, реализующий "
@@ -182,9 +182,7 @@ def _indirection_flag(node: ast.Call) -> str | None:
         return "Динамический импорт: __import__"
     if isinstance(func, ast.Name) and func.id == "getattr" and len(node.args) >= 2:
         attr = node.args[1]
-        if not isinstance(attr, ast.Constant) or (
-            isinstance(attr.value, str) and attr.value.startswith("__")
-        ):
+        if not isinstance(attr, ast.Constant) or (isinstance(attr.value, str) and attr.value.startswith("__")):
             return "Косвенный доступ через getattr"
     return None
 
@@ -201,11 +199,7 @@ def analyze_plugin_safety(path: Path) -> SafetyReport:
     aliases: dict[str, str] = _import_aliases(tree)
     for node in ast.walk(tree):
         if isinstance(node, (ast.Import, ast.ImportFrom)):
-            names = (
-                [alias.name for alias in node.names]
-                if isinstance(node, ast.Import)
-                else [node.module]
-            )
+            names = [alias.name for alias in node.names] if isinstance(node, ast.Import) else [node.module]
             for name in names:
                 if not name:
                     continue
@@ -227,9 +221,7 @@ def analyze_plugin_safety(path: Path) -> SafetyReport:
 
             if qualified in _SUBPROCESS_CALLS:
                 shell_true = any(
-                    kw.arg == "shell"
-                    and isinstance(kw.value, ast.Constant)
-                    and kw.value.value is True
+                    kw.arg == "shell" and isinstance(kw.value, ast.Constant) and kw.value.value is True
                     for kw in node.keywords
                 )
                 if shell_true:
@@ -271,9 +263,7 @@ def generate_plugin_for_candidate(
             rolled_back_files=diff_result["rolled_back"],
         )
 
-    new_files = [
-        BASE_DIR / rel_path for rel_path in diff_result["kept"] if rel_path.endswith(".py")
-    ]
+    new_files = [BASE_DIR / rel_path for rel_path in diff_result["kept"] if rel_path.endswith(".py")]
     if not new_files:
         return GenerationResult(
             success=False,

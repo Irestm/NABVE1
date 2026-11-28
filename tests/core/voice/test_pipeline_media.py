@@ -40,9 +40,7 @@ def test_resolve_media_target_skips_correction_for_the_mood_flow(monkeypatch) ->
 
     monkeypatch.setattr(pipeline_module.media_query_correction, "correct_query", fail_if_called)
     monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: False)
-    monkeypatch.setattr(
-        pipeline_module.audio_io, "record_until_silence", lambda settings, stop_event: object()
-    )
+    monkeypatch.setattr(pipeline_module.audio_io, "record_until_silence", lambda settings, stop_event: object())
 
     class _FakeSTT:
         def transcribe(self, audio):
@@ -55,9 +53,7 @@ def test_resolve_media_target_skips_correction_for_the_mood_flow(monkeypatch) ->
         return "sad piano music"
 
     monkeypatch.setattr(pipeline_module.media_recommender, "recommend", fake_recommend)
-    monkeypatch.setattr(
-        pipeline_module.media_youtube, "build_search_url", lambda q: f"url:{q}"
-    )
+    monkeypatch.setattr(pipeline_module.media_youtube, "build_search_url", lambda q: f"url:{q}")
 
     resolved, interrupted = loop._resolve_media_target(
         command, command_stt=_FakeSTT(), tts=None, response_language="ru"

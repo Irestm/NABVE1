@@ -75,7 +75,9 @@ def _default_complete(messages: list[ChatMessage], schema: dict[str, Any], max_t
     return get_router().complete(messages, json_schema=schema, max_tokens=max_tokens)
 
 
-def chunk_cues(cues: Sequence[SubtitleCue], size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) -> list[list[SubtitleCue]]:
+def chunk_cues(
+    cues: Sequence[SubtitleCue], size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP
+) -> list[list[SubtitleCue]]:
     if not cues:
         return []
     step = max(1, size - overlap)
@@ -133,7 +135,9 @@ def validate_reply(parsed: Any, chunk: Sequence[SubtitleCue]) -> list[AiExpressi
                 kind=kind,
                 meaning_en=meaning,
                 translations_ru=translations,
-                literal_translation=" ".join(str(literal).split()) if isinstance(literal, str) and literal.strip() else None,
+                literal_translation=" ".join(str(literal).split())
+                if isinstance(literal, str) and literal.strip()
+                else None,
                 cefr_estimate=level if level in CEFR_LEVELS else None,
                 confidence=min(1.0, confidence),
             )

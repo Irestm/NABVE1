@@ -61,9 +61,7 @@ def test_firefox_default_profile_dirs_reads_profiles_ini(tmp_path: Path, monkeyp
     profile_dir = tmp_path / "abcd1234.default-release"
     profile_dir.mkdir()
     ini_path = tmp_path / "profiles.ini"
-    ini_path.write_text(
-        "[Profile0]\nName=default\nIsRelative=1\nPath=abcd1234.default-release\nDefault=1\n"
-    )
+    ini_path.write_text("[Profile0]\nName=default\nIsRelative=1\nPath=abcd1234.default-release\nDefault=1\n")
     monkeypatch.setattr(bci, "_FIREFOX_PROFILES_INI_CANDIDATES", (str(ini_path),))
 
     dirs = bci._firefox_default_profile_dirs()
@@ -112,8 +110,14 @@ def test_write_cookies_into_firefox_profile_replaces_existing(tmp_path: Path) ->
 
     rows = [
         bci.CookieRow(
-            host=".quizlet.com", name="cf_clearance", value="fresh-value", path="/",
-            expiry_unix=now + 7200, is_secure=True, is_http_only=True, same_site=1,
+            host=".quizlet.com",
+            name="cf_clearance",
+            value="fresh-value",
+            path="/",
+            expiry_unix=now + 7200,
+            is_secure=True,
+            is_http_only=True,
+            same_site=1,
         )
     ]
     written = bci._write_cookies_into_firefox_profile(profile_dir, ["quizlet.com"], rows)
@@ -131,8 +135,14 @@ def test_write_cookies_into_firefox_profile_bootstraps_a_brand_new_profile(tmp_p
     now = int(time.time())
     rows = [
         bci.CookieRow(
-            host=".quizlet.com", name="cf_clearance", value="fresh-value", path="/",
-            expiry_unix=now + 7200, is_secure=True, is_http_only=True, same_site=1,
+            host=".quizlet.com",
+            name="cf_clearance",
+            value="fresh-value",
+            path="/",
+            expiry_unix=now + 7200,
+            is_secure=True,
+            is_http_only=True,
+            same_site=1,
         )
     ]
 
@@ -174,21 +184,27 @@ def test_chrome_decrypt_returns_none_for_empty_value() -> None:
     assert bci._chrome_decrypt(b"", b"\x00" * 16) is None
 
 
-def test_import_session_cookies_prefers_firefox_over_chrome(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_import_session_cookies_prefers_firefox_over_chrome(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     automation_profile = tmp_path / "automation"
     automation_profile.mkdir()
     (automation_profile / "cookies.sqlite").touch()
     _make_firefox_cookies_db(automation_profile / "cookies.sqlite", [])
 
     firefox_row = bci.CookieRow(
-        host=".quizlet.com", name="session", value="ff", path="/",
-        expiry_unix=int(time.time()) + 3600, is_secure=True, is_http_only=True, same_site=1,
+        host=".quizlet.com",
+        name="session",
+        value="ff",
+        path="/",
+        expiry_unix=int(time.time()) + 3600,
+        is_secure=True,
+        is_http_only=True,
+        same_site=1,
     )
     monkeypatch.setattr(bci, "_firefox_default_profile_dirs", lambda: [tmp_path / "irrelevant"])
     monkeypatch.setattr(bci, "_read_firefox_cookies", lambda profile_dir, domains: [firefox_row])
-    monkeypatch.setattr(bci, "_chrome_cookie_dbs", lambda: (_ for _ in ()).throw(AssertionError("should not reach Chrome")))
+    monkeypatch.setattr(
+        bci, "_chrome_cookie_dbs", lambda: (_ for _ in ()).throw(AssertionError("should not reach Chrome"))
+    )
 
     result = bci.import_session_cookies(automation_profile, ["quizlet.com"])
 
@@ -201,8 +217,14 @@ def test_import_session_cookies_falls_back_to_chrome_when_firefox_has_none(
 ) -> None:
     automation_profile = tmp_path / "automation"
     chrome_row = bci.CookieRow(
-        host=".quizlet.com", name="session", value="chrome-val", path="/",
-        expiry_unix=int(time.time()) + 3600, is_secure=True, is_http_only=True, same_site=1,
+        host=".quizlet.com",
+        name="session",
+        value="chrome-val",
+        path="/",
+        expiry_unix=int(time.time()) + 3600,
+        is_secure=True,
+        is_http_only=True,
+        same_site=1,
     )
     monkeypatch.setattr(bci, "_firefox_default_profile_dirs", lambda: [])
     monkeypatch.setattr(bci, "_chrome_cookie_dbs", lambda: [tmp_path / "Default/Cookies"])

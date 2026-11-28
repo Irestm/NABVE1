@@ -74,9 +74,7 @@ async def test_get_display_reuses_a_live_xvfb_left_by_an_earlier_process(monkeyp
     monkeypatch.setattr(virtual_display, "_lock_owner_pid", lambda: 12345)
     monkeypatch.setattr(virtual_display, "_process_is_alive", lambda pid: True)
     popen_calls: list[object] = []
-    monkeypatch.setattr(
-        virtual_display.subprocess, "Popen", lambda *a, **k: popen_calls.append(1) or MagicMock()
-    )
+    monkeypatch.setattr(virtual_display.subprocess, "Popen", lambda *a, **k: popen_calls.append(1) or MagicMock())
 
     result = await virtual_display.get_display()
 
@@ -178,9 +176,7 @@ async def test_get_display_reuses_a_live_xvfb_found_via_proc_scan_when_lock_file
     monkeypatch.setattr(virtual_display, "_find_live_xvfb_pid", lambda: 999)
     monkeypatch.setattr(virtual_display, "_process_is_alive", lambda pid: pid == 999)
     popen_calls: list[object] = []
-    monkeypatch.setattr(
-        virtual_display.subprocess, "Popen", lambda *a, **k: popen_calls.append(1) or MagicMock()
-    )
+    monkeypatch.setattr(virtual_display.subprocess, "Popen", lambda *a, **k: popen_calls.append(1) or MagicMock())
 
     result = await virtual_display.get_display()
 
@@ -201,9 +197,7 @@ async def test_get_display_retries_once_after_clearing_stale_files_when_first_bi
     succeeded_process.poll.return_value = None
     processes = iter([failed_process, succeeded_process])
     popen_calls: list[object] = []
-    monkeypatch.setattr(
-        virtual_display.subprocess, "Popen", lambda *a, **k: popen_calls.append(1) or next(processes)
-    )
+    monkeypatch.setattr(virtual_display.subprocess, "Popen", lambda *a, **k: popen_calls.append(1) or next(processes))
     cleared: list[bool] = []
     monkeypatch.setattr(virtual_display, "_clear_stale_display_files", lambda: cleared.append(True))
 
@@ -222,9 +216,7 @@ async def test_get_display_gives_up_after_retry_also_fails(monkeypatch: pytest.M
     fake_process.poll.return_value = 1
     fake_process.returncode = 1
     popen_calls: list[object] = []
-    monkeypatch.setattr(
-        virtual_display.subprocess, "Popen", lambda *a, **k: popen_calls.append(1) or fake_process
-    )
+    monkeypatch.setattr(virtual_display.subprocess, "Popen", lambda *a, **k: popen_calls.append(1) or fake_process)
     monkeypatch.setattr(virtual_display, "_clear_stale_display_files", lambda: None)
 
     result = await virtual_display.get_display()

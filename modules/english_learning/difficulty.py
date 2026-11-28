@@ -144,7 +144,9 @@ def adjusted_verdict(value: float, factors: list[str]) -> Verdict:
     return verdict
 
 
-def build_report(title: Title, stats: list[EpisodeStats], known: KnownWords, *, has_cards: bool = False) -> DifficultyReport:
+def build_report(
+    title: Title, stats: list[EpisodeStats], known: KnownWords, *, has_cards: bool = False
+) -> DifficultyReport:
     lemma_counts: Counter[str] = Counter()
     lemma_levels: dict[str, str | None] = {}
     distribution: Counter[str] = Counter()
@@ -228,7 +230,9 @@ def title_report(
     title_id: int | None = None,
 ) -> DifficultyReport | None:
     with uow_factory() as uow:
-        title = uow.titles.get(title_id) if title_id is not None else find_title(uow.titles.list_all(), name, year, kind)
+        title = (
+            uow.titles.get(title_id) if title_id is not None else find_title(uow.titles.list_all(), name, year, kind)
+        )
         if title is None or title.id is None:
             return None
         episodes = uow.episodes.list_for_title(title.id)

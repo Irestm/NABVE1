@@ -8,9 +8,7 @@ from core.voice import web_pipeline
 
 def test_messaging_reply_is_not_supported_over_the_stateless_endpoint() -> None:
     dispatcher = CommandDispatcher()
-    reply_text, status, token = asyncio.run(
-        web_pipeline._resolve_and_dispatch(dispatcher, "ответь", "ru", "ru")
-    )
+    reply_text, status, token = asyncio.run(web_pipeline._resolve_and_dispatch(dispatcher, "ответь", "ru", "ru"))
 
     assert status is None
     assert token is None

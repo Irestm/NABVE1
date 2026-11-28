@@ -19,9 +19,7 @@ class _FakeBargeIn:
         self.interrupt = interrupt
         self.runs: list[tuple[str, dict[str, Any]]] = []
 
-    def run(
-        self, language: str, stop_event: threading.Event, interrupted: threading.Event, **kwargs: Any
-    ) -> None:
+    def run(self, language: str, stop_event: threading.Event, interrupted: threading.Event, **kwargs: Any) -> None:
         self.runs.append((language, kwargs))
         if self.interrupt:
             interrupted.set()

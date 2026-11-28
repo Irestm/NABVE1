@@ -40,10 +40,9 @@ def test_variant_has_a_distinct_timbre() -> None:
 
 def test_every_variant_differs_from_its_base_on_some_axis() -> None:
     for variant, base in (("aidar-deep", "aidar"), ("eugene-bright", "eugene"), ("baya-soft", "baya")):
-        moved = (
-            resolve_voice_pitch_shift(variant) != resolve_voice_pitch_shift(base)
-            or resolve_voice_prosody_rate(variant) != resolve_voice_prosody_rate(base)
-        )
+        moved = resolve_voice_pitch_shift(variant) != resolve_voice_pitch_shift(base) or resolve_voice_prosody_rate(
+            variant
+        ) != resolve_voice_prosody_rate(base)
         assert moved, variant
 
 

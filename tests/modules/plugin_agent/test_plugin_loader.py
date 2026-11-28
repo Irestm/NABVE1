@@ -27,9 +27,7 @@ def test_register_routes_execution_through_the_sandbox(monkeypatch) -> None:
         captured["params"] = params
         return {"message": "from sandbox"}
 
-    monkeypatch.setattr(
-        "modules.plugin_agent.sandbox_runner.run_in_sandbox", fake_run_in_sandbox
-    )
+    monkeypatch.setattr("modules.plugin_agent.sandbox_runner.run_in_sandbox", fake_run_in_sandbox)
 
     loaded = LoadedPlugin(
         name=_StubInstance.name,

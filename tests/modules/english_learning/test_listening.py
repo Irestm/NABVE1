@@ -58,7 +58,13 @@ def _answer(targets_prompt: str) -> dict[str, Any]:
     indexes = [int(value) for value in re.findall(r"Target line (\d+)", targets_prompt)]
     return {
         "questions": [
-            {"cue_index": index, "kind": "meaning", "question": f"Вопрос {index}?", "options": ["а", "б", "в", "г"], "correct_index": 1}
+            {
+                "cue_index": index,
+                "kind": "meaning",
+                "question": f"Вопрос {index}?",
+                "options": ["а", "б", "в", "г"],
+                "correct_index": 1,
+            }
             for index in indexes
         ]
         + [{"cue_index": 999, "kind": "who", "question": "лишний", "options": ["а", "б", "в", "г"], "correct_index": 0}]
@@ -82,7 +88,9 @@ def test_pick_cues_spreads_across_episode_and_prefers_focus_words() -> None:
 
 
 def test_pick_cues_skips_too_short_lines() -> None:
-    assert [cue.text for cue in listening.pick_cues(_cues(), set(), count=20)] == [line for line in LINES if line != "Okay."]
+    assert [cue.text for cue in listening.pick_cues(_cues(), set(), count=20)] == [
+        line for line in LINES if line != "Okay."
+    ]
 
 
 def test_parse_questions_validates_items() -> None:
@@ -93,7 +101,13 @@ def test_parse_questions_validates_items() -> None:
             {"cue_index": 1, "kind": "who", "question": "Повтор", "options": ["а", "б", "в", "г"], "correct_index": 0},
             {"cue_index": 2, "kind": "next", "question": "Что?", "options": ["а", "а", "в", "г"], "correct_index": 0},
             {"cue_index": 3, "kind": "meaning", "question": "Смысл?", "options": ["а", "б", "в"], "correct_index": 0},
-            {"cue_index": 3, "kind": "meaning", "question": "Смысл?", "options": ["а", "б", "в", "г"], "correct_index": 7},
+            {
+                "cue_index": 3,
+                "kind": "meaning",
+                "question": "Смысл?",
+                "options": ["а", "б", "в", "г"],
+                "correct_index": 7,
+            },
         ]
     }
 
@@ -106,7 +120,9 @@ def test_parse_questions_validates_items() -> None:
 def test_build_quiz_persists_and_reloads(uow_factory: Callable[[], EnglishUnitOfWork], tmp_path: Path) -> None:
     episode_id = _seed(uow_factory, tmp_path)
 
-    quiz = asyncio.run(listening.build_quiz(episode_id, str(_video(tmp_path)), complete=_complete, uow_factory=uow_factory))
+    quiz = asyncio.run(
+        listening.build_quiz(episode_id, str(_video(tmp_path)), complete=_complete, uow_factory=uow_factory)
+    )
     reloaded = listening.load_quiz(episode_id, uow_factory)
 
     assert len(quiz.questions) == len(LINES) - 1
@@ -115,7 +131,9 @@ def test_build_quiz_persists_and_reloads(uow_factory: Callable[[], EnglishUnitOf
     assert reloaded.video_path == str(tmp_path / "episode.mp4")
 
 
-def test_build_quiz_rejects_ai_guess_and_bad_video(uow_factory: Callable[[], EnglishUnitOfWork], tmp_path: Path) -> None:
+def test_build_quiz_rejects_ai_guess_and_bad_video(
+    uow_factory: Callable[[], EnglishUnitOfWork], tmp_path: Path
+) -> None:
     guessed = _seed(uow_factory, tmp_path, source="ai_guess")
 
     with pytest.raises(listening.ListeningError):
@@ -136,9 +154,13 @@ def test_ffmpeg_command_pads_and_clamps() -> None:
     assert "-vn" in command and command[-1] == "/out.m4a"
 
 
-def test_extract_clip_caches_and_reports_ffmpeg_failures(uow_factory: Callable[[], EnglishUnitOfWork], tmp_path: Path) -> None:
+def test_extract_clip_caches_and_reports_ffmpeg_failures(
+    uow_factory: Callable[[], EnglishUnitOfWork], tmp_path: Path
+) -> None:
     episode_id = _seed(uow_factory, tmp_path)
-    quiz = asyncio.run(listening.build_quiz(episode_id, str(_video(tmp_path)), complete=_complete, uow_factory=uow_factory))
+    quiz = asyncio.run(
+        listening.build_quiz(episode_id, str(_video(tmp_path)), complete=_complete, uow_factory=uow_factory)
+    )
     cue_index = quiz.questions[0].cue_index
     calls: list[list[str]] = []
 
@@ -166,8 +188,20 @@ def test_extract_clip_caches_and_reports_ffmpeg_failures(uow_factory: Callable[[
 def test_extract_clip_with_real_ffmpeg(uow_factory: Callable[[], EnglishUnitOfWork], tmp_path: Path) -> None:
     video = tmp_path / "tone.mp4"
     subprocess.run(
-        ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=440:duration=4",
-         "-c:a", "aac", str(video)],
+        [
+            "ffmpeg",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-y",
+            "-f",
+            "lavfi",
+            "-i",
+            "sine=frequency=440:duration=4",
+            "-c:a",
+            "aac",
+            str(video),
+        ],
         check=True,
         timeout=60,
     )

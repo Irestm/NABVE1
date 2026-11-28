@@ -34,7 +34,9 @@ class CodeAnalysisError(RuntimeError):
 
 
 def _build_prompt(code: str, instruction: str) -> str:
-    return f'Вот код:\n"""{code}"""\n\nЗадача: {instruction}\n\nОтветь по существу, на русском, если не попросили иначе.'
+    return (
+        f'Вот код:\n"""{code}"""\n\nЗадача: {instruction}\n\nОтветь по существу, на русском, если не попросили иначе.'
+    )
 
 
 async def analyze_code(code: str, instruction: str) -> str:
@@ -73,8 +75,7 @@ async def fetch_github_file(url: str) -> str:
         response = await client.get(raw_url, headers=headers)
     if response.status_code == 404:
         raise CodeAnalysisError(
-            "Файл не найден на GitHub — если репозиторий приватный, добавьте свой токен "
-            "в Настройках → Интеграции."
+            "Файл не найден на GitHub — если репозиторий приватный, добавьте свой токен в Настройках → Интеграции."
         )
     if response.status_code >= 400:
         raise CodeAnalysisError(f"Не удалось скачать файл с GitHub: {response.status_code}.")
@@ -103,9 +104,7 @@ async def _capture_screenshot_png() -> bytes:
 async def _analyze_image(image_bytes: bytes, instruction: str) -> str:
     api_key = get_secret(GEMINI_API_KEY_SECRET_NAME)
     if not api_key:
-        raise CodeAnalysisError(
-            "Анализ по скриншоту требует настроенного Gemini-ключа (Настройки → Интеграции)."
-        )
+        raise CodeAnalysisError("Анализ по скриншоту требует настроенного Gemini-ключа (Настройки → Интеграции).")
     encoded = base64.b64encode(image_bytes).decode("ascii")
     async with httpx.AsyncClient(timeout=_REQUEST_TIMEOUT_SECONDS) as client:
         response = await client.post(

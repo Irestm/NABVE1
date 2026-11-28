@@ -40,9 +40,7 @@ class ReminderChecker:
         if self.is_running:
             return
         self._stop_event.clear()
-        self._thread = threading.Thread(
-            target=self._run, daemon=True, name="calendar-reminder-checker"
-        )
+        self._thread = threading.Thread(target=self._run, daemon=True, name="calendar-reminder-checker")
         self._thread.start()
         logger.info("Reminder checker started")
 
@@ -60,9 +58,7 @@ class ReminderChecker:
 
     def _check_once(self) -> None:
         try:
-            handled = asyncio.run(
-                service_layer.check_due_reminders(self._uow_factory(), self._bus)
-            )
+            handled = asyncio.run(service_layer.check_due_reminders(self._uow_factory(), self._bus))
             if handled:
                 logger.info("Handled %d due reminder(s)", handled)
         except Exception:

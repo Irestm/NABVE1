@@ -31,12 +31,7 @@ def _plugin_class_name(tree: ast.Module) -> str:
             targets, value = [node.target], node.value
         if not any(isinstance(target, ast.Name) and target.id == PLUGIN_VARIABLE for target in targets):
             continue
-        if (
-            not isinstance(value, ast.Call)
-            or not isinstance(value.func, ast.Name)
-            or value.args
-            or value.keywords
-        ):
+        if not isinstance(value, ast.Call) or not isinstance(value.func, ast.Name) or value.args or value.keywords:
             raise PluginMetadataError(f"'{PLUGIN_VARIABLE}' must be assigned as ClassName() with no arguments")
         class_name = value.func.id
     if class_name is None:
@@ -91,6 +86,4 @@ def read_plugin_metadata(source: str) -> PluginMetadata:
     patterns: Any = values.get("trigger_patterns", [])
     if not isinstance(patterns, (list, tuple)) or not all(isinstance(item, str) for item in patterns):
         raise PluginMetadataError("'trigger_patterns' must be a list of string literals")
-    return PluginMetadata(
-        class_name=class_name, name=name, description=description, trigger_patterns=list(patterns)
-    )
+    return PluginMetadata(class_name=class_name, name=name, description=description, trigger_patterns=list(patterns))

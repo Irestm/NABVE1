@@ -39,9 +39,7 @@ def test_start_with_unknown_kind_is_rejected() -> None:
 
 
 def test_start_with_a_difficulty_is_honored_and_echoed_back() -> None:
-    response = client.post(
-        "/api/boardgames/start", json={"kind": "checkers", "difficulty": "very_easy"}, headers=AUTH
-    )
+    response = client.post("/api/boardgames/start", json={"kind": "checkers", "difficulty": "very_easy"}, headers=AUTH)
 
     assert response.status_code == 200
     body = response.json()

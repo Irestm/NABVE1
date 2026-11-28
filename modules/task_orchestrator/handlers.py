@@ -45,9 +45,7 @@ def register_commands(dispatcher: CommandDispatcher) -> None:
             if response.status == CommandStatus.CONFIRMATION_REQUIRED and response.token:
                 response = await dispatcher.confirm(response.token, True)
 
-            results.append(
-                {"command": command, "status": response.status.value, "message": response.message}
-            )
+            results.append({"command": command, "status": response.status.value, "message": response.message})
             if response.status != CommandStatus.EXECUTED:
                 logger.warning(
                     "Task plan step '%s' did not execute (status=%s); stopping plan",

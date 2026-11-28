@@ -107,9 +107,7 @@ def test_sex_unknown_word_asks_for_clarification(force_category: Any) -> None:
         ("waist 81 cm", {"body_part": "waist", "value_cm": 81.0}, []),
     ],
 )
-def test_measurement_extraction(
-    force_category: Any, text: str, entities: dict[str, Any], missing: list[str]
-) -> None:
+def test_measurement_extraction(force_category: Any, text: str, entities: dict[str, Any], missing: list[str]) -> None:
     force_category("measurement")
 
     result = ip.parse(text)

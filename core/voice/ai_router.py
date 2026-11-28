@@ -179,16 +179,12 @@ async def resolve_free_text(
             else:
                 answer = await adapter.send_prompt(prompt_text, fast_mode=True)
                 if is_degenerate_answer(answer):
-                    logger.warning(
-                        "AI adapter '%s' returned a degenerate answer, trying next", adapter.name
-                    )
+                    logger.warning("AI adapter '%s' returned a degenerate answer, trying next", adapter.name)
                     continue
             return None, answer
         except Exception as exc:
             last_error = exc
-            logger.warning(
-                "AI adapter '%s' failed to answer, trying next: %s", adapter.name, exc, exc_info=exc
-            )
+            logger.warning("AI adapter '%s' failed to answer, trying next: %s", adapter.name, exc, exc_info=exc)
 
     logger.error("All AI adapters failed to answer free text: %s", last_error, exc_info=last_error)
     return None, None

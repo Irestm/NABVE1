@@ -14,7 +14,19 @@ from tests.modules.english_learning.test_service_layer import SRT
 
 
 def _card(episode_id: int, lemma: str, cefr_level: str | None, kind: str = "word") -> Card:
-    return Card(episode_id, lemma, lemma, "MWE" if kind != "word" else "NOUN", cefr_level, ["перевод"], "x", "e", 0, "core", kind=kind)  # type: ignore[arg-type]
+    return Card(
+        episode_id,
+        lemma,
+        lemma,
+        "MWE" if kind != "word" else "NOUN",
+        cefr_level,
+        ["перевод"],
+        "x",
+        "e",
+        0,
+        "core",
+        kind=kind,
+    )  # type: ignore[arg-type]
 
 
 @pytest.fixture
@@ -49,7 +61,13 @@ def test_default_filter_is_a2_b1_b2_and_expressions_always() -> None:
 
     assert settings.levels == ("A2", "B1", "B2")
     assert not settings.include_unleveled and settings.mwe_mode == "always"
-    assert [settings.admits("word", level) for level in ("A1", "A2", "B1", "B2", None)] == [False, True, True, True, False]
+    assert [settings.admits("word", level) for level in ("A1", "A2", "B1", "B2", None)] == [
+        False,
+        True,
+        True,
+        True,
+        False,
+    ]
     assert settings.admits("idiom", None) and settings.admits("idiom", "A1")
 
 
@@ -97,7 +115,9 @@ def test_empty_filter_hides_everything(uow_factory: Callable[[], EnglishUnitOfWo
     assert not FilterSettings((), False, "follow_levels").admits("idiom", None)
 
 
-def test_filter_validation_drops_c_levels_and_rejects_unknown_mode(uow_factory: Callable[[], EnglishUnitOfWork]) -> None:
+def test_filter_validation_drops_c_levels_and_rejects_unknown_mode(
+    uow_factory: Callable[[], EnglishUnitOfWork],
+) -> None:
     saved = service_layer.save_filter("global", None, FilterSettings(("B2", "C1", "A1"), False, "always"), uow_factory)
 
     assert saved.settings.levels == ("A1", "B2")
@@ -117,14 +137,18 @@ def test_module_settings_default_and_update(uow_factory: Callable[[], EnglishUni
         service_layer.save_module_settings(user_level="Z9", uow_factory=uow_factory)
 
 
-def test_filter_and_settings_http_api(monkeypatch: pytest.MonkeyPatch, uow_factory: Callable[[], EnglishUnitOfWork]) -> None:
+def test_filter_and_settings_http_api(
+    monkeypatch: pytest.MonkeyPatch, uow_factory: Callable[[], EnglishUnitOfWork]
+) -> None:
     for name in ("get_filter", "save_filter", "reset_filter"):
         original = getattr(service_layer, name)
         monkeypatch.setattr(service_layer, name, lambda *args, _f=original: _f(*args, uow_factory))
     get_settings = service_layer.get_module_settings
     save_settings = service_layer.save_module_settings
     monkeypatch.setattr(service_layer, "get_module_settings", lambda factory=uow_factory: get_settings(factory))
-    monkeypatch.setattr(service_layer, "save_module_settings", lambda **kwargs: save_settings(**kwargs, uow_factory=uow_factory))
+    monkeypatch.setattr(
+        service_layer, "save_module_settings", lambda **kwargs: save_settings(**kwargs, uow_factory=uow_factory)
+    )
     app = FastAPI()
     app.include_router(http_api.router)
     client = TestClient(app)

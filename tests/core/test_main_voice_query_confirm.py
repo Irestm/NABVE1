@@ -89,9 +89,7 @@ def _dispatcher() -> CommandDispatcher:
 def _voice_query(stt: FakeStt, text: str, language: str | None = None) -> Any:
     stt.text = text
     data: dict[str, str] = {"language": language} if language else {}
-    return client.post(
-        "/api/voice/query", files={"audio": ("q.webm", b"audio", "audio/webm")}, data=data, headers=AUTH
-    )
+    return client.post("/api/voice/query", files={"audio": ("q.webm", b"audio", "audio/webm")}, data=data, headers=AUTH)
 
 
 def _voice_confirm(stt: FakeStt, text: str, token: str) -> Any:
@@ -254,9 +252,7 @@ def test_voice_confirm_silence_is_treated_as_refusal(stt: FakeStt, handlers: Han
 
 
 def test_voice_confirm_without_token_is_422(stt: FakeStt, handlers: Handlers) -> None:
-    response = client.post(
-        "/api/voice/confirm", files={"audio": ("a.webm", b"audio", "audio/webm")}, headers=AUTH
-    )
+    response = client.post("/api/voice/confirm", files={"audio": ("a.webm", b"audio", "audio/webm")}, headers=AUTH)
 
     assert response.status_code == 422
 

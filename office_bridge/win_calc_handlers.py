@@ -17,7 +17,10 @@ from win_session import OfficeCommandError, WinOfficeSession, bgr_color
 _XL_UNDERLINE_NONE = -4142
 _XL_UNDERLINE_SINGLE = 2
 _XL_ALIGN_BY_NAME: dict[str, int] = {
-    "left": -4131, "center": -4108, "right": -4152, "justify": -4130,
+    "left": -4131,
+    "center": -4108,
+    "right": -4152,
+    "justify": -4130,
 }
 
 

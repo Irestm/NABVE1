@@ -21,8 +21,17 @@ _BUTTON_TEMPLATES: dict[str, tuple[str, ...]] = {
 }
 
 _REFUSE_WINDOW_MARKERS = (
-    "mozilla firefox", "google chrome", "chromium", "microsoft edge", "opera", "brave",
-    "safari", "vivaldi", "yandex", "assistant core", "neural assistant",
+    "mozilla firefox",
+    "google chrome",
+    "chromium",
+    "microsoft edge",
+    "opera",
+    "brave",
+    "safari",
+    "vivaldi",
+    "yandex",
+    "assistant core",
+    "neural assistant",
 )
 
 

@@ -28,9 +28,7 @@ async def test_analyze_code_returns_the_first_adapters_reply(monkeypatch) -> Non
 
 
 async def test_analyze_code_raises_when_every_adapter_fails(monkeypatch) -> None:
-    monkeypatch.setattr(
-        service_layer, "candidate_chain", lambda text: [_FakeAdapter("a", should_raise=True)]
-    )
+    monkeypatch.setattr(service_layer, "candidate_chain", lambda text: [_FakeAdapter("a", should_raise=True)])
 
     with pytest.raises(service_layer.CodeAnalysisError):
         await service_layer.analyze_code("code", "объясни")
@@ -71,9 +69,7 @@ async def test_fetch_github_file_converts_to_a_raw_url(monkeypatch) -> None:
     response = _FakeResponse(200, text="print('hi')")
     fake_client = _install(monkeypatch, response)
 
-    code = await service_layer.fetch_github_file(
-        "https://github.com/owner/repo/blob/main/src/app.py"
-    )
+    code = await service_layer.fetch_github_file("https://github.com/owner/repo/blob/main/src/app.py")
 
     assert code == "print('hi')"
     assert fake_client.last_url == "https://raw.githubusercontent.com/owner/repo/main/src/app.py"

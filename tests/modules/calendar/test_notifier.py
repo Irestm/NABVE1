@@ -18,9 +18,7 @@ def _uow(tmp_path) -> CalendarUnitOfWork:
 def test_check_once_publishes_reminder_due_and_marks_notified(tmp_path) -> None:
     uow = _uow(tmp_path)
     with uow:
-        event_id = uow.events.add(
-            CalendarEvent(title="Встреча", event_time=datetime.now() - timedelta(minutes=1))
-        )
+        event_id = uow.events.add(CalendarEvent(title="Встреча", event_time=datetime.now() - timedelta(minutes=1)))
         uow.commit()
 
     bus = MessageBus()

@@ -62,7 +62,9 @@ def test_unsupported_os_returns_empty_list(monkeypatch: pytest.MonkeyPatch) -> N
 
 
 def test_find_launch_argv_returns_argv_only_for_catalog_entries_that_have_one(monkeypatch: pytest.MonkeyPatch) -> None:
-    flatpak = InstalledApp("Telegram", "flatpak run org.telegram.desktop", "desktop", ("flatpak", "run", "org.telegram.desktop"))
+    flatpak = InstalledApp(
+        "Telegram", "flatpak run org.telegram.desktop", "desktop", ("flatpak", "run", "org.telegram.desktop")
+    )
     plain = InstalledApp("OBS", "obs", "desktop")
     monkeypatch.setattr(catalog, "_scan", lambda: [flatpak, plain])
 

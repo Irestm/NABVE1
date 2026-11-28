@@ -85,7 +85,9 @@ async def test_rule_based_commands_are_routed_to_blender(
     assert client.sent == [(action, params)]
 
 
-async def test_create_success_message_and_session_update(client: _FakeClient, session: BlenderSession, no_ai: None) -> None:
+async def test_create_success_message_and_session_update(
+    client: _FakeClient, session: BlenderSession, no_ai: None
+) -> None:
     client.response = {"status": "success", "message": "", "data": {"name": "Cube.001"}}
 
     message = await blender_dispatcher.process_blender_command("создай куб")
@@ -131,7 +133,9 @@ async def test_unrecognised_text_without_ai_is_reported(client: _FakeClient, no_
     assert client.sent == []
 
 
-async def test_disconnected_blender_is_reported_without_sending(monkeypatch: pytest.MonkeyPatch, client: _FakeClient, no_ai: None) -> None:
+async def test_disconnected_blender_is_reported_without_sending(
+    monkeypatch: pytest.MonkeyPatch, client: _FakeClient, no_ai: None
+) -> None:
     client.connected = False
 
     message = await blender_dispatcher.process_blender_command("создай куб")
@@ -226,9 +230,7 @@ def test_every_known_action_has_a_specific_success_message() -> None:
         assert message != "Готово.", action
 
 
-async def test_registered_command_requires_text_and_returns_message(
-    client: _FakeClient, no_ai: None
-) -> None:
+async def test_registered_command_requires_text_and_returns_message(client: _FakeClient, no_ai: None) -> None:
     dispatcher = CommandDispatcher()
     blender_dispatcher.register_commands(dispatcher)
 

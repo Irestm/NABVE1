@@ -58,9 +58,7 @@ def test_plan_install_returns_none_when_no_backend_present(monkeypatch) -> None:
 
 
 def test_run_install_sync_reports_success(monkeypatch) -> None:
-    monkeypatch.setattr(
-        installer.subprocess, "run", lambda *a, **k: MagicMock(returncode=0, stdout="done", stderr="")
-    )
+    monkeypatch.setattr(installer.subprocess, "run", lambda *a, **k: MagicMock(returncode=0, stdout="done", stderr=""))
     plan = installer.InstallPlan("vlc", "apt", "vlc", ["apt-get", "install", "-y", "vlc"], True)
 
     ok, message = installer.run_install_sync(plan)

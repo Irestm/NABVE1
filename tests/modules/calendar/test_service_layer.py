@@ -122,25 +122,23 @@ async def test_check_due_reminders_advances_a_recurring_event_instead_of_marking
 
 
 def test_domain_is_due_respects_remind_before_minutes() -> None:
-    event = CalendarEvent(
-        title="x", event_time=datetime(2030, 1, 1, 12, 0), remind_before_minutes=30
-    )
+    event = CalendarEvent(title="x", event_time=datetime(2030, 1, 1, 12, 0), remind_before_minutes=30)
     assert event.is_due(datetime(2030, 1, 1, 11, 29)) is False
     assert event.is_due(datetime(2030, 1, 1, 11, 30)) is True
     assert event.is_due(datetime(2030, 1, 1, 12, 30)) is True
 
 
 def test_domain_is_due_false_once_notified() -> None:
-    event = CalendarEvent(
-        title="x", event_time=datetime(2030, 1, 1, 12, 0), notified=True
-    )
+    event = CalendarEvent(title="x", event_time=datetime(2030, 1, 1, 12, 0), notified=True)
     assert event.is_due(datetime(2030, 1, 1, 13, 0)) is False
 
 
 async def test_real_sqlite_repository_reminder_flow(tmp_db_path: Path) -> None:
     """Integration test against the real repository/uow (sqlite), not the fake."""
+
     def uow_factory():
         return CalendarUnitOfWork(db_path=tmp_db_path)
+
     now = datetime.now()
     event_id = service_layer.create_event(uow_factory(), "Due", now - timedelta(minutes=1))
 

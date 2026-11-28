@@ -23,8 +23,12 @@ def test_describe_weather_code_falls_back_for_unknown_codes() -> None:
 
 def test_to_message_includes_city_temperature_range_and_wind() -> None:
     forecast = WeatherForecast(
-        city="Киев", when=_TOMORROW, temperature_max_c=22.5, temperature_min_c=12.0,
-        description="небольшой дождь", wind_speed_max_kph=20.0,
+        city="Киев",
+        when=_TOMORROW,
+        temperature_max_c=22.5,
+        temperature_min_c=12.0,
+        description="небольшой дождь",
+        wind_speed_max_kph=20.0,
     )
 
     message = forecast.to_message()
@@ -38,8 +42,12 @@ def test_to_message_includes_city_temperature_range_and_wind() -> None:
 
 def test_to_message_omits_wind_when_not_available() -> None:
     forecast = WeatherForecast(
-        city="Киев", when=_TODAY, temperature_max_c=20.0, temperature_min_c=10.0,
-        description="ясно", wind_speed_max_kph=None,
+        city="Киев",
+        when=_TODAY,
+        temperature_max_c=20.0,
+        temperature_min_c=10.0,
+        description="ясно",
+        wind_speed_max_kph=None,
     )
 
     assert "Ветер" not in forecast.to_message()
@@ -47,8 +55,12 @@ def test_to_message_omits_wind_when_not_available() -> None:
 
 def test_to_message_spells_out_units_instead_of_symbols_for_tts() -> None:
     forecast = WeatherForecast(
-        city="Киев", when=_TOMORROW, temperature_max_c=22.5, temperature_min_c=12.0,
-        description="небольшой дождь", wind_speed_max_kph=20.0,
+        city="Киев",
+        when=_TOMORROW,
+        temperature_max_c=22.5,
+        temperature_min_c=12.0,
+        description="небольшой дождь",
+        wind_speed_max_kph=20.0,
     )
 
     message = forecast.to_message()

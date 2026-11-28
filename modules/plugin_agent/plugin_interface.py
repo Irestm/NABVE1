@@ -40,9 +40,7 @@ def validate_plugin(candidate: Any) -> list[str]:
     if hasattr(candidate, "description") and not isinstance(candidate.description, str):
         errors.append("'description' must be a string")
 
-    if hasattr(candidate, "trigger_patterns") and not isinstance(
-        candidate.trigger_patterns, (list, tuple)
-    ):
+    if hasattr(candidate, "trigger_patterns") and not isinstance(candidate.trigger_patterns, (list, tuple)):
         errors.append("'trigger_patterns' must be a list of strings")
 
     if hasattr(candidate, "execute") and not callable(candidate.execute):

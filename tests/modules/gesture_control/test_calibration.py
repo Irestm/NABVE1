@@ -15,12 +15,8 @@ from modules.gesture_control.config import (
 _REPS = calibration._REQUIRED_REPS
 
 
-def _frame(
-    tip=(0.5, 0.5), gap=0.5, pointing=True, brightness=120.0, fist=1.0
-) -> CalibrationFrame:
-    return CalibrationFrame(
-        tip=tip, index_middle_gap=gap, pointing=pointing, brightness=brightness, fist=fist
-    )
+def _frame(tip=(0.5, 0.5), gap=0.5, pointing=True, brightness=120.0, fist=1.0) -> CalibrationFrame:
+    return CalibrationFrame(tip=tip, index_middle_gap=gap, pointing=pointing, brightness=brightness, fist=fist)
 
 
 def _do_steady(session, jitter: float = 0.001) -> None:

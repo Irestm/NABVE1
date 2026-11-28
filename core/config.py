@@ -142,7 +142,9 @@ def detect_lan_ip() -> str:
         sock.connect(("8.8.8.8", 80))
         return sock.getsockname()[0]
     except OSError as no_route_available:
-        get_logger(__name__).debug("Could not detect LAN IP, falling back to loopback: %s", no_route_available, exc_info=True)
+        get_logger(__name__).debug(
+            "Could not detect LAN IP, falling back to loopback: %s", no_route_available, exc_info=True
+        )
         return "127.0.0.1"
     finally:
         sock.close()

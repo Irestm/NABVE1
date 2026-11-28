@@ -31,9 +31,7 @@ def test_resolve_analyze_active_editor_asks_for_the_task(monkeypatch) -> None:
     command = Command(name="analyze_active_editor", params={})
     command_stt = _FakeSTT(["найди баг"])
 
-    result, interrupted = loop._resolve_analyze_active_editor(
-        command, command_stt, tts=None, response_language="ru"
-    )
+    result, interrupted = loop._resolve_analyze_active_editor(command, command_stt, tts=None, response_language="ru")
 
     assert interrupted is False
     assert result == Command(name="analyze_active_editor", params={"instruction": "найди баг"})
@@ -49,9 +47,7 @@ def test_resolve_analyze_active_editor_gives_up_on_empty_answer(monkeypatch) -> 
     command = Command(name="analyze_active_editor", params={})
     command_stt = _FakeSTT([""])
 
-    result, interrupted = loop._resolve_analyze_active_editor(
-        command, command_stt, tts=None, response_language="ru"
-    )
+    result, interrupted = loop._resolve_analyze_active_editor(command, command_stt, tts=None, response_language="ru")
 
     assert result is None
 

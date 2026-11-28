@@ -19,9 +19,7 @@ class _ScheduleSpy:
 def _patch(monkeypatch, resolved: Command | None) -> _ScheduleSpy:
     spy = _ScheduleSpy()
     monkeypatch.setattr(web_pipeline, "delayed_service_layer", spy)
-    monkeypatch.setattr(
-        web_pipeline.delayed_resolver, "resolve_command", lambda remainder, lang: resolved
-    )
+    monkeypatch.setattr(web_pipeline.delayed_resolver, "resolve_command", lambda remainder, lang: resolved)
     return spy
 
 

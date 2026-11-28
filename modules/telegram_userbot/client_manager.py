@@ -31,11 +31,7 @@ async def _forward_incoming(account: TelegramAccount, event: events.NewMessage.E
         return
     identifier = getattr(sender, "username", None) or str(sender.id)
     display_name = (
-        " ".join(
-            part
-            for part in (getattr(sender, "first_name", None), getattr(sender, "last_name", None))
-            if part
-        )
+        " ".join(part for part in (getattr(sender, "first_name", None), getattr(sender, "last_name", None)) if part)
         or identifier
     )
     label = f"{display_name} ({account.label})" if account.label else display_name
@@ -77,9 +73,7 @@ async def connect_account(account: TelegramAccount) -> bool:
         logger.exception("Failed to connect Telegram account '%s'", account.label)
         return False
 
-    client.add_event_handler(
-        lambda event: _forward_incoming(account, event), events.NewMessage(incoming=True)
-    )
+    client.add_event_handler(lambda event: _forward_incoming(account, event), events.NewMessage(incoming=True))
     _clients[account.id] = client
     logger.info("Connected Telegram userbot account '%s'", account.label)
     return True

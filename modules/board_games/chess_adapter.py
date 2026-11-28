@@ -139,4 +139,9 @@ def render_svg(session: ChessSession) -> str:
     single final position can't sensibly show arrows for mistakes made
     several moves ago, since the pieces have since moved."""
     lastmove = session.board.peek() if session.board.move_stack else None
-    return chess.svg.board(session.board, size=400, lastmove=lastmove, check=session.board.king(session.board.turn) if session.board.is_check() else None)
+    return chess.svg.board(
+        session.board,
+        size=400,
+        lastmove=lastmove,
+        check=session.board.king(session.board.turn) if session.board.is_check() else None,
+    )

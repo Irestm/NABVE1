@@ -35,9 +35,7 @@ def analyze_cues(
     levels = frozenset(target_levels)
     languages = classify_cues(cues, detector)
     analyzed = list(lemmatizer.analyze(cue.text for cue in cues))
-    scan = scan_expressions(
-        cues, analyzed, languages=languages.labels, lexicon=lexicon, ai_expressions=ai_expressions
-    )
+    scan = scan_expressions(cues, analyzed, languages=languages.labels, lexicon=lexicon, ai_expressions=ai_expressions)
     words = select_words(
         cues,
         None,

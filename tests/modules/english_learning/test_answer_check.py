@@ -7,7 +7,12 @@ from modules.english_learning.answer_check import allowed_typos, check_answer, l
 
 @pytest.mark.parametrize(
     ("raw", "expected"),
-    [("  Ёлка!! ", "елка"), ("понять (что-то)", "понять"), ("To  Decide.", "to decide"), ("Rock'n'roll", "rock'n'roll")],
+    [
+        ("  Ёлка!! ", "елка"),
+        ("понять (что-то)", "понять"),
+        ("To  Decide.", "to decide"),
+        ("Rock'n'roll", "rock'n'roll"),
+    ],
 )
 def test_normalize(raw: str, expected: str) -> None:
     assert normalize(raw) == expected
@@ -94,7 +99,12 @@ def test_ru_en_accepts_inflected_expression_forms(given: str, correct: bool) -> 
 
 def test_ru_en_matches_split_phrasal_verb_surface() -> None:
     result = check_answer(
-        "figured it out", ["figure out", "figure it out"], "ru_en", lemma="figure out", lemmatize=_lemmas, expression=True
+        "figured it out",
+        ["figure out", "figure it out"],
+        "ru_en",
+        lemma="figure out",
+        lemmatize=_lemmas,
+        expression=True,
     )
 
     assert result.correct and result.exact

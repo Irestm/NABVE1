@@ -105,9 +105,7 @@ def test_barge_in_stop_event_interrupts_recording_independently_of_stop_event(
     barge_in_stop_event = threading.Event()
     barge_in_stop_event.set()
 
-    result = audio_io.record_until_silence(
-        _settings(), threading.Event(), barge_in_stop_event=barge_in_stop_event
-    )
+    result = audio_io.record_until_silence(_settings(), threading.Event(), barge_in_stop_event=barge_in_stop_event)
 
     assert result.shape[0] == 0
 
@@ -129,9 +127,7 @@ def test_onset_timeout_gives_up_when_no_speech_ever_starts(monkeypatch: pytest.M
     fake_sd = _FakeSoundDevice(chunks)
     monkeypatch.setattr(audio_io, "require_sounddevice", lambda: fake_sd)
 
-    result = audio_io.record_until_silence(
-        _settings(), threading.Event(), onset_timeout_seconds=0.09
-    )
+    result = audio_io.record_until_silence(_settings(), threading.Event(), onset_timeout_seconds=0.09)
 
     assert result.shape[0] == 0
 

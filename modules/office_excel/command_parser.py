@@ -168,25 +168,24 @@ def _parse_with_patterns(text: str) -> ParsedExcelCommand | None:
     if normalized in ("верни", "повтори", "верни действие"):
         return ParsedExcelCommand(action="calc_redo", params={})
 
-    match = re.match(
-        rf"^(?:впиши|напиши|введи)\s+в\s+({_CELL_REF})\s+(.+)$", normalized, re.IGNORECASE
-    )
+    match = re.match(rf"^(?:впиши|напиши|введи)\s+в\s+({_CELL_REF})\s+(.+)$", normalized, re.IGNORECASE)
     if match:
         return ParsedExcelCommand(
             action="set_cell_value",
             params={"cell": _normalize_cell_ref(match.group(1)), "value": _parse_number_or_text(match.group(2))},
         )
 
-    match = re.match(rf"^(?:очисти|удали значение)\s+(?:ячейку|ячейки|диапазон)?\s*({_RANGE_REF})$", normalized, re.IGNORECASE)
+    match = re.match(
+        rf"^(?:очисти|удали значение)\s+(?:ячейку|ячейки|диапазон)?\s*({_RANGE_REF})$", normalized, re.IGNORECASE
+    )
     if match:
         return ParsedExcelCommand(action="clear_range", params={"range": _normalize_cell_ref(match.group(1))})
 
-    match = re.match(
-        rf"^(?:формула|вставь формулу)\s+в\s+({_CELL_REF})\s+(.+)$", normalized, re.IGNORECASE
-    )
+    match = re.match(rf"^(?:формула|вставь формулу)\s+в\s+({_CELL_REF})\s+(.+)$", normalized, re.IGNORECASE)
     if match:
         return ParsedExcelCommand(
-            action="set_formula", params={"cell": _normalize_cell_ref(match.group(1)), "formula": match.group(2).strip()}
+            action="set_formula",
+            params={"cell": _normalize_cell_ref(match.group(1)), "formula": match.group(2).strip()},
         )
 
     match = re.match(r"^добавь\s+строку(?:\s+(\d+))?$", normalized)

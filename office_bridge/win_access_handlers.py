@@ -91,15 +91,14 @@ def _create_table(session: WinOfficeSession, params: dict[str, Any]) -> dict[str
     column_defs = []
     for column in columns:
         column_name = column.get("name") if isinstance(column, dict) else None
-        column_type = _COLUMN_TYPE_SQL.get(str(column.get("type", "text")).lower()) if isinstance(column, dict) else None
+        column_type = (
+            _COLUMN_TYPE_SQL.get(str(column.get("type", "text")).lower()) if isinstance(column, dict) else None
+        )
         if not column_name or column_type is None:
             raise OfficeCommandError(f"Некорректное описание колонки: {column}")
         column_defs.append(f"{_quote_identifier(column_name)} {column_type}")
 
-    ddl = (
-        f"CREATE TABLE {_quote_identifier(name)} "
-        f"(ID AUTOINCREMENT PRIMARY KEY, {', '.join(column_defs)})"
-    )
+    ddl = f"CREATE TABLE {_quote_identifier(name)} (ID AUTOINCREMENT PRIMARY KEY, {', '.join(column_defs)})"
     database.Execute(ddl)
     return {}
 
@@ -194,7 +193,10 @@ def _list_rows(session: WinOfficeSession, params: dict[str, Any]) -> dict[str, A
     rows: list[dict[str, Any]] = []
     while not recordset.EOF:
         rows.append(
-            {name: ("" if field.Value is None else str(field.Value)) for name, field in zip(column_names, recordset.Fields)}
+            {
+                name: ("" if field.Value is None else str(field.Value))
+                for name, field in zip(column_names, recordset.Fields)
+            }
         )
         recordset.MoveNext()
     recordset.Close()

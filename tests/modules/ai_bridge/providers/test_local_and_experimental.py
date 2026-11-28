@@ -101,7 +101,9 @@ class _FakeManager:
         return {"active_provider": "gemini"}
 
 
-def test_browser_chain_is_experimental_and_flattens_messages_without_double_persona(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_browser_chain_is_experimental_and_flattens_messages_without_double_persona(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     manager = _FakeManager()
     monkeypatch.setattr(browser_chain_module, "get_provider_manager", lambda: manager)
 

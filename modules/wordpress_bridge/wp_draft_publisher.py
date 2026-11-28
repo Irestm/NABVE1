@@ -57,8 +57,7 @@ class WordPressSession:
             from playwright.async_api import async_playwright
         except ImportError as exc:
             raise RuntimeError(
-                "playwright is not installed. Install it with: "
-                "pip install playwright && playwright install chromium"
+                "playwright is not installed. Install it with: pip install playwright && playwright install chromium"
             ) from exc
 
         if self._context is None:
@@ -103,7 +102,9 @@ class WordPressSession:
             await self._set_featured_image(page, content.featured_image_path)
 
         await page.locator(_SAVE_DRAFT_SELECTOR).first.click()
-        await page.wait_for_selector(_SAVE_DRAFT_SELECTOR + ":not([aria-disabled='true'])", timeout=FIELD_WAIT_TIMEOUT_MS)
+        await page.wait_for_selector(
+            _SAVE_DRAFT_SELECTOR + ":not([aria-disabled='true'])", timeout=FIELD_WAIT_TIMEOUT_MS
+        )
 
         edit_url = page.url
         logger.info("WordPress draft ready for review at %s (never auto-published)", edit_url)

@@ -40,9 +40,7 @@ def _candidate_to_dict(candidate: GapCandidate) -> dict[str, Any]:
 async def _handle_list_suggestions(_params: dict[str, Any]) -> dict[str, Any]:
     def _load() -> list[GapCandidate]:
         pending = service_layer.list_candidates(PluginAgentUnitOfWork(), GapCandidateStatus.PENDING_REVIEW)
-        requires_review = service_layer.list_candidates(
-            PluginAgentUnitOfWork(), GapCandidateStatus.REQUIRES_REVIEW
-        )
+        requires_review = service_layer.list_candidates(PluginAgentUnitOfWork(), GapCandidateStatus.REQUIRES_REVIEW)
         return [*pending, *requires_review]
 
     candidates = await asyncio.to_thread(_load)

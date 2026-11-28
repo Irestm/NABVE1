@@ -24,17 +24,11 @@ class VoiceOption:
 
 VOICE_OPTIONS: tuple[VoiceOption, ...] = (
     VoiceOption(speaker="aidar", label="Айдар", gender="male"),
-    VoiceOption(
-        speaker="aidar-deep", label="Василич", gender="male", silero_speaker="aidar", pitch_shift=0.84
-    ),
+    VoiceOption(speaker="aidar-deep", label="Василич", gender="male", silero_speaker="aidar", pitch_shift=0.84),
     VoiceOption(speaker="eugene", label="Евгений", gender="male"),
-    VoiceOption(
-        speaker="eugene-bright", label="Артём", gender="male", silero_speaker="eugene", pitch_shift=1.08
-    ),
+    VoiceOption(speaker="eugene-bright", label="Артём", gender="male", silero_speaker="eugene", pitch_shift=1.08),
     VoiceOption(speaker="baya", label="Байя", gender="female"),
-    VoiceOption(
-        speaker="baya-soft", label="Алиса", gender="female", silero_speaker="baya", prosody_rate=0.94
-    ),
+    VoiceOption(speaker="baya-soft", label="Алиса", gender="female", silero_speaker="baya", prosody_rate=0.94),
     VoiceOption(speaker="kseniya", label="Ксения", gender="female"),
     VoiceOption(speaker="xenia", label="Вероника", gender="female"),
     VoiceOption(speaker="random", label="Случайный (звучит по-разному каждый раз)", gender="other"),

@@ -197,8 +197,14 @@ class CalibrationSession:
     def progress(self) -> CalibrationProgress:
         if self._phase == _PHASE_DONE:
             return CalibrationProgress(
-                _TOTAL_PHASES, _TOTAL_PHASES, "Готово", "Обучение пройдено",
-                _CLICK_REPS, _CLICK_REPS, True, _PHASE_DONE,
+                _TOTAL_PHASES,
+                _TOTAL_PHASES,
+                "Готово",
+                "Обучение пройдено",
+                _CLICK_REPS,
+                _CLICK_REPS,
+                True,
+                _PHASE_DONE,
             )
         index, label, instruction = _PHASE_META[self._phase]
         if self._phase == _PHASE_STEADY:
@@ -208,8 +214,14 @@ class CalibrationSession:
         else:
             done = self._click.reps
         return CalibrationProgress(
-            index, _TOTAL_PHASES, label, instruction,
-            min(_CLICK_REPS, done), _CLICK_REPS, False, self._phase,
+            index,
+            _TOTAL_PHASES,
+            label,
+            instruction,
+            min(_CLICK_REPS, done),
+            _CLICK_REPS,
+            False,
+            self._phase,
         )
 
     def _advance(self, phase: str) -> None:
@@ -254,7 +266,8 @@ class CalibrationSession:
     def _force_finish_phase(self) -> None:
         logger.warning(
             "Calibration %s: no result after %d frames — using the default and moving on",
-            self._phase, self._frames_in_phase,
+            self._phase,
+            self._frames_in_phase,
         )
         if self._phase == _PHASE_STEADY:
             self._finalize_steady()
@@ -288,7 +301,9 @@ class CalibrationSession:
         self.min_cutoff = _lerp_min_cutoff(jitter_px)
         logger.info(
             "Calibration STEADY: tremor=%.1fpx -> deadzone=%dpx min_cutoff=%.2f",
-            jitter_px, self.deadzone_px, self.min_cutoff,
+            jitter_px,
+            self.deadzone_px,
+            self.min_cutoff,
         )
         self._advance(_PHASE_CORNERS)
 
@@ -315,7 +330,10 @@ class CalibrationSession:
         else:
             logger.info(
                 "Calibration CORNERS: swept area too small (x %.2f-%.2f y %.2f-%.2f), keeping default",
-                x0, x1, y0, y1,
+                x0,
+                x1,
+                y0,
+                y1,
             )
         self._advance(_PHASE_CLICK)
 
@@ -328,7 +346,10 @@ class CalibrationSession:
             self.click_gap_release = FIST_CLICK_RELEASE
             logger.info(
                 "Calibration CLICK: weak data (reps=%d span=%.3f) — defaults %.2f/%.2f",
-                self._click.reps, span, self.click_gap_engage, self.click_gap_release,
+                self._click.reps,
+                span,
+                self.click_gap_engage,
+                self.click_gap_release,
             )
         else:
             eng = _clamp(closed + span * 0.30, FIST_CLICK_ENG_MIN, FIST_CLICK_ENG_MAX)
@@ -337,7 +358,11 @@ class CalibrationSession:
             self.click_gap_release = round(rel, 3)
             logger.info(
                 "Calibration CLICK: fist=%.3f open=%.3f -> engage=%.3f release=%.3f (%d reps)",
-                closed, open_, self.click_gap_engage, self.click_gap_release, self._click.reps,
+                closed,
+                open_,
+                self.click_gap_engage,
+                self.click_gap_release,
+                self._click.reps,
             )
         self._advance(_PHASE_DONE)
 

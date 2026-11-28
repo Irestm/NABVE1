@@ -182,9 +182,7 @@ def test_invalidate_single_provider_keeps_others_cached(secrets: _MemorySecrets,
     assert keys.read_key("groq_api") == "g1"
 
 
-def test_unavailable_store_on_save_propagates_and_keeps_cache(
-    secrets: _MemorySecrets, clock: list[float]
-) -> None:
+def test_unavailable_store_on_save_propagates_and_keeps_cache(secrets: _MemorySecrets, clock: list[float]) -> None:
     keys.save_key("anthropic_api", "kept")
     assert keys.read_key("anthropic_api") == "kept"
     secrets.available = False

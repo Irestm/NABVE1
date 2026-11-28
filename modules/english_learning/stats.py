@@ -55,9 +55,7 @@ def compute_stats(
     minutes = speech_ms / 60_000
     foreign = sum(1 for label in languages if label == "foreign")
     top = [
-        (lemma, count)
-        for lemma, count in lemma_counts.most_common()
-        if lemma_levels.get(lemma) in ABOVE_STORED_LEVELS
+        (lemma, count) for lemma, count in lemma_counts.most_common() if lemma_levels.get(lemma) in ABOVE_STORED_LEVELS
     ][:TOP_ABOVE_B2]
     return EpisodeStats(
         token_count=token_count,

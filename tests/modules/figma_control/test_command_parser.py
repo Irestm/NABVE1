@@ -20,9 +20,7 @@ def _parse(text: str) -> command_parser.ParsedFigmaCommand | None:
 
 def test_create_rectangle_parses_dimensions():
     parsed = _parse("создай прямоугольник 100 на 200")
-    assert parsed == command_parser.ParsedFigmaCommand(
-        action="create_rectangle", params={"width": 100, "height": 200}
-    )
+    assert parsed == command_parser.ParsedFigmaCommand(action="create_rectangle", params={"width": 100, "height": 200})
 
 
 def test_create_rectangle_with_color():

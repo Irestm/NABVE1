@@ -16,7 +16,13 @@ _DEFAULT_REMIND_BEFORE_MINUTES = 30
 _VALID_RECURRENCE_VALUES = {rule.value for rule in RecurrenceRule}
 
 _WEEKDAY_NAMES_RU = (
-    "понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье",
+    "понедельник",
+    "вторник",
+    "среда",
+    "четверг",
+    "пятница",
+    "суббота",
+    "воскресенье",
 )
 
 
@@ -43,7 +49,7 @@ def _looks_critical(text: str) -> bool:
 def _build_prompt(text: str, now: datetime) -> str:
     weekday = _WEEKDAY_NAMES_RU[now.weekday()]
     return (
-        f'Сейчас {now.strftime("%Y-%m-%d %H:%M")} ({weekday}). Пользователь попросил записать в '
+        f"Сейчас {now.strftime('%Y-%m-%d %H:%M')} ({weekday}). Пользователь попросил записать в "
         f'планировщик: "{text}". Определи, ЧТО нужно сделать (короткое название события) и КОГДА — переведи '
         'относительные указания ("завтра", "в пятницу", "через час") в точную дату и время относительно '
         "текущего момента. Если время суток не названо явно, выбери разумное дневное время (например, 09:00). "
@@ -88,9 +94,7 @@ def _parse_extraction(raw: str, source_text: str = "") -> ExtractedEvent | None:
         remind_before_minutes = _DEFAULT_REMIND_BEFORE_MINUTES
 
     recurrence_raw = parsed.get("recurrence")
-    recurrence = (
-        RecurrenceRule(recurrence_raw) if recurrence_raw in _VALID_RECURRENCE_VALUES else RecurrenceRule.NONE
-    )
+    recurrence = RecurrenceRule(recurrence_raw) if recurrence_raw in _VALID_RECURRENCE_VALUES else RecurrenceRule.NONE
 
     category_raw = parsed.get("category")
     category = category_raw.strip() if isinstance(category_raw, str) and category_raw.strip() else None

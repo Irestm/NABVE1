@@ -100,6 +100,4 @@ def list_watched_contacts() -> list[WatchedContact]:
 def add_watched_contact(identifier: str, note: str = "") -> int:
     if len(list_watched_contacts()) >= MAX_WATCHED_CONTACTS:
         raise WatchedContactLimitError(f"Можно отслеживать не больше {MAX_WATCHED_CONTACTS} контактов.")
-    return messaging_service_layer.add_watched_contact(
-        MessagingUnitOfWork(), client_manager.SOURCE, identifier, note
-    )
+    return messaging_service_layer.add_watched_contact(MessagingUnitOfWork(), client_manager.SOURCE, identifier, note)

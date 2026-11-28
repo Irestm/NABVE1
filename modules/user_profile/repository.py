@@ -30,12 +30,8 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
     for column, ddl in migrations.items():
         if column not in existing_columns:
             conn.execute(ddl)
-    conn.execute(
-        f"UPDATE {_TABLE} SET learned_at = updated_at WHERE learned_at IS NULL"
-    )
-    conn.execute(
-        f"UPDATE {_TABLE} SET last_used_at = updated_at WHERE last_used_at IS NULL"
-    )
+    conn.execute(f"UPDATE {_TABLE} SET learned_at = updated_at WHERE learned_at IS NULL")
+    conn.execute(f"UPDATE {_TABLE} SET last_used_at = updated_at WHERE last_used_at IS NULL")
 
 
 def _row_to_fact(row: sqlite3.Row) -> ProfileFact:
@@ -87,9 +83,7 @@ class ProfileFactRepository(AbstractRepository[ProfileFact, str]):
         return item.key
 
     def get(self, key: str) -> ProfileFact | None:
-        row = self._conn.execute(
-            f"SELECT * FROM {_TABLE} WHERE key = ?", (key,)
-        ).fetchone()
+        row = self._conn.execute(f"SELECT * FROM {_TABLE} WHERE key = ?", (key,)).fetchone()
         return _row_to_fact(row) if row is not None else None
 
     def delete(self, key: str) -> bool:

@@ -61,9 +61,7 @@ def run_cancellable(coro: Coroutine[object, object, T], barge_in: BargeInMonitor
     active at once."""
     stop_event = threading.Event()
     interrupted = threading.Event()
-    monitor_thread = threading.Thread(
-        target=barge_in.run, args=(language, stop_event, interrupted), daemon=True
-    )
+    monitor_thread = threading.Thread(target=barge_in.run, args=(language, stop_event, interrupted), daemon=True)
     monitor_thread.start()
     try:
         return asyncio.run(_race(coro, stop_event))

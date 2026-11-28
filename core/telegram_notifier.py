@@ -62,11 +62,7 @@ class TelegramNotifier:
         await self._send(f"⚠️ {event.message}")
 
     async def handle_plugin_candidate(self, event: PluginCandidateReadyForReview) -> None:
-        note = (
-            " (нужен ручной обзор — сработали проверки безопасности)"
-            if event.requires_manual_review
-            else ""
-        )
+        note = " (нужен ручной обзор — сработали проверки безопасности)" if event.requires_manual_review else ""
         await self._send(
             f"🧩 Новый плагин «{event.plugin_name}» ждёт одобрения{note}. "
             "Открой раздел NABVE в боте, чтобы посмотреть код и одобрить/отклонить."

@@ -33,9 +33,7 @@ BRIDGE_STARTUP_TIMEOUT_SECONDS = 15.0
 BRIDGE_STARTUP_POLL_SECONDS = 0.5
 
 _BRIDGE_SCRIPT: Path = (
-    Path(__file__).resolve().parent.parent.parent
-    / "office_bridge"
-    / ("server_win.py" if _IS_WINDOWS else "server.py")
+    Path(__file__).resolve().parent.parent.parent / "office_bridge" / ("server_win.py" if _IS_WINDOWS else "server.py")
 )
 
 
@@ -113,8 +111,10 @@ class OfficeAccessBridgeClient:
         {"status": "error", "message": "..."} payload — see
         modules/office_access/dispatcher.py for how those two cases are
         told apart."""
-        effective_timeout = timeout if timeout is not None else (
-            OPEN_DATABASE_TIMEOUT_SECONDS if action == "open_database" else DEFAULT_COMMAND_TIMEOUT_SECONDS
+        effective_timeout = (
+            timeout
+            if timeout is not None
+            else (OPEN_DATABASE_TIMEOUT_SECONDS if action == "open_database" else DEFAULT_COMMAND_TIMEOUT_SECONDS)
         )
         try:
             async with httpx.AsyncClient(timeout=effective_timeout) as client:

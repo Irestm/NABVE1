@@ -107,9 +107,7 @@ def get_generated_code(uow: PluginAgentUnitOfWork, candidate_id: int) -> str:
     return path.read_text(encoding="utf-8")
 
 
-def approve(
-    uow: PluginAgentUnitOfWork, candidate_id: int, registry: Any, plugins_dir: Path
-) -> tuple[str, Path]:
+def approve(uow: PluginAgentUnitOfWork, candidate_id: int, registry: Any, plugins_dir: Path) -> tuple[str, Path]:
     """Moves the generated file from _pending/ into the live plugins dir,
     loads+registers it on the given PluginRegistry, and marks the candidate
     enabled. Raises ValueError (caller turns this into a dispatcher FAILED
@@ -160,9 +158,7 @@ def reject(uow: PluginAgentUnitOfWork, candidate_id: int) -> None:
     logger.info("Plugin suggestion #%s dismissed by user", candidate_id)
 
 
-async def process_next_ready_candidate(
-    uow: PluginAgentUnitOfWork, bus: MessageBus = message_bus
-) -> None:
+async def process_next_ready_candidate(uow: PluginAgentUnitOfWork, bus: MessageBus = message_bus) -> None:
     """One iteration of GapPromotionWorker's poll loop: takes the oldest
     'ready_for_generation' candidate (if any) and runs the AI plugin
     generator on it. Imports plugin_generator lazily, same as the original
@@ -174,9 +170,7 @@ async def process_next_ready_candidate(
     from modules.plugin_agent.plugin_generator import generate_plugin_for_candidate
 
     with uow:
-        ready = uow.candidates.list_by_status(
-            GapCandidateStatus.READY_FOR_GENERATION, oldest_first=True
-        )
+        ready = uow.candidates.list_by_status(GapCandidateStatus.READY_FOR_GENERATION, oldest_first=True)
     if not ready:
         return
 
@@ -206,9 +200,7 @@ async def process_next_ready_candidate(
         return
 
     safety_flags = result.safety_report.flags if result.safety_report else []
-    candidate.status = (
-        GapCandidateStatus.REQUIRES_REVIEW if safety_flags else GapCandidateStatus.PENDING_REVIEW
-    )
+    candidate.status = GapCandidateStatus.REQUIRES_REVIEW if safety_flags else GapCandidateStatus.PENDING_REVIEW
     candidate.generated_plugin_name = result.plugin_name
     candidate.generated_plugin_path = str(result.plugin_path)
     candidate.safety_flags = safety_flags

@@ -53,6 +53,8 @@ def test_credentials_round_trip(monkeypatch: pytest.MonkeyPatch) -> None:
     assert first == {"tmdb": True, "opensubtitles_api_key": True, "opensubtitles_account": False}
     assert store[credentials.TMDB_API_KEY] == "k"
 
-    second = client.put("/api/english/credentials", json={"opensubtitles_password": "p", "tmdb_api_key": ""}, headers=AUTH).json()
+    second = client.put(
+        "/api/english/credentials", json={"opensubtitles_password": "p", "tmdb_api_key": ""}, headers=AUTH
+    ).json()
     assert second == {"tmdb": False, "opensubtitles_api_key": True, "opensubtitles_account": True}
     assert client.get("/api/english/credentials", headers=AUTH).json() == second

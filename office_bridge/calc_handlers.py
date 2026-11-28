@@ -65,13 +65,9 @@ def _column_index(letters: str) -> int:
 def _open_spreadsheet(session: OfficeSession, params: dict[str, Any]) -> dict[str, Any]:
     path = params.get("path")
     if path and os.path.exists(os.path.abspath(os.path.expanduser(path))):
-        document = session.desktop.loadComponentFromURL(
-            _to_file_url(path), "_blank", 0, (_prop("Hidden", False),)
-        )
+        document = session.desktop.loadComponentFromURL(_to_file_url(path), "_blank", 0, (_prop("Hidden", False),))
     else:
-        document = session.desktop.loadComponentFromURL(
-            "private:factory/scalc", "_blank", 0, (_prop("Hidden", False),)
-        )
+        document = session.desktop.loadComponentFromURL("private:factory/scalc", "_blank", 0, (_prop("Hidden", False),))
         if path:
             document.storeAsURL(_to_file_url(path), ())
     session.calc_document = document
@@ -151,9 +147,7 @@ def _set_cell_format(session: OfficeSession, params: dict[str, Any]) -> dict[str
     if "bold" in params:
         cell_range.CharWeight = 150.0 if params["bold"] else 100.0
     if "italic" in params:
-        cell_range.CharPosture = uno.Enum(
-            "com.sun.star.awt.FontSlant", "ITALIC" if params["italic"] else "NONE"
-        )
+        cell_range.CharPosture = uno.Enum("com.sun.star.awt.FontSlant", "ITALIC" if params["italic"] else "NONE")
     if "underline" in params:
         cell_range.CharUnderline = 1 if params["underline"] else 0
     if "font_size" in params:

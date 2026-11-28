@@ -5,8 +5,20 @@ import re
 from modules.ui_automation.domain import UIStep
 
 _FREE_KEYS = {
-    "tab", "shift+tab", "up", "down", "left", "right",
-    "page_up", "page_down", "pageup", "pagedown", "home", "end", "escape", "esc",
+    "tab",
+    "shift+tab",
+    "up",
+    "down",
+    "left",
+    "right",
+    "page_up",
+    "page_down",
+    "pageup",
+    "pagedown",
+    "home",
+    "end",
+    "escape",
+    "esc",
 }
 
 _NAV_ROLES = {"menu item", "check menu item", "page tab", "list item", "link", "tree item"}

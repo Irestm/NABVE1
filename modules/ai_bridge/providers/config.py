@@ -103,4 +103,3 @@ def update_config(changes: dict[str, Any], user_path: Path | None = None) -> Pro
     updated = _merge(load_config(user_path), changes)
     save_config(updated, user_path)
     return updated
-

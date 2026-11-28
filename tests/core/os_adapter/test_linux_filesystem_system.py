@@ -349,7 +349,9 @@ def test_change_system_locale_without_elevation_runs_plain(
 
 def test_change_system_locale_failure_raises_and_audits(monkeypatch: pytest.MonkeyPatch, audit_log: Path) -> None:
     monkeypatch.setattr(linux_module.shutil, "which", _which_only("localectl", "sudo"))
-    fake = _RunRecorder(lambda args: subprocess.CompletedProcess(args, 1, stdout="", stderr="sudo: a password is required"))
+    fake = _RunRecorder(
+        lambda args: subprocess.CompletedProcess(args, 1, stdout="", stderr="sudo: a password is required")
+    )
     monkeypatch.setattr(linux_module.subprocess, "run", fake)
 
     with pytest.raises(RuntimeError, match="password is required"):

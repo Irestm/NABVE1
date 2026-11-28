@@ -28,9 +28,7 @@ class _FakeSTT:
 def test_disabled_when_follow_up_window_is_zero(monkeypatch) -> None:
     loop = _make_loop(follow_up_window_seconds=0.0)
     called = []
-    monkeypatch.setattr(
-        pipeline_module.audio_io, "record_until_silence", lambda *a, **k: called.append(1)
-    )
+    monkeypatch.setattr(pipeline_module.audio_io, "record_until_silence", lambda *a, **k: called.append(1))
 
     result = loop._maybe_continue_free_text(_FakeSTT([]), tts=None, response_language="ru")
 
@@ -40,9 +38,7 @@ def test_disabled_when_follow_up_window_is_zero(monkeypatch) -> None:
 
 def test_returns_none_false_on_silence(monkeypatch) -> None:
     loop = _make_loop()
-    monkeypatch.setattr(
-        pipeline_module.audio_io, "record_until_silence", lambda *a, **k: np.zeros(0, dtype=np.float32)
-    )
+    monkeypatch.setattr(pipeline_module.audio_io, "record_until_silence", lambda *a, **k: np.zeros(0, dtype=np.float32))
 
     result = loop._maybe_continue_free_text(_FakeSTT([]), tts=None, response_language="ru")
 
@@ -66,9 +62,7 @@ def test_listens_with_onset_timeout_from_settings(monkeypatch) -> None:
 
 def test_recurses_into_classify_via_ai_bridge_on_captured_follow_up(monkeypatch) -> None:
     loop = _make_loop()
-    monkeypatch.setattr(
-        pipeline_module.audio_io, "record_until_silence", lambda *a, **k: np.ones(10, dtype=np.float32)
-    )
+    monkeypatch.setattr(pipeline_module.audio_io, "record_until_silence", lambda *a, **k: np.ones(10, dtype=np.float32))
 
     recorded: dict = {}
 
@@ -87,9 +81,7 @@ def test_recurses_into_classify_via_ai_bridge_on_captured_follow_up(monkeypatch)
 
 def test_stop_word_during_follow_up_pauses_instead_of_recursing(monkeypatch) -> None:
     loop = _make_loop()
-    monkeypatch.setattr(
-        pipeline_module.audio_io, "record_until_silence", lambda *a, **k: np.ones(10, dtype=np.float32)
-    )
+    monkeypatch.setattr(pipeline_module.audio_io, "record_until_silence", lambda *a, **k: np.ones(10, dtype=np.float32))
     monkeypatch.setattr(pipeline_module.profile_service_layer, "get_fact", lambda uow, key: "стоп")
     called = []
     monkeypatch.setattr(loop, "_classify_via_ai_bridge", lambda *a, **k: called.append(1))
@@ -104,9 +96,7 @@ def test_stop_word_during_follow_up_pauses_instead_of_recursing(monkeypatch) -> 
 
 def test_empty_transcription_does_not_recurse(monkeypatch) -> None:
     loop = _make_loop()
-    monkeypatch.setattr(
-        pipeline_module.audio_io, "record_until_silence", lambda *a, **k: np.ones(10, dtype=np.float32)
-    )
+    monkeypatch.setattr(pipeline_module.audio_io, "record_until_silence", lambda *a, **k: np.ones(10, dtype=np.float32))
     called = []
     monkeypatch.setattr(loop, "_classify_via_ai_bridge", lambda *a, **k: called.append(1))
 
@@ -198,9 +188,7 @@ def test_ai_bridge_progress_updates_state_detail_via_on_progress(monkeypatch) ->
 
     monkeypatch.setattr(pipeline_module.ai_router, "resolve_free_text", fake_resolve_free_text)
     monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: False)
-    monkeypatch.setattr(
-        loop, "_maybe_continue_free_text", lambda command_stt, tts, language: (None, False)
-    )
+    monkeypatch.setattr(loop, "_maybe_continue_free_text", lambda command_stt, tts, language: (None, False))
 
     loop._classify_via_ai_bridge("вопрос", _FakeSTT([]), tts=None, response_language="ru")
 

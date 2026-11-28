@@ -237,7 +237,10 @@ def test_chunks_have_overlap() -> None:
 
 
 def test_find_expressions_dedupes_overlapping_chunks() -> None:
-    cues = [SubtitleCue(i, i * 1000, i * 1000 + 500, "Let's wrap up now." if i == 38 else f"plain {i}") for i in range(1, 60)]
+    cues = [
+        SubtitleCue(i, i * 1000, i * 1000 + 500, "Let's wrap up now." if i == 38 else f"plain {i}")
+        for i in range(1, 60)
+    ]
 
     async def model(messages: Any, schema: Any, max_tokens: int) -> AIResult:
         items = []
@@ -344,7 +347,11 @@ def test_ai_layer_in_background_adds_expressions(
 
     async def fake_find(cues: Any, **kwargs: Any) -> list[AiExpression]:
         calls.append("ai")
-        return [AiExpression(6, "run a company", "run a company", "collocation", "Manage.", ["управлять компанией"], None, "B1", 0.9)]
+        return [
+            AiExpression(
+                6, "run a company", "run a company", "collocation", "Manage.", ["управлять компанией"], None, "B1", 0.9
+            )
+        ]
 
     deps = pipeline.PipelineDeps(
         lemmatizer=spacy_lemmatizer,

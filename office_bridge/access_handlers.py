@@ -60,9 +60,7 @@ def _open_database(session: OfficeSession, params: dict[str, Any]) -> dict[str, 
     abs_path = os.path.abspath(os.path.expanduser(path))
 
     if os.path.exists(abs_path):
-        document = session.desktop.loadComponentFromURL(
-            _to_file_url(abs_path), "_blank", 0, (_prop("Hidden", False),)
-        )
+        document = session.desktop.loadComponentFromURL(_to_file_url(abs_path), "_blank", 0, (_prop("Hidden", False),))
         connection = document.DataSource.getConnection("", "")
     else:
         db_context = session.ctx.ServiceManager.createInstanceWithContext(
@@ -109,7 +107,9 @@ def _create_table(session: OfficeSession, params: dict[str, Any]) -> dict[str, A
     column_defs = []
     for column in columns:
         column_name = column.get("name") if isinstance(column, dict) else None
-        column_type = _COLUMN_TYPE_SQL.get(str(column.get("type", "text")).lower()) if isinstance(column, dict) else None
+        column_type = (
+            _COLUMN_TYPE_SQL.get(str(column.get("type", "text")).lower()) if isinstance(column, dict) else None
+        )
         if not column_name or column_type is None:
             raise OfficeCommandError(f"Некорректное описание колонки: {column}")
         column_defs.append(f"{_quote_identifier(column_name)} {column_type}")
@@ -194,8 +194,7 @@ def _delete_rows(session: OfficeSession, params: dict[str, Any]) -> dict[str, An
     where_value = _require(params, "where_value")
 
     connection.createStatement().execute(
-        f"DELETE FROM {_quote_identifier(table)} "
-        f"WHERE {_quote_identifier(where_column)} = {_sql_literal(where_value)}"
+        f"DELETE FROM {_quote_identifier(table)} WHERE {_quote_identifier(where_column)} = {_sql_literal(where_value)}"
     )
     return {}
 

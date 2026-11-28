@@ -17,7 +17,14 @@ logger = get_logger(__name__)
 _TIMEOUT_SECONDS = 15.0
 
 _ENV_ALLOWLIST = (
-    "PATH", "LANG", "LC_ALL", "TMPDIR", "TEMP", "TMP", "SYSTEMROOT", "PYTHONIOENCODING",
+    "PATH",
+    "LANG",
+    "LC_ALL",
+    "TMPDIR",
+    "TEMP",
+    "TMP",
+    "SYSTEMROOT",
+    "PYTHONIOENCODING",
 )
 
 
@@ -72,9 +79,7 @@ async def run_in_sandbox(plugin_path: Path, params: dict[str, Any]) -> dict[str,
         except TimeoutError as exc:
             process.kill()
             await process.wait()
-            raise PluginSandboxError(
-                f"Plugin '{plugin_path.name}' timed out after {_TIMEOUT_SECONDS:.0f}s"
-            ) from exc
+            raise PluginSandboxError(f"Plugin '{plugin_path.name}' timed out after {_TIMEOUT_SECONDS:.0f}s") from exc
 
     payload: dict[str, Any] | None = None
     if stdout:

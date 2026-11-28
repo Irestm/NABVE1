@@ -17,21 +17,46 @@ _IDLE_UNLOAD_SECONDS = 300
 _IDLE_CHECK_INTERVAL_SECONDS = 30
 
 _WEB_SEARCH_MARKERS: tuple[str, ...] = (
-    "загугли", "погугли", "нагугли",
-    "найди в интернете", "поищи в интернете", "найди в гугле",
-    "search the web", "google it", "look it up online",
+    "загугли",
+    "погугли",
+    "нагугли",
+    "найди в интернете",
+    "поищи в интернете",
+    "найди в гугле",
+    "search the web",
+    "google it",
+    "look it up online",
 )
 _NEWS_MARKERS: tuple[str, ...] = (
-    "актуальные новости", "последние новости", "свежие новости", "что нового",
-    "latest news", "breaking news",
+    "актуальные новости",
+    "последние новости",
+    "свежие новости",
+    "что нового",
+    "latest news",
+    "breaking news",
 )
 _LIVE_DATA_MARKERS: tuple[str, ...] = (
-    "курс доллара", "курс евро", "курс валют", "курс рубля",
-    "какая погода", "погода сегодня", "погода завтра", "прогноз погоды",
-    "сколько сейчас времени", "который час", "какое сегодня число",
-    "цена на", "стоимость акций", "котировки",
-    "счёт матча", "счет матча", "результат матча",
-    "exchange rate", "weather today", "weather forecast", "stock price",
+    "курс доллара",
+    "курс евро",
+    "курс валют",
+    "курс рубля",
+    "какая погода",
+    "погода сегодня",
+    "погода завтра",
+    "прогноз погоды",
+    "сколько сейчас времени",
+    "который час",
+    "какое сегодня число",
+    "цена на",
+    "стоимость акций",
+    "котировки",
+    "счёт матча",
+    "счет матча",
+    "результат матча",
+    "exchange rate",
+    "weather today",
+    "weather forecast",
+    "stock price",
 )
 _COMPLEX_MARKERS: tuple[str, ...] = _WEB_SEARCH_MARKERS + _NEWS_MARKERS + _LIVE_DATA_MARKERS
 
@@ -106,7 +131,6 @@ class LocalEngineAdapter:
             if isinstance(item, BaseException):
                 raise item
             yield item
-
 
     @property
     def tier(self) -> str:
@@ -188,7 +212,8 @@ def _idle_watcher() -> None:
             if engine is not None and engine.is_loaded and idle_for >= _IDLE_UNLOAD_SECONDS:
                 logger.info(
                     "Local model idle for %.0fs (>= %ds threshold); unloading to free VRAM",
-                    idle_for, _IDLE_UNLOAD_SECONDS,
+                    idle_for,
+                    _IDLE_UNLOAD_SECONDS,
                 )
                 engine.unload()
         except Exception:

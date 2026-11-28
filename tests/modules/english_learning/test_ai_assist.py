@@ -13,7 +13,9 @@ class _Router:
         self.parsed = parsed
         self.schemas: list[Any] = []
 
-    async def complete(self, messages: Any, *, json_schema: Any = None, max_tokens: int = 0, kind: str = "default") -> AIResult:
+    async def complete(
+        self, messages: Any, *, json_schema: Any = None, max_tokens: int = 0, kind: str = "default"
+    ) -> AIResult:
         self.schemas.append(json_schema)
         return AIResult(text="{}", provider_name="fake", parsed_json=self.parsed)
 
@@ -38,7 +40,16 @@ def test_resolve_link_tolerates_garbage() -> None:
 
 
 def test_guess_dialogue_builds_ordered_cues() -> None:
-    router = _Router({"lines": [{"text": "We need to talk.", "minute": 2}, {"text": " ", "minute": 3}, {"text": "Fine.", "minute": 1}, "bad"]})
+    router = _Router(
+        {
+            "lines": [
+                {"text": "We need to talk.", "minute": 2},
+                {"text": " ", "minute": 3},
+                {"text": "Fine.", "minute": 1},
+                "bad",
+            ]
+        }
+    )
 
     cues = asyncio.run(ai_assist.guess_dialogue("Dark", 1, 1, "Secrets", router))  # type: ignore[arg-type]
 

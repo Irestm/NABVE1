@@ -24,6 +24,7 @@ _UAC_DECLINED_CODE = 1223
 def _shell_execute_runas_failed(result_code: int) -> bool:
     return result_code <= 32 or result_code == _UAC_DECLINED_CODE
 
+
 _WU_SEARCH_SCRIPT = (
     "$Session = New-Object -ComObject Microsoft.Update.Session; "
     "$Searcher = $Session.CreateUpdateSearcher(); "
@@ -120,7 +121,6 @@ class WindowsAdapter(OSAdapter):
             bbox=(window.left, window.top, window.width, window.height),
         )
 
-
     @staticmethod
     def _volume_interface():
         try:
@@ -159,7 +159,6 @@ class WindowsAdapter(OSAdapter):
         volume.SetMute(1 if new_state else 0, None)
         return new_state
 
-
     _MIN_BRIGHTNESS_PERCENT = 5
 
     @staticmethod
@@ -167,9 +166,7 @@ class WindowsAdapter(OSAdapter):
         try:
             import wmi
         except ImportError as exc:
-            raise RuntimeError(
-                "Brightness control requires the wmi package. Install with: pip install wmi"
-            ) from exc
+            raise RuntimeError("Brightness control requires the wmi package. Install with: pip install wmi") from exc
         return wmi.WMI(namespace="wmi")
 
     def set_brightness(self, percent: int) -> None:
@@ -188,14 +185,12 @@ class WindowsAdapter(OSAdapter):
             raise RuntimeError("This display does not report WMI brightness.")
         return int(readings[0].CurrentBrightness)
 
-
     def pause_media(self) -> list[str]:
         logger.info("pause_media: not supported on Windows without extra tooling; nothing paused")
         return []
 
     def resume_media(self, tokens: list[str]) -> None:
         return None
-
 
     def lock_screen(self) -> None:
         if not ctypes.windll.user32.LockWorkStation():
@@ -205,7 +200,6 @@ class WindowsAdapter(OSAdapter):
         if not ctypes.windll.powrprof.SetSuspendState(False, False, False):
             raise RuntimeError("SetSuspendState failed to put the machine to sleep.")
 
-
     _POWER_SCHEME_GUIDS = {
         "power-saver": "a1841308-3541-4fab-bc81-f71556f20b4a",
         "balanced": "381b4222-f694-41f0-9685-ff5bb260df2e",
@@ -213,9 +207,7 @@ class WindowsAdapter(OSAdapter):
     }
 
     def get_power_profile(self) -> str:
-        result = subprocess.run(
-            ["powercfg", "/getactivescheme"], capture_output=True, text=True, check=True
-        )
+        result = subprocess.run(["powercfg", "/getactivescheme"], capture_output=True, text=True, check=True)
         lowered = result.stdout.lower()
         for profile, guid in self._POWER_SCHEME_GUIDS.items():
             if guid in lowered:
@@ -227,7 +219,6 @@ class WindowsAdapter(OSAdapter):
         if guid is None:
             raise RuntimeError(f"Unknown power profile '{profile}'.")
         subprocess.run(["powercfg", "/setactive", guid], check=True)
-
 
     @staticmethod
     def _resolve_window(app_name: str | None):
@@ -254,7 +245,6 @@ class WindowsAdapter(OSAdapter):
 
     def close_tab(self) -> None:
         screen.hotkey("ctrl", "w")
-
 
     def create_folder(self, path: str) -> dict[str, Any]:
         target = Path(path).expanduser()
@@ -284,7 +274,10 @@ class WindowsAdapter(OSAdapter):
         except PermissionError:
             if not force_admin:
                 log_privileged_action(
-                    "delete_folder", path=str(target), elevation=None, success=False,
+                    "delete_folder",
+                    path=str(target),
+                    elevation=None,
+                    success=False,
                     detail="PermissionError and force_admin was not set",
                 )
                 raise
@@ -308,7 +301,10 @@ class WindowsAdapter(OSAdapter):
         result_code = ctypes.windll.shell32.ShellExecuteW(None, "runas", "cmd.exe", params, None, 0)
         if _shell_execute_runas_failed(result_code):
             log_privileged_action(
-                "delete_folder", path=str(target), elevation="uac_runas", success=False,
+                "delete_folder",
+                path=str(target),
+                elevation="uac_runas",
+                success=False,
                 detail=f"ShellExecuteW returned error code {result_code} (UAC prompt likely declined)",
             )
             raise RuntimeError(
@@ -322,13 +318,15 @@ class WindowsAdapter(OSAdapter):
 
         success = not target.exists()
         log_privileged_action(
-            "delete_folder", path=str(target), elevation="uac_runas", success=success,
+            "delete_folder",
+            path=str(target),
+            elevation="uac_runas",
+            success=success,
             detail="" if success else "path still exists after elevated delete attempt (timed out after 30s)",
         )
         if not success:
             raise RuntimeError("Удаление с повышенными правами не завершилось за 30 секунд.")
         return {"path": str(target), "deleted": True, "used_elevation": True, "elevation_mechanism": "uac_runas"}
-
 
     def switch_keyboard_layout(self, language_code: str) -> dict[str, Any]:
         klid = _KEYBOARD_LAYOUT_KLID.get(language_code)
@@ -354,17 +352,19 @@ class WindowsAdapter(OSAdapter):
         elevate the current process) and a logout/restart to fully apply —
         Windows doesn't hot-swap a running session's locale."""
         locale_tag = _LOCALE_TAGS.get(language_code, language_code)
-        script = (
-            f"$list = New-WinUserLanguageList '{locale_tag}'; Set-WinUserLanguageList $list -Force"
-        )
+        script = f"$list = New-WinUserLanguageList '{locale_tag}'; Set-WinUserLanguageList $list -Force"
         params = f'-NoProfile -Command "{script}"'
 
         result_code = ctypes.windll.shell32.ShellExecuteW(None, "runas", "powershell.exe", params, None, 0)
         launched = not _shell_execute_runas_failed(result_code)
         log_privileged_action(
-            "change_system_locale", path=None, elevation="uac_runas", success=launched,
+            "change_system_locale",
+            path=None,
+            elevation="uac_runas",
+            success=launched,
             detail=(
-                f"launched elevated PowerShell for locale={locale_tag}" if launched
+                f"launched elevated PowerShell for locale={locale_tag}"
+                if launched
                 else f"ShellExecuteW returned error code {result_code} (UAC prompt likely declined)"
             ),
         )
@@ -382,7 +382,6 @@ class WindowsAdapter(OSAdapter):
                 "из системы и повторного входа, иногда — после перезагрузки."
             ),
         }
-
 
     def get_battery_status(self) -> dict[str, Any]:
         import psutil
@@ -408,16 +407,14 @@ class WindowsAdapter(OSAdapter):
         try:
             result = subprocess.run(
                 ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", _WU_SEARCH_SCRIPT],
-                capture_output=True, text=True, timeout=180,
+                capture_output=True,
+                text=True,
+                timeout=180,
             )
         except subprocess.TimeoutExpired as exc:
-            raise RuntimeError(
-                "Проверка обновлений через Windows Update не уложилась в 180 секунд."
-            ) from exc
+            raise RuntimeError("Проверка обновлений через Windows Update не уложилась в 180 секунд.") from exc
         if result.returncode != 0:
-            raise RuntimeError(
-                f"Windows Update search failed: {result.stderr.strip() or result.stdout.strip()}"
-            )
+            raise RuntimeError(f"Windows Update search failed: {result.stderr.strip() or result.stdout.strip()}")
         output_lines = [line for line in result.stdout.strip().splitlines() if line.strip()]
         count_line = output_lines[-1] if output_lines else ""
         count = int(count_line) if count_line.isdigit() else None

@@ -30,9 +30,7 @@ def test_get_credentials_status_reports_not_configured() -> None:
 def test_save_credentials_reports_configured(monkeypatch) -> None:
     monkeypatch.setattr(telegram_login, "store_app_credentials", lambda api_id, api_hash: None)
 
-    response = client.post(
-        "/api/telegram/credentials", json={"api_id": 12345, "api_hash": "abc"}, headers=AUTH
-    )
+    response = client.post("/api/telegram/credentials", json={"api_id": 12345, "api_hash": "abc"}, headers=AUTH)
 
     assert response.status_code == 200
     assert response.json()["configured"] is True
@@ -44,9 +42,7 @@ def test_save_credentials_returns_500_when_secret_store_unavailable(monkeypatch)
 
     monkeypatch.setattr(telegram_login, "store_app_credentials", _raise)
 
-    response = client.post(
-        "/api/telegram/credentials", json={"api_id": 12345, "api_hash": "abc"}, headers=AUTH
-    )
+    response = client.post("/api/telegram/credentials", json={"api_id": 12345, "api_hash": "abc"}, headers=AUTH)
 
     assert response.status_code == 500
 
@@ -120,9 +116,7 @@ def test_submit_code_reports_needs_password(monkeypatch) -> None:
 
     monkeypatch.setattr(telegram_service_layer, "submit_login_code", fake_submit)
 
-    response = client.post(
-        "/api/telegram/accounts/login/code", json={"token": "tok", "code": "12345"}, headers=AUTH
-    )
+    response = client.post("/api/telegram/accounts/login/code", json={"token": "tok", "code": "12345"}, headers=AUTH)
 
     assert response.status_code == 200
     assert response.json() == {"needs_password": True, "account": None}
@@ -137,9 +131,7 @@ def test_submit_code_returns_the_account_when_done(monkeypatch) -> None:
     monkeypatch.setattr(telegram_service_layer, "submit_login_code", fake_submit)
     monkeypatch.setattr(telegram_service_layer, "is_account_connected", lambda account_id: True)
 
-    response = client.post(
-        "/api/telegram/accounts/login/code", json={"token": "tok", "code": "12345"}, headers=AUTH
-    )
+    response = client.post("/api/telegram/accounts/login/code", json={"token": "tok", "code": "12345"}, headers=AUTH)
 
     assert response.status_code == 200
     body = response.json()
@@ -153,9 +145,7 @@ def test_submit_code_returns_400_on_login_error(monkeypatch) -> None:
 
     monkeypatch.setattr(telegram_service_layer, "submit_login_code", fake_submit)
 
-    response = client.post(
-        "/api/telegram/accounts/login/code", json={"token": "tok", "code": "wrong"}, headers=AUTH
-    )
+    response = client.post("/api/telegram/accounts/login/code", json={"token": "tok", "code": "wrong"}, headers=AUTH)
 
     assert response.status_code == 400
 

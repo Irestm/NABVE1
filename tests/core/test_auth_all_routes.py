@@ -50,7 +50,9 @@ def _http_routes() -> list[tuple[str, str]]:
 
 
 def _websocket_paths() -> list[str]:
-    return sorted(prefix + route.path for prefix, route in _iter_routes(app.routes) if isinstance(route, WebSocketRoute))
+    return sorted(
+        prefix + route.path for prefix, route in _iter_routes(app.routes) if isinstance(route, WebSocketRoute)
+    )
 
 
 def _concrete(path: str) -> str:
@@ -146,7 +148,9 @@ def _is_wordpress_upload(path: str) -> bool:
     return path == "/api/wordpress/upload" or path.startswith("/api/wordpress/upload/")
 
 
-@pytest.mark.parametrize("pair", [pair for pair in PROTECTED_ROUTES if not _is_wordpress_upload(pair[0])], ids=_route_id)
+@pytest.mark.parametrize(
+    "pair", [pair for pair in PROTECTED_ROUTES if not _is_wordpress_upload(pair[0])], ids=_route_id
+)
 def test_scoped_tokens_do_not_open_general_routes(pair: tuple[str, str]) -> None:
     path, method = pair
 

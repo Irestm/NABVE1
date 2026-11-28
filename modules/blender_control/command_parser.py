@@ -62,8 +62,11 @@ class BlenderSession:
 blender_session = BlenderSession()
 
 _PRIMITIVE_TYPES: dict[str, str] = {
-    "куб": "cube", "кубик": "cube",
-    "сферу": "sphere", "сфера": "sphere", "шар": "sphere",
+    "куб": "cube",
+    "кубик": "cube",
+    "сферу": "sphere",
+    "сфера": "sphere",
+    "шар": "sphere",
     "цилиндр": "cylinder",
     "плоскость": "plane",
     "конус": "cone",
@@ -74,25 +77,39 @@ _PRIMITIVE_STEMS: tuple[str, ...] = ("куб", "сфер", "шар", "цилин
 _PRONOUNS = {"его", "её", "это", "этот", "текущий", "объект", "текущий объект"}
 
 _MODIFIER_TYPES: dict[str, str] = {
-    "subdivision": "SUBSURF", "сабдив": "SUBSURF", "сглаживание": "SUBSURF",
-    "boolean": "BOOLEAN", "булеан": "BOOLEAN", "буль": "BOOLEAN",
-    "array": "ARRAY", "массив": "ARRAY",
-    "mirror": "MIRROR", "зеркало": "MIRROR",
-    "solidify": "SOLIDIFY", "солидифай": "SOLIDIFY", "утолщение": "SOLIDIFY",
-    "bevel": "BEVEL", "фаска": "BEVEL",
+    "subdivision": "SUBSURF",
+    "сабдив": "SUBSURF",
+    "сглаживание": "SUBSURF",
+    "boolean": "BOOLEAN",
+    "булеан": "BOOLEAN",
+    "буль": "BOOLEAN",
+    "array": "ARRAY",
+    "массив": "ARRAY",
+    "mirror": "MIRROR",
+    "зеркало": "MIRROR",
+    "solidify": "SOLIDIFY",
+    "солидифай": "SOLIDIFY",
+    "утолщение": "SOLIDIFY",
+    "bevel": "BEVEL",
+    "фаска": "BEVEL",
 }
 
 _MODE_TYPES: dict[str, str] = {
-    "редактирования": "EDIT", "редактирование": "EDIT",
-    "объектный": "OBJECT", "объекта": "OBJECT",
-    "скульптинга": "SCULPT", "скульптинг": "SCULPT",
-    "позирования": "POSE", "позы": "POSE",
+    "редактирования": "EDIT",
+    "редактирование": "EDIT",
+    "объектный": "OBJECT",
+    "объекта": "OBJECT",
+    "скульптинга": "SCULPT",
+    "скульптинг": "SCULPT",
+    "позирования": "POSE",
+    "позы": "POSE",
 }
 
 _SHADING_TYPES: dict[str, str] = {
     "каркасный": "WIREFRAME",
     "сплошной": "SOLID",
-    "материальный": "MATERIAL", "материалы": "MATERIAL",
+    "материальный": "MATERIAL",
+    "материалы": "MATERIAL",
     "рендер": "RENDERED",
 }
 
@@ -194,7 +211,9 @@ def parse(text: str, session: BlenderSession = blender_session) -> ParsedCommand
         factor = 1.5 if match.group(2).lower() == "больше" else (1 / 1.5)
         return ParsedCommand("scale_object", {"name": object_ref, "scale_factor": factor})
 
-    match = re.match(r"^(?:масштабируй|измени размер)\s+(.+?)\s+(?:в|на)\s+([\d.,]+)(?:\s*раза?)?$", original, re.IGNORECASE)
+    match = re.match(
+        r"^(?:масштабируй|измени размер)\s+(.+?)\s+(?:в|на)\s+([\d.,]+)(?:\s*раза?)?$", original, re.IGNORECASE
+    )
     if match:
         object_ref = _resolve_object_ref(match.group(1), session)
         factor = float(match.group(2).replace(",", "."))

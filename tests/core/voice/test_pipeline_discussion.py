@@ -128,9 +128,7 @@ def test_discussion_mode_exits_on_the_stop_word(monkeypatch) -> None:
 
 def test_discussion_mode_exits_on_the_end_button(monkeypatch) -> None:
     dispatcher = CommandDispatcher()
-    loop, spoken, stt = _loop(
-        monkeypatch, dispatcher, ["давай подискутируем", "первый говорит", "второй отвечает"]
-    )
+    loop, spoken, stt = _loop(monkeypatch, dispatcher, ["давай подискутируем", "первый говорит", "второй отвечает"])
 
     calls = {"n": 0}
 
@@ -152,9 +150,7 @@ def test_discussion_mode_exits_on_the_end_button(monkeypatch) -> None:
 def test_request_end_discussion_only_when_active(monkeypatch) -> None:
     dispatcher = CommandDispatcher()
     loop, _spoken, _stt = _loop(monkeypatch, dispatcher, [])
-    monkeypatch.setattr(
-        pipeline_module.VoiceAssistantLoop, "is_running", property(lambda self: True)
-    )
+    monkeypatch.setattr(pipeline_module.VoiceAssistantLoop, "is_running", property(lambda self: True))
 
     discussion_session.deactivate()
     assert loop.request_end_discussion() is False
@@ -165,9 +161,7 @@ def test_request_end_discussion_only_when_active(monkeypatch) -> None:
 
 def test_pending_discussion_flag_enters_mode_without_recording_a_command(monkeypatch) -> None:
     dispatcher = CommandDispatcher()
-    loop, spoken, stt = _loop(
-        monkeypatch, dispatcher, ["первый спорит", "выйди из режима дискуссии"]
-    )
+    loop, spoken, stt = _loop(monkeypatch, dispatcher, ["первый спорит", "выйди из режима дискуссии"])
     recorded: list[int] = []
     monkeypatch.setattr(loop, "_record_command_audio", lambda: recorded.append(1) or (np.zeros(0), False))
 

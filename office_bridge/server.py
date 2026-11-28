@@ -76,9 +76,7 @@ def _resolve_uno_context() -> Any:
     resolver = local_context.ServiceManager.createInstanceWithContext(
         "com.sun.star.bridge.UnoUrlResolver", local_context
     )
-    return resolver.resolve(
-        f"uno:socket,host=127.0.0.1,port={_UNO_SOCKET_PORT};urp;StarOffice.ComponentContext"
-    )
+    return resolver.resolve(f"uno:socket,host=127.0.0.1,port={_UNO_SOCKET_PORT};urp;StarOffice.ComponentContext")
 
 
 def _launch_soffice() -> None:

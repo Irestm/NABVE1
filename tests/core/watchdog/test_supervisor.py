@@ -140,9 +140,10 @@ def test_restart_does_not_respawn_if_stop_requested_during_backoff() -> None:
     def _set_stop_during_wait() -> None:
         supervisor._stop_event.set()
 
-    with patch.object(supervisor, "_wait_backoff", side_effect=_set_stop_during_wait), patch(
-        "core.watchdog.supervisor.subprocess.Popen"
-    ) as popen:
+    with (
+        patch.object(supervisor, "_wait_backoff", side_effect=_set_stop_during_wait),
+        patch("core.watchdog.supervisor.subprocess.Popen") as popen,
+    ):
         supervisor._restart("test reason")
 
     popen.assert_not_called()
@@ -209,8 +210,9 @@ def test_run_stops_when_the_parent_process_disappears(monkeypatch: pytest.Monkey
     monkeypatch.setattr("core.watchdog.supervisor.os.getppid", lambda: next(parents, 1))
     monkeypatch.setattr("core.watchdog.supervisor.set_parent_death_signal", lambda signum: True)
 
-    with patch("core.watchdog.supervisor.subprocess.Popen", return_value=alive) as popen, patch.object(
-        supervisor, "_check_health", return_value=True
+    with (
+        patch("core.watchdog.supervisor.subprocess.Popen", return_value=alive) as popen,
+        patch.object(supervisor, "_check_health", return_value=True),
     ):
         supervisor.run()
 

@@ -38,9 +38,7 @@ class SnoozeChecker:
         if self.is_running:
             return
         self._stop_event.clear()
-        self._thread = threading.Thread(
-            target=self._run, daemon=True, name="messaging-snooze-checker"
-        )
+        self._thread = threading.Thread(target=self._run, daemon=True, name="messaging-snooze-checker")
         self._thread.start()
         logger.info("Messaging snooze checker started")
 

@@ -115,9 +115,7 @@ def test_response_override_drives_every_phrase(monkeypatch: pytest.MonkeyPatch, 
 
 
 def test_empty_audio_skips_transcription_but_completes(monkeypatch: pytest.MonkeyPatch) -> None:
-    recorder = _install(
-        monkeypatch, _Transcript("unused", "en", 0.99), audio=np.zeros(0, dtype=np.float32)
-    )
+    recorder = _install(monkeypatch, _Transcript("unused", "en", 0.99), audio=np.zeros(0, dtype=np.float32))
 
     onboarding.run_onboarding(_settings(), threading.Event())
 

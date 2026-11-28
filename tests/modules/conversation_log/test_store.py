@@ -16,9 +16,7 @@ def test_append_persists_a_turn_and_recent_reads_it_back(tmp_path: Path) -> None
 
     turn = log.append("user", "  какая погода в киеве  ", "voice")
 
-    assert turn == ConversationTurn(
-        timestamp=turn.timestamp, role="user", text="какая погода в киеве", source="voice"
-    )
+    assert turn == ConversationTurn(timestamp=turn.timestamp, role="user", text="какая погода в киеве", source="voice")
     assert log.recent() == [turn]
 
 

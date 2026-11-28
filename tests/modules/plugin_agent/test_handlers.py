@@ -83,8 +83,7 @@ def _get(db_path: Path, candidate_id: int) -> GapCandidate:
 def _plugin_file(directory: Path, stem: str, triggers: list[str], prelude: str = "") -> Path:
     path = directory / f"{stem}.py"
     path.write_text(
-        prelude
-        + "class _P:\n"
+        prelude + "class _P:\n"
         f"    name = {stem!r}\n"
         "    description = 'сгенерированный'\n"
         f"    trigger_patterns = {triggers!r}\n"
