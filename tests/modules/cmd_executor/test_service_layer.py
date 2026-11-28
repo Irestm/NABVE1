@@ -170,13 +170,6 @@ def test_extra_params_never_reach_argv(fake_run: _RecordingRun) -> None:
     assert [argv for argv, _ in fake_run.calls] == [["uptime"]]
 
 
-@pytest.mark.xfail(
-    reason=(
-        "BUG: WhitelistedCommand.resolve возвращает тот же list-объект из WHITELIST, "
-        "мутация .argv у результата меняет сам белый список (modules/cmd_executor/domain.py:21-24)"
-    ),
-    strict=True,
-)
 def test_resolved_argv_is_isolated_from_whitelist_table() -> None:
     resolved = WhitelistedCommand.resolve("uptime")
     resolved.argv.append("--injected")

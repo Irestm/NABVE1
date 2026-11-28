@@ -125,16 +125,25 @@ def test_extract_delay_uses_wall_clock_when_now_omitted(monkeypatch: pytest.Monk
     assert spec.run_at == datetime(2026, 1, 1, 8, 10, 0)
 
 
-@pytest.mark.xfail(
-    reason=(
-        "BUG: английская ветка _ABSOLUTE_RE (modules/delayed_execution/command_parser.py:34-37) "
-        "принимает голое «at N» — «set the volume at 20 percent» становится отложенной на 20:00 "
-        "командой «set the volume percent», та же ложная тревога, от которой ru-ветка защищена"
-    ),
-    strict=True,
-)
 def test_extract_delay_english_at_number_percent_is_not_a_clock_time() -> None:
     assert extract_delay("set the volume at 20 percent", "en", now=_NOW) is None
+
+
+@pytest.mark.parametrize(
+    ("text", "hour", "minute", "remainder"),
+    [
+        ("turn off the computer at 18", 18, 0, "turn off the computer"),
+        ("turn off the computer at 18:30", 18, 30, "turn off the computer"),
+        ("open the browser at 9 o'clock", 9, 0, "open the browser"),
+        ("open the browser at 21.15", 21, 15, "open the browser"),
+    ],
+)
+def test_extract_delay_english_clock_time_forms(text: str, hour: int, minute: int, remainder: str) -> None:
+    spec = extract_delay(text, "en", now=_NOW)
+
+    assert spec is not None
+    assert (spec.run_at.hour, spec.run_at.minute) == (hour, minute)
+    assert spec.remainder == remainder
 
 
 def test_is_due_boundaries() -> None:

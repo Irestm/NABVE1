@@ -24,7 +24,7 @@ _NAV_ROLES = {"menu item", "check menu item", "page tab", "list item", "link", "
 # named "Удалить аккаунт" must NOT be treated as free navigation just
 # because its role looks like one.
 _COMMIT_KEYWORDS = re.compile(
-    r"сохран|удал|відправ|отправ|надісл|купи|оплат|підтверд|подтверд|заверш|перевод|списат|"
+    r"сохран|зберег|удал|видал|відправ|отправ|надісл|купи|оплат|підтверд|подтверд|заверш|перевод|списат|"
     r"\bsave\b|\bdelete\b|\bremove\b|\bsubmit\b|\bsend\b|\bbuy\b|\bpay\b|\bconfirm\b|\bcheckout\b",
     re.IGNORECASE,
 )

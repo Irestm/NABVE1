@@ -20,5 +20,5 @@ class WhitelistedCommand:
             system = platform.system()
             if system not in entry:
                 raise ValueError(f"Команда «{name}» не входит в белый список для ОС «{system}».")
-            return cls(name=name, argv=entry[system])
-        return cls(name=name, argv=entry)
+            return cls(name=name, argv=list(entry[system]))
+        return cls(name=name, argv=list(entry))

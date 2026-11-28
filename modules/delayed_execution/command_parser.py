@@ -27,11 +27,12 @@ _RELATIVE_RE = re.compile(
 )
 
 # "в 18 часов" / "о 9 годині" (uk) / "at 18" — deliberately requires the
-# hour word (or English "at") so "поставь громкость в 20 процентов" and
+# hour word (English "at" needs minutes, "o'clock" or to end the phrase) so "поставь громкость в 20 процентов" and
 # "открой файл в 2 колонки" don't read as a clock time.
 _ABSOLUTE_RE = re.compile(
     r"\b(?:в|о)\s+(?P<hh>[01]?\d|2[0-3])(?:[:.](?P<mm>[0-5]\d))?\s+(?:час(?:ов|а)?|годин\w*)"
-    r"|\bat\s+(?P<hh2>[01]?\d|2[0-3])(?:[:.](?P<mm2>[0-5]\d))?\b",
+    r"|\bat\s+(?P<hh2>[01]?\d|2[0-3])"
+    r"(?:[:.](?P<mm2>[0-5]\d)\b|\s+o'?clock\b|(?=\s*[.!?]?\s*$))",
     re.IGNORECASE,
 )
 

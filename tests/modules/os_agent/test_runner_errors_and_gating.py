@@ -235,13 +235,6 @@ def test_unknown_or_non_nav_roles_are_write(role: str) -> None:
     assert is_write_action(UIStep(action="click", element=_element(role=role, name="Настройки"))) is True
 
 
-@pytest.mark.xfail(
-    reason=(
-        "BUG: _COMMIT_KEYWORDS (modules/os_agent/safety.py:28-32) заявлен как ru/uk/en, но не покрывает "
-        "украинские «Видалити»/«Зберегти» — ссылка/пункт меню с таким именем исполняется без подтверждения"
-    ),
-    strict=True,
-)
 @pytest.mark.parametrize("name", ["Видалити акаунт", "Зберегти"])
 def test_ukrainian_delete_and_save_force_write(name: str) -> None:
     assert is_write_action(UIStep(action="click", element=_element(role="link", name=name))) is True
