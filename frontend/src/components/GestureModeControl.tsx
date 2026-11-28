@@ -14,10 +14,6 @@ interface GestureModeControlProps {
   accent: string;
 }
 
-// One entry in the "Режимы" group. Collapsed while the mode is off; once
-// active it expands to the gesture legend + "Обучение"/"Выключить". The
-// "Обучение" button opens the full-screen GestureTraining game, which also
-// runs the calibration session underneath.
 export function GestureModeControl({ accent }: GestureModeControlProps): JSX.Element {
   const [active, setActive] = useState(false);
   const [calibration, setCalibration] = useState<GestureCalibration | null>(null);
@@ -54,8 +50,6 @@ export function GestureModeControl({ accent }: GestureModeControlProps): JSX.Ele
     return () => window.clearTimeout(timer);
   }, []);
 
-  // Turn the backend preview producer on only while the checkbox is on and
-  // the mode is active; poll the JPEG a few times a second.
   useEffect(() => {
     const on = preview && active && pageActive;
     void setGesturePreview(on).catch(() => undefined);

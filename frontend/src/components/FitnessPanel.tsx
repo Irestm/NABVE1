@@ -5,11 +5,6 @@ import { getFitnessProfile, getFitnessWeightHistory, updateFitnessProfile } from
 import type { FitnessBioProfile, FitnessSex, FitnessWeightHistoryEntry } from "../types";
 import "./FitnessPanel.css";
 
-// Neutral WHO BMI bands, same thresholds core/backend's
-// modules.fitness_tracker.calculations.get_bmi_category uses — kept as
-// plain numeric ranges here rather than duplicating category-label text,
-// since the label itself already comes from the backend response
-// (bmi_category) and this only draws the marker's position.
 const BMI_MIN = 15;
 const BMI_MAX = 40;
 const BMI_BANDS: { upTo: number; label: string }[] = [

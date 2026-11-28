@@ -7,21 +7,12 @@ interface ConfirmDialogProps {
   confirmLabel?: string;
   busy?: boolean;
   confirmDisabled?: boolean;
-  /** "danger" (default) for irreversible actions — red accents. "neutral"
-   * for plain parameter-entry forms (e.g. create_folder) that just happen
-   * to reuse this same overlay/panel shell. */
   tone?: "danger" | "neutral";
   onConfirm: () => void;
   onCancel: () => void;
   children?: ReactNode;
 }
 
-// Generic overlay, structured like BoardGameImageModal's backdrop+panel —
-// reused both as the mandatory "are you sure?" step for dangerous commands
-// in CommandPanel (delete_folder today — always shown BEFORE the backend
-// call, in addition to, not instead of, the backend's own
-// confirmation_required/token flow) and as a plain param-entry form shell
-// for non-dangerous commands that need input (create_folder, set_volume, ...).
 export function ConfirmDialog({
   title,
   message,

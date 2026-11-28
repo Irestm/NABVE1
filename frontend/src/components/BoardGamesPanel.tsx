@@ -9,10 +9,6 @@ import { SolitaireGame } from "./SolitaireGame";
 import { SolitaireIcon } from "./SolitaireIcon";
 import "./BoardGamesPanel.css";
 
-// Same icon choice as core/command_ui_metadata.py's "Crown"/"CheckersGlyph"
-// for the matching System Commands shortcuts — a crown for the queen
-// (no dedicated chess-queen icon exists in lucide-react) and the hand-drawn
-// two-tone piece pair for checkers, instead of a generic Gamepad glyph.
 const KIND_ICON: Record<BoardGameKind, (props: { size?: number }) => ReactNode> = {
   chess: Crown,
   checkers: CheckersIcon,
@@ -23,11 +19,6 @@ const KIND_LABEL: Record<BoardGameKind, string> = {
   checkers: "Шашки",
 };
 
-// Order matters here — rendered left-to-right as the difficulty chip row.
-// 10 levels now (was 6) — a new tier inserted between each original pair,
-// explicit request: "чуть выше лёгкого, потом средний, чуть ниже
-// сложного и т.д." Mirrors modules/board_games/domain.py's Difficulty
-// enum member order exactly.
 const DIFFICULTY_OPTIONS: BoardGameDifficulty[] = [
   "very_easy",
   "easy",
@@ -54,8 +45,6 @@ const DIFFICULTY_LABEL: Record<BoardGameDifficulty, string> = {
   impossible: "Невозможно",
 };
 
-// Mirrors modules/board_games/chess_adapter.py's _DIFFICULTY_ELO — shown only
-// for chess since checkers' engine strength is search-depth based, not ELO.
 const DIFFICULTY_CHESS_ELO: Record<BoardGameDifficulty, number> = {
   very_easy: 1320,
   easy: 1500,
@@ -71,12 +60,6 @@ const DIFFICULTY_CHESS_ELO: Record<BoardGameDifficulty, number> = {
 
 const CHESS_FILES = "abcdefgh";
 
-// Mirrors the exact pixel layout python-chess's chess.svg.board() and the
-// draughts.svg.board() renderer use server-side (margin/square-size
-// constants read straight from their source, see chess.svg.SQUARE_SIZE=45,
-// margin=15 when coordinates=True; draughts.svg.SQUARE_SIZE=45, MARGIN=20)
-// — this is what makes a click on the rendered image resolve to the right
-// square without needing the server to ship pixel coordinates itself.
 function squareFromClick(kind: BoardGameKind, svg: SVGSVGElement, clientX: number, clientY: number): string | null {
   const rect = svg.getBoundingClientRect();
   if (rect.width === 0) {
@@ -98,8 +81,6 @@ function squareFromClick(kind: BoardGameKind, svg: SVGSVGElement, clientX: numbe
     return `${CHESS_FILES[colGrid]}${8 - rowGrid}`;
   }
 
-  // Only the dark squares are playable — even rows have them at odd
-  // columns and vice versa (see draughts.svg._get_square_center).
   const evenRow = rowGrid % 2 === 0;
   const isDark = evenRow ? colGrid % 2 === 1 : colGrid % 2 === 0;
   if (!isDark) {
@@ -111,8 +92,6 @@ function squareFromClick(kind: BoardGameKind, svg: SVGSVGElement, clientX: numbe
 
 type SquareRect = { leftPct: number; topPct: number; sizePct: number };
 
-// Inverse of squareFromClick — used to position the highlight overlay over
-// a named square instead of resolving a click into one.
 function squareRect(kind: BoardGameKind, square: string): SquareRect | null {
   const viewBox = kind === "chess" ? 390 : 400;
   const margin = kind === "chess" ? 15 : 20;
@@ -145,11 +124,8 @@ function squareRect(kind: BoardGameKind, square: string): SquareRect | null {
 
 const CHESS_LIGHT_SQUARE = "#ffce9e";
 const CHESS_DARK_SQUARE = "#d18b47";
-const CHECKERS_DARK_SQUARE = "#b58863"; // pieces only ever sit on dark squares
+const CHECKERS_DARK_SQUARE = "#b58863";
 
-// Matches the exact default palette chess.svg/draughts.svg render with
-// (chess.svg.DEFAULT_COLORS / draughts.svg.DEFAULT_COLORS) — used to mask a
-// square with a patch indistinguishable from the real board underneath it.
 function squareColor(kind: BoardGameKind, square: string): string {
   if (kind === "checkers") {
     return CHECKERS_DARK_SQUARE;
@@ -172,19 +148,12 @@ const CHESS_PIECE_GLYPH: Record<string, { white: string; black: string }> = {
   P: { white: "♙", black: "♟" },
 };
 
-// SAN doesn't spell out the moving piece's type explicitly for pawns, and
-// castling ("O-O"/"O-O-O") doesn't look like a normal move at all — both
-// handled here so the sliding token shows the right silhouette.
 function chessPieceGlyph(notation: string, color: "white" | "black"): string {
   const first = notation[0];
   const type = first === "O" ? "K" : "KQRBN".includes(first) ? first : "P";
   return CHESS_PIECE_GLYPH[type][color];
 }
 
-// Russian draughts notation spells out every square a piece passes
-// through on a multi-hop capture ("23x14x5") — chess SAN never has more
-// than one square in it (the destination), so this only ever returns more
-// than the two click-known endpoints for checkers.
 function waypointsForMove(kind: BoardGameKind, notation: string, fromSquare: string, toSquare: string): string[] {
   if (kind === "checkers") {
     const nums = notation.match(/\d+/g);
@@ -220,9 +189,6 @@ function resultClass(result: string | null): string {
 }
 
 function resultText(result: string | null): string {
-  // Matches modules/board_games/announce.py's result_text — the player
-  // always moves first (no side/color choice), so "1-0" always means the
-  // player won and "0-1" always means the engine won, for both games.
   if (!result) {
     return "";
   }
@@ -236,10 +202,6 @@ function resultText(result: string | null): string {
 }
 
 export function BoardGamesPanel(): JSX.Element {
-  // Solitaire/Minesweeper are self-contained client-side minigames (no
-  // server session, unlike chess/checkers) — separate flags rather than
-  // folding them into `state`/`BoardGameKind` keep this component's
-  // existing server-driven chess/checkers flow completely untouched.
   const [solitaireOpen, setSolitaireOpen] = useState(false);
   const [minesweeperOpen, setMinesweeperOpen] = useState(false);
   const [state, setState] = useState<BoardGameState | null>(null);
@@ -248,34 +210,13 @@ export function BoardGamesPanel(): JSX.Element {
   const [movePending, setMovePending] = useState(false);
   const [error, setError] = useState("");
   const [selectedDifficulty, setSelectedDifficulty] = useState<BoardGameDifficulty>("medium");
-  // "Click a piece on the board, then click its destination square" —
-  // selectedOrigin is the square whose legal destinations are currently
-  // highlighted; null means no piece is selected yet.
   const [selectedOrigin, setSelectedOrigin] = useState<string | null>(null);
-  // Bumped on every start/move so the board wrapper can be re-keyed —
-  // remounting it is what makes the CSS "pop" entrance animation replay
-  // each time a move lands, instead of only playing once on first mount.
   const [moveSeq, setMoveSeq] = useState(0);
-  // A square the player just clicked that wasn't a legal origin/destination
-  // — flashed red briefly instead of silently doing nothing, so a missed
-  // click reads as "try again", not "is this even working".
   const [invalidSquare, setInvalidSquare] = useState<string | null>(null);
   const invalidFlashTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Actual sliding piece animations — the player's own click always gets
-  // one (origin/destination known locally, no need to wait on the
-  // server), and so does the engine's reply, using the exact from/to
-  // squares BoardGameStateResponse now reports for it (see
-  // modules.board_games.domain.EngineMove).
   const [slideTokens, setSlideTokens] = useState<SlideToken[]>([]);
   const nextTokenId = useRef(0);
   const pendingTimeouts = useRef<ReturnType<typeof setTimeout>[]>([]);
-  // Tokens for the player's own move are "held" — board_svg won't reflect
-  // the move until the server responds (which can lag well past the
-  // animation itself, especially with the engine's own "thinking" delay),
-  // so the token has to keep sitting at the destination, not vanish on a
-  // fixed timer, until clearHeldTokens() runs right as the real state
-  // lands. The engine's own token isn't held — board_svg is already
-  // correct by the time it starts, so it can just clear itself.
   const heldTokenIds = useRef<Set<number>>(new Set());
 
   function flashInvalid(square: string): void {
@@ -297,15 +238,9 @@ export function BoardGamesPanel(): JSX.Element {
 
   function legDuration(from: SquareRect, to: SquareRect): number {
     const distance = Math.hypot(to.leftPct - from.leftPct, to.topPct - from.topPct);
-    // A one-square step and a full-board queen move shouldn't take the
-    // same time to land, or the long one reads as a teleport rather than
-    // a slide — scaled by on-screen distance, clamped to a sane range.
     return Math.min(420, Math.max(190, 200 + distance * 2.4));
   }
 
-  // `hold` (see heldTokenIds above): the player's own move keeps its token
-  // alive until clearHeldTokens() runs; the engine's clears itself once
-  // its animation (all legs, for a checkers multi-hop capture) finishes.
   function animateMove(
     kind: BoardGameKind,
     squares: string[],
@@ -420,11 +355,6 @@ export function BoardGamesPanel(): JSX.Element {
     setMovePending(true);
     setError("");
     setSelectedOrigin(null);
-    // Starts immediately, independent of the network round-trip — the
-    // player should see their own piece move right away, not after
-    // waiting for the server (and the engine's own ~0.6s+ "thinking"
-    // delay) to respond. Held until the response actually lands (see
-    // clearHeldTokens) since board_svg won't reflect this move until then.
     const playerSquares = waypointsForMove(kind, notation, fromSquare, toSquare);
     const playerGlyph = kind === "chess" ? chessPieceGlyph(notation, "white") : null;
     animateMove(kind, playerSquares, "white", playerGlyph, notation.includes("x"), true, 0);
@@ -487,7 +417,6 @@ export function BoardGamesPanel(): JSX.Element {
     }
 
     if (hasOwnMoves) {
-      // Clicked a different piece instead of a destination — switch selection.
       setSelectedOrigin(square);
     } else {
       flashInvalid(square);
@@ -546,14 +475,6 @@ export function BoardGamesPanel(): JSX.Element {
         <>
           <p className="status-detail">Сыграйте в шахматы или шашки против движка — голосом или здесь, ходы кликом.</p>
 
-          {/* No ELO number here — which game this applies to isn't chosen
-              yet (the same slider sets difficulty for either "Начать
-              шахматы" or "Начать шашки" below), and ELO is a chess-only
-              concept (checkers' engine strength is search-depth based, see
-              DIFFICULTY_CHESS_ELO's own docstring) — showing a chess ELO
-              number before the player has even picked chess was
-              misleading. The ELO estimate still appears once a chess game
-              is actually running, in the in-game status line below. */}
           <span className="board-games-panel__label">Сложность: {DIFFICULTY_LABEL[selectedDifficulty]}</span>
           <input
             type="range"

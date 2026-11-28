@@ -5,9 +5,6 @@ import "./BoardGameImageModal.css";
 
 const POLL_INTERVAL_MS = 1500;
 
-// Shows the chess/draughts board SVG that core/voice/pipeline.py's
-// _resolve_board_game posts via StateManager.request_image at the end of a
-// voice game — see core/state.py::StateManager and GET /api/ui/image_request.
 export function BoardGameImageModal(): JSX.Element | null {
   const [svg, setSvg] = useState<string | null>(null);
 
@@ -18,7 +15,6 @@ export function BoardGameImageModal(): JSX.Element | null {
         setSvg(response.svg);
       }
     } catch (error) {
-      // Backend not reachable this tick — just retry next poll.
       console.error("Failed to poll /api/ui/image_request:", error);
     }
   }
@@ -41,9 +37,6 @@ export function BoardGameImageModal(): JSX.Element | null {
         >
           ✕
         </button>
-        {/* svg is generated locally by chess.svg.board()/draughts.svg.board()
-            (see modules/board_games) — never user- or network-supplied text,
-            so rendering it directly is safe. */}
         <div className="board-game-panel__board" dangerouslySetInnerHTML={{ __html: svg }} />
       </div>
     </div>

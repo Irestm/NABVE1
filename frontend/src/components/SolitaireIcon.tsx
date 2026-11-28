@@ -1,9 +1,3 @@
-// No dedicated "playing cards" glyph in lucide-react — hand-drawn stand-in:
-// a single card outline with corner rank marks and a spade pip (an "ace of
-// spades" reads instantly as "cards" at icon size, per request), matching
-// lucide's own outline convention (2px stroke, round caps). The pip shape
-// itself is the standard typographic spade silhouette, not a reproduction
-// of any specific deck's artwork.
 export function SolitaireIcon({ size = 24 }: { size?: number }): JSX.Element {
   return (
     <svg

@@ -11,9 +11,6 @@ interface DiscussionEndButtonProps {
   accent: string;
 }
 
-// Shown in the "Режимы" group only while discussion mode is running: a
-// single "Закончить дискуссию" button (the mode is otherwise entered by the
-// "Режим дискуссии" command button / voice and left by the exit phrase).
 export function DiscussionEndButton({ accent }: DiscussionEndButtonProps): JSX.Element | null {
   const [active, setActive] = useState(false);
   const [busy, setBusy] = useState(false);

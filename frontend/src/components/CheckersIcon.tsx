@@ -1,8 +1,3 @@
-// No two-tone "one white, one black piece" icon exists in lucide-react
-// (its icons are single-color, driven by currentColor) — this is a small
-// hand-drawn stand-in, same viewBox/stroke convention lucide icons use, so
-// it drops into the same size={N} call sites (CommandPanel, BoardGamesPanel)
-// without special-casing.
 export function CheckersIcon({ size = 24 }: { size?: number }): JSX.Element {
   return (
     <svg

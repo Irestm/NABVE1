@@ -3,18 +3,6 @@ import { getProfileFact, listCommunicationStyles, setProfileFact } from "../api/
 import type { CommunicationStyle } from "../types";
 import "./PersonalityPanel.css";
 
-// Matches modules/user_profile/domain.py's COMMUNICATION_STYLE_KEY/
-// BREATH_EFFECT_KEY/DELAY_EFFECT_ENABLED_KEY/DELAY_SECONDS_KEY/
-// VOICE_FX_MODE_KEY/CONFIRMATION_PHRASE_ENABLED_KEY string values exactly -
-// these are stable, already-established fact keys, not something this panel
-// invents. (assistant_name lives in components/SettingsPanel.tsx's
-// "Профиль" tab; ASSISTANT_VOLUME_KEY moved to components/
-// VoiceSettingsPanel.tsx as of the 2026-08-24 redesign — "громкость" now
-// groups with "голос" in Settings, not with the personality-trait fields
-// this panel owns; активационная фраза/фразы трея moved to components/
-// CustomCommandsPanel.tsx's "Системные команды" section, and стоп-слово to
-// components/SettingsPanel.tsx's "Профиль" tab — none of them are
-// read/written here.)
 const COMMUNICATION_STYLE_KEY = "communication_style";
 const BREATH_EFFECT_KEY = "breath_effect_enabled";
 const DELAY_EFFECT_ENABLED_KEY = "delay_effect_enabled";
@@ -24,7 +12,6 @@ const CONFIRMATION_PHRASE_ENABLED_KEY = "confirmation_phrase_enabled";
 const DEFAULT_DELAY_SECONDS = "0.3";
 type VoiceFxMode = "none" | "tunnel" | "robotic";
 const DEFAULT_STYLE_KEY = "polite";
-// Matches modules/user_profile/communication_styles.py's MAX_SELECTED_STYLES.
 const MAX_SELECTED_STYLES = 3;
 
 function describeIntonation(rate: number): string {
@@ -72,15 +59,6 @@ export function PersonalityPanel(): JSX.Element {
   useEffect(() => {
     let cancelled = false;
     let attempt = 0;
-    // On a fresh launch this effect fires the moment the renderer's JS
-    // executes, which can beat the backend's ~1-2s uvicorn+plugin startup
-    // (see core.watchdog.supervisor) to the punch — the request lands while
-    // the port isn't listening yet. App.tsx's own /api/status poll shrugs
-    // this off by retrying every 1.5s forever; this effect used to run
-    // once and give up permanently on that single early failure, showing
-    // "Не удалось загрузить настройки личности." even though the very next
-    // attempt would have succeeded. Retry a bounded number of times instead
-    // of forever, since a real (non-startup) failure should still surface.
     const MAX_ATTEMPTS = 5;
     const RETRY_DELAY_MS = 1000;
 

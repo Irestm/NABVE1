@@ -42,27 +42,10 @@ import type {
   YouTubeStatus,
 } from "../types";
 
-// Electron always provides an absolute backendBaseUrl (its preload script
-// injects it — see frontend/electron/preload.ts) because the renderer and
-// the FastAPI backend run on different ports even in production. A plain
-// browser has no such thing: when this app is opened as a thin client (either
-// directly from FastAPI's static mount, or from the Vite dev server proxied
-// the same way), relative paths are correct and work for any host/IP without
-// hardcoding one — which is exactly what makes it work unmodified from a
-// phone on the LAN.
 const BASE_URL: string = window.assistantAPI?.backendBaseUrl ?? "";
 
 const API_TOKEN_STORAGE_KEY = "assistantApiToken";
 
-// core/main.py's require_api_token middleware rejects every /api/* request
-// that doesn't carry this — see that middleware's own docstring for why.
-// Electron gets it synchronously from preload (see electron/preload.ts).
-// A phone/browser thin client instead gets it from the LAN QR code's
-// ?token= query param (see core/main.py's get_lan_url) the first time it
-// loads the page; from then on it's kept in localStorage so reloading or
-// bookmarking the plain URL (without the query param) still works. The
-// param is stripped from the visible URL right after reading it so it
-// doesn't linger in browser history/screenshots.
 function resolveApiToken(): string {
   const injected = window.assistantAPI?.apiToken;
   if (injected) {
@@ -77,8 +60,6 @@ function resolveApiToken(): string {
     try {
       window.localStorage.setItem(API_TOKEN_STORAGE_KEY, fromUrl);
     } catch (error) {
-      // Storage unavailable (private mode, ...) — token still works for
-      // this page load via `API_TOKEN` below, just won't survive a reload.
       console.error("Failed to persist the API token to localStorage:", error);
     }
     params.delete("token");
@@ -101,9 +82,6 @@ function authHeaders(extra?: HeadersInit): Record<string, string> {
   return { "X-Assistant-Token": API_TOKEN, ...(extra as Record<string, string> | undefined) };
 }
 
-// Appends ?token= to a URL that's handed to something other than fetch()
-// (an <audio> element's src, in particular) and so can't carry a custom
-// header — see getMeetingRecordingAudioUrl below.
 function withTokenParam(url: string): string {
   const separator = url.includes("?") ? "&" : "?";
   return `${url}${separator}token=${encodeURIComponent(API_TOKEN)}`;
@@ -115,12 +93,6 @@ export async function requestJson<T>(path: string, init?: RequestInit): Promise<
     headers: { "Content-Type": "application/json", ...authHeaders(init?.headers) },
   });
   if (!response.ok) {
-    // FastAPI's HTTPException body is {"detail": "..."} — that's the actual,
-    // specific reason ("Сначала войдите в Quizlet", "Quizlet изменил
-    // структуру страницы", ...) callers need to show the user instead of a
-    // bare status code. Falls back to the status-code message only when the
-    // body isn't JSON or has no `detail` at all (a non-FastAPI failure, e.g.
-    // a proxy/network error page).
     const detail = await response
       .json()
       .then((body: unknown) =>
@@ -183,8 +155,6 @@ export async function setGesturePreview(enabled: boolean): Promise<void> {
   });
 }
 
-// URL for an <img> src — carries the token as a query param and a cache
-// buster so each poll re-fetches the latest frame.
 export function gesturePreviewUrl(): string {
   return withTokenParam(`${BASE_URL}/api/gesture/preview?t=${Date.now()}`);
 }
@@ -197,9 +167,6 @@ export function clearConversation(): Promise<CommandResponse> {
   return requestJson<CommandResponse>("/api/conversation/clear", { method: "POST" });
 }
 
-// Both drive the same always-on backend voice loop VoiceRecorder.tsx's
-// Electron branch uses instead of a second, browser-side microphone — see
-// core/main.py's /api/voice/trigger and /api/voice/pause docstrings.
 export function triggerVoiceLoop(): Promise<VoiceLoopSignalResult> {
   return requestJson<VoiceLoopSignalResult>("/api/voice/trigger", { method: "POST" });
 }
@@ -259,8 +226,6 @@ export function getAIBridgeStatus(): Promise<AIBridgeStatus> {
   return requestJson<AIBridgeStatus>("/api/ai_bridge/status");
 }
 
-// Polled by BoardGameImageModal to show the chess/draughts board rendered at
-// the end of a voice game — see core/state.py::StateManager.request_image.
 export function getImageRequest(): Promise<ImageRequest> {
   return requestJson<ImageRequest>("/api/ui/image_request");
 }
@@ -605,10 +570,6 @@ export async function listCustomCommands(): Promise<CustomCommand[]> {
   return response.commands;
 }
 
-// Matches core/main.py's create_or_update_custom_command Form fields —
-// commandId omitted means create, set means update. One multipart route
-// handles every action_type (only play_audio/open_media actually attach
-// a file), see that route's own docstring for why.
 export interface SaveCustomCommandInput {
   commandId?: string | undefined;
   triggerPhrase: string;
@@ -672,10 +633,6 @@ export async function createMeetingRecording(contextLabel?: string | null): Prom
   return response.id;
 }
 
-// Sent as a raw binary body (not FormData/JSON): the client streams one
-// MediaRecorder `ondataavailable` blob per call through the life of a
-// single recording, and the backend just appends bytes to a file — see
-// core/main.py's POST /api/meetings/recordings/{id}/chunk.
 export async function uploadMeetingRecordingChunk(recordingId: number, chunk: Blob): Promise<number> {
   const response = await fetch(`${BASE_URL}/api/meetings/recordings/${recordingId}/chunk`, {
     method: "POST",
@@ -705,18 +662,10 @@ export function getMeetingRecording(recordingId: number): Promise<MeetingRecordi
   return requestJson<MeetingRecording>(`/api/meetings/recordings/${recordingId}`);
 }
 
-// A plain URL, not a fetch() call — this is handed straight to an <audio>
-// element's src (see the meetings UI), which can't attach a custom header,
-// hence the token travels as a query param here instead (see
-// withTokenParam / core/main.py's require_api_token).
 export function getMeetingRecordingAudioUrl(recordingId: number): string {
   return withTokenParam(`${BASE_URL}/api/meetings/recordings/${recordingId}/audio`);
 }
 
-// Same withTokenParam pattern — an <a href download> link can't carry a
-// custom header either. Each zip already has this machine's address/token
-// (WordPress/Figma) or nothing to fill in at all (Blender) baked in — see
-// modules/integrations/packager.py.
 export function getWordpressPluginDownloadUrl(): string {
   return withTokenParam(`${BASE_URL}/api/integrations/wordpress/plugin.zip`);
 }

@@ -10,14 +10,6 @@ import { usePolling } from "../hooks/usePolling";
 import { ImageLightbox } from "./ImageLightbox";
 import "./ImageGenerationPanel.css";
 
-// A generated image only ever reaches the frontend by refetching the list —
-// voice/text-typed commands (core/voice/pipeline.py's dispatch, reached via
-// sendTextQuery) only ever return spoken reply_text, no structured result
-// the way the manual command-button panel's runCommand() does — so a plain
-// interval is the only channel that works uniformly regardless of how the
-// generation was triggered (voice, typed, or the command panel), without
-// threading a new field through the shared voice-response models just for
-// this one command.
 const POLL_INTERVAL_MS = 5000;
 
 export function ImageGenerationPanel(): JSX.Element {

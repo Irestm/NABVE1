@@ -7,12 +7,6 @@ import {
 import type { MeetingRecording } from "../types";
 import type { MeetingCaptureSnapshot, MeetingCaptureState } from "./types";
 
-// Mirrors core/config.py Settings.meeting_recording_max_duration_seconds'
-// default (2h30m). The server is the actual source of truth — it
-// independently re-measures duration via ffprobe and rejects anything over
-// its own configured limit regardless of what the client thinks — this is
-// just the client-side auto-stop/warning trigger, kept in sync by
-// convention rather than by a shared source.
 const MAX_DURATION_MS = (2 * 3600 + 30 * 60) * 1000;
 const DURATION_WARNING_LEAD_MS = 5 * 60 * 1000;
 const CHUNK_TIMESLICE_MS = 5000;
@@ -38,12 +32,6 @@ async function acquireMicStream(): Promise<MediaStream> {
   }
 }
 
-// System/meeting audio is best-effort by design (see the module's
-// architecture notes, section 3): any failure here — declined, unsupported
-// platform, no matching source, or (in Electron) no
-// setDisplayMediaRequestHandler registered — falls back to mic-only rather
-// than blocking the recording. The only hard blocker is acquireMicStream
-// above.
 async function acquireSystemAudioStream(): Promise<MediaStream | null> {
   if (!navigator.mediaDevices?.getDisplayMedia) {
     return null;
@@ -53,11 +41,6 @@ async function acquireSystemAudioStream(): Promise<MediaStream | null> {
       video: true,
       audio: true,
     });
-    // Video is only ever requested because getDisplayMedia's underlying
-    // picker (browser or, in Electron, the OS-native one wired up in
-    // frontend/electron/main.ts) requires it — this module records audio
-    // only, so the video track is stopped immediately and never touched
-    // again.
     displayStream.getVideoTracks().forEach((track) => track.stop());
     const audioTracks = displayStream.getAudioTracks();
     if (audioTracks.length === 0) {
@@ -65,19 +48,11 @@ async function acquireSystemAudioStream(): Promise<MediaStream | null> {
     }
     return new MediaStream(audioTracks);
   } catch (error) {
-    // Best-effort by design (see the comment above this function) — a
-    // declined share is a normal, expected outcome here, not a bug, but
-    // still worth a trace for the genuinely broken cases (e.g. an
-    // Electron display-media handler misconfiguration).
     console.error("Failed to acquire system/meeting audio; falling back to mic-only:", error);
     return null;
   }
 }
 
-// Mixes mic + optional system audio into the single stream that gets
-// recorded — never saved as separate tracks. Both sources run through their
-// own GainNode into a shared DynamicsCompressorNode so neither one can
-// swamp the other, per the module's design.
 function mixStreams(micStream: MediaStream, systemStream: MediaStream | null): MixResult {
   const audioContext = new AudioContext();
   const destination = audioContext.createMediaStreamDestination();
@@ -90,8 +65,6 @@ function mixStreams(micStream: MediaStream, systemStream: MediaStream | null): M
 
   if (systemStream) {
     const systemGain = audioContext.createGain();
-    // Attenuated slightly relative to the mic by default so the local
-    // speaker's own voice doesn't get buried under remote participants.
     systemGain.gain.value = 0.85;
     audioContext.createMediaStreamSource(systemStream).connect(systemGain).connect(compressor);
   }
@@ -105,13 +78,6 @@ function mixStreams(micStream: MediaStream, systemStream: MediaStream | null): M
   };
 }
 
-/**
- * Owns the whole client-side meeting-recording lifecycle: acquiring and
- * mixing audio, streaming it to the backend in chunks, and polling for the
- * backend's processing/transcription outcome — see MeetingCaptureState.
- * Deliberately framework-free (no React) so the visual layer, designed
- * separately, can wrap it however it needs to (a hook, a store, ...).
- */
 export class MeetingRecorderController {
   private state: MeetingCaptureState = "idle";
   private recordingId: number | null = null;
@@ -125,10 +91,6 @@ export class MeetingRecorderController {
   private durationWarning: string | null = null;
   private errorMessage: string | null = null;
   private startedAt = 0;
-  // Frozen at the elapsed duration as of the moment recording actually
-  // stopped — getSnapshot() must not keep counting wall-clock time through
-  // "stopping"/"processing"/"done", or a future timer UI built on this
-  // controller would show the clock still running after the mic is off.
   private frozenElapsedMs = 0;
   private elapsedTimer: ReturnType<typeof setInterval> | null = null;
   private statusPollTimer: ReturnType<typeof setInterval> | null = null;
@@ -223,8 +185,6 @@ export class MeetingRecorderController {
     this.mediaRecorder?.stop();
   }
 
-  /** For component unmount / app-close safety nets — tears everything down
-   * without attempting to save. Prefer stop() for the normal user flow. */
   dispose(): void {
     this.stopElapsedTimer();
     this.stopStatusPolling();
@@ -240,9 +200,6 @@ export class MeetingRecorderController {
       return;
     }
     const recordingId = this.recordingId;
-    // Chunks must land in order; chaining onto a shared promise serializes
-    // uploads instead of racing them, since MediaRecorder can fire
-    // `ondataavailable` again before the previous chunk's request settles.
     this.uploadQueue = this.uploadQueue
       .then(() => uploadMeetingRecordingChunk(recordingId, chunk))
       .then((sizeBytes) => {
@@ -282,7 +239,6 @@ export class MeetingRecorderController {
     try {
       await this.uploadQueue;
     } catch {
-      // Already surfaced through enqueueChunkUpload's own error handling.
     }
     if (this.state === "error") {
       return;
@@ -312,7 +268,7 @@ export class MeetingRecorderController {
         try {
           recording = await getMeetingRecording(recordingId);
         } catch {
-          return; // Transient network hiccup — retry on the next tick.
+          return;
         }
         if (recording.status === "ready") {
           this.stopStatusPolling();
@@ -350,9 +306,6 @@ export class MeetingRecorderController {
     this.stopElapsedTimer();
     this.stopStatusPolling();
     if (this.mediaRecorder && this.mediaRecorder.state !== "inactive") {
-      // The regular onstop handler would otherwise try to finish/save the
-      // recording — this path means an upload already failed hard, so skip
-      // straight to the error state instead.
       this.mediaRecorder.onstop = null;
       this.mediaRecorder.stop();
     }
@@ -363,9 +316,6 @@ export class MeetingRecorderController {
   private setState(state: MeetingCaptureState): void {
     this.state = state;
     this.emit();
-    // Gates Electron's close/quit confirmation dialog — no-op in a plain
-    // browser, where window.assistantAPI is undefined (see
-    // frontend/electron/preload.ts and main.ts's "before-quit" handler).
     const active = state === "recording" || state === "stopping";
     window.assistantAPI?.setRecordingActive?.(active);
   }

@@ -19,7 +19,6 @@ export function StatusPanel(): JSX.Element {
     try {
       setStatus(await getAIBridgeStatus());
     } catch {
-      // Backend not reachable yet; leave last known status displayed.
     }
   }
 
@@ -56,8 +55,6 @@ export function StatusPanel(): JSX.Element {
     setError("");
     try {
       await runCommand("ai_bridge_provider_logout", { provider });
-      // Logging out resets the local session immediately — no need to wait
-      // for the next 5s poll to reflect it.
       setStatus((prev) => (prev ? { ...prev, logged_in: { ...prev.logged_in, [provider]: false } } : prev));
     } catch (err) {
       console.error(`Failed to log out of ${provider}:`, err);
@@ -76,8 +73,6 @@ export function StatusPanel(): JSX.Element {
         setError(response.message || "Не удалось импортировать сессию.");
         return;
       }
-      // The next 5s poll will confirm it, but reflect success immediately
-      // rather than leaving the card on "Гость" for up to 5s.
       setStatus((prev) => (prev ? { ...prev, logged_in: { ...prev.logged_in, [provider]: true } } : prev));
     } catch (err) {
       console.error(`Failed to import a browser session for ${provider}:`, err);

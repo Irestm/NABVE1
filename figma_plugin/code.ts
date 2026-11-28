@@ -1,21 +1,6 @@
 /// <reference types="@figma/plugin-typings" />
 
-// Jarvis Voice Control — Figma plugin main (sandboxed) thread.
-//
-// This file owns all figma.* Plugin API calls. It does NOT hold the
-// WebSocket itself — the plugin sandbox has no WebSocket/fetch of its own,
-// only the UI iframe (ui.html) does, since that's a real browser context.
-// figma.showUI(..., { visible: false }) starts that iframe hidden in the
-// background purely as a transport relay: ui.html owns the socket to the
-// Jarvis backend (modules/figma_control/ws_server.py) and forwards raw
-// JSON both ways via postMessage. See ui.html's top comment for the other
-// half of this split.
 
-// Figma's plugin sandbox provides btoa (documented specifically for
-// base64-encoding exportAsync's raw bytes, since there's no Buffer or
-// TextEncoder here) but the "ES2017" lib alone doesn't declare it — adding
-// "dom" to tsconfig.json's lib instead would pull in a much larger surface
-// that conflicts with @figma/plugin-typings' own Node/CanvasNode etc.
 declare function btoa(data: string): string;
 
 figma.showUI(__html__, { visible: false, width: 0, height: 0 });
@@ -32,13 +17,7 @@ type ActionResult = {
   result?: Record<string, unknown>;
 };
 
-// ---- color parsing -------------------------------------------------------
 
-// modules/figma_control/command_parser.py already resolves a spoken color
-// name ("красный") to a hex string before it ever reaches this plugin, so
-// this only needs to understand the wire format: a "#rrggbb"/"rrggbb" hex
-// string, or an already-split {r,g,b} object (0-255 or 0-1 — both accepted
-// so the Python side doesn't have to guess which scale this expects).
 function parseColor(input: unknown): RGB {
   if (typeof input === "string") {
     const hex = input.trim().replace(/^#/, "");
@@ -59,7 +38,6 @@ function parseColor(input: unknown): RGB {
   throw new Error("Missing or invalid 'color'/'fill_color' parameter");
 }
 
-// ---- layer lookup ---------------------------------------------------------
 
 function findLayerByName(layerName: unknown): SceneNode {
   if (typeof layerName !== "string" || !layerName.trim()) {
@@ -80,7 +58,6 @@ function requireNumber(params: Record<string, unknown>, key: string): number {
   return value;
 }
 
-// ---- action handlers --------------------------------------------------
 
 async function createRectangle(params: Record<string, unknown>): Promise<ActionResult> {
   const rect = figma.createRectangle();
@@ -239,9 +216,6 @@ async function exportSelection(params: Record<string, unknown>): Promise<ActionR
   const exported: { name: string; data: string }[] = [];
   for (const node of selection) {
     const bytes = await node.exportAsync({ format });
-    // WebSocket JSON has no native binary type here — base64 is the
-    // simplest thing every consumer (Python's ws_server / dispatcher) can
-    // decode without a second protocol.
     let binary = "";
     for (const byte of bytes) binary += String.fromCharCode(byte);
     exported.push({ name: node.name, data: btoa(binary) });
@@ -253,10 +227,6 @@ async function exportSelection(params: Record<string, unknown>): Promise<ActionR
   };
 }
 
-// Figma's Plugin API has no programmatic undo/redo — only the user-facing
-// Ctrl+Z/Ctrl+Shift+Z editor shortcuts exist, which this sandbox can't
-// invoke. Reported as unsupported so modules/figma_control/dispatcher.py
-// falls back to screen_fallback.py's keyboard-shortcut path instead.
 async function unsupportedUndoRedo(_params: Record<string, unknown>): Promise<ActionResult> {
   return { status: "unsupported", message: "Undo/redo is not available via the Figma Plugin API." };
 }

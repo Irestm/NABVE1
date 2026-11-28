@@ -4,9 +4,6 @@ import type { PendingMessage } from "../types";
 import { usePolling } from "../hooks/usePolling";
 import "./MessagingPanel.css";
 
-// Same "just refetch, nothing else propagates a live update" reasoning as
-// ImageGenerationPanel.tsx — a message can arrive from any of up to 3
-// Telegram accounts at any time, with no push channel to the frontend.
 const POLL_INTERVAL_MS = 8000;
 
 export function MessagingPanel(): JSX.Element {

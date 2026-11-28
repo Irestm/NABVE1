@@ -21,13 +21,6 @@ export function CalmCloudDesign({ state }: DesignComponentProps): JSX.Element {
 }
 
 interface SideCloud {
-  // Each cloud owns a fixed vertical lane (top %) wide enough apart from
-  // its neighbors that, combined with its own scaled height, it can never
-  // vertically overlap another cloud while crossing — that's the whole
-  // "не наслаиваются" guarantee, enforced by layout rather than by
-  // tracking live positions. Only the main avatar cloud (a separate
-  // component, CalmCloudDesign above) sits outside this lane system, so
-  // it's naturally exempt.
   top: number;
   side: "left" | "right";
   scale: number;
@@ -37,17 +30,6 @@ interface SideCloud {
   delay: number;
 }
 
-// Depth layered back-to-front: farther clouds are smaller/blurrier/dimmer
-// and cross slower - the standard parallax cue - so the sky reads as having
-// depth instead of a single cloud floating in a void. Durations/delays are
-// deliberately uneven (not evenly spaced) and directions alternate so the
-// crossings read as "постоянно в случайном порядке" rather than a
-// synchronized wave all moving together. Durations tuned to land clearly
-// 15 clouds now (10 x1.5, explicit "ещё больше облачков в раза 1.5") —
-// 15 lanes, ~6.5% apart. Durations kept in the same slow 70-150s range
-// established by the two prior speed rounds; scale trimmed slightly at
-// the top end (was up to 0.95, now up to 0.85) so even the biggest cloud
-// stays comfortably inside its now-narrower lane band.
 const SIDE_CLOUDS: SideCloud[] = [
   { top: 2, side: "left", scale: 0.5, blur: 2, opacity: 0.32, duration: 130, delay: -30 },
   { top: 8.5, side: "right", scale: 0.6, blur: 1.6, opacity: 0.38, duration: 100, delay: -60 },
@@ -66,10 +48,6 @@ const SIDE_CLOUDS: SideCloud[] = [
   { top: 93, side: "left", scale: 0.8, blur: 0.5, opacity: 0.62, duration: 76, delay: -26 },
 ];
 
-// Full-screen dusk sky behind the app shell, with smaller parallax clouds
-// continuously crossing it edge-to-edge (each in its own lane, see
-// SideCloud above) so the main avatar cloud reads as part of a living sky
-// rather than a lone object in empty space.
 export function CalmCloudBackground({ state }: DesignComponentProps): JSX.Element {
   return (
     <div className={`calm-cloud-backdrop calm-cloud-backdrop--${state}`}>

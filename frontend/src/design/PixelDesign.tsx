@@ -2,10 +2,6 @@ import { useMemo, type CSSProperties } from "react";
 import type { DesignComponentProps } from "./types";
 import "./PixelDesign.css";
 
-// Dense on purpose — point 4 of the design-picker request asked for "as
-// dense as possible" pixel art, so cells are drawn edge-to-edge (no gap)
-// at a small enough grid size that it reads as a textured blob, not a
-// blocky low-res circle.
 const GRID_SIZE = 18;
 
 interface PixelCell {
@@ -61,9 +57,6 @@ export function PixelDesign({ state }: DesignComponentProps): JSX.Element {
   );
 }
 
-// Full-screen dithered pixel-grid backdrop — two stacked low-res checker
-// patterns at different scales fake an 8-bit dither instead of the app's
-// generic HUD grid (see ThemeBackdrop).
 export function PixelBackground({ state }: DesignComponentProps): JSX.Element {
   return (
     <div className={`pixel-backdrop pixel-backdrop--${state}`}>

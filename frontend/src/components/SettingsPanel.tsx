@@ -13,18 +13,12 @@ import "./SettingsPanel.css";
 
 const ASSISTANT_NAME_KEY = "assistant_name";
 const ABOUT_ME_KEY = "about_me";
-// Matches modules/user_profile/domain.py's GENDER_KEY/DEFAULT_GENDER exactly.
 const GENDER_KEY = "gender";
-// Matches modules/user_profile/domain.py's STOP_WORD_KEY exactly — read by
-// core/voice/pipeline.py to pause/resume the voice loop. Used to be voice-
-// only (set once during onboarding, modules/user_profile/onboarding.py's
-// _ask_stop_word) — this field lets it be viewed/changed afterward too,
-// through the same generic profile_get/profile_set commands.
 const STOP_WORD_KEY = "stop_word";
 type Gender = "male" | "female";
 const DEFAULT_GENDER: Gender = "male";
 const CLAUDE_LOGIN_POLL_MS = 3000;
-const CLAUDE_LOGIN_POLL_MAX_ATTEMPTS = 40; // ~2 minutes
+const CLAUDE_LOGIN_POLL_MAX_ATTEMPTS = 40;
 
 type SettingsTab = "design" | "profile" | "voice" | "personality" | "power" | "code";
 
@@ -184,14 +178,6 @@ export function SettingsPanel({ designId, onDesignChange }: SettingsPanelProps):
   }
 
   async function handleSaveStopWord(): Promise<void> {
-    // The input field itself keeps exactly what the user typed (raw, as
-    // entered — that's what stopWordInput already is) right up until save;
-    // only the persisted value is normalized. core/voice/phrase_matching.py's
-    // fuzzy_contains_phrase already lowercases both sides before comparing,
-    // so this doesn't change whether "СТОП"/"СтОп"/"стоп" gets recognized —
-    // it's purely so the stored value (and what's shown here afterward) is
-    // consistent regardless of how it was typed (caps lock, alternating
-    // case, etc).
     const normalized = stopWordInput.trim().toLowerCase();
     if (!normalized) {
       return;
@@ -262,8 +248,6 @@ export function SettingsPanel({ designId, onDesignChange }: SettingsPanelProps):
       {open &&
         createPortal(
           <div className="settings-overlay" role="dialog" aria-modal="true" aria-label="Настройки">
-            {/* Decorative click-outside-to-close target, not a semantic control. */}
-            {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events */}
             <div className="settings-overlay__backdrop" onClick={() => setOpen(false)} />
           <div className="settings-panel">
             <div className="settings-panel__header">
@@ -331,10 +315,6 @@ export function SettingsPanel({ designId, onDesignChange }: SettingsPanelProps):
                   const Component = design.Component;
                   const active = design.id === designId;
                   return (
-                    // A <div role="button"> rather than a real <button>: some
-                    // design previews (the clown's nose) render their own
-                    // interactive <button> internally, and a <button> can't
-                    // legally contain another <button> in the DOM.
                     <div
                       key={design.id}
                       role="button"
@@ -453,9 +433,6 @@ export function SettingsPanel({ designId, onDesignChange }: SettingsPanelProps):
                   {stopWordStatus && <p className="status-detail">{stopWordStatus}</p>}
                 </div>
 
-                {/* Мои команды (системные команды + пользовательские
-                    голосовые команды) — раньше отдельная страница сайдбара,
-                    перенесена сюда целиком. */}
                 <CustomCommandsPanel />
               </div>
             ) : tab === "voice" ? (

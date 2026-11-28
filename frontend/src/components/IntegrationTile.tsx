@@ -9,12 +9,6 @@ interface IntegrationTileProps {
   onClick: () => void;
 }
 
-// Just the clickable face (icon + name) — IntegrationsPanel.tsx owns which
-// tile is open and renders that one's detail content itself (description/
-// download button/ApiKeyField/...), in its own brand-colored panel below
-// the whole tile row. Keeping the expanding detail out of this component
-// avoids CSS-grid reflow headaches from one grid cell growing tall while
-// its siblings don't (see the 2026-08-24 redesign plan).
 export function IntegrationTile({ name, icon, brandColor, active, onClick }: IntegrationTileProps): JSX.Element {
   const style = { "--brand-color": brandColor } as CSSProperties;
   return (

@@ -18,22 +18,10 @@ interface CollapsibleCardProps {
   icon: ReactNode;
   accent: CollapsibleCardAccent;
   defaultOpen?: boolean;
-  // Bump this (e.g. a counter) to force the card open from outside —
-  // used by the "Начать шахматы/шашки" system-command shortcut so it can
-  // actually reveal the board, not just scroll to a still-collapsed card.
-  // Left undefined, the card stays fully self-managed as before.
   openSignal?: number;
   children: ReactNode;
 }
 
-// The one place every secondary panel on the "Ассистент" page (text
-// editing, code analysis, planner, image generation, board games, LAN QR)
-// gets its collapsed-by-default, animated, colored card chrome from — see
-// the 2026-08-24 redesign plan. Each wrapped panel keeps its own internal
-// markup/state untouched; this only supplies the header button + the
-// grid-template-rows expand/collapse animation (no JS height measurement,
-// no new animation library — same all-CSS approach every other animation
-// in this app already uses).
 export function CollapsibleCard({
   title,
   icon,
@@ -44,13 +32,6 @@ export function CollapsibleCard({
 }: CollapsibleCardProps): JSX.Element {
   const [open, setOpen] = useState(defaultOpen);
   const style = { "--section-accent": ACCENT_VARS[accent] } as CSSProperties;
-  // Compared against on every effect run so mount itself never counts as
-  // "the signal changed" — openSignal starts at a defined value (e.g. 0),
-  // so a plain `openSignal !== undefined` check forces the card open on
-  // every page load. A ref-tracked previous value survives React
-  // StrictMode's dev-only double effect invocation on mount too (both
-  // invocations compare against the same initial value, so neither opens
-  // the card), unlike a simple "first run" boolean flag would.
   const prevSignal = useRef(openSignal);
 
   useEffect(() => {

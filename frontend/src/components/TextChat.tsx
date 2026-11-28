@@ -34,23 +34,11 @@ function timeLabel(iso: string): string {
 }
 
 export function TextChat(): JSX.Element {
-  // The backend records every turn — spoken and typed — into
-  // modules/conversation_log, so this panel doubles as a running,
-  // restart-surviving transcript of the voice conversation, not just an
-  // echo of what was typed here. serverTurns is that log; optimistic holds
-  // a just-typed message for the moment before the next refresh confirms
-  // it (a spoken/AI reply can take a few seconds to come back).
   const [serverTurns, setServerTurns] = useState<ConversationTurn[]>([]);
   const [optimistic, setOptimistic] = useState<ConversationTurn[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
-  // Set when a reply comes back with status "confirmation_required" (e.g.
-  // "выключи компьютер"). Regression this fixes: without this, the next
-  // typed message ("да") went through the exact same interpret/AI pipeline
-  // as any other message — "да" alone matches no rule and isn't a real
-  // question, so it just got answered as a fresh, unrelated chat message
-  // instead of ever confirming the pending dangerous command.
   const [pending, setPending] = useState<PendingConfirmation | null>(null);
   const logRef = useRef<HTMLDivElement | null>(null);
   const busyRef = useRef(false);

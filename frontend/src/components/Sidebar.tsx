@@ -23,10 +23,6 @@ interface SidebarItem {
   accent: CollapsibleCardAccent;
 }
 
-// Every item gets its own color (see the 2026-08-24 follow-up redesign) —
-// same accent palette CollapsibleCard.tsx already uses for the "Ассистент"
-// page's cards, so the whole app draws from one consistent set of hues
-// instead of inventing a second palette just for the sidebar.
 const ITEMS: SidebarItem[] = [
   { id: "assistant", label: "Ассистент", icon: <MessageCircle size={26} />, accent: "blue" },
   { id: "commands", label: "Системные команды", icon: <Terminal size={26} />, accent: "purple" },
@@ -43,11 +39,6 @@ interface SidebarProps {
   onDesignChange: (id: DesignId) => void;
 }
 
-// Replaces the old horizontal .app-tabs strip (see the 2026-08-24 redesign)
-// — a vertical column reads better on both a narrow phone (more vertical
-// space than horizontal, unlike a 5-6-item row that had to scroll) and a
-// wide Electron window. "Настройки ассистента" is pinned at the bottom,
-// separate from the page items above it — it opens a modal, not a page.
 export function Sidebar({ activePage, onSelect, designId, onDesignChange }: SidebarProps): JSX.Element {
   return (
     <nav className="sidebar" aria-label="Разделы NABVE">

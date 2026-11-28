@@ -32,8 +32,6 @@ import { DiscussionEndButton } from "./DiscussionEndButton";
 import { GestureModeControl } from "./GestureModeControl";
 import "./CommandPanel.css";
 
-// Matches the "icon" strings in core/command_ui_metadata.py exactly — one
-// entry per command currently exposed on the panel.
 const ICONS: Record<string, (props: { size?: number }) => ReactNode> = {
   Power,
   RefreshCw,
@@ -59,10 +57,6 @@ const ICONS: Record<string, (props: { size?: number }) => ReactNode> = {
   CircleStop,
 };
 
-// Mirrors core/command_ui_metadata.py's GROUP_LABELS/GROUP_ORDER exactly —
-// grouping replaced the old per-button golden-angle rainbow (explicit
-// follow-up request: group the panel, one accent color per group instead
-// of per button).
 const GROUP_LABELS: Record<string, string> = {
   power: "Питание и система",
   sound: "Звук",
@@ -97,9 +91,6 @@ function groupButtons(buttons: CommandButtonDescriptor[]): Array<[string, Comman
       byGroup.delete(group);
     }
   }
-  // Any group the backend adds later that this file hasn't been taught a
-  // label/color for yet still shows up, just at the end, generically —
-  // never silently drops buttons.
   for (const [group, list] of byGroup) {
     ordered.push([group, list]);
   }
@@ -131,9 +122,6 @@ function toParams(schema: CommandParamField[], values: FormValues): Record<strin
   for (const field of schema) {
     const raw = values[field.name] ?? "";
     if (field.optional && raw.trim() === "") {
-      // Omitted entirely, not sent as 0/"" — e.g. toggle_timer reads a
-      // missing "minutes" as "cancel every active timer", not "start one
-      // for zero minutes".
       continue;
     }
     params[field.name] = field.type === "number" ? Number(raw) : raw;
@@ -141,11 +129,6 @@ function toParams(schema: CommandParamField[], values: FormValues): Record<strin
   return params;
 }
 
-// toggle_timer's UI is digital H/M/S entry (see TimerFields), not the
-// schema-driven range slider every other bounded number field uses. The
-// handler still receives a single "minutes" (float — seconds survive as a
-// fraction); nothing entered omits it entirely, which the handler reads
-// as "cancel every active timer" (see modules.timer.handlers).
 function timerParamsFromHMS(values: FormValues): Record<string, unknown> {
   const hours = Math.max(0, Math.floor(Number(values.h) || 0));
   const minutes = Math.max(0, Math.floor(Number(values.m) || 0));
@@ -223,11 +206,6 @@ function formatStopwatch(totalMs: number): string {
   return hours > 0 ? `${hours}:${mm}:${ss}.${cc}` : `${mm}:${ss}.${cc}`;
 }
 
-// Replaces the blind toggle_stopwatch button (one press = "started", next
-// press = a message that scrolled off-screen) with a real ticking
-// stopwatch. Purely client-side — the voice "запусти секундомер" path is
-// untouched and independent. Collapsed it looks like any other command
-// button; the first press expands it and starts the count.
 function StopwatchControl({ accent }: { accent: string }): JSX.Element {
   const [expanded, setExpanded] = useState(false);
   const [running, setRunning] = useState(false);
@@ -246,10 +224,6 @@ function StopwatchControl({ accent }: { accent: string }): JSX.Element {
     return () => window.clearInterval(id);
   }, [running, startedAt, pageActive]);
 
-  // Collapse back to a plain button when the click lands anywhere outside
-  // the widget (the stopwatch and its own buttons keep it open). The
-  // running count, if any, keeps ticking in state and reappears on the
-  // next expand.
   useEffect(() => {
     if (!expanded) {
       return;
@@ -381,9 +355,6 @@ function ParamFields({
   );
 }
 
-// Commands that actually start something the user then wants to look at
-// (a running board game, on the Ассистент tab's Игры panel) rather than
-// just reading a confirmation message.
 const NAVIGATE_TO_GAMES_ON: ReadonlySet<string> = new Set(["start_board_game"]);
 
 interface CommandPanelProps {
@@ -423,10 +394,6 @@ export function CommandPanel({ onNavigateToGames }: CommandPanelProps): JSX.Elem
     setResultError("");
     try {
       let response = await runCommand(command.name, params);
-      // Dangerous commands always come back confirmation_required first
-      // (core/dispatcher.py's dispatch()) regardless of who called them —
-      // the modal above is an independent UI-level check, this is the
-      // separate backend-level one; both run, neither is skipped.
       if (response.status === "confirmation_required" && response.token) {
         response = await confirmCommand(response.token, true);
       }
@@ -435,18 +402,7 @@ export function CommandPanel({ onNavigateToGames }: CommandPanelProps): JSX.Elem
       } else {
         setResultMessage(response.message || `Команда «${command.label}» выполнена.`);
         if (NAVIGATE_TO_GAMES_ON.has(command.name) && onNavigateToGames) {
-          // Also bumps gamesOpenSignal (see App.tsx) so the Board Games
-          // card actually opens — scrolling to it while it's still
-          // collapsed just shows the closed card, not the board.
           onNavigateToGames();
-          // Two things need time before the board's final on-screen
-          // position is stable enough to scroll to: the tab switch itself
-          // re-mounting the Ассистент page's content (one frame), and the
-          // card's own open transition (--transition-med, 320ms) actually
-          // finishing — scrolling mid-expand targets a position that's
-          // still moving. ".board-games-panel__board" (not the outer
-          // panel) so the board itself ends up on screen, not just the
-          // pre-game difficulty picker above it.
           setTimeout(() => {
             document
               .querySelector(".board-games-panel__board")
@@ -519,7 +475,6 @@ export function CommandPanel({ onNavigateToGames }: CommandPanelProps): JSX.Elem
               <StopwatchControl accent={GROUP_ACCENT[group] ?? DEFAULT_GROUP_ACCENT} />
             )}
             {groupCommands.map((command) => {
-              // Rendered above as a live ticking widget, not a blind toggle button.
               if (command.name === "toggle_stopwatch") {
                 return null;
               }

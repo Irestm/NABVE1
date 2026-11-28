@@ -1,4 +1,3 @@
-/* global jarvisBridgeConfig */
 (function () {
   "use strict";
 
@@ -8,7 +7,7 @@
   }
   var statusEl = document.getElementById("jarvis-upload-status");
   var POLL_INTERVAL_MS = 2000;
-  var POLL_MAX_ATTEMPTS = 150; // 5 minutes
+  var POLL_MAX_ATTEMPTS = 150;
 
   function setStatus(text, isError) {
     statusEl.textContent = text;

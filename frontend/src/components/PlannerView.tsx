@@ -13,9 +13,6 @@ const MONTH_LABELS = [
 
 const POLL_INTERVAL_MS = 30000;
 
-// Basic swatches match the app's own theme accents (theme.css) — the
-// color-wheel <input type="color"> right next to them covers "or pick
-// anything" for a user who wants something more specific.
 const BASIC_COLORS = ["#2ad8ff", "#a371f7", "#3fb950", "#d29922", "#f85149"];
 
 const RECURRENCE_LABELS: Record<RecurrenceRule, string> = {
@@ -56,18 +53,12 @@ function formatDateKeyRu(dateKey: string): string {
   return dateKey.split("-").reverse().join(".");
 }
 
-// Backend stores/reads event_time as a naive local ISO-8601 string (see
-// modules/calendar/handlers.py: datetime.fromisoformat) — concatenating the
-// <input type="date">/<input type="time"> values directly avoids any
-// JS Date/timezone round-trip that could shift the time the user actually
-// picked.
 function toEventTimeIso(dateKey: string, time: string): string {
   return `${dateKey}T${time}:00`;
 }
 
 function buildMonthGrid(year: number, month: number): MonthCell[] {
   const firstOfMonth = new Date(year, month, 1);
-  // getDay(): 0=Sunday..6=Saturday - shift to Monday-first (0=Mon..6=Sun).
   const firstWeekday = (firstOfMonth.getDay() + 6) % 7;
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const daysInPrevMonth = new Date(year, month, 0).getDate();
@@ -138,9 +129,6 @@ export function PlannerView(): JSX.Element {
 
   const cells = useMemo(() => buildMonthGrid(viewYear, viewMonth), [viewYear, viewMonth]);
 
-  // "Связанные события по блокам" — a shared category label a user already
-  // used (e.g. "Дни рождения") shows up as a one-click suggestion instead
-  // of having to retype it exactly the same way every time.
   const existingCategories = useMemo(
     () => Array.from(new Set(events.map((event) => event.category).filter((value): value is string => !!value))),
     [events],

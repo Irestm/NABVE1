@@ -1,11 +1,5 @@
 import { useEffect, useRef, type MutableRefObject } from "react";
 
-/**
- * Wires the system microphone to a real Web Audio AnalyserNode while `active`
- * is true, for driving the "listening" waveform off the user's actual input
- * level. Returns a ref (not state) so a requestAnimationFrame draw loop can
- * read the current analyser without re-subscribing every frame.
- */
 export function useMicAnalyser(active: boolean): MutableRefObject<AnalyserNode | null> {
   const analyserRef = useRef<AnalyserNode | null>(null);
   const contextRef = useRef<AudioContext | null>(null);

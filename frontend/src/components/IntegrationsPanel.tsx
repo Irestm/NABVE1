@@ -39,13 +39,8 @@ import type { GithubStatus, SpotifyStatus, YouTubeStatus } from "../types";
 import "./IntegrationTile.css";
 import "./IntegrationsPanel.css";
 
-// GitHub's own brand mark is near-black (#181717) — invisible against this
-// app's dark background. A lighter gray keeps the tile actually visible
-// without pretending it's the "real" brand color for anything else.
 const GITHUB_TILE_COLOR = "#c9d1d9";
 
-// No single brand mark covers Word+Excel+PowerPoint+Access+OneNote at once
-// — a generic "office suite" blue instead of borrowing any one app's color.
 const OFFICE_TILE_COLOR = "#2b7de9";
 
 const OFFICE_GUIDE_STEPS = [
@@ -59,7 +54,7 @@ const OFFICE_GUIDE_STEPS = [
 ];
 
 const SPOTIFY_LOGIN_POLL_MS = 3000;
-const SPOTIFY_LOGIN_POLL_MAX_ATTEMPTS = 40; // ~2 minutes
+const SPOTIFY_LOGIN_POLL_MAX_ATTEMPTS = 40;
 
 const YOUTUBE_API_KEY_GUIDE_STEPS = [
   "Откройте console.cloud.google.com и создайте проект (или выберите существующий).",
@@ -105,16 +100,6 @@ interface DownloadableIntegration {
   manualSteps: string[];
 }
 
-// These three connect a *separate* app (WordPress, Figma Desktop, Blender)
-// back to this Jarvis backend. The primary path is now "download the
-// already-configured package and install it" (core/main.py's
-// /api/integrations/*/*.zip, built by modules/integrations/packager.py,
-// which bakes in this machine's address/token — nothing to type by hand);
-// manualSteps is the old copy-the-folder-yourself path, kept only as a
-// fallback for when the download button itself doesn't work. Source of
-// truth for each: wordpress-plugin/jarvis-bridge.php's header comment,
-// figma_plugin/README.md, blender_addon/__init__.py's docstring/bl_info —
-// keep these in sync if those change.
 const DOWNLOADABLE: Record<string, DownloadableIntegration> = {
   wordpress: {
     id: "wordpress",
@@ -227,7 +212,6 @@ export function IntegrationsPanel(): JSX.Element {
 
   const [youtubeStatus, setYoutubeStatus] = useState<YouTubeStatus | null>(null);
   const [youtubeError, setYoutubeError] = useState("");
-
 
 
   const [spotifyStatus, setSpotifyStatus] = useState<SpotifyStatus | null>(null);

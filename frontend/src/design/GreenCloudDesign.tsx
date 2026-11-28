@@ -28,15 +28,9 @@ const FOG_BLOBS = [
   { top: "15%", left: "70%", size: 50, delay: -4, duration: 24 },
 ];
 
-// Radiation-warning trefoil, tiled faint and sparse across the background —
-// "едва заметные значки радиации ... не навязчиво" from the brief. Inline
-// data-URI so no extra asset file is needed.
 const RADIATION_TILE =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 64 64'%3E%3Cg fill='%2322c55e'%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3Cpath d='M32 32 L32 10 A22 22 0 0 1 51 21 Z'/%3E%3Cpath d='M32 32 L48 43 A22 22 0 0 1 16 43 Z' transform='rotate(0 32 32)'/%3E%3C/g%3E%3C/svg%3E";
 
-// Full-screen dark toxin fog behind the app shell — several large, heavily
-// blurred, independently drifting blobs (screen-blended so overlaps read as
-// denser vapor) plus a very faint radiation-tile watermark.
 export function GreenCloudBackground({ state }: DesignComponentProps): JSX.Element {
   return (
     <div className={`green-cloud-backdrop green-cloud-backdrop--${state}`}>

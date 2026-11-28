@@ -30,9 +30,6 @@ export interface StatusResponse {
   gesture_calibration?: GestureCalibration | null;
 }
 
-// Response of both POST /api/voice/trigger and POST /api/voice/pause —
-// `accepted` is false only when the backend voice loop wasn't running to
-// receive the signal (see core/voice/pipeline.py's VoiceAssistantLoop).
 export interface VoiceLoopSignalResult {
   accepted: boolean;
 }
@@ -52,7 +49,6 @@ export interface UIVisibilityRequest {
 }
 
 export interface ImageRequest {
-  // Plain SVG text (not base64) — see core/state.py::StateManager.request_image.
   svg: string | null;
 }
 
@@ -98,10 +94,6 @@ export interface CommunicationStyle {
   prosody_rate: number;
 }
 
-// Matches core/models.py... actually calendar events have no dedicated
-// Pydantic model — they travel through the generic dispatcher command
-// result (see modules/calendar/handlers.py), so this interface is the
-// single source of truth for that shape on the frontend side.
 export type RecurrenceRule = "none" | "daily" | "weekly" | "monthly" | "yearly";
 
 export interface CalendarEvent {
@@ -128,8 +120,6 @@ export interface PluginSuggestion {
   last_seen: string;
 }
 
-// Matches core/models.py's CustomCommandResponse and
-// modules/custom_commands/domain.py's ActionType exactly.
 export type CustomCommandActionType = "open_link" | "play_audio" | "open_media" | "launch_app" | "text_instruction";
 
 export interface CustomCommand {
@@ -250,28 +240,8 @@ export interface VoiceOptionsResponse {
 
 export interface AssistantWindowAPI {
   backendBaseUrl: string;
-  // The shared secret every /api/* request must present (see
-  // core/main.py's require_api_token middleware and
-  // frontend/src/api/client.ts). Generated once by the Electron main
-  // process and handed to the backend it spawns and to this renderer via
-  // preload's additionalArguments — see frontend/electron/main.ts and
-  // preload.ts. Undefined outside Electron, where the token instead comes
-  // from the LAN QR code's ?token= (see client.ts's resolveApiToken).
   apiToken?: string;
-  // Lets the Electron main process gate the window's close/quit behavior
-  // behind a confirmation dialog only while a meeting recording is actually
-  // active — see frontend/electron/main.ts and
-  // frontend/src/meeting/meetingRecorder.ts. No-op outside Electron (the
-  // whole object is undefined there — see platform/electronAdapter.ts).
   setRecordingActive?: (active: boolean) => void;
-  // Opens a native "choose an executable" file dialog on the machine
-  // running the Electron main process (see frontend/electron/main.ts's
-  // "pick-executable" ipcMain.handle) and resolves to the chosen absolute
-  // path, or null if cancelled. Undefined outside Electron — a plain
-  // browser/LAN thin client can't browse the assistant host's filesystem,
-  // so components/CustomCommandsPanel.tsx falls back to manual path entry
-  // when this is absent. Used only for the launch_app custom-command
-  // form's "Обзор…" button.
   pickExecutablePath?: () => Promise<string | null>;
   pickVideoPath?: () => Promise<string | null>;
   onWindowActiveChanged?: (callback: (active: boolean) => void) => () => void;

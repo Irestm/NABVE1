@@ -3,27 +3,9 @@ import { confirmCommand, pauseVoiceLoop, sendVoiceConfirmation, sendVoiceQuery, 
 import { isElectron } from "../platform/electronAdapter";
 import type { AssistantState, VoiceQueryResponse } from "../types";
 
-// Two genuinely different implementations behind one exported component:
-// on the desktop Electron build, "Начать разговор" drives the same
-// always-on backend voice loop the wake word does (core/voice/pipeline.py's
-// VoiceAssistantLoop, via /api/voice/trigger and /api/voice/pause — see
-// ElectronVoiceRecorder below) instead of opening a second microphone in
-// the browser. A phone/LAN thin client has no such backend loop to share —
-// it's the only microphone in the picture — so it keeps the original
-// MediaRecorder+getUserMedia flow (BrowserVoiceRecorder) completely
-// unchanged. See frontend/src/platform/electronAdapter.ts for the rule on
-// what needs this kind of branch.
 interface VoiceRecorderProps {
-  // Lifts local mic/playback activity up to App so the shared CentralOrb /
-  // VoiceWaveform (normally driven by the backend's polled assistant state,
-  // which BrowserVoiceRecorder's thin-client request/response flow never
-  // touches) animates for browser-side voice too, instead of staying stuck
-  // on "idle". ElectronVoiceRecorder doesn't call these — its turns already
-  // show up in the same polled assistant state App already renders from.
   onRecordingChange?: (recording: boolean) => void;
   onSpeakingChange?: (speaking: boolean) => void;
-  // Only read by ElectronVoiceRecorder (App.tsx already polls both for the
-  // main state label/orb — see App.tsx's poll() effect).
   assistantState: AssistantState;
   detail: string;
 }
@@ -43,11 +25,6 @@ function ElectronVoiceRecorder({ assistantState, detail }: VoiceRecorderProps): 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  // Derived, not tracked locally: the backend loop is always on regardless
-  // of this button, so "is a conversation currently active" is whatever
-  // the polled assistant state already says, not a separate flag that
-  // could drift out of sync with it (e.g. if a turn started/ended via the
-  // spoken wake/stop word instead of this button).
   const conversationActive = ELECTRON_ACTIVE_STATES.has(assistantState);
 
   async function handleClick(): Promise<void> {
@@ -82,36 +59,15 @@ function ElectronVoiceRecorder({ assistantState, detail }: VoiceRecorderProps): 
   );
 }
 
-// Standard Web APIs only (MediaRecorder + getUserMedia): this works
-// identically in Electron's renderer and in a plain phone browser, so no
-// platform adapter is needed here — see frontend/src/platform/electronAdapter.ts
-// for the rule on what *does* need one.
 
-// Auto-stop-on-silence tuning: RMS is normalized 0..1 from 8-bit PCM samples.
 const SILENCE_RMS_THRESHOLD = 0.02;
 const SILENCE_DURATION_MS = 1200;
 const MAX_RECORDING_MS = 30000;
-// A yes/no answer to a confirmation question is a word or two: cut it short so
-// background noise can't hold the mic open (mirrors core/voice/config.py's
-// confirmation_max_seconds / confirmation_silence_seconds).
 const CONFIRM_MAX_SPEECH_MS = 2500;
 const CONFIRM_SILENCE_MS = 800;
 
-// The real reply can take a while (STT + intent routing + a browser-automated
-// AI provider round-trip). Playing one of these instantly covers that gap so
-// a voice conversation doesn't go dead-silent while it's thinking. These are
-// synthesized once via the same Piper voice as real replies and cached — the
-// browser's own live speechSynthesis (espeak-ng on Linux) was tried first,
-// but its voice is garbled/unintelligible and often has no Russian voice
-// installed at all, so it either sounded wrong or said nothing.
 const FILLER_PHRASES = ["Секунду, обрабатываю…", "Сейчас посмотрю…", "Одну минуту…", "Думаю…"];
 
-// The picker UI for this moved to components/VoiceSettingsPanel.tsx (see
-// the 2026-08-24 redesign — "язык" grouped into Settings alongside "голос")
-// — this still owns the storage key contract and reads it fresh on every
-// turn (not once into state at mount) so a change made in Settings while a
-// conversation is already active takes effect on the very next turn instead
-// of needing a remount.
 export const VOICE_LANGUAGE_STORAGE_KEY = "voiceLanguage";
 
 export function readStoredVoiceLanguage(): string | null {
@@ -133,11 +89,6 @@ function rms(data: Uint8Array): number {
 }
 
 function BrowserVoiceRecorder({ onRecordingChange, onSpeakingChange }: VoiceRecorderProps): JSX.Element {
-  // `active` toggles the whole real-time conversation on/off; there is no
-  // separate per-utterance "stop" control — each turn stops itself once the
-  // mic level drops below SILENCE_RMS_THRESHOLD for SILENCE_DURATION_MS, and
-  // the reply's playback ending automatically re-arms the mic for the next
-  // turn, for as long as the conversation stays active.
   const [active, setActive] = useState(false);
   const [recording, setRecording] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -147,39 +98,14 @@ function BrowserVoiceRecorder({ onRecordingChange, onSpeakingChange }: VoiceReco
   const [error, setError] = useState<string>("");
   const [note, setNote] = useState<string>("");
 
-  // Mirrors `active` for use inside async callbacks (recorder.onstop,
-  // audio.onended) where a stale closure over the state value would keep the
-  // loop going after the user already ended the conversation.
   const activeRef = useRef(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  // Acquired once per conversation (see ensureStream) and reused for every
-  // turn's MediaRecorder instead of calling getUserMedia again each time.
-  // Regression: re-requesting the mic on every single turn (including the
-  // turn right after a confirmation question) adds real browser-level
-  // negotiation latency before recording actually starts, clipping the
-  // start of whatever the user says the moment they see/hear the prompt -
-  // exactly the "only works on the 2nd try" pattern, since a stream that's
-  // already open has none of that delay.
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const inputContextRef = useRef<AudioContext | null>(null);
   const silenceWatcherRef = useRef<number | null>(null);
   const currentAudioRef = useRef<HTMLAudioElement | null>(null);
-  // Set by startSilenceWatcher the moment mic level crosses the speech
-  // threshold at least once during the current turn; recorder.onstop reads
-  // it to tell "user paused after speaking" (send it) apart from "nothing
-  // was ever said, MAX_RECORDING_MS just ran out" (pause quietly instead —
-  // see point 5: it used to send that silence to the server anyway, which
-  // came back as a spoken "не поняла команду" nag with nobody talking).
   const hadSpeechRef = useRef(false);
-  // Set right after a confirmation_required reply, cleared once resolved
-  // (by voice or by the Подтвердить/Отмена buttons). The turn that follows
-  // a confirmation question is the user's spoken yes/no answer, not a new
-  // command - without tracking this, that recording used to go through
-  // sendVoiceQuery like any other turn, where a bare "да" matches no
-  // command and isn't a real question either, so it came back as a
-  // generic "не поняла команду" and the pending confirmation was never
-  // actually resolved.
   const pendingConfirmTokenRef = useRef<string | null>(null);
   const fillerCacheRef = useRef<string[]>([]);
   const fillerAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -195,7 +121,6 @@ function BrowserVoiceRecorder({ onRecordingChange, onSpeakingChange }: VoiceReco
             .filter((base64): base64 is string => Boolean(base64));
         }
       } catch (error) {
-        // Best-effort: playFiller() just no-ops if this never populates.
         console.error("Failed to pre-synthesize filler phrases:", error);
       }
     })();
@@ -380,9 +305,6 @@ function BrowserVoiceRecorder({ onRecordingChange, onSpeakingChange }: VoiceReco
         return;
       }
       if (!hadSpeechRef.current) {
-        // MAX_RECORDING_MS safety net fired with nothing ever said — point
-        // 5: don't round-trip pure silence to the server just to have it
-        // read "не поняла команду" back at nobody. Pause quietly instead.
         pauseForSilence();
         return;
       }
@@ -476,8 +398,6 @@ function BrowserVoiceRecorder({ onRecordingChange, onSpeakingChange }: VoiceReco
     }
   }
 
-  // sqrt compresses the range so quiet speech still visibly moves the
-  // indicator instead of the scale staying flat until near-shouting volume.
   const meterFraction = Math.min(1, Math.sqrt(micLevel) * 2.2);
 
   return (

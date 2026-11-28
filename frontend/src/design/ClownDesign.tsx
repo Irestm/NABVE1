@@ -4,9 +4,6 @@ import "./ClownDesign.css";
 
 const HONK_DURATION_MS = 2600;
 
-// Synthesized on the fly (a quick square-wave sweep) instead of shipping an
-// audio asset — this is a one-off easter-egg honk, not real TTS, so a Web
-// Audio oscillator is simpler than adding a file to bundle/package.
 function playSqueak(): void {
   try {
     const context = new AudioContext();
@@ -25,19 +22,9 @@ function playSqueak(): void {
     oscillator.stop(context.currentTime + 0.36);
     oscillator.onended = () => void context.close();
   } catch {
-    // Web Audio unavailable (blocked autoplay policy, etc.) — the rainbow
-    // flash below still fires, so the easter egg isn't entirely silent-fail.
   }
 }
 
-// Reference clown wigs (Chicago Costume Co., Halloween Costumes, Candy Apple
-// Costumes etc.) are a dense, round, high-volume mass of tight curls with no
-// visible gaps - a handful of sparse circles reads as "a few balloons", not
-// "a wig". This lays curls out in concentric rings around a center point so
-// the cluster fills in solid and round, the way a real curly wig does; each
-// side uses the exact same layout (unmirrored) since a filled round poof
-// looks identical either way, which also sidesteps the mirroring bugs the
-// two-circle version had.
 interface WigCurl {
   x: number;
   y: number;
@@ -75,10 +62,6 @@ function buildWigCurls(): WigCurl[] {
 const CONFETTI_COLORS = ["#ff3d5a", "#ffb703", "#06d6a0", "#c77dff", "#ffd166", "#4cc9f0"];
 const CONFETTI_COUNT = 24;
 const STREAMER_COLORS = ["#ff3d5a", "#ffb703", "#06d6a0", "#c77dff", "#4cc9f0", "#ff8fab"];
-// Dense, top-heavy canopy — "больше ленточек сверху": every ribbon already
-// hangs from the top edge, so more of them (and a wider length spread) is
-// what actually reads as a full streamer canopy instead of a few stray
-// strands.
 const STREAMER_COUNT = 14;
 
 interface ConfettiPiece {
@@ -94,8 +77,6 @@ interface ConfettiPiece {
 function buildConfetti(): ConfettiPiece[] {
   const pieces: ConfettiPiece[] = [];
   for (let i = 0; i < CONFETTI_COUNT; i += 1) {
-    // Deterministic pseudo-randomness (no Math.random) so server/client and
-    // repeated mounts render identically instead of reshuffling every time.
     const seed = i * 37;
     pieces.push({
       left: (seed % 97) / 97 * 100,
@@ -120,9 +101,6 @@ interface StreamerRibbon {
 function buildStreamers(): StreamerRibbon[] {
   const ribbons: StreamerRibbon[] = [];
   for (let i = 0; i < STREAMER_COUNT; i += 1) {
-    // Deterministic seed (not Math.random — same reasoning as buildConfetti)
-    // jitters the even spacing a little so ribbons don't line up in a
-    // perfectly uniform row.
     const seed = i * 29;
     ribbons.push({
       left: (i / (STREAMER_COUNT - 1)) * 96 + 1 + ((seed % 7) - 3),
@@ -176,9 +154,6 @@ export function ClownDesign({ state }: DesignComponentProps): JSX.Element {
     <div className={`clown-design clown-design--${state}${honking ? " clown-design--honking" : ""}`}>
       {renderWig("left")}
       {renderWig("right")}
-      {/* A literal clown face (🤡-style) instead of a nose floating between
-          two hair puffs: skin, white greasepaint patches, eyes, blush and a
-          painted smile, all centered behind the interactive nose. */}
       <div className="clown-design__face" aria-hidden="true">
         <span className="clown-design__patch clown-design__patch--left" />
         <span className="clown-design__patch clown-design__patch--right" />
@@ -201,9 +176,6 @@ export function ClownDesign({ state }: DesignComponentProps): JSX.Element {
   );
 }
 
-// Circus tent stripes + falling confetti + hanging streamer ribbons behind
-// the whole app shell (see ThemeBackdrop). Confetti/streamer layouts are
-// generated once with useMemo, same approach as buildWigCurls above.
 export function ClownBackground({ state }: DesignComponentProps): JSX.Element {
   const confetti = useMemo(buildConfetti, []);
   const streamers = useMemo(buildStreamers, []);

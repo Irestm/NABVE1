@@ -10,18 +10,9 @@ const GENDER_LABELS: Record<VoiceOption["gender"], string> = {
   female: "женский",
 };
 
-// Matches modules/user_profile/domain.py's ASSISTANT_VOLUME_KEY exactly —
-// moved here from components/PersonalityPanel.tsx as of the 2026-08-24
-// redesign ("громкость" now groups with "голос" in Settings).
 const ASSISTANT_VOLUME_KEY = "assistant_volume";
 const DEFAULT_ASSISTANT_VOLUME = 100;
 
-// "ru"/"en" are the two quick-access toggle options; "uk" lives behind the
-// "…" menu (matches core/voice/config.py's supported_languages), along with
-// "auto" (null — Whisper's own language detection) for going back to it.
-// Moved here from components/VoiceRecorder.tsx as of the 2026-08-24 redesign
-// — VoiceRecorder now just reads the persisted choice (see
-// readStoredVoiceLanguage), this is the only place it's actually picked.
 const LANGUAGE_LABELS: Record<string, string> = { ru: "RU", en: "EN", uk: "UK" };
 const PRIMARY_LANGUAGES = ["ru", "en"];
 const EXTRA_LANGUAGES = ["uk"];
@@ -50,8 +41,6 @@ export function VoiceSettingsPanel(): JSX.Element | null {
         window.localStorage.removeItem(VOICE_LANGUAGE_STORAGE_KEY);
       }
     } catch (error) {
-      // localStorage can be unavailable (e.g. private browsing) — selection
-      // still works for the session, it just won't be remembered.
       console.error("Failed to persist the selected voice language to localStorage:", error);
     }
   }
@@ -93,14 +82,6 @@ export function VoiceSettingsPanel(): JSX.Element | null {
   useEffect(() => {
     let cancelled = false;
     let attempt = 0;
-    // This effect fires the moment the renderer's JS executes, which can
-    // beat the backend's ~1-2s uvicorn+plugin startup (see
-    // core.watchdog.supervisor) to the punch — see App.tsx's own
-    // /api/status poll, which shrugs off the same race by retrying every
-    // 1.5s forever. This effect used to run once and give up permanently
-    // on that single early failure. Retry a bounded number of times
-    // instead of forever, since a real (non-startup) failure should still
-    // surface.
     const MAX_ATTEMPTS = 5;
     const RETRY_DELAY_MS = 1000;
 

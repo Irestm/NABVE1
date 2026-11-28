@@ -5,10 +5,6 @@ import { addFitnessMeasurement, listFitnessMeasurements } from "../api/client";
 import type { FitnessMeasurement } from "../types";
 import "./FitnessMeasurementsSection.css";
 
-// Cycled by group position, same convention as CommandPanel's ACCENT_CYCLE —
-// body parts are a fixed backend-defined list (see BODY_PARTS below), but
-// only the parts the user actually has data for get rendered as a card, so
-// a fixed part->color table would leave gaps whenever some parts are unused.
 const ACCENT_CYCLE = [
   "var(--accent-green)",
   "var(--accent-blue)",

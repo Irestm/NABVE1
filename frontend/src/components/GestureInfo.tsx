@@ -1,8 +1,5 @@
 import "./GestureInfo.css";
 
-// Just a description — the mode itself is turned on/off by the "Режим
-// жестов" / "Выключить жесты" / "Калибровка жестов" buttons in the
-// Системные команды panel (group "Режимы"), or by voice.
 const STEPS: { title: string; body: string }[] = [
   {
     title: "Камера",

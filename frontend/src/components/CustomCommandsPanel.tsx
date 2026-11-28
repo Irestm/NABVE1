@@ -16,23 +16,11 @@ import type { CustomCommand, CustomCommandActionType } from "../types";
 import { ConfirmDialog } from "./ConfirmDialog";
 import "./CustomCommandsPanel.css";
 
-// Matches modules/user_profile/domain.py's WAKE_PHRASE_KEY/
-// CUSTOM_COMMANDS_REQUIRE_CONFIRMATION_KEY and modules/tray_hide/config.py's
-// HIDE_PHRASE_KEY/SHOW_PHRASE_KEY exactly — these fields used to live in
-// components/PersonalityPanel.tsx; moved here as the "Системные команды"
-// section, single source of truth now that this tab exists. Стоп-слово
-// itself moved again, to SettingsPanel.tsx's "Профиль" tab.
 const WAKE_PHRASE_KEY = "wake_phrase";
 const TRAY_HIDE_PHRASE_KEY = "tray_hide_phrase";
 const TRAY_SHOW_PHRASE_KEY = "tray_show_phrase";
 const CUSTOM_COMMANDS_REQUIRE_CONFIRMATION_KEY = "custom_commands_require_confirmation";
 
-// A too-short wake phrase (e.g. 2-3 characters) matches too much background
-// noise/speech via the fuzzy matcher (core/voice/phrase_matching.py) to be a
-// usable activation word — mirrored server-side in
-// core/voice/wake_word.py.resolve_wake_phrases, which silently drops a
-// too-short stored phrase rather than trusting old data saved before this
-// check existed.
 const MIN_WAKE_PHRASE_LENGTH = 4;
 
 const ACTION_TYPE_LABELS: Record<CustomCommandActionType, string> = {
@@ -93,7 +81,6 @@ const EMPTY_FORM: FormState = {
 };
 
 export function CustomCommandsPanel(): JSX.Element {
-  // --- Системные команды ---------------------------------------------------
   const [wakePhrase, setWakePhrase] = useState("");
   const [wakePhraseInput, setWakePhraseInput] = useState("");
   const [trayHidePhrase, setTrayHidePhrase] = useState("");
@@ -103,7 +90,6 @@ export function CustomCommandsPanel(): JSX.Element {
   const [requireConfirmation, setRequireConfirmation] = useState(false);
   const [savingRequireConfirmation, setSavingRequireConfirmation] = useState(false);
 
-  // --- Мои команды -----------------------------------------------------------
   const [commands, setCommands] = useState<CustomCommand[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
@@ -153,12 +139,6 @@ export function CustomCommandsPanel(): JSX.Element {
   }, []);
 
   async function handleSaveWakePhrase(): Promise<void> {
-    // See handleSaveStopWord's counterpart in SettingsPanel.tsx for why this
-    // normalizes to lowercase on save rather than as the user types — same
-    // reasoning applies to every phrase-matched field (this one, and the
-    // two tray phrases below): core/voice/wake_word.py's matching is
-    // already case-insensitive, this is purely about a consistent stored
-    // value regardless of caps lock/alternating case.
     const normalized = wakePhraseInput.trim().toLowerCase();
     if (!normalized) {
       return;
@@ -263,9 +243,7 @@ export function CustomCommandsPanel(): JSX.Element {
         ? form.executablePath.trim() !== ""
         : form.actionType === "text_instruction"
           ? form.instruction.trim() !== ""
-          : // play_audio / open_media: a new file is required when creating;
-            // editing without picking a new one keeps the existing attachment
-            // (see core/main.py's create_or_update_custom_command).
+          :
             form.file !== null || editing !== null);
 
   async function handleSubmit(): Promise<void> {

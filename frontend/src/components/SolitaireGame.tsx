@@ -1,14 +1,7 @@
 import { useEffect, useState } from "react";
-// Reuses the shared "nostalgic desktop window" chrome classes (titlebar,
-// dots, win overlay) instead of duplicating that CSS — same shared/
-// reusable-component convention as the rest of this codebase.
 import "./GameWindowChrome.css";
 import "./SolitaireGame.css";
 
-// Original Klondike implementation — standard 52-card deal-3 rules are not
-// copyrightable, no code/art borrowed from any existing solitaire build.
-// Card faces are plain typographic rank text + Unicode suit glyphs
-// (♠♥♦♣), not artwork.
 
 type Suit = "spades" | "hearts" | "diamonds" | "clubs";
 

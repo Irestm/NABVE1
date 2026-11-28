@@ -16,16 +16,9 @@ interface ProviderMeta {
   label: string;
   description: string;
   initial: string;
-  // Where the user actually logs in by hand — shown next to the import
-  // button so "Импорт из браузера" isn't a mystery action (see the note
-  // rendered below it).
   loginSite: string;
 }
 
-// Not the providers' official logos — trademark/licensing status of each
-// varies and isn't worth chasing for a single-user local app; a
-// consistent, theme-following monogram badge reads fine at this size and
-// never goes stale when a vendor redesigns their logo.
 const PROVIDER_META: Record<ProviderName, ProviderMeta> = {
   gemini: {
     label: "Gemini",
@@ -64,12 +57,6 @@ export function ProviderCard({
   onImportSession,
 }: ProviderCardProps): JSX.Element {
   const meta = PROVIDER_META[provider];
-  // Gemini has no direct "Войти" — Google's automated-browser sign-in block
-  // makes a from-scratch login there unreliable enough to have pulled that
-  // button entirely (see provider-card__note below). Importing an
-  // already-established session from the user's own real browser sidesteps
-  // that block, so once that succeeds `loggedIn` is trustworthy here same
-  // as any other provider.
   const canLoginDirectly = provider !== "gemini";
 
   return (
@@ -95,10 +82,6 @@ export function ProviderCard({
       {limited && <p className="provider-card__limit">Дневной лимит исчерпан</p>}
 
       {!canLoginDirectly && !loggedIn && (
-        // Login unreliable enough (Google's automated-browser sign-in block)
-        // to have pulled the direct-login button rather than ship a broken
-        // one — Gemini still works fine as a guest, or via the import
-        // button below, just never via a from-scratch automated login.
         <p className="provider-card__note">Прямой вход недоступен — работает в гостевом режиме</p>
       )}
 

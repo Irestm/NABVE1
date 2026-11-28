@@ -1,15 +1,8 @@
 import { Bomb, Flag, PartyPopper, Skull, Smile } from "lucide-react";
 import { useEffect, useState } from "react";
-// Reuses the shared "nostalgic desktop window" titlebar/dots/LCD-score-
-// block chrome instead of duplicating that CSS — same shared/reusable-
-// component convention as SolitaireGame.tsx.
 import "./GameWindowChrome.css";
 import "./MinesweeperGame.css";
 
-// Original Minesweeper implementation — classic rules (grid, adjacent-mine
-// counts, flood-fill reveal on a zero) are not copyrightable, no code/art
-// borrowed from any existing build (same constraint already applied to
-// SolitaireGame.tsx).
 
 interface Cell {
   mine: boolean;

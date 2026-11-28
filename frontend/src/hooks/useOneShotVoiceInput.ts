@@ -1,13 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { transcribeAudio } from "../api/client";
 
-// Same RMS-over-silence-window idea as VoiceRecorder.tsx's own recorder, but
-// deliberately NOT extracted out of that component and shared — VoiceRecorder
-// drives a whole real-time conversation loop (filler phrases, barge-in,
-// pending-confirmation tracking, central-orb hooks) that a one-shot
-// mic-button filling a single text field has no business depending on.
-// This is a smaller, independent implementation of just the "record until
-// the user stops talking, then transcribe" part.
 const SILENCE_RMS_THRESHOLD = 0.02;
 const SILENCE_DURATION_MS = 1200;
 const MAX_RECORDING_MS = 15000;
@@ -28,13 +21,6 @@ interface UseOneShotVoiceInputResult {
   start: () => void;
 }
 
-/**
- * Records from the mic until the user pauses (or MAX_RECORDING_MS elapses),
- * transcribes it via /api/voice/transcribe (text only — no intent
- * resolution or command dispatch, see that endpoint's docstring), and hands
- * the result to `onResult`. Meant for filling a single text field by voice,
- * not for a conversation.
- */
 export function useOneShotVoiceInput(
   onResult: (text: string) => void,
   language?: string | null,

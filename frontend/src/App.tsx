@@ -85,12 +85,6 @@ const STATE_LABELS: Record<AssistantState, string> = {
   discussion: "Дискуссия",
 };
 
-// Labels for core/voice/module_context.py's active_module_context, shown as
-// a small indicator next to the main state label — see App.tsx's status
-// polling effect below. Only "fitness" exists today; the map is here (not
-// a single hardcoded string) so a future module context (see
-// core/voice/module_context.py's own docstring on being a deposit for
-// later modules) only needs a new entry, not new indicator plumbing.
 const MODULE_CONTEXT_LABELS: Record<string, string> = {
   fitness: "Режим: Фитнес",
 };
@@ -110,16 +104,8 @@ export function App(): JSX.Element {
     merged: gojoMerged,
     notifyConverged: gojoNotifyConverged,
   } = useGojoEasterEgg(designId);
-  // Bumped by CommandPanel's onNavigateToGames — forces the Board Games
-  // CollapsibleCard open even if the user had collapsed it, so the
-  // "Начать шахматы/шашки" shortcut actually reveals the board instead of
-  // just switching pages and scrolling to a still-closed card.
   const [gamesOpenSignal, setGamesOpenSignal] = useState(0);
 
-  // Re-skins the whole app, not just the avatar — see design/themes.css.
-  // html[data-assistant-theme] overrides the same CSS custom properties
-  // theme.css defines on :root, so buttons/tabs/corner-brackets/background
-  // all pick up each design's palette automatically.
   useEffect(() => {
     document.documentElement.setAttribute("data-assistant-theme", designId);
     return () => document.documentElement.removeAttribute("data-assistant-theme");
@@ -130,16 +116,10 @@ export function App(): JSX.Element {
     try {
       window.localStorage.setItem(DESIGN_STORAGE_KEY, id);
     } catch (error) {
-      // localStorage can be unavailable (e.g. private browsing) — selection
-      // still works for the session, it just won't be remembered.
       console.error("Failed to persist the selected design to localStorage:", error);
     }
   }
 
-  // The backend's polled state machine only tracks the always-on desktop
-  // voice loop; the browser's on-demand VoiceRecorder is a separate,
-  // stateless request/response flow it never sees. Override with local
-  // mic/playback activity so the shared orb/waveform still animate for it.
   const displayState: AssistantState = voiceRecording
     ? "listening"
     : voiceSpeaking
@@ -174,13 +154,6 @@ export function App(): JSX.Element {
 
         <div className="app-main">
           <div className={`app-shell__stage${gojoMerged ? " app-shell__stage--gojo" : ""}`}>
-            {/* visibility (not display:none) keeps flex flow space
-                reserved so the state label/waveforms below don't jump —
-                bumped to match GojoOverlay's own footprint while merged
-                (its own position:absolute doesn't reserve any space by
-                itself, so without this the label would still sit where
-                the small 132px avatar used to end, overlapping the much
-                bigger overlay). */}
             <div style={gojoMerged ? { visibility: "hidden", minHeight: 300 } : undefined}>
               <AssistantAvatar state={displayState} designId={designId} />
             </div>
@@ -257,15 +230,6 @@ export function App(): JSX.Element {
               <CommandPanel
                 onNavigateToGames={() => {
                   setActivePage("assistant");
-                  // Deferred to the next tick on purpose — bumping this in
-                  // the same update as setActivePage would have the Board
-                  // Games CollapsibleCard mount for the first time already
-                  // holding the new signal value (it doesn't exist yet
-                  // while activePage is "commands"), so its own "did the
-                  // signal change since I mounted" check would see no
-                  // change and never force itself open. Bumping it once
-                  // the card has already mounted with the old value makes
-                  // that change visible to it.
                   setTimeout(() => setGamesOpenSignal((n) => n + 1), 0);
                 }}
               />

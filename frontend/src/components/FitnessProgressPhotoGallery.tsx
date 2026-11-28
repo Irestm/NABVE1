@@ -9,10 +9,6 @@ import {
 import type { FitnessProgressPhoto } from "../types";
 import "./FitnessProgressPhotoGallery.css";
 
-// Purely local UI preference, same "small per-viewer convenience" shape as
-// App.tsx's own DESIGN_STORAGE_KEY/VoiceRecorder's voice-language key — the
-// user decides per-browser whether this (sensitive, body-image-related)
-// section is even shown, per the task spec's explicit privacy note.
 const HIDE_STORAGE_KEY = "fitnessHideProgressPhotos";
 
 function readHidden(): boolean {

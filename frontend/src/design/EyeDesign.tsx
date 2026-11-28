@@ -5,16 +5,9 @@ import "./EyeDesign.css";
 
 const BLINK_MIN_MS = 3000;
 const BLINK_MAX_MS = 6000;
-// Matches the (also lengthened, for smoothness) eye-blink CSS animation
-// duration below — keeping the class on for less than the animation's full
-// run would cut the reopen short.
 const BLINK_DURATION_MS = 320;
 const MANUAL_CLOSE_MS = 500;
 
-// Randomized blink timing (3-6s, re-rolled every cycle) instead of a fixed
-// looping CSS animation - a real eye doesn't blink on a metronome. Driven
-// from JS with setTimeout rather than CSS because varying the *interval*
-// itself (not just phase) isn't expressible as a single repeating keyframe.
 function useRandomBlink(state: AssistantState): boolean {
   const [blinking, setBlinking] = useState(false);
   const timeoutRef = useRef<number | null>(null);
@@ -39,12 +32,6 @@ function useRandomBlink(state: AssistantState): boolean {
   return state === "paused" ? false : blinking;
 }
 
-// Anchor points sampled along the new (bigger, rounder) top lid arc — see
-// the eyeball's clip-path quadratic curve in EyeDesign.css — so lashes
-// actually sit on the lid edge instead of floating at an arbitrary spot.
-// `left`/`top` are the lash <span>'s own top-left (box is 2.4x16px), placed
-// so its *bottom* center lands exactly on the arc point; `angle` fans each
-// one outward from vertical.
 const LASHES: Array<{ left: number; top: number; angle: number }> = [
   { left: 26.8, top: 25, angle: -50 },
   { left: 46.8, top: 17, angle: -24 },
@@ -83,8 +70,6 @@ export function EyeDesign({ state }: DesignComponentProps): JSX.Element {
       <div className="eye-design__nerve eye-design__nerve--3" aria-hidden="true" />
       <div className="eye-design__nerve eye-design__nerve--4" aria-hidden="true" />
       <button type="button" className="eye-design__socket" onClick={handleClick} aria-label="Моргнуть">
-        {/* clip-path'd to a round lens, so every child below is automatically
-            cut to the same eye shape - no separate masking needed. */}
         <div className="eye-design__eyeball">
           <div className="eye-design__sclera" />
           <div className="eye-design__vein eye-design__vein--1" />
@@ -102,9 +87,6 @@ export function EyeDesign({ state }: DesignComponentProps): JSX.Element {
           <div className="eye-design__lid eye-design__lid--upper" />
           <div className="eye-design__lid eye-design__lid--lower" />
         </div>
-        {/* Lashes sit outside the eyeball's clip-path (a sibling, not a
-            child of it) so they fan out past the lens boundary instead of
-            being cut off by it. */}
         <div className="eye-design__lashes" aria-hidden="true">
           {LASHES.map((lash, index) => (
             <span
@@ -144,10 +126,6 @@ function buildThreads(): VeinThread[] {
   return threads;
 }
 
-// Dark organic/neural texture behind the whole app shell: thin branching
-// "nerve" threads (same visual idea as .eye-design__nerve, scaled up to
-// viewport and multiplied) over a few large soft glow nodes, pulsing faster
-// and brighter the more active the assistant state is.
 export function EyeBackground({ state }: DesignComponentProps): JSX.Element {
   const threads = useMemo(buildThreads, []);
 

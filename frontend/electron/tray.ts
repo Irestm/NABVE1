@@ -3,12 +3,6 @@ import path from "node:path";
 
 export interface TrayHandle {
   tray: Tray;
-  // Swaps the tray icon between its normal and "muted" (tray-hidden.png,
-  // a dimmed version of tray-idle.png) look — called both from this
-  // module's own click handler and from main.ts's visibility-polling
-  // handler (see startUiVisibilityPolling), which is the only place that
-  // learns about a voice-triggered show/hide (modules/tray_hide) since the
-  // backend has no direct handle to this Tray instance.
   setHiddenIndicator: (hidden: boolean) => void;
 }
 

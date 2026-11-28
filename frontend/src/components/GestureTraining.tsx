@@ -4,19 +4,12 @@ import { Check, RefreshCw, X } from "lucide-react";
 import type { GestureCalibration } from "../types";
 import "./GestureTraining.css";
 
-// Full-screen "Обучение" game.
-//   intro   — режим уже включён, просим раскрыть ладонь и лопнуть стартовый
-//             шар кулаком (подтверждаем, что руку видно и клик работает).
-//   steady / corners / click — ведёт бэкенд-сессия калибровки (phase_key);
-//             лопанье шариков = визуальный отклик, прогресс = reps.
-//   rightclick / scroll — фронт ведёт сам, без замеров (тренировка).
-//   finished — 🎉 и авто-закрытие.
 
 interface GestureTrainingProps {
   calibration: GestureCalibration | null;
   onExit: () => void;
   onCancelBackend: () => void;
-  onFinished: () => void; // whole flow done (incl. practice) — game speaks here
+  onFinished: () => void;
 }
 
 type Step = "intro" | "steady" | "corners" | "click" | "rightclick" | "scroll" | "finished";
@@ -33,7 +26,6 @@ const POSE: Record<Step, { glyph: string; pose: string }> = {
   finished: { glyph: "✅", pose: "" },
 };
 
-// ball layouts per round — [x%, y%]. Later rounds spread wider / lower.
 const LAYOUTS: Array<Array<[number, number]>> = [
   [
     [18, 24],
@@ -77,7 +69,6 @@ export function GestureTraining({
   const sawBackendRef = useRef(false);
   const finishedRef = useRef(false);
 
-  // best-effort fullscreen while the game is open
   useEffect(() => {
     const el = rootRef.current;
     el?.requestFullscreen?.().catch(() => undefined);
@@ -86,12 +77,10 @@ export function GestureTraining({
     };
   }, []);
 
-  // fresh ball state whenever the step changes
   useEffect(() => {
     setPopped([]);
   }, [step]);
 
-  // once the user has started, follow the backend calibration phase
   useEffect(() => {
     if (!started || !calibration) return;
     const key = calibration.phase_key;
@@ -103,9 +92,6 @@ export function GestureTraining({
     }
   }, [started, calibration?.phase_key]);
 
-  // backend session cleared AFTER we actually saw it run => it finished on
-  // its own; move on to the practice steps. Never fires before the user
-  // started (so the mount-time null can't skip anything).
   useEffect(() => {
     if (
       started &&
@@ -134,7 +120,6 @@ export function GestureTraining({
     setScrollFrac(max > 0 ? el.scrollTop / max : 0);
   }
 
-  // practice auto-advance
   useEffect(() => {
     if (step === "rightclick" && popped.length >= 3) {
       const t = window.setTimeout(() => setStep("scroll"), 900);
@@ -290,8 +275,6 @@ export function GestureTraining({
                   e.preventDefault();
                   pop(i);
                 }}
-                // a stray left click (thumb wobble during 👍) still pops the
-                // ball so the step doesn't get stuck
                 onClick={() => pop(i)}
               />
             </div>

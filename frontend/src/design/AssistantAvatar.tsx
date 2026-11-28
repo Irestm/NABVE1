@@ -10,12 +10,6 @@ interface AssistantAvatarProps {
   designId: DesignId;
 }
 
-// Replaces the old bare <CentralOrb> in App.tsx. Owns the one shared
-// --amplitude CSS variable (see useAmplitude) on a wrapper element so every
-// design underneath can react to it in plain CSS without each one wiring up
-// its own analyser — the "sun expands with your voice" behavior from point 1
-// of the design-picker request falls out of this for free for any design
-// that chooses to read var(--amplitude).
 export function AssistantAvatar({ state, designId }: AssistantAvatarProps): JSX.Element {
   const containerRef = useRef<HTMLDivElement>(null);
   useAmplitude(containerRef, state);
