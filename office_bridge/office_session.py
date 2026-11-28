@@ -36,28 +36,12 @@ class OfficeSession:
     document and a Calc spreadsheet open through Jarvis at the same time."""
 
     def __init__(self) -> None:
-        # The raw component context, alongside `desktop` — access_handlers.py
-        # needs it directly to create a fresh com.sun.star.sdb.DatabaseContext
-        # service (ctx.ServiceManager.createInstanceWithContext(...)) when
-        # creating a brand-new database; `desktop` alone doesn't expose a
-        # general service-creation entry point.
         self.ctx: Any = None
         self.desktop: Any = None
         self.writer_document: Any = None
         self.calc_document: Any = None
         self.impress_document: Any = None
         self.access_document: Any = None
-        # Unlike the other three apps, Base's SQL connection is a distinct
-        # object from the document itself (com.sun.star.sdbc.XConnection,
-        # obtained once via access_document.DataSource.getConnection() —
-        # see access_handlers.py's _open_database) and is what every SQL
-        # action actually runs against, so it's cached here rather than
-        # re-fetched per action: re-deriving a fresh connection from a
-        # database document that was CREATED in-process (dbContext.
-        # createInstance(), not opened from an existing file) intermittently
-        # loses track of the embedded HSQLDB driver and fails with "driver
-        # class could not be loaded" — verified empirically against a live
-        # LibreOffice 24.2, see AGENT_NOTES.md.
         self.access_connection: Any = None
 
     def require_writer_document(self) -> Any:

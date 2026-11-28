@@ -23,9 +23,6 @@ def _mock_facts(
     monkeypatch.setattr(special_phrases.profile_service_layer, "get_fact", lambda uow, key: values.get(key))
 
 
-# --- variants_for_context ----------------------------------------------------
-
-
 def test_idle_context_omits_pause_without_a_configured_stop_word(monkeypatch) -> None:
     _mock_facts(monkeypatch)
     settings = VoiceSettings()
@@ -44,8 +41,8 @@ def test_idle_context_includes_pause_before_wake_when_stop_word_configured(monke
 
     phrases = special_phrases.variants_for_context(settings, "idle")
 
-    assert list(phrases.keys())[0] == "pause"  # must win a same-utterance race against "wake"
-    assert phrases["pause"] == ("стоп", "stop")  # with_transliterated_variant's Latin fallback
+    assert list(phrases.keys())[0] == "pause"
+    assert phrases["pause"] == ("стоп", "stop")
 
 
 def test_paused_context_only_offers_resume(monkeypatch) -> None:
@@ -93,9 +90,6 @@ def test_custom_wake_and_tray_phrases_are_folded_in_alongside_defaults(monkeypat
     assert "явись" in phrases["tray_show"]
 
 
-# --- check --------------------------------------------------------------------
-
-
 def test_check_matches_configured_stop_word_in_speaking_context(monkeypatch) -> None:
     _mock_facts(monkeypatch, stop_word="стоп")
     settings = VoiceSettings()
@@ -111,8 +105,6 @@ def test_check_ignores_unconfigured_stop_word_in_speaking_context(monkeypatch) -
 
 
 def test_check_does_not_match_wake_phrase_in_speaking_context(monkeypatch) -> None:
-    # "wake" is only valid in the "idle" context - even a perfect wake-phrase
-    # utterance must not match anything while the assistant is speaking.
     _mock_facts(monkeypatch)
     settings = VoiceSettings()
 

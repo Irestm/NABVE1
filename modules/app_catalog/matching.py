@@ -5,15 +5,6 @@ from difflib import SequenceMatcher
 
 from modules.app_catalog.domain import InstalledApp
 
-# A garbled voice query like "дед селс" for "Dead Cells" shares zero
-# characters with the Latin app name it's supposed to match — Cyrillic
-# phonetic transliteration of a foreign title isn't a spelling variant, it's
-# a different alphabet. Plain SequenceMatcher would score every such pair at
-# ~0, which is exactly the case this whole feature exists to handle, so the
-# query is also compared against this rough phonetic transliteration before
-# scoring. It doesn't need to be linguistically perfect — just close enough
-# that "ded sels" shares meaningfully more characters with "dead cells" than
-# "дед селс" ever could, so the real match survives into the shortlist.
 _CYRILLIC_TO_LATIN: dict[str, str] = {
     "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "e",
     "ж": "zh", "з": "z", "и": "i", "й": "y", "к": "k", "л": "l", "м": "m",
@@ -22,9 +13,6 @@ _CYRILLIC_TO_LATIN: dict[str, str] = {
     "ъ": "", "ы": "y", "ь": "", "э": "e", "ю": "yu", "я": "ya",
 }
 
-# Below this score, the shortlist ranking isn't trusted at all — safer to
-# hand the AI step an arbitrary bounded slice of installed apps than a
-# ranking that might have already filtered the right answer out.
 _MIN_USEFUL_SCORE = 0.3
 
 

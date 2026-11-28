@@ -48,9 +48,6 @@ def _patch_no_recording(monkeypatch: pytest.MonkeyPatch) -> None:
     )
 
 
-# --- _resolve_active_os_agent_utterance -----------------------------------
-
-
 def test_active_utterance_returns_none_when_mode_is_off() -> None:
     loop = _make_loop()
     assert loop._resolve_active_os_agent_utterance("открой браузер", "ru") is None
@@ -74,9 +71,6 @@ def test_active_utterance_treats_other_text_as_the_task() -> None:
     assert command == Command(
         name="os_agent_run_task", params={"raw_text": "открой настройки и включи тёмную тему"}
     )
-
-
-# --- _resolve_os_agent_start ------------------------------------------------
 
 
 def test_resolve_os_agent_start_refuses_without_a_configured_key(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -103,9 +97,6 @@ def test_resolve_os_agent_start_activates_with_a_configured_key(monkeypatch: pyt
     assert interrupted is False
     assert os_agent_session.is_active() is True
     assert spoken == [pipeline_module.os_agent_announce.mode_started_text("ru")]
-
-
-# --- _resolve_os_agent_task --------------------------------------------------
 
 
 def _done_session(task: str = "какая тема сейчас включена?") -> AgentSession:
@@ -163,8 +154,6 @@ def test_resolve_os_agent_task_applies_the_queue_on_a_confirmed_yes(monkeypatch:
     loop = _make_loop(dispatcher)
     spoken: list[str] = []
     monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: spoken.append(text) or False)
-    # First spoken turn is the confirm question -> "да"; second (the
-    # optional explain offer, since the queue was non-empty) -> "нет".
     command_stt = _FakeSTT(["да", "нет"])
 
     command = Command(name="os_agent_run_task", params={"raw_text": "сохрани файл"})
@@ -173,7 +162,7 @@ def test_resolve_os_agent_task_applies_the_queue_on_a_confirmed_yes(monkeypatch:
     assert interrupted is False
     assert len(executed) == 1
     assert executed[0]["steps"] == [{"action": "click", "x": 5, "y": 5, "button": "left"}]
-    assert spoken[-2] == "Готово."  # dispatch result, spoken before the explain offer
+    assert spoken[-2] == "Готово."
     assert spoken[-1] == pipeline_module.os_agent_announce.explain_offer_text("ru")
     assert os_agent_session.is_active() is False
 

@@ -33,10 +33,6 @@ _NOT_UNDERSTOOD: dict[str, dict[str, str]] = {
     "en": {"male": "I didn't understand that command.", "female": "I didn't understand that command."},
 }
 
-# Spoken before the window actually disappears/reappears (see
-# core/voice/pipeline.py._wait_for_wake_or_pause's tray_hide/tray_show
-# branches) - kept deliberately short since this fires every time the
-# tray-hide phrase is used, not just once.
 _TRAY_HIDE_ACK: dict[str, str] = {
     "ru": "Хорошо, ухожу в фон.",
     "uk": "Добре, йду у фон.",
@@ -51,11 +47,6 @@ _TRAY_SHOW_ACK: dict[str, str] = {
 
 def localize_response(response: CommandResponse, language: str) -> str:
     templates = _TEMPLATES.get(language, _TEMPLATES["en"])
-    # A handler that actually has something to say (see CommandDispatcher.
-    # _execute) put it in response.message already, in the language the
-    # assistant is answering in — speak that verbatim instead of the generic
-    # per-status template, which would otherwise silently discard it (e.g. a
-    # web_search result summary) and always say "Готово."/"Done." instead.
     if response.status == CommandStatus.EXECUTED and response.message != GENERIC_EXECUTED_MESSAGE:
         return response.message
     return templates.get(response.status, response.message)

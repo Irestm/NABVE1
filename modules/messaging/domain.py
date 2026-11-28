@@ -19,10 +19,8 @@ class OutboundStatus(str, Enum):
 
 @dataclass
 class WatchedContact:
-    source: str  # only "telegram" this round, kept as a plain string (not
-    # an enum) so a future source doesn't need a schema migration to add.
-    identifier: str  # e.g. a Telegram @username or phone — exactly what
-    # Telethon's client.get_entity() itself needs, not a display name.
+    source: str
+    identifier: str
     note: str = ""
     id: int | None = None
     created_at: datetime | None = None

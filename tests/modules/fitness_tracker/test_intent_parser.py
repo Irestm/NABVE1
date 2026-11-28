@@ -7,9 +7,6 @@ from modules.fitness_tracker import intent_parser as ip
 pytestmark = pytest.mark.filterwarnings("ignore")
 
 
-# --- pure entity-extraction helpers (no model needed) -----------------------
-
-
 def test_extract_number_finds_the_first_number() -> None:
     assert ip._extract_number("мой вес 78 кг") == 78.0
     assert ip._extract_number("вес 78,5 кг") == 78.5
@@ -45,9 +42,6 @@ def test_infer_goal_type_detects_strength_keywords() -> None:
     assert ip._infer_goal_type("поднять 100 кг в жиме") == GoalType.STRENGTH.value
     assert ip._infer_goal_type("накачать бицепс до 40 см") == GoalType.VOLUME.value
     assert ip._infer_goal_type("набрать 5 кг") == GoalType.WEIGHT.value
-
-
-# --- parse() with a mocked matcher (fast, deterministic) --------------------
 
 
 def test_parse_returns_none_category_when_matcher_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -142,9 +136,6 @@ def test_parse_goal_infers_type_and_target(monkeypatch: pytest.MonkeyPatch) -> N
 
 def test_parse_empty_text_returns_none_category() -> None:
     assert ip.parse("").category is None
-
-
-# --- parse() against the real embedding model (skipped if unavailable) -----
 
 
 @pytest.fixture(scope="module", autouse=True)

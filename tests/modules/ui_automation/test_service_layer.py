@@ -6,8 +6,6 @@ import modules.ui_automation.service_layer as service_layer
 from core.os_adapter.base import ActiveWindow
 from modules.ui_automation.domain import UIElement, UIStep
 
-# --- to_command_params (pure) --------------------------------------------
-
 
 def test_to_command_params_click_uses_bbox_center() -> None:
     element = UIElement(index=0, role="push button", name="Сохранить", bbox=(10, 20, 40, 10))
@@ -35,9 +33,6 @@ def test_to_command_params_multiple_steps_preserve_order() -> None:
         {"action": "click", "x": 10, "y": 5, "button": "left"},
         {"action": "type_text", "text": "котики"},
     ]
-
-
-# --- ground_instruction (async orchestration) -----------------------------
 
 
 class _FakeOsAdapter:
@@ -83,10 +78,6 @@ def test_ground_instruction_returns_none_when_no_elements(monkeypatch) -> None:
         service_layer, "get_os_adapter", lambda: _FakeOsAdapter(ActiveWindow(title="PyCharm", pid=123))
     )
     monkeypatch.setattr(service_layer, "_atspi_inspector", _FakeInspector([]))
-    # Also faked (rather than left to fall through to the real OCR
-    # inspector): this test is about the "nothing found anywhere" outcome,
-    # not about OCR/screenshot behavior, and letting a unit test touch a
-    # real screen capture would make it slow and environment-dependent.
     monkeypatch.setattr(service_layer, "_ocr_inspector", _FakeInspector([]))
     assert asyncio.run(service_layer.ground_instruction("нажми на тренды")) is None
 
@@ -133,9 +124,6 @@ def test_ground_instruction_delegates_to_grounding_with_active_window_context(mo
     assert inspector.requested_active.pid == 456
 
 
-# --- _list_elements routing (AT-SPI vs CDP) --------------------------------
-
-
 def test_list_elements_non_chromium_window_uses_atspi_only(monkeypatch) -> None:
     atspi = _FakeInspector([UIElement(0, "push button", "OK", (0, 0, 10, 10))])
     cdp = _FakeInspector([UIElement(0, "link", "Should not be used", (0, 0, 10, 10))])
@@ -165,11 +153,6 @@ def test_list_elements_chromium_window_prefers_cdp_when_it_finds_elements(monkey
 
 
 def test_list_elements_chromium_window_falls_back_to_atspi_when_cdp_finds_nothing(monkeypatch) -> None:
-    # Covers both "Chrome isn't launched with --remote-debugging-port"
-    # (ChromeCdpElementInspector already swallows that into an empty list
-    # itself, per cdp_adapter.py) and "connected fine but no tab/element
-    # matched" — from this function's point of view, both look like an
-    # empty result and both should fall back the same way.
     atspi = _FakeInspector([UIElement(0, "push button", "Хотя бы тулбар", (0, 0, 10, 10))])
     cdp = _FakeInspector([])
     monkeypatch.setattr(service_layer, "_atspi_inspector", atspi)

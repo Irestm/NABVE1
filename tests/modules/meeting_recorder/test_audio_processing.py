@@ -49,7 +49,6 @@ def test_convert_to_ogg_falls_back_to_plain_reencode_when_loudnorm_fails(
 
     def fake_run(args, **kwargs):
         calls.append(args)
-        # First call (loudnorm) fails, second (plain re-encode) succeeds.
         return _completed(1 if len(calls) == 1 else 0)
 
     monkeypatch.setattr(audio_processing.subprocess, "run", fake_run)

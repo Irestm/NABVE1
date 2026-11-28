@@ -19,10 +19,6 @@ _BLENDER_EMBEDDED_TOKEN_LINE: str = 'EMBEDDED_TOKEN: str = "REPLACE_WITH_YOUR_AS
 
 
 def _backend_url() -> str:
-    # Same address the LAN-pairing QR code uses (see core/main.py's
-    # /api/lan_url) — the one address every other client of this backend
-    # already reaches it at, so it's the right default to bake into a
-    # downloaded plugin too.
     return f"http://{detect_lan_ip()}:{settings.port}"
 
 

@@ -12,35 +12,8 @@ from modules.ai_bridge import semantic_matcher
 
 logger = get_logger(__name__)
 
-# Multilingual (not the smaller English-only all-MiniLM-L6-v2) since real
-# usage is Russian/Ukrainian/English voice commands — see this module's
-# design note in the task spec. CPU-only, ~470MB, downloaded from
-# HuggingFace on first use and cached under ~/.cache/torch/sentence_transformers
-# after that (no network needed on subsequent runs).
 _MODEL_NAME = "paraphrase-multilingual-MiniLM-L12-v2"
 
-# Empirically tuned (measured against real utterances, not picked in the
-# abstract — see the task's testing notes): 0.75, the spec's suggested
-# starting point, was NOT safe in practice. Ordinary small talk with no
-# command intent at all ("что ты умеешь", "спасибо", "привет", "найди
-# рецепт борща") scored 0.68-0.83 against this multilingual model's
-# nearest catalog phrase — often above 0.75, occasionally above 0.80 —
-# because short generic Russian/Ukrainian sentences cluster close together
-# in this embedding space regardless of actual meaning. That matters most
-# for the commands that execute immediately with no spoken confirmation
-# (change_volume, mute, minimize_window, ...): a false positive there
-# silently does something the user never asked for, not just a wrong
-# answer. 0.80 was the lowest value with no observed false positive among
-# tested small-talk/off-topic phrases while still catching real command
-# phrasings. This intentionally trades away some recall on longer,
-# parameter-heavy utterances (e.g. "удали содержимое <path>" sometimes
-# falls just short) — an utterance that doesn't clear the bar simply falls
-# through to the normal interpret() -> plugin match -> AI classifier
-# pipeline, so a miss here is a slower resolution, never a broken one.
-# delete_folder/change_system_locale (core/dispatcher.py's dangerous=True
-# commands) also keep their spoken re-confirmation regardless of this
-# threshold, so a rare false positive there prompts and can be declined
-# rather than silently executing.
 _SIMILARITY_THRESHOLD = 0.80
 
 
@@ -50,14 +23,6 @@ class _CommandSpec:
     phrases: tuple[str, ...]
 
 
-# Mixed-language example phrases per command — the multilingual model embeds
-# all of them into one shared space, so a Russian utterance can still match
-# best against an English exemplar and vice versa; language separation here
-# is just for readability, not required for matching. Deliberately phrased
-# WITHOUT specific numbers/paths baked in where possible: the embedding only
-# needs to recognize the *intent*, actual parameters (percent, path, target
-# language, ...) are pulled from the real utterance afterward by
-# _PARAM_EXTRACTORS below, never from whichever exemplar matched.
 _CATALOG: tuple[_CommandSpec, ...] = (
     _CommandSpec("set_volume", (
         "поставь громкость 50 процентов", "громкость на 50", "установи громкость на 30 процентов",
@@ -118,11 +83,6 @@ _CATALOG: tuple[_CommandSpec, ...] = (
         "close the tab", "close this browser tab", "close the current tab",
     )),
     _CommandSpec("create_folder", (
-        # Plain phrasing (no path) so a bare "создай папку" alone still
-        # matches, PLUS phrasing WITH a realistic path — real utterances
-        # always include one, and a short generic exemplar alone embeds too
-        # far from "verb + real filesystem path" for cosine similarity to
-        # clear the threshold reliably (measured empirically).
         "создай папку", "создай новую папку", "сделай папку по этому пути", "сделай новую папку тут",
         "создай папку /home/user/documents", "создай папку C:\\Users\\user\\Documents\\project",
         "створи папку", "створи нову папку", "створи папку /home/user/projects",
@@ -197,12 +157,6 @@ _CATALOG: tuple[_CommandSpec, ...] = (
         "встанови застосунок telegram", "встанови програму vlc",
         "install vlc", "install the app obs studio", "install program blender",
     )),
-    # Found missing entirely (no rule-based regex either) while auditing
-    # every button in core/command_ui_metadata.py's "Системные команды"
-    # panel for voice coverage - unlike the commands above, these had no
-    # fast path of any kind and depended wholly on the AI classifier chain,
-    # which is slower and (before this same audit's other fix) could
-    # hallucinate a fake "done" for a command that was never dispatched.
     _CommandSpec("toggle_timer", (
         "поставь таймер на 10 минут", "поставь таймер на 5 минут", "засеки 15 минут",
         "поставь таймер на полчаса", "включи таймер на 20 минут", "отмени таймер", "останови таймер",
@@ -254,12 +208,6 @@ def _extract_change_volume(text: str) -> dict[str, str]:
     if any(word in normalized for word in _DECREASE_WORDS) or explicit_negative:
         sign = -1
     else:
-        # Covers both an explicit increase word and the "just a number, no
-        # clear direction word" case (e.g. a mis-transcribed verb) — a bare
-        # "громкость 20" is treated as set_volume by the embedding match
-        # anyway, so change_volume only ever gets picked when SOME direction
-        # is implied; defaulting the ambiguous remainder to "up" is safer
-        # than silently doing nothing.
         sign = 1
     return {"delta_percent": str(sign * magnitude)}
 
@@ -360,10 +308,6 @@ def _extract_window_app_name(pattern: re.Pattern[str], text: str) -> dict[str, s
         return {}
     candidate = match.group(1).strip()
     if not candidate or candidate.lower() in _WINDOW_FILLER_WORDS:
-        # Bare "сверни окно"/"close this window" with no real app name —
-        # app_name stays unset, so the dispatcher handler falls back to the
-        # currently active window (see core/dispatcher.py's
-        # _handle_minimize_window/_handle_close_os_window).
         return {}
     return {"app_name": candidate}
 
@@ -447,9 +391,6 @@ def _extract_language_code(text: str) -> dict[str, str] | None:
     for word, code in _LANGUAGE_WORD_MAP:
         if word in normalized:
             return {"language_code": code}
-    # No recognizable target language in the utterance — safer to decline
-    # the fast path entirely (falls through to the AI classifier) than to
-    # guess which language was meant.
     return None
 
 
@@ -459,23 +400,12 @@ _TIMER_MINUTES_RE = re.compile(
 
 
 def _extract_toggle_timer(text: str) -> dict[str, str]:
-    # No number found (e.g. "отмени таймер"/"cancel the timer") isn't a
-    # failed extraction here - unlike the other extractors that return None
-    # to decline the fast path entirely, an empty dict is toggle_timer's own
-    # valid "cancel every active timer" call (see
-    # modules/timer/handlers.py's _handle_toggle_timer), so it must reach
-    # the dispatcher as {} rather than bailing out.
     match = _TIMER_MINUTES_RE.search(text.lower())
     if not match:
         return {}
     return {"minutes": match.group(1).replace(",", ".")}
 
 
-# Declining to extract (returning None) makes match_system_command() as a
-# whole return None for that utterance — the fast path backs off and lets
-# the normal interpret() -> plugin match -> AI classifier chain handle it,
-# same as if the embedding similarity itself had been too low. A command
-# never dispatches with a guessed/missing required parameter.
 _PARAM_EXTRACTORS: dict[str, Callable[[str], dict[str, str] | None]] = {
     "set_volume": _extract_set_volume,
     "change_volume": _extract_change_volume,

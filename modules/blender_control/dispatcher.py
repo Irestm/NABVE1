@@ -27,13 +27,6 @@ _JSON_OBJECT_PATTERN = re.compile(r"\{.*\}", re.DOTALL)
 
 _NOT_CONNECTED_MESSAGE = "Blender не подключён, запусти его с активным аддоном."
 
-# Mirrors blender_addon/handlers.py's ACTIONS dispatch table (name -> short
-# Russian description of what it does and which params it takes) — used only
-# to build the AI-structuring prompt below when command_parser's rule-based
-# patterns don't match, and to validate the AI's answer names a real action.
-# Duplicated by necessity, not oversight: blender_addon runs inside
-# Blender's own bundled Python, a separate process this backend can't import
-# from — see handlers.py's own docstring.
 _ACTIONS_HELP: dict[str, str] = {
     "create_primitive": "создать примитив: type (cube|sphere|cylinder|plane|cone), location [x,y,z], size",
     "delete_object": "удалить объект: name",
@@ -214,14 +207,6 @@ async def _handle_blender_command(params: dict[str, Any]) -> dict[str, Any]:
 
 
 def register_commands(dispatcher: CommandDispatcher) -> None:
-    # A single generic command (rather than one dispatcher entry per bpy
-    # action) so the existing global AI intent_classifier — which matches
-    # free text against core.dispatcher's whole command list by description
-    # (see modules/ai_bridge/intent_classifier.py) — only needs one
-    # Blender-flavored candidate to route any Blender-related utterance to.
-    # From there, command_parser.py's rule-based patterns (and, failing
-    # those, this module's own narrower AI-structuring step above) turn the
-    # raw text into a specific bpy action — see process_blender_command.
     dispatcher.register(
         "blender_command",
         _handle_blender_command,

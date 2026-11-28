@@ -32,9 +32,7 @@ def test_is_exit_phrase_respects_custom() -> None:
 def test_opinion_request_requires_lead_in_and_name() -> None:
     assert detector.is_opinion_request("что думаешь, джарвис?", "джарвис") is True
     assert detector.is_opinion_request("джарвис, твоё мнение какое?", "джарвис") is True
-    # lead-in but no assistant name -> two humans talking to each other
     assert detector.is_opinion_request("а ты что думаешь по этому поводу", "джарвис") is False
-    # name but no lead-in
     assert detector.is_opinion_request("джарвис, включи музыку", "джарвис") is False
 
 

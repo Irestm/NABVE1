@@ -16,11 +16,6 @@ _running = False
 
 async def _send_one(message: OutboundMessage) -> None:
     assert message.id is not None
-    # No per-message account field in modules.messaging's schema (see
-    # client_manager.SOURCE's design note) — tries every connected account
-    # in turn and uses whichever one Telegram actually accepts the send on,
-    # rather than guessing which of the user's own accounts the recipient
-    # is reachable from.
     for account_id in client_manager.connected_account_ids():
         delivered = await client_manager.send_message(account_id, message.recipient_identifier, message.text)
         if delivered:

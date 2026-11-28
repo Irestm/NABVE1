@@ -16,11 +16,6 @@ from modules.plugin_agent.plugin_metadata import PluginMetadata, PluginMetadataE
 
 logger = get_logger(__name__)
 
-# modules/plugins/ (source tree) ships the built-in plugins but, in a
-# packaged build, lives on a read-only mount (e.g. an AppImage's squashfs)
-# — approved/pending AI-generated plugins need a writable location, so the
-# registry actually reads/writes/watches DATA_DIR instead. _seed_bundled_plugins
-# below copies the source-tree defaults in on first run.
 _BUNDLED_PLUGINS_DIR = BASE_DIR / "modules" / "plugins"
 PLUGINS_DIR = DATA_DIR / "plugins"
 PENDING_DIR = PLUGINS_DIR / "_pending"
@@ -41,9 +36,6 @@ def _seed_bundled_plugins() -> None:
 
 _seed_bundled_plugins()
 
-# Plugins are never allowed direct access to secrets storage, no matter what
-# an AI-generated file claims to do. Enforced here (not just at review time)
-# so a plugin approved without careful reading still can't load.
 _FORBIDDEN_IMPORTS: tuple[str, ...] = (
     "keyring",
     "secretstorage",
@@ -163,26 +155,6 @@ class PluginRegistry:
     @staticmethod
     def _make_handler(file_path: Path):
         async def _handler(params: dict[str, Any]) -> dict[str, Any]:
-            # Imported here, not at module level: modules/plugin_agent/sandbox_runner.py
-            # is also run directly via `python -m modules.plugin_agent.sandbox_runner`
-            # (see that module's __main__ block) inside the sandboxed
-            # subprocess this spawns. Importing it eagerly at this module's
-            # top level would make `modules.plugin_agent`'s own __init__.py
-            # (which imports this file) transitively import sandbox_runner
-            # under its normal dotted name *before* runpy's -m machinery
-            # gets to execute it as __main__ in the subprocess — Python then
-            # ends up with two separate module objects for the same file and
-            # prints a "found in sys.modules ... prior to execution" warning.
-            # A deferred import here sidesteps that entirely.
-            #
-            # Runs in a fresh subprocess, not in-process — see
-            # sandbox_runner.py's own module docstring for why: this is
-            # AI-generated code that a human has approved (see
-            # modules/plugin_agent/handlers.py's approve/reject flow), but
-            # approval isn't the same as trust — a subprocess boundary with
-            # a timeout, a throwaway cwd, and an env-var allowlist limits
-            # what a buggy or overreaching plugin can actually do once it
-            # runs, well beyond the forbidden-import check alone.
             from modules.plugin_agent import sandbox_runner
 
             return await sandbox_runner.run_in_sandbox(file_path, params)
@@ -244,7 +216,6 @@ class PluginRegistry:
         )
 
     def _unlock_unregister(self, name: str) -> None:
-        # Caller already holds self._lock.
         loaded = self._plugins.pop(name, None)
         self._dispatcher.unregister(name)
         if loaded:
@@ -347,8 +318,6 @@ def start_hot_reload() -> Any | None:
             path = Path(event.src_path)
             if path.parent != PLUGINS_DIR or path.suffix != ".py" or path.name.startswith("_"):
                 return
-            # Editors write files in bursts (truncate, then write content);
-            # a short debounce avoids importing a half-written file.
             time.sleep(0.15)
             registry.reload_file(path)
 

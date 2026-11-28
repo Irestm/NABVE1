@@ -65,14 +65,6 @@ def test_change_color_with_explicit_layer_name():
 
 
 def test_change_color_without_any_known_layer_returns_none(monkeypatch):
-    # No explicit layer name in the phrase, and no prior selection to fall
-    # back on — command_parser can't guess which layer "его" refers to.
-    # The literal pattern match fails closed (returns None) rather than
-    # falling through to the AI path, so no adapter needs mocking here for
-    # correctness — but block it anyway (see
-    # test_unrecognized_text_falls_through_to_none_when_ai_unavailable)
-    # so a regression that DID fall through couldn't silently hit a real
-    # AI provider from this unit test.
     monkeypatch.setattr(command_parser, "candidate_chain", lambda text: [])
     parsed = _parse("сделай его красным")
     assert parsed is None

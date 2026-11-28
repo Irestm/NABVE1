@@ -77,26 +77,8 @@ async def _handle_reply(params: dict[str, Any]) -> dict[str, Any]:
     if pending.source != "telegram":
         raise ValueError(f"Ответ пока не поддерживается для источника '{pending.source}'.")
 
-    # NABVE1 has no Telegram client of its own — this just queues the reply
-    # for a separate bot process to actually deliver (see
-    # modules/messaging/BRIDGE.md). Queuing, not confirmed delivery, is what
-    # "replied" means below, same trust-the-send assumption the old
-    # synchronous telegram_service_layer.send_message() call made.
     service_layer.queue_outbound_message(MessagingUnitOfWork(), pending.source, pending.sender_identifier, text)
 
-    # A new message from the same contact can merge into this row (see
-    # service_layer.record_incoming_message) at any point between when the
-    # voice resolver first identified `pending` and right now — the whole
-    # "which message / what to say / confirm?" exchange, plus the
-    # send_message round-trip above, is real elapsed time for that to
-    # happen in. Marking REPLIED unconditionally would silently fold that
-    # arrival's text into a row now marked "handled" without the user ever
-    # having heard/addressed it. `expected_received_at`, when the caller
-    # supplied it (core/voice/pipeline.py always does; a raw /api/command
-    # call generally won't, since it has no such window to race against —
-    # mark replied as before in that case), is what `pending.received_at`
-    # was at that original resolve; only mark replied if nothing merged in
-    # since.
     expected_received_at = params.get("expected_received_at")
     if expected_received_at is None:
         service_layer.mark_replied(MessagingUnitOfWork(), pending.id)
@@ -132,17 +114,6 @@ async def _handle_snooze(params: dict[str, Any]) -> dict[str, Any]:
 
 
 def register_commands(dispatcher: CommandDispatcher) -> None:
-    # Description text below is written for two different readers at once,
-    # matching modules/ui_automation/handlers.py's "ui_action" precedent:
-    # (1) the AI classifier (modules/ai_bridge/intent_classifier.py), which
-    # reads these to decide what to extract from unpatterned free speech —
-    # for these three commands that's always the same raw_target/raw_text
-    # shorthand core/voice/intent.py's own regex patterns also produce; (2)
-    # a raw /api/command caller, for whom "identifier"/"message_id"/"text"/
-    # "minutes" are what the *handler function itself* actually requires.
-    # The handlers above only ever receive the fully-resolved second shape —
-    # core/voice/pipeline.py's resolvers rewrite raw_target/raw_text into it
-    # before dispatch() is ever called from the voice loop.
     dispatcher.register(
         "messaging_watch_contact",
         _handle_watch_contact,

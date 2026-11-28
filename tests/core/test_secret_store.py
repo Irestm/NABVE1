@@ -97,14 +97,6 @@ def test_get_secret_returns_the_stored_value(monkeypatch) -> None:
 
 
 def test_get_secret_finds_an_item_that_carries_extra_attributes(monkeypatch) -> None:
-    # Regression: real secretstorage/libsecret silently adds its own
-    # 'xdg:schema' attribute to every item on creation, on top of whatever
-    # attributes we pass to create_item - comparing get_attributes() by
-    # exact dict equality against our own two-key attributes dict then NEVER
-    # matches, so every secret this module ever stored could be created
-    # successfully but never read back or overwritten (see
-    # core.secret_store._matches's own docstring). This mimics that by
-    # planting an item with one extra attribute key we never asked for.
     collection = _FakeCollection()
     _install_fake_secretstorage(monkeypatch, collection)
     collection.items.append(

@@ -89,33 +89,12 @@ class Composed:
     dispatcher: CommandDispatcher
     voice_loop: VoiceAssistantLoop
     reminder_checker: ReminderChecker
-    # modules.hardware_adaptive's HardwareMonitor is the same "no dispatcher
-    # commands of its own, just a background poller" shape as
-    # reminder_checker above — needs a start/stop handle from the lifespan.
     hardware_monitor: HardwareMonitor
     shutdown_plugin_agent: Callable[[], None]
-    # modules.meeting_recorder has no dispatcher commands (its endpoints are
-    # dedicated REST, not /api/command — see core/main.py), but its two
-    # background pollers still need a start/stop handle from the lifespan,
-    # same reason reminder_checker is composed here rather than started from
-    # inside its own module.
     recording_processor: RecordingProcessor
     recording_transcriber: RecordingTranscriber
-    # modules.messaging's SnoozeChecker is the same "no dispatcher commands
-    # of its own, just a background poller" shape as recording_processor
-    # above — see that comment.
     messaging_snooze_checker: SnoozeChecker
-    # gmail_poller itself still has no dispatcher commands (it's the
-    # background watch/notify half — modules.messaging's existing
-    # messaging_watch_contact/messaging_list_watched/messaging_snooze
-    # already work for any source unmodified). Voice list/search/read
-    # commands are registered separately below via register_gmail_commands
-    # (modules/gmail/dispatcher.py) — still read-only, no send/delete.
     gmail_poller: GmailPoller
-    # modules.delayed_execution's runner is the same background-poller shape
-    # as reminder_checker — it also needs the dispatcher to actually fire a
-    # command when its timer elapses, so it's built here where the
-    # dispatcher exists.
     delayed_command_runner: DelayedCommandRunner
 
 
@@ -124,11 +103,6 @@ def compose(bus: MessageBus = message_bus) -> Composed:
     dispatcher = build_dispatcher(settings.confirmation_ttl_seconds)
     voice_loop = VoiceAssistantLoop(dispatcher)
 
-    # Starts loading the local embedding model + precomputing its command
-    # catalog on a background thread now, so it's already warm by the time
-    # the first voice command arrives (see command_classifier.match_system_command,
-    # used by core/voice/pipeline.py and core/voice/web_pipeline.py) instead
-    # of paying the ~1-2s model-load cost on that first real request.
     command_classifier.warm_up()
 
     register_files_commands(dispatcher)
@@ -164,11 +138,6 @@ def compose(bus: MessageBus = message_bus) -> Composed:
     register_youtube_control_commands(dispatcher)
     register_spotify_control_commands(dispatcher)
     register_media_control_commands(dispatcher)
-    # Registered last is not load-bearing: dispatcher.list_commands() (what
-    # modules.task_orchestrator.service_layer.build_plan offers the planner
-    # as candidate steps) is only ever called later, at an actual voice
-    # turn, by which point every register_*_commands call above has already
-    # run regardless of source order.
     register_task_orchestrator_commands(dispatcher)
     register_software_installer_commands(dispatcher)
     register_delayed_execution_commands(dispatcher)
@@ -176,42 +145,18 @@ def compose(bus: MessageBus = message_bus) -> Composed:
     register_gesture_control_commands(dispatcher)
     delayed_command_runner = DelayedCommandRunner(dispatcher)
 
-    # Cross-module wiring: a due reminder is also spoken aloud while the
-    # voice loop is running, on top of calendar's own desktop-notification
-    # subscriber (wired inside modules/calendar/__init__.py, since that one
-    # doesn't need anything outside the calendar module).
     announcer = ReminderAnnouncer(voice_loop)
     bus.subscribe(ReminderDue, announcer.handle)
-    # A ReminderDue with critical=True is a full takeover (pause media, orb
-    # attention state, spoken acknowledgement wait) — see
-    # core/voice/critical_reminder.py. ReminderAnnouncer above skips those.
     critical_reminder_handler = CriticalReminderHandler(voice_loop)
     bus.subscribe(ReminderDue, critical_reminder_handler.handle)
 
-    # Same cross-module wiring shape as the reminder announcer above:
-    # modules.hardware_adaptive only knows how to detect a low-battery/
-    # low-disk condition and publish it, speaking it aloud depends on
-    # core.voice's running loop, so that half is composed here.
     proactive_announcer = ProactiveAnnouncer(voice_loop)
     bus.subscribe(HardwareAlertRaised, proactive_announcer.handle)
-    # TimerFired carries a pre-built `message` for exactly this reason — no
-    # dedicated timer announcer class needed, same consumer as the hardware
-    # alert above. Desktop notification is timer's own small adapter
-    # (modules/timer/notification_adapter.py), same split as calendar's.
     bus.subscribe(TimerFired, proactive_announcer.handle)
     bus.subscribe(TimerFired, send_timer_desktop_notification)
-    # A finished background install (modules/software_installer/installer.py)
-    # carries its own pre-built message, same as TimerFired above.
     bus.subscribe(SoftwareInstallFinished, proactive_announcer.handle)
-    # modules/gesture_control speaks calibration prompts / mode on-off /
-    # errors the same way — a pre-built message it just wants voiced.
     bus.subscribe(GestureAnnouncement, proactive_announcer.handle)
 
-    # Outbound Telegram notifications (see core/telegram_notifier.py) — a
-    # separate delivery channel from the two spoken subscribers above, for
-    # exactly the events that matter even when nobody's near the mic. A
-    # no-op when TELEGRAM_NOTIFY_BOT_TOKEN/TELEGRAM_NOTIFY_CHAT_ID aren't
-    # set, so this subscription is unconditional.
     telegram_notifier = TelegramNotifier()
     bus.subscribe(ReminderDue, telegram_notifier.handle_reminder)
     bus.subscribe(HardwareAlertRaised, telegram_notifier.handle_hardware_alert)

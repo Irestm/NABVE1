@@ -24,7 +24,7 @@ def capture_window(active: ActiveWindow) -> tuple[Image.Image, tuple[int, int]]:
             x, y, width, height = active.bbox
             region = {"left": x, "top": y, "width": max(width, 1), "height": max(height, 1)}
         else:
-            region = sct.monitors[1]  # index 0 is the union of all monitors; 1 is the primary
+            region = sct.monitors[1]
         shot = sct.grab(region)
         image = Image.frombytes("RGB", shot.size, shot.rgb)
         return image, (region["left"], region["top"])

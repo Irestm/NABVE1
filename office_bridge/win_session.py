@@ -52,15 +52,6 @@ class WinOfficeSession:
         self.word_document: Any = None
         self.excel_workbook: Any = None
         self.powerpoint_presentation: Any = None
-        # Real MS Access via COM automation (not embedded HSQLDB like the
-        # Linux/.odb side) — access_app is the visible Access.Application
-        # instance itself (open/create/close a database through it, same
-        # always-visible pattern as the other three apps);
-        # access_connection holds access_app.CurrentDb() (a DAO Database,
-        # despite the generic field name kept for symmetry with
-        # require_access_connection() below) — every SQL action in
-        # win_access_handlers.py runs against this, not a second/separate
-        # ADO connection to the same file.
         self.access_app: Any = None
         self.access_connection: Any = None
 

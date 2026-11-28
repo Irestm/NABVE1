@@ -20,10 +20,6 @@ from core.logger import get_logger
 
 logger = get_logger(__name__)
 
-# Kept in sync with modules/gmail/dispatcher.py's handling of these action
-# names (there's no separate process boundary here, unlike the office
-# modules' pyuno bridge — this frozenset just scopes the AI-structuring
-# fallback and validates its response, same role as those modules').
 KNOWN_ACTIONS: frozenset[str] = frozenset({"list_recent_emails", "search_emails", "read_email"})
 
 _JSON_OBJECT_PATTERN = re.compile(r"\{.*\}", re.DOTALL)

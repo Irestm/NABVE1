@@ -30,7 +30,6 @@ def test_filters_low_confidence_and_empty_words(monkeypatch) -> None:
 
     assert [e.name for e in elements] == ["Сохранить"]
     assert elements[0].role == "text"
-    # (100, 50) window offset + (10, 20) word position within the screenshot
     assert elements[0].bbox == (110, 70, 60, 15)
 
 

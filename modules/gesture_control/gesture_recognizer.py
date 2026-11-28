@@ -5,18 +5,14 @@ import math
 from modules.gesture_control.config import DEFAULT_FIST_RATIO
 from modules.gesture_control.hand_tracker import Landmarks
 
-# Kept for the (currently unused) swipe helper — the open-palm gesture was
-# removed from the pipeline but the pure detector stays covered by tests.
 _DEFAULT_OPEN_PALM_RATIO = 1.12
 
-# MediaPipe hand landmark indices.
 _WRIST = 0
 _THUMB_TIP = 4
 _INDEX_TIP = 8
 _MIDDLE_TIP = 12
-_MIDDLE_MCP = 9  # base of the middle finger — a stable "hand centre" proxy
+_MIDDLE_MCP = 9
 
-# Non-thumb fingers: (tip, proximal-interphalangeal joint).
 _FINGERS = ((8, 6), (12, 10), (16, 14), (20, 18))
 
 
@@ -51,7 +47,6 @@ def finger_curl_ratios(hand: Landmarks) -> tuple[float, float, float, float]:
     )
 
 
-# Per non-thumb finger: (mcp, pip, dip, tip).
 _FINGER_CHAINS = ((5, 6, 7, 8), (9, 10, 11, 12), (13, 14, 15, 16), (17, 18, 19, 20))
 
 

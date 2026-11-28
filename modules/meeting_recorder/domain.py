@@ -10,9 +10,6 @@ AUDIO_FILENAME = "audio.ogg"
 TRANSCRIPT_FILENAME = "transcript.txt"
 SUMMARY_FILENAME = "summary.txt"
 
-# Long recordings are transcribed in fixed windows rather than one opaque
-# whisper call, so transcript_progress can advance incrementally instead of
-# staying at 0 for up to ~2h30m worst case.
 TRANSCRIPT_CHUNK_SECONDS = 600
 
 
@@ -35,9 +32,6 @@ class SummaryStatus(str, Enum):
     GENERATING = "generating"
     DONE = "done"
     ERROR = "error"
-    # Transcript itself never finished successfully, so there is nothing to
-    # summarize from — distinct from PENDING so the client doesn't show
-    # "waiting for summary" forever once the transcript has already failed.
     SKIPPED = "skipped"
 
 
@@ -53,11 +47,8 @@ class Recording:
     created_at: datetime | None = None
     status: RecordingStatus = RecordingStatus.UPLOADING
     error: str | None = None
-    # Server-derived (ffprobe), never trusted from the client.
     duration_seconds: float | None = None
     size_bytes: int = 0
-    # True if system/meeting audio couldn't be captured and the recording
-    # fell back to microphone-only — informational, not an error state.
     mic_only: bool = False
     context_label: str | None = None
     transcript_status: TranscriptStatus = TranscriptStatus.PENDING
@@ -65,9 +56,6 @@ class Recording:
     transcript_error: str | None = None
     summary_status: SummaryStatus = SummaryStatus.PENDING
     summary_error: str | None = None
-    # Set by a DELETE request that arrived while a background job (processor
-    # or transcriber) still owned this row's files. The owning worker checks
-    # this flag between steps and performs the actual cleanup once it's safe.
     delete_requested: bool = False
 
     @property

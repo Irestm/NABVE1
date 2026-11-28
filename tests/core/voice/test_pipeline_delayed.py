@@ -64,7 +64,7 @@ def test_delayed_command_schedules_without_dispatching(monkeypatch) -> None:
 
     assert ran == []
     assert [c[0] for c in spy.calls] == ["open_app"]
-    assert spy.calls[0][1] is False  # not pre-confirmed
+    assert spy.calls[0][1] is False
     assert any("через 10 мин" in text for text in spoken)
     assert result is False
 
@@ -87,11 +87,10 @@ def test_dangerous_delayed_command_is_confirmed_then_scheduled_preconfirmed(monk
 
     dispatcher.register("shutdown", shutdown, dangerous=True, description="")
     loop, spy, spoken = _loop(monkeypatch, dispatcher, Command(name="shutdown", params={}))
-    # STT: [the command utterance, then the spoken "да" confirmation]
     result = loop._handle_command(_FakeSTT(["выключи компьютер через час", "да"]), _FakeTTS())
 
     assert [c[0] for c in spy.calls] == ["shutdown"]
-    assert spy.calls[0][1] is True  # pre-confirmed
+    assert spy.calls[0][1] is True
     assert result is False
 
 

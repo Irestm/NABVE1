@@ -20,9 +20,6 @@ import uno
 
 from office_session import OfficeCommandError, OfficeSession, prop as _prop
 
-# com.sun.star.text.ControlCharacter is a constants group (plain ints, not
-# an enum) — hardcoded rather than dynamically imported, same reasoning as
-# CharWeight/CharUnderline below: these are long-stable UNO API values.
 _PARAGRAPH_BREAK = 0
 
 _FILTER_BY_EXTENSION: dict[str, str] = {
@@ -64,16 +61,6 @@ def _open_document(session: OfficeSession, params: dict[str, Any]) -> dict[str, 
             _to_file_url(path), "_blank", 0, (_prop("Hidden", False),)
         )
     else:
-        # loadComponentFromURL on a path that doesn't exist yet either
-        # raises or — verified empirically against a live LibreOffice 24.2,
-        # see AGENT_NOTES.md — hangs indefinitely (presumably an interactive
-        # "create this file?" prompt LibreOffice expects a human to click,
-        # which never arrives here), wedging this handler's caller
-        # (server.py holds one global lock across every action, so a stuck
-        # call here blocks every other command too). Always create blank
-        # instead and immediately give it the requested location via
-        # storeAsURL, same pattern access_handlers.py's _open_database uses
-        # for a brand-new database.
         document = session.desktop.loadComponentFromURL(
             "private:factory/swriter", "_blank", 0, (_prop("Hidden", False),)
         )
@@ -128,17 +115,6 @@ def _insert_text(session: OfficeSession, params: dict[str, Any]) -> dict[str, An
     text = document.getText()
     text.insertString(cursor, content, False)
     if position == "end":
-        # "end" means "append a new chunk of text", the same intent as
-        # pressing Enter after typing a paragraph in a word processor — so
-        # a trailing paragraph break here (unlike the cursor/start variants,
-        # genuine mid-document insertions where an uninvited break would be
-        # wrong) leaves the cursor ready for whatever comes next. Verified
-        # empirically this actually matters, not just tidiness: without it,
-        # a follow-up insert_heading call re-styles this text's own
-        # paragraph as a heading (ParaStyleName applies to "the paragraph
-        # the cursor is in", not "a new one") and appends the heading text
-        # into it instead of starting a fresh paragraph — see
-        # modules/office_notes' notebook use case in AGENT_NOTES.md.
         text.insertControlCharacter(cursor, _PARAGRAPH_BREAK, False)
     return {}
 
@@ -147,8 +123,6 @@ def _replace_selection(session: OfficeSession, params: dict[str, Any]) -> dict[s
     document = session.require_writer_document()
     content = _require(params, "content")
     cursor = _view_cursor(document)
-    # bAbsorb=True: consumes (replaces) whatever the cursor currently has
-    # selected, rather than inserting alongside it.
     document.getText().insertString(cursor, content, True)
     return {}
 
@@ -163,15 +137,12 @@ def _set_format(session: OfficeSession, params: dict[str, Any]) -> dict[str, Any
     document = session.require_writer_document()
     cursor = _view_cursor(document)
     if "bold" in params:
-        # com.sun.star.awt.FontWeight is a constants group (plain floats,
-        # not an enum): NORMAL=100.0, BOLD=150.0.
         cursor.CharWeight = 150.0 if params["bold"] else 100.0
     if "italic" in params:
         cursor.CharPosture = uno.Enum(
             "com.sun.star.awt.FontSlant", "ITALIC" if params["italic"] else "NONE"
         )
     if "underline" in params:
-        # com.sun.star.awt.FontUnderline constants group: NONE=0, SINGLE=1.
         cursor.CharUnderline = 1 if params["underline"] else 0
     if "font_size" in params:
         cursor.CharHeight = float(params["font_size"])
@@ -205,10 +176,6 @@ def _insert_list(session: OfficeSession, params: dict[str, Any]) -> dict[str, An
     items = params.get("items")
     if not isinstance(items, list) or not items:
         raise OfficeCommandError("Нужен непустой список пунктов (items)")
-    # "List Bullet"/"List Number" are the pre-7.x style names — current
-    # LibreOffice (verified against 24.2) ships them as "List 1"/"Numbering 1"
-    # instead; the old names raise a bare RuntimeException with no useful
-    # message when assigned to ParaStyleName.
     style = "Numbering 1" if params.get("ordered") else "List 1"
     text = document.getText()
     cursor = _view_cursor(document)

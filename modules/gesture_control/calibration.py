@@ -30,8 +30,8 @@ from modules.gesture_control.config import (
 
 logger = get_logger(__name__)
 
-_REQUIRED_REPS = 5   # STEADY/CORNERS "dot" scaling
-_CLICK_REPS = 3      # balls to fist-pop in the CLICK stage (red / blue / yellow)
+_REQUIRED_REPS = 5
+_CLICK_REPS = 3
 
 _PHASE_STEADY = "steady"
 _PHASE_CORNERS = "corners"
@@ -40,13 +40,11 @@ _PHASE_DONE = "done"
 
 _TOTAL_PHASES = 3
 
-# Only the first and last prompts are spoken (see _advance); the middle
-# phases pass None so the voice stays quiet — the on-screen game leads.
 _PROMPTS = {
     _PHASE_STEADY: "Обучение. Следуйте подсказкам на экране.",
     _PHASE_CORNERS: None,
     _PHASE_CLICK: None,
-    _PHASE_DONE: None,   # the game speaks the "молодец" line when IT finishes
+    _PHASE_DONE: None,
 }
 
 _PHASE_META = {
@@ -58,11 +56,11 @@ _PHASE_META = {
 
 @dataclass(frozen=True)
 class CalibrationFrame:
-    tip: tuple[float, float]     # the index fingertip (what the cursor follows), normalised
-    index_middle_gap: float      # index-tip to middle-tip distance / hand size (diag only now)
-    pointing: bool               # is the hand in the two-finger pointing pose?
+    tip: tuple[float, float]
+    index_middle_gap: float
+    pointing: bool
     brightness: float = -1.0
-    fist: float = 1.0            # median finger straightness: low = fist (drives the CLICK phase)
+    fist: float = 1.0
 
 
 @dataclass(frozen=True)
@@ -74,7 +72,7 @@ class CalibrationProgress:
     reps_done: int
     reps_target: int
     done: bool
-    phase_key: str = _PHASE_STEADY   # "steady"|"corners"|"click"|"done" — game screen selector
+    phase_key: str = _PHASE_STEADY
 
 
 @dataclass(frozen=True)
@@ -170,7 +168,7 @@ class CalibrationSession:
     absolute mapping rectangle) -> CLICK (index/middle tips together ->
     click thresholds). Every output is applied by the worker."""
 
-    px_per_norm: float = 3000.0   # screen px per 1.0 of normalised frame travel
+    px_per_norm: float = 3000.0
 
     _phase: str = _PHASE_STEADY
     _pending: str | None = _PROMPTS[_PHASE_STEADY]
@@ -247,9 +245,6 @@ class CalibrationSession:
                 if len(self._corner_pts) >= CORNER_CALIBRATION_SAMPLES:
                     self._finalize_corners()
         elif self._phase == _PHASE_CLICK:
-            # A fist is not the "pointing" pose, so observe every hand frame
-            # here; `_RepCounter` (active-low) counts the curl/open reps off
-            # the median-straightness signal.
             self._click.observe(frame.fist)
             if self._click.reps >= _CLICK_REPS:
                 self._finish_click()
@@ -308,9 +303,6 @@ class CalibrationSession:
         x0, x1 = min(xs) + CORNER_ZONE_PAD, max(xs) - CORNER_ZONE_PAD
         y0, y1 = min(ys) + CORNER_ZONE_PAD, max(ys) - CORNER_ZONE_PAD
         if x1 - x0 >= CORNER_ZONE_MIN_SPAN and y1 - y0 >= CORNER_ZONE_MIN_SPAN:
-            # A too-narrow (but non-trivial) sweep would give a huge mapping
-            # gain -> hypersensitive cursor. Expand each axis around its
-            # centre to at least CORNER_ZONE_MIN_WIDTH.
             x0, x1 = _widen(x0, x1, CORNER_ZONE_MIN_WIDTH)
             y0, y1 = _widen(y0, y1, CORNER_ZONE_MIN_WIDTH)
             self.zone_bounds = (
@@ -328,8 +320,8 @@ class CalibrationSession:
         self._advance(_PHASE_CLICK)
 
     def _finish_click(self) -> None:
-        closed = self._click.closed_level()   # deepest fist (straightness low)
-        open_ = self._click.open_level()      # hand open (straightness high)
+        closed = self._click.closed_level()
+        open_ = self._click.open_level()
         span = open_ - closed
         if self._click.reps < 2 or span < 0.08:
             self.click_gap_engage = FIST_CLICK_ENGAGE
@@ -350,8 +342,6 @@ class CalibrationSession:
         self._advance(_PHASE_DONE)
 
     def persist(self) -> AppliedCalibration:
-        # "Обучение" is a pure tutorial now — it measures and stores NOTHING.
-        # Control always runs on the built-in defaults.
         return AppliedCalibration(
             min_cutoff=ONE_EURO_MIN_CUTOFF,
             deadzone_px=CURSOR_DEADZONE_PX,
@@ -361,7 +351,6 @@ class CalibrationSession:
         )
 
 
-# The loaders return the fixed defaults — there is no per-user calibration.
 def load_min_cutoff() -> float:
     return ONE_EURO_MIN_CUTOFF
 

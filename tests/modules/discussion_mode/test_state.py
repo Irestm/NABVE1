@@ -29,7 +29,6 @@ def test_transcript_since_last_opinion_returns_only_new_lines() -> None:
 
     s.add_line("спикер 1", "а если ставка упадёт")
     assert s.transcript_since_last_opinion() == "спикер 1: а если ставка упадёт"
-    # full transcript still has everything
     assert s.full_transcript().count("\n") == 2
 
 

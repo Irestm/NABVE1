@@ -10,11 +10,6 @@ from modules.meeting_recorder.uow import MeetingRecordingUnitOfWork
 
 
 def test_add_sets_created_at_on_the_passed_in_object(tmp_path) -> None:
-    # Regression: add() used to only compute created_at locally for the
-    # INSERT and never write it back onto `item` — the object returned by
-    # service_layer.create_recording (which keeps and reuses it, unlike
-    # e.g. modules.calendar's callers, which all discard it) stayed with
-    # created_at=None until an explicit get() re-fetched the row.
     db_path = tmp_path / "assistant.db"
     uow = MeetingRecordingUnitOfWork(db_path)
     with uow:

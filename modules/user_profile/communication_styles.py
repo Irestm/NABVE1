@@ -11,27 +11,10 @@ from modules.user_profile.uow import ProfileUnitOfWork
 class CommunicationStyle:
     key: str
     label: str
-    # Appended to core.config.SYSTEM_PROMPT_PREFIX (see
-    # modules/ai_bridge/system_prompt.py) to shape wording/tone.
     prompt_fragment: str
-    # Fed to core/voice/tts.py's prosody step: >1.0 speeds up and raises
-    # pitch, <1.0 slows down and lowers it, 1.0 is unchanged. This is a
-    # simple resample-based approximation (see tts.py:_apply_prosody_rate),
-    # not independent tempo/pitch control — Silero's synthesize() doesn't
-    # expose real prosody parameters, so tempo and pitch move together here.
-    #
-    # Every style's value here was shifted down by 0.1 from its original
-    # (relative ordering unchanged — "aggressive" is still the fastest,
-    # "calm"/"philosophical" still the slowest) after live feedback that
-    # 1.0 (the old neutral/default baseline) read as too fast and rushed
-    # — Silero's own native pace at 1.0, unmodified, isn't itself
-    # unhurried the way a person speaking "normally" is.
     prosody_rate: float
 
 
-# 5 original styles the user asked for, plus 3 more per their explicit "add
-# 3 more" request. Order is also the order read aloud during onboarding
-# (see onboarding.py:_ask_communication_style).
 COMMUNICATION_STYLES: tuple[CommunicationStyle, ...] = (
     CommunicationStyle(
         key="polite",
@@ -93,11 +76,6 @@ COMMUNICATION_STYLES: tuple[CommunicationStyle, ...] = (
 )
 
 DEFAULT_STYLE_KEY = "polite"
-# Traits are meant to be combined ("миксовать"), not just picked one at a
-# time — capped at 3 so the merged prompt fragment stays short enough to
-# actually follow (and doesn't just contradict itself into noise), and so
-# the averaged prosody_rate below doesn't get diluted toward 1.0 by piling
-# on more and more traits.
 MAX_SELECTED_STYLES = 3
 
 _STYLES_BY_KEY: dict[str, CommunicationStyle] = {style.key: style for style in COMMUNICATION_STYLES}

@@ -1,9 +1,5 @@
 from __future__ import annotations
 
-# Fixed voice-response strings for modules/fitness_tracker — same ru/uk/en
-# shape as modules/os_agent/announce.py: this is product-facing TTS output
-# driven by core/voice/pipeline.py's response_language, unrelated to this
-# assistant session's own separate "reply to the user only in Russian" rule.
 
 _CONTEXT_ACTIVATED = {
     "ru": "Хорошо, перешёл в модуль фитнеса, слушаю.",

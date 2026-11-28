@@ -12,11 +12,6 @@ from modules.custom_commands.uow import CustomCommandsUnitOfWork
 
 logger = get_logger(__name__)
 
-# Kept under DATA_DIR (gitignored, per-machine runtime data — same as
-# core/voice/config.py's VOICES_DIR, modules/plugin_agent's PLUGINS_DIR,
-# core/config.py's MEETING_RECORDINGS_DIR), not inside this module's own
-# source-tree directory: a user's attached mp3/photos/videos have no
-# business ending up inside a version-controlled folder.
 ATTACHMENTS_DIR: Path = DATA_DIR / "custom_commands" / "attachments"
 
 
@@ -45,10 +40,6 @@ def _delete_attachments(command_id: str) -> None:
 
 
 def _maybe_log_risky(action: str, command: CustomCommand) -> None:
-    # ТЗ п.4: create/edit of launch_app and text_instruction commands must
-    # be logged in full — these are the two action types that either run an
-    # arbitrary executable or feed arbitrary text back into the AI/command
-    # pipeline as if the user had said it themselves.
     if command.action_type in LOGGED_ACTION_TYPES:
         logger.info(
             "Custom command %s: id=%s trigger=%r action_type=%s payload=%s",

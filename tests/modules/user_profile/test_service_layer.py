@@ -119,8 +119,6 @@ def test_episodic_facts_are_capped_at_max_and_lowest_score_evicted() -> None:
 
     remaining = uow.facts.list_by_category(FactCategory.EPISODIC)
     assert len(remaining) <= EPISODIC_MAX_FACTS
-    # The earliest (lowest-importance, least-recent) facts should be the
-    # ones evicted, not an arbitrary subset.
     assert "fact_0" not in {f.key for f in remaining}
 
 

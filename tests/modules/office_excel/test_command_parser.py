@@ -163,8 +163,6 @@ async def test_set_cell_format_range_with_align_and_fill() -> None:
 
 @pytest.mark.asyncio
 async def test_cyrillic_lookalike_cell_ref_normalized() -> None:
-    # STT is likely to transliterate Latin column letters into
-    # visually-identical Cyrillic ones ("а1" instead of "a1").
     parsed = await command_parser.parse_command("впиши в а1 привет")
     assert parsed == command_parser.ParsedExcelCommand(
         action="set_cell_value", params={"cell": "A1", "value": "привет"}

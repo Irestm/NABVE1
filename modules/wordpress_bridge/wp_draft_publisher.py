@@ -14,14 +14,9 @@ logger = get_logger(__name__)
 
 PROFILES_DIR = DATA_DIR / "wordpress_profiles"
 
-LOGIN_WAIT_TIMEOUT_MS = 300_000  # up to 5 minutes for the user to type their password
+LOGIN_WAIT_TIMEOUT_MS = 300_000
 FIELD_WAIT_TIMEOUT_MS = 20_000
 
-# WordPress core admin selectors — stable across recent WP versions (block
-# editor / Gutenberg), unlike the ai_bridge providers' selectors which chase
-# each vendor's own frequently-changing chat UI. Kept as module constants
-# (not per-site config) since these come from WordPress itself, not from any
-# individual site's theme.
 _TITLE_SELECTOR = ".editor-post-title__input, #title"
 _MORE_MENU_SELECTOR = 'button[aria-label="Options"]'
 _CODE_EDITOR_MENU_ITEM = 'text="Code editor"'
@@ -85,16 +80,12 @@ class WordPressSession:
         await page.goto(urljoin(self.site_url + "/", "wp-admin/"), wait_until="domcontentloaded")
         try:
             await page.wait_for_selector(_ADMIN_BAR_SELECTOR, timeout=3_000, state="visible")
-            return  # already logged in — persisted session from a previous run
+            return
         except Exception as not_yet_logged_in:
             logger.debug(
                 "No persisted WordPress session for %s yet: %s", self.site_url, not_yet_logged_in, exc_info=True
             )
 
-        # Not logged in (or session expired): the window is already visible
-        # (never launched headless), so the user can type their WordPress
-        # password themselves right now — Jarvis never asks for or stores
-        # it. Same principle as the AI-provider login flow.
         logger.info("Waiting for the user to log in to WordPress admin manually at %s", self.site_url)
         await page.wait_for_selector(_ADMIN_BAR_SELECTOR, timeout=LOGIN_WAIT_TIMEOUT_MS, state="visible")
 
@@ -112,9 +103,6 @@ class WordPressSession:
             await self._set_featured_image(page, content.featured_image_path)
 
         await page.locator(_SAVE_DRAFT_SELECTOR).first.click()
-        # Gutenberg's own "Draft saved" status text shows up in the same
-        # region the Save-draft button was in — waiting for the button to
-        # go back to enabled (it disables mid-save) is the reliable signal.
         await page.wait_for_selector(_SAVE_DRAFT_SELECTOR + ":not([aria-disabled='true'])", timeout=FIELD_WAIT_TIMEOUT_MS)
 
         edit_url = page.url
@@ -132,8 +120,6 @@ class WordPressSession:
         await page.wait_for_selector(_HTML_TEXTAREA_SELECTOR, timeout=FIELD_WAIT_TIMEOUT_MS, state="visible")
         textarea = page.locator(_HTML_TEXTAREA_SELECTOR).first
         await textarea.fill(html_body)
-        # Switch back to the visual editor so the draft looks normal (with
-        # images rendered etc.) the next time the user opens it.
         await page.locator(_MORE_MENU_SELECTOR).first.click()
         await page.locator('text="Visual editor"').first.click()
 

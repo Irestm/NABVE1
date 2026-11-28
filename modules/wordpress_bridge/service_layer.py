@@ -8,10 +8,6 @@ from modules.wordpress_bridge.domain import UploadJob, UploadJobStatus
 
 logger = get_logger(__name__)
 
-# In-memory only, deliberately: a job is a single upload-to-draft run that
-# takes well under a minute end to end (see wp_draft_publisher.py) — there
-# is nothing here that needs to survive a backend restart, unlike
-# modules.plugin_agent's GapCandidate rows, which accumulate over days.
 _jobs: dict[str, UploadJob] = {}
 
 
@@ -48,12 +44,6 @@ async def run_upload_job(job_id: str, file_paths: list[str], *, rewrite_with_ai:
         logger.exception("WordPress draft preparation failed for job %s", job_id)
         job.status = UploadJobStatus.FAILED
         job.message = f"Не удалось подготовить черновик: {exc}"
-
-
-# --- php_fixer passthroughs (thin — the actual logic lives in php_fixer.py,
-# this only exists so handlers.py has one module to import dispatcher-facing
-# functions from, matching every other module's handlers.py/service_layer.py
-# split in this project) ---
 
 
 def generate_php_fix(problem_description: str, context_snippet: str | None = None) -> dict[str, object]:

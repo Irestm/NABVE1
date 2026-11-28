@@ -22,14 +22,6 @@ def _format_duration(duration: timedelta) -> str:
 
 
 async def _handle_toggle_timer(params: dict[str, Any]) -> dict[str, Any]:
-    # One command for both directions, like _handle_toggle_stopwatch below
-    # — but a timer (unlike the single stopwatch) isn't binary, so the
-    # branch is on the params given, not on "is anything currently
-    # running": minutes given starts a new one; no minutes cancels
-    # (a specific timer_id if given, else every active timer). Voice/AI
-    # calls can still target one timer by id; the UI button (see
-    # core/command_ui_metadata.py's toggle_timer entry) only ever omits
-    # minutes to mean "cancel all", since it has no per-timer picker.
     minutes = params.get("minutes")
     if minutes is not None:
         minutes = float(minutes)
@@ -73,9 +65,6 @@ async def _handle_list_active_timers(_params: dict[str, Any]) -> dict[str, Any]:
 
 
 async def _handle_toggle_stopwatch(_params: dict[str, Any]) -> dict[str, Any]:
-    # One button/command for both directions — the caller (voice or the
-    # single CommandPanel button) doesn't need to track "is it running" to
-    # know which one to say/press; the current state decides.
     if service_layer.stopwatch_elapsed() is None:
         service_layer.start_stopwatch()
         return {"running": True, "message": "Секундомер запущен."}

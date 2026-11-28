@@ -29,9 +29,6 @@ def test_returns_command_with_raw_text_param_when_a_plugin_matches(monkeypatch) 
 
 
 def test_only_the_import_is_guarded_not_the_match_call(monkeypatch) -> None:
-    # match_plugin_command's try/except wraps the import of match_command
-    # only — a successfully-imported match_command that itself raises is not
-    # caught, per the source's own structure.
     fake_module = types.ModuleType("modules.plugin_agent.plugin_loader")
 
     def _broken(text: str) -> str | None:

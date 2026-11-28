@@ -33,9 +33,6 @@ class _FailingAdapter:
         raise RuntimeError("boom")
 
 
-# --- _parse_grounding --------------------------------------------------
-
-
 def test_parse_grounding_single_click_step() -> None:
     elements = _elements()
     steps = _parse_grounding('{"steps": [{"action": "click", "target_index": 1}]}', elements)
@@ -101,16 +98,11 @@ def test_parse_grounding_too_many_steps_is_none() -> None:
 
 
 def test_parse_grounding_one_invalid_step_rejects_whole_response() -> None:
-    # A structurally invalid step anywhere in the list rejects the entire
-    # response rather than silently running a partial/different sequence.
     raw = (
         '{"steps": [{"action": "click", "target_index": 0}, '
         '{"action": "click", "target_index": 99}]}'
     )
     assert _parse_grounding(raw, _elements()) is None
-
-
-# --- ground() ------------------------------------------------------------
 
 
 def test_ground_returns_none_when_no_elements() -> None:

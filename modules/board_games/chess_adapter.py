@@ -12,23 +12,11 @@ from modules.board_games.domain import Difficulty, EngineMove, MoveJudgement
 
 logger = get_logger(__name__)
 
-# The system `stockfish` binary (see README's system packages list) — not a
-# pip package, chess.engine talks to it over UCI via a subprocess. On
-# Windows, a packaged install's winget-installed Stockfish isn't guaranteed
-# to be on PATH (see frontend/electron/setup.ts's
-# findWindowsStockfishAfterInstall) — in that case Electron passes the
-# resolved absolute path via this env var instead of relying on PATH.
 _ENGINE_COMMAND = os.environ.get("ASSISTANT_STOCKFISH_PATH", "stockfish")
 _ANALYSIS_TIME_SECONDS = 0.5
-# Centipawns — a pawn is ~100, so this is "gave up roughly a pawn's worth
-# of advantage or more," a reasonable bar for "this specific move was a
-# real mistake" without flagging every merely-imperfect move.
 _MISTAKE_THRESHOLD_CENTIPAWNS = 100
 _MATE_SCORE = 100_000
 
-# Stockfish's own UCI_Elo range (confirmed via `echo uci | stockfish`: "option
-# name UCI_Elo type spin default 1320 min 1320 max 3190") — "очень легко"
-# can't go below what Stockfish itself supports weakening to.
 _DIFFICULTY_ELO: dict[Difficulty, int] = {
     Difficulty.VERY_EASY: 1320,
     Difficulty.EASY: 1500,
@@ -104,9 +92,6 @@ def apply_player_move(session: ChessSession, san: str) -> MoveJudgement:
     session.board.push_san(san)
 
     if session.board.is_game_over():
-        # A finished position isn't worth (and may not be safe to) hand
-        # back to the engine for another analyse() call — the move that
-        # ends the game is never flagged as a mistake regardless of eval.
         return MoveJudgement(notation=san, was_mistake=False)
 
     eval_after = -_relative_eval_centipawns(session)

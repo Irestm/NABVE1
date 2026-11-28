@@ -15,21 +15,10 @@ from modules.ui_automation.ports import ElementInspectorPort
 
 logger = get_logger(__name__)
 
-# Module-level singletons (not constructed inline inside the routing
-# function below) so tests can monkeypatch either one independently —
-# mirrors modules/crm_transcribe/handlers.py's
-# `_transcriber: TranscriptionPort = LocalWhisperTranscriber()`.
 _atspi_inspector: ElementInspectorPort = AtspiElementInspector()
 _cdp_inspector: ElementInspectorPort = ChromeCdpElementInspector()
-# Last-resort fallback, tried only once AT-SPI itself came up empty — see
-# _list_elements below.
 _ocr_inspector: ElementInspectorPort = OcrElementInspector()
 
-# X11 WM_CLASS values for Chromium-based browsers on Linux — used to decide
-# whether it's even worth attempting a CDP connection. Not exhaustive (e.g.
-# Brave/Edge/Vivaldi also ship Chromium-based, with their own wm_class) —
-# unrecognized wm_class values just go straight to the AT-SPI path, same as
-# any other desktop app, which is a safe default rather than a failure.
 _CHROMIUM_WM_CLASSES = {
     "google-chrome",
     "google-chrome-stable",

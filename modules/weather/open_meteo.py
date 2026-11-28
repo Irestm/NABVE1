@@ -14,13 +14,6 @@ _GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
 _FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
 _REQUEST_TIMEOUT_SECONDS = 10.0
 
-# past_days covers MIN_DAY_OFFSET days of *actual observed* weather (Open-
-# Meteo backs this with ERA5 reanalysis data on the same endpoint, not a
-# separate historical API/call) before today; forecast_days covers today
-# itself plus MAX_DAY_OFFSET days ahead. Always requesting the full window
-# regardless of the single day actually asked for keeps this to one
-# request shape - Open-Meteo is free/unauthenticated, so the extra days
-# in the response cost nothing extra to ask for.
 _PAST_DAYS = -MIN_DAY_OFFSET
 _FORECAST_DAYS = MAX_DAY_OFFSET + 1
 
@@ -68,8 +61,6 @@ class OpenMeteoAdapter:
             day_offset = resolve_day_offset(when)
         except ValueError as exc:
             raise WeatherLookupError(f"Неизвестный период прогноза: {when!r}.") from exc
-        # _PAST_DAYS is index 0 in the arrays below (today - _PAST_DAYS),
-        # so a resolved offset of 0 (today) lands at index _PAST_DAYS.
         day_index = _PAST_DAYS + day_offset
 
         async with httpx.AsyncClient(timeout=_REQUEST_TIMEOUT_SECONDS) as client:

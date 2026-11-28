@@ -8,8 +8,6 @@ from modules.weather.domain import (
     resolve_day_offset,
 )
 
-# WeatherForecast.when stores a resolved day *offset* (int), not the raw
-# "when" keyword string a caller asks with - see resolve_day_offset.
 _TODAY = resolve_day_offset(WHEN_TODAY)
 _TOMORROW = resolve_day_offset(WHEN_TOMORROW)
 
@@ -48,10 +46,6 @@ def test_to_message_omits_wind_when_not_available() -> None:
 
 
 def test_to_message_spells_out_units_instead_of_symbols_for_tts() -> None:
-    # Regression, found live: "22°C"/"20 км/ч" (number glued directly
-    # against a "°" symbol or a slash-abbreviated unit) garbled Silero's
-    # speech audibly right at the temperature - spelling units out as plain
-    # words avoids relying on its text normalizer handling either at all.
     forecast = WeatherForecast(
         city="Киев", when=_TOMORROW, temperature_max_c=22.5, temperature_min_c=12.0,
         description="небольшой дождь", wind_speed_max_kph=20.0,

@@ -65,12 +65,6 @@ class MeetingRecordingRepository(AbstractRepository[Recording, int]):
 
     def add(self, item: Recording) -> int:
         created_at = item.created_at or datetime.now()
-        # Written back onto the passed-in object (unlike e.g.
-        # modules.calendar's equivalent, which every caller there discards
-        # right after add()) — modules.meeting_recorder.service_layer.
-        # create_recording keeps and returns this exact object afterward, so
-        # it must reflect what was actually persisted rather than staying
-        # None until the next explicit get().
         item.created_at = created_at
         cursor = self._conn.execute(
             f"""

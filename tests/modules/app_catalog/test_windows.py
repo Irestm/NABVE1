@@ -49,9 +49,6 @@ def test_list_shortcut_apps_ignores_non_lnk_files(tmp_path: Path) -> None:
 
 
 def test_steam_root_from_registry_returns_none_without_winreg() -> None:
-    # This test runs on Linux, where `import winreg` genuinely fails —
-    # exercising the same ImportError early-return real Windows-without-Steam
-    # machines would never hit, but Linux dev/CI boxes always do.
     assert app_windows._steam_root_from_registry() is None
 
 

@@ -61,9 +61,6 @@ def test_is_near_limit_accepts_a_custom_limit() -> None:
     assert tracker.is_near_limit("gemini_api", limit=10) is False
 
 
-# --- daily (persisted) tracking ---------------------------------------------
-
-
 def _tracker(tmp_path) -> QuotaTracker:
     return QuotaTracker(daily_store=StateStore(db_path=tmp_path / "daily.db"))
 

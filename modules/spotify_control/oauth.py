@@ -14,17 +14,8 @@ _AUTHORIZE_URL = "https://accounts.spotify.com/authorize"
 _TOKEN_URL = "https://accounts.spotify.com/api/token"
 _REQUEST_TIMEOUT_SECONDS = 10.0
 
-# user-modify-playback-state is what actually needs Premium (see
-# modules/spotify_control/api_client.py's 403 handling) — the other two
-# work fine on a free account, so "что сейчас играет" isn't gated behind a
-# subscription the user might not have.
 SCOPES = "user-modify-playback-state user-read-playback-state user-read-currently-playing"
 
-# Keyed by the PKCE `state` value, cleared once consumed by the callback (or
-# after _PENDING_TTL_SECONDS, in case the user never completes the login) —
-# in-memory only, same reasoning as modules/ai_bridge/quota_tracker.py's
-# per-minute window: a lost pending login after a process restart just means
-# clicking "Войти" again, not a correctness problem.
 _PENDING_TTL_SECONDS = 600.0
 _pending_logins: dict[str, tuple[str, float]] = {}
 

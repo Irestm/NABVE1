@@ -17,9 +17,6 @@ class _StubInstance:
 
 
 def test_register_routes_execution_through_the_sandbox(monkeypatch) -> None:
-    # The registered handler must call run_in_sandbox with the plugin's file
-    # path — never the loaded instance's execute() directly, which is what
-    # the pre-sandbox implementation did.
     dispatcher = CommandDispatcher()
     registry = PluginRegistry(dispatcher)
 

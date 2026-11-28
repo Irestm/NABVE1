@@ -18,9 +18,6 @@ from core.logger import get_logger
 
 logger = get_logger(__name__)
 
-# Kept in sync with office_bridge/writer_handlers.py's ACTIONS dispatch
-# table — the two sides run in separate Python processes (system python3
-# with pyuno vs. this backend's own venv) and can't share a literal import.
 KNOWN_ACTIONS: frozenset[str] = frozenset(
     {
         "open_document",
@@ -46,12 +43,6 @@ KNOWN_ACTIONS: frozenset[str] = frozenset(
 
 _JSON_OBJECT_PATTERN = re.compile(r"\{.*\}", re.DOTALL)
 
-# Same "match by stem, not full declined form" reasoning as
-# modules/figma_control/command_parser.py's _COLOR_STEMS_RU — kept as its
-# own small copy here rather than imported from that module: figma_control
-# is a separate voice-controlled surface, not a shared dependency, and this
-# app's convention is one module per feature rather than cross-module
-# reuse for a 15-line lookup table.
 _COLOR_STEMS_RU: dict[str, str] = {
     "красн": "FF0000",
     "зелен": "00FF00",

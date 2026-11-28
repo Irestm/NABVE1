@@ -24,21 +24,12 @@ from typing import Any, Callable
 
 from win_session import OfficeCommandError, WinOfficeSession, bgr_color
 
-# WdUnits.wdStory
 _WD_STORY = 6
-# WdSaveOptions.wdDoNotSaveChanges
 _WD_DO_NOT_SAVE_CHANGES = 0
-# WdUnderline.wdUnderlineNone / wdUnderlineSingle
 _WD_UNDERLINE_NONE = 0
 _WD_UNDERLINE_SINGLE = 1
-# WdParagraphAlignment: Left=0, Center=1, Right=2, Justify=3
 _WD_ALIGN_BY_NAME: dict[str, int] = {"left": 0, "center": 1, "right": 2, "justify": 3}
-# WdBuiltinStyle.wdStyleHeadingN = -(N + 1) for N in 1..9 — well-documented,
-# stable range; Word only ships 9 built-in heading levels (unlike
-# LibreOffice's 10), see AGENT_NOTES.md for that already-documented gap.
 _WD_STYLE_NORMAL = -1
-# WdInformation: wdWithInTable=12, wdStartOfRangeRowNumber=13,
-# wdStartOfRangeColumnNumber=16.
 _WD_WITH_IN_TABLE = 12
 _WD_START_OF_RANGE_ROW = 13
 _WD_START_OF_RANGE_COLUMN = 16
@@ -65,11 +56,6 @@ def _open_document(session: WinOfficeSession, params: dict[str, Any]) -> dict[st
     if path and os.path.exists(_abs_path(path)):
         document = session.word_app.Documents.Open(_abs_path(path))
     else:
-        # Same reasoning as writer_handlers.py's _open_document: never call
-        # Open() on a path that doesn't exist yet (Word's equivalent hang/
-        # error-dialog risk isn't something to find out about live) — create
-        # a blank document and, if a path was requested, save it there
-        # immediately.
         document = session.word_app.Documents.Add()
         if path:
             document.SaveAs(_abs_path(path))
@@ -81,8 +67,6 @@ def _save_document(session: WinOfficeSession, params: dict[str, Any]) -> dict[st
     document = session.require_word_document()
     path = params.get("path")
     if path:
-        # No explicit FileFormat map — Word's own SaveAs infers the format
-        # from the extension in the given filename.
         document.SaveAs(_abs_path(path))
     else:
         if not document.Path:
@@ -121,16 +105,9 @@ def _insert_text(session: WinOfficeSession, params: dict[str, Any]) -> dict[str,
     elif position == "start":
         selection.HomeKey(Unit=_WD_STORY)
     else:
-        # TypeText replaces a non-collapsed selection outright (Word's own
-        # native behavior, exactly the semantics _replace_selection below
-        # wants) — collapse first so a plain "insert at cursor" never eats
-        # whatever text happened to be selected, matching UNO's bAbsorb=False.
         selection.Collapse()
     selection.TypeText(content)
     if position == "end":
-        # See writer_handlers.py's _insert_text: "append" means "leave the
-        # cursor ready for the next paragraph," so a follow-up insert_heading
-        # doesn't re-style and merge into this same paragraph.
         selection.TypeParagraph()
     return {}
 
@@ -173,7 +150,7 @@ def _insert_heading(session: WinOfficeSession, params: dict[str, Any]) -> dict[s
     level = int(params.get("level", 1))
     if not 1 <= level <= 9:
         raise OfficeCommandError("Уровень заголовка должен быть от 1 до 9")
-    selection.Style = -(level + 1)  # wdStyleHeading{level}
+    selection.Style = -(level + 1)
     selection.TypeText(content)
     selection.TypeParagraph()
     selection.Style = _WD_STYLE_NORMAL
@@ -185,13 +162,6 @@ def _insert_list(session: WinOfficeSession, params: dict[str, Any]) -> dict[str,
     items = params.get("items")
     if not isinstance(items, list) or not items:
         raise OfficeCommandError("Нужен непустой список пунктов (items)")
-    # Unlike LibreOffice 24.2 (where these names crash — see
-    # writer_handlers.py), "List Bullet"/"List Number" are Word's own
-    # standard built-in style identifiers, used as-is. Assigned by name
-    # (not a WdBuiltinStyle int, unlike headings above) since this specific
-    # ID range isn't one this couldn't be independently verified for — on a
-    # non-English-locale Word install this string may need to be the
-    # localized style name instead; flagging rather than guessing further.
     style = "List Number" if params.get("ordered") else "List Bullet"
     for item in items:
         selection.Style = style
@@ -229,7 +199,6 @@ def _list_headings(session: WinOfficeSession, params: dict[str, Any]) -> dict[st
 
 
 def _insert_page_break(session: WinOfficeSession, params: dict[str, Any]) -> dict[str, Any]:
-    # WdBreakType.wdPageBreak = 7
     _selection(session).InsertBreak(Type=7)
     return {}
 
@@ -274,7 +243,7 @@ def _reanchor_in_table(session: WinOfficeSession, table: Any, row: int, col: int
 def _table_insert_row(session: WinOfficeSession, params: dict[str, Any]) -> dict[str, Any]:
     table, row, _ = _current_table_position(session)
     count = int(params.get("count", 1))
-    insert_at = row + 2  # 1-based position right after the current row
+    insert_at = row + 2
     for _ in range(count):
         if insert_at <= table.Rows.Count:
             table.Rows.Add(BeforeRow=table.Rows(insert_at))

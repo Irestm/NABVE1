@@ -8,9 +8,6 @@ from modules.ui_automation.domain import UIElement
 
 logger = get_logger(__name__)
 
-# Container/structural roles (panel, frame, scroll pane, ...) are
-# deliberately excluded — only roles a voice command could plausibly target
-# are collected, everything else is just noise in the grounding prompt.
 _INTERACTIVE_ROLES = {
     "push button",
     "toggle button",
@@ -26,10 +23,6 @@ _INTERACTIVE_ROLES = {
     "link",
 }
 
-# Guards against a pathological/very deep tree (some Electron/canvas-based
-# apps, or a genuinely broken accessibility bridge) — this is a safety cap,
-# not a tuned value; see the plan's Этап 0 validation checkpoint for whether
-# real-world trees (PyCharm's Swing UI in particular) come anywhere near it.
 _MAX_DEPTH = 25
 _MAX_ELEMENTS = 200
 
@@ -73,15 +66,6 @@ def _is_visible(atspi: Any, node: Any, stats: dict[str, int]) -> bool:
         states = node.get_state_set()
         return states.contains(atspi.StateType.SHOWING) and states.contains(atspi.StateType.VISIBLE)
     except Exception:
-        # If state can't be read at all, err on the side of including the
-        # node rather than silently dropping a possibly-real target — the
-        # bbox/role checks downstream are stricter filters anyway. Still
-        # counted/logged, though: a node that can't even report its state is
-        # exactly the kind of failure that should show up in the
-        # end-of-walk summary (see list_elements) rather than vanish
-        # silently — an app whose AT-SPI tree is 100%-failing this way
-        # would otherwise look identical to one that simply has no
-        # elements.
         stats["failed_nodes"] += 1
         logger.debug("AT-SPI get_state_set() failed for a node", exc_info=True)
         return True
@@ -97,10 +81,6 @@ def _find_app_by_pid(atspi: Any, pid: int) -> Any | None:
             if app.get_process_id() == pid:
                 return app
         except Exception:
-            # A dead/defunct DBus entry among the desktop's other apps —
-            # expected background noise, not this lookup's own failure, so
-            # only debug-logged rather than counted toward the target
-            # app's own walk stats below.
             logger.debug("AT-SPI get_process_id() failed for a desktop entry", exc_info=True)
             continue
     return None
@@ -108,9 +88,6 @@ def _find_app_by_pid(atspi: Any, pid: int) -> Any | None:
 
 def _collect(atspi: Any, node: Any, depth: int, candidates: list[tuple[str, str, tuple]], stats: dict[str, int]) -> None:
     if depth > _MAX_DEPTH or len(candidates) >= _MAX_ELEMENTS * 3:
-        # Collect generously (3x the final cap) before the caller prunes
-        # and prioritizes by name below — cheaper than re-walking the tree
-        # if the first _MAX_ELEMENTS unnamed nodes happened to come first.
         return
     stats["visited_nodes"] += 1
     try:
@@ -167,12 +144,6 @@ class AtspiElementInspector:
         stats = {"visited_nodes": 0, "failed_nodes": 0}
         _collect(atspi, app, 0, candidates, stats)
 
-        # Node-level failures are individually expected (dead DBus objects
-        # mid-walk) and only debug-logged as they happen — but if EVERY
-        # visited node failed, that's a systemic AT-SPI problem (wrong bus,
-        # permissions, version mismatch), not "this app just has no
-        # elements", and deserves its own visible line rather than reading
-        # identical to a genuinely empty result.
         if stats["visited_nodes"] and stats["failed_nodes"] == stats["visited_nodes"]:
             logger.warning(
                 "AT-SPI walk for pid=%s failed on all %d visited nodes; found 0 elements — "
@@ -188,10 +159,6 @@ class AtspiElementInspector:
                 stats["visited_nodes"],
             )
 
-        # Named elements are far more useful to a voice command ("нажми на
-        # тренды" needs a name to match against) than unlabeled ones, so
-        # they're prioritized when trimming down to _MAX_ELEMENTS — an
-        # unlabeled button is dropped first if the tree is too big.
         candidates.sort(key=lambda item: item[1] == "")
         trimmed = candidates[:_MAX_ELEMENTS]
 

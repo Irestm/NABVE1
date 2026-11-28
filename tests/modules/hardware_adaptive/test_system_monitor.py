@@ -73,7 +73,7 @@ async def test_low_free_disk_space_publishes_alert(monkeypatch) -> None:
     )
     monkeypatch.setattr(
         "modules.hardware_adaptive.system_monitor.psutil.disk_usage",
-        lambda path: SimpleNamespace(percent=95),  # only 5% free
+        lambda path: SimpleNamespace(percent=95),
     )
 
     await monitor._check_once_async()

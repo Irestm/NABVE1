@@ -2,12 +2,6 @@ from __future__ import annotations
 
 from modules.ui_automation.domain import UIStep
 
-# One shared source of the spoken/reply phrasing for both core/voice/pipeline.py
-# (spoken *before* the action runs) and core/voice/web_pipeline.py (only
-# available *after* the fact there, since that endpoint is a single
-# request/response — see that module's docstring on why it can't do a true
-# multi-turn "announce, then act"). Keeping this in one place is what stops
-# the two pipelines' wording from drifting apart.
 
 _ROLE_WORDS: dict[str, dict[str, str]] = {
     "ru": {

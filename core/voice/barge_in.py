@@ -11,10 +11,6 @@ from core.voice.speech_gate import SpeechGate
 
 logger = get_logger(__name__)
 
-# Short window: barge-in should feel near-instant, unlike the wake-word
-# listener's 2s window — the trade-off is a stop phrase split across two
-# windows would never match whole, but "стоп"/"stop" (a single short word)
-# never spans that long anyway.
 _WINDOW_SECONDS = 1.2
 _POLL_TIMEOUT_SECONDS = 0.3
 

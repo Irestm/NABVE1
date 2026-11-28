@@ -26,7 +26,6 @@ def test_plan_install_prefers_native_apt_on_linux(monkeypatch) -> None:
 
 
 def test_plan_install_falls_back_to_flatpak_when_no_native_id(monkeypatch) -> None:
-    # chrome has no apt/dnf/pacman id in the map.
     monkeypatch.setattr(installer.shutil, "which", _only({"apt", "flatpak"}))
 
     plan = installer.plan_install("chrome", system="Linux")

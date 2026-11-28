@@ -50,9 +50,6 @@ def test_correct_query_falls_through_to_cloud_when_local_fails(monkeypatch: pyte
 
 
 def test_correct_query_falls_back_to_original_text_when_every_adapter_fails(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Unlike modules.media.recommender.recommend (which has nothing sane to
-    # fall back to and returns None), an uncorrected search query is still
-    # strictly better than giving up on the search entirely.
     use_ai_chain(monkeypatch, _FailingAdapter())
 
     result = asyncio.run(correct_query("дед селс"))

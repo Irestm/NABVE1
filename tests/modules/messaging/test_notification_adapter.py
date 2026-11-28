@@ -15,7 +15,7 @@ async def test_send_desktop_notification_swallows_notify_failure(monkeypatch) ->
         message_id=1, source="telegram", sender_label="Ира", text="Привет", received_at=datetime(2030, 1, 1)
     )
 
-    await notification_adapter.send_desktop_notification(event)  # must not raise
+    await notification_adapter.send_desktop_notification(event)
 
 
 async def test_send_desktop_notification_calls_notify_with_sender_and_text(monkeypatch) -> None:

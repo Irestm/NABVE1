@@ -16,9 +16,6 @@ from modules.calendar.events import ReminderDue
 
 logger = get_logger(__name__)
 
-# "any acknowledgement phrase" per the spec — is_affirmative covers "да /
-# подтверждаю / согласен", these cover the rest a person actually says to
-# dismiss an alert.
 _ACK_PHRASES: dict[str, set[str]] = {
     "ru": {"понял", "поняла", "принято", "хорошо", "ок", "окей", "услышал", "услышала", "спасибо"},
     "uk": {"зрозумів", "зрозуміла", "прийнято", "добре", "ок", "дякую"},
@@ -53,9 +50,6 @@ class CriticalReminderHandler:
         if not event.critical:
             return
         if not self._voice_loop.is_running:
-            # Not listening — the desktop notification (calendar's own
-            # subscriber) still fires; a takeover with nobody to acknowledge
-            # it would just leave media paused indefinitely.
             return
         if not self._lock.acquire(blocking=False):
             logger.info("Critical reminder already in progress, skipping event id=%s", event.event_id)

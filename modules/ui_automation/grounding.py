@@ -10,8 +10,6 @@ from modules.ui_automation.domain import ACTIONS, UIElement, UIStep
 
 logger = get_logger(__name__)
 
-# A hard cap on how many actions one voice instruction can turn into — this
-# is grounding a short spoken command, not a multi-minute macro.
 MAX_STEPS = 5
 
 _JSON_OBJECT_PATTERN = re.compile(r"\{.*\}", re.DOTALL)
@@ -83,9 +81,6 @@ def _parse_grounding(raw: str, elements: list[UIElement]) -> list[UIStep] | None
     for raw_step in raw_steps:
         step = _parse_step(raw_step, elements_by_index)
         if step is None:
-            # Any single structurally-invalid step rejects the whole
-            # response rather than silently dropping it and running a
-            # partial/different action sequence than the model intended.
             return None
         steps.append(step)
 

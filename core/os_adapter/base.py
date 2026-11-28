@@ -9,15 +9,7 @@ from typing import Any
 
 from core.config import LOGS_DIR
 
-# Separate from core.logger's per-module RotatingFileHandler (5 backups,
-# rotated/deleted on size) — a record of every privileged filesystem/system
-# operation (delete_folder with force_admin, change_system_locale) must
-# survive regardless of how noisy the regular app log gets, per this
-# project's explicit requirement that these operations stay auditable.
-# One shared file for both platform adapters since it's cross-platform
-# machinery, not something either windows.py/linux.py owns individually.
 _AUDIT_LOG_PATH = LOGS_DIR / "audit_privileged_ops.log"
-
 
 
 def log_privileged_action(
@@ -47,17 +39,7 @@ def log_privileged_action(
 class ActiveWindow:
     title: str
     pid: int | None
-    # X11 WM_CLASS (Linux only — always None on Windows). Used to route
-    # UI-action element lookup: modules.ui_automation.service_layer picks a
-    # browser-specific (CDP) element inspector for known Chromium wm_class
-    # values, AT-SPI for everything else.
     wm_class: str | None = None
-    # x, y, width, height in absolute screen pixels — the same coordinate
-    # space core/os_adapter's click()/move_mouse() already operate in (see
-    # modules/ui_automation/domain.py's UIElement.bbox comment). None when
-    # window geometry couldn't be determined; callers that need it
-    # (currently only modules/ui_automation/ocr_adapter.py's screenshot
-    # capture) fall back to the whole primary screen instead.
     bbox: tuple[int, int, int, int] | None = None
 
 
@@ -106,7 +88,6 @@ class OSAdapter(ABC):
     def get_active_window(self) -> ActiveWindow | None:
         raise NotImplementedError
 
-    # --- volume ---
 
     @abstractmethod
     def set_volume(self, percent: int) -> None:
@@ -133,7 +114,6 @@ class OSAdapter(ABC):
         """Returns the new muted state (True = now muted)."""
         raise NotImplementedError
 
-    # --- brightness ---
 
     @abstractmethod
     def set_brightness(self, percent: int) -> None:
@@ -150,7 +130,6 @@ class OSAdapter(ABC):
     def get_brightness(self) -> int:
         raise NotImplementedError
 
-    # --- media ---
 
     @abstractmethod
     def pause_media(self) -> list[str]:
@@ -169,7 +148,6 @@ class OSAdapter(ABC):
         error."""
         raise NotImplementedError
 
-    # --- session ---
 
     @abstractmethod
     def lock_screen(self) -> None:
@@ -186,7 +164,6 @@ class OSAdapter(ABC):
         from lock_screen() (screen only) and shutdown()."""
         raise NotImplementedError
 
-    # --- power profile ---
 
     @abstractmethod
     def get_power_profile(self) -> str:
@@ -202,7 +179,6 @@ class OSAdapter(ABC):
         unknown value or when the platform has no switchable profiles."""
         raise NotImplementedError
 
-    # --- windows / tabs ---
 
     @abstractmethod
     def hide_window(self, app_name: str | None) -> bool:
@@ -223,7 +199,6 @@ class OSAdapter(ABC):
         API for an individual browser tab without a browser extension."""
         raise NotImplementedError
 
-    # --- filesystem ---
 
     @abstractmethod
     def create_folder(self, path: str) -> dict[str, Any]:
@@ -242,7 +217,6 @@ class OSAdapter(ABC):
         whenever force_admin is used."""
         raise NotImplementedError
 
-    # --- system language ---
 
     @abstractmethod
     def switch_keyboard_layout(self, language_code: str) -> dict[str, Any]:
@@ -258,7 +232,6 @@ class OSAdapter(ABC):
         says so when relevant."""
         raise NotImplementedError
 
-    # --- device / system status ---
 
     @abstractmethod
     def get_battery_status(self) -> dict[str, Any]:

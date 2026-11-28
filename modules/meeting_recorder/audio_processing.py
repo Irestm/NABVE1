@@ -8,16 +8,7 @@ from core.logger import get_logger
 
 logger = get_logger(__name__)
 
-# Generous but bounded: real-world opus encoding is much faster than
-# realtime, so this should never actually be approached for a legitimate
-# (even near-2h30m) recording. The point isn't tuning it tightly — it's
-# making sure a hung/pathological ffmpeg process (e.g. fed a truncated
-# raw.webm from a crashed browser tab mid-chunk) can't block
-# RecordingProcessor's single poller thread forever, freezing every other
-# queued recording behind it until the app is restarted.
 _FFMPEG_TIMEOUT_SECONDS = 1200
-# ffprobe only reads container metadata, not the whole stream — near-instant
-# regardless of file length, so this bound is just a safety net.
 _FFPROBE_TIMEOUT_SECONDS = 30
 
 

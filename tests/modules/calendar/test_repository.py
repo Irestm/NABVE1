@@ -86,7 +86,7 @@ def test_list_upcoming_includes_a_recurring_event_whose_own_event_time_is_in_the
     recurring_id = repo.add(
         CalendarEvent(title="Birthday", event_time=datetime(1990, 7, 4, 9, 0), recurrence=RecurrenceRule.YEARLY)
     )
-    repo.add(CalendarEvent(title="Old one-off", event_time=datetime(2020, 1, 1)))  # correctly excluded
+    repo.add(CalendarEvent(title="Old one-off", event_time=datetime(2020, 1, 1)))
 
     upcoming = repo.list_upcoming(now)
 
@@ -97,8 +97,6 @@ def test_list_upcoming_sorts_a_recurring_event_by_its_projected_next_occurrence(
     conn = _connect(tmp_db_path)
     repo = CalendarEventRepository(conn)
     now = datetime(2030, 1, 1)
-    # Recurs daily from long ago -> its next occurrence is effectively
-    # "today", sooner than the one-off event three days out.
     daily_id = repo.add(
         CalendarEvent(title="Daily", event_time=datetime(2020, 1, 1, 9, 0), recurrence=RecurrenceRule.DAILY)
     )

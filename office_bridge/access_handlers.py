@@ -28,13 +28,6 @@ import uno
 
 from office_session import OfficeCommandError, OfficeSession, prop as _prop
 
-# HSQLDB (LibreOffice Base's embedded engine) column types, keyed by the
-# small English vocabulary this module's own command_parser.py maps Russian
-# column-type words onto (see modules/office_access/command_parser.py) —
-# deliberately small (text/number/decimal/date/boolean) rather than
-# exposing HSQLDB's full type system, matching this app's "не
-# переусложнять" convention for every other office module's own small
-# lookup tables (colors, alignments, ...).
 _COLUMN_TYPE_SQL: dict[str, str] = {
     "text": "VARCHAR(255)",
     "number": "INTEGER",
@@ -56,11 +49,6 @@ def _to_file_url(path: str) -> str:
 
 
 def _quote_identifier(name: str) -> str:
-    # HSQLDB (like most SQL dialects) rejects identifiers containing a
-    # literal double-quote outright were they ever to appear here — table/
-    # column names come from voice-parsed params, not raw user SQL, so this
-    # is a defensive check against a malformed name, not an injection
-    # concern the caller needs to reason about.
     if '"' in name:
         raise OfficeCommandError(f"Недопустимое имя: {name}")
     return f'"{name}"'

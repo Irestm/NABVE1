@@ -35,4 +35,4 @@ def test_tick_is_safe_with_nothing_due(tmp_db_path) -> None:
     dispatcher = CommandDispatcher()
     factory = lambda: DelayedExecutionUnitOfWork(db_path=tmp_db_path)
     runner = DelayedCommandRunner(dispatcher, interval_seconds=999, uow_factory=factory)
-    runner._tick()  # must not raise
+    runner._tick()

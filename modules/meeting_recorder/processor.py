@@ -59,8 +59,6 @@ class RecordingProcessor:
             self._stop_event.wait(self._interval_seconds)
 
     def _drain_pending(self) -> None:
-        # Processes everything currently queued before going back to sleep,
-        # rather than one item per interval tick regardless of backlog.
         while not self._stop_event.is_set():
             try:
                 recording = service_layer.process_next(

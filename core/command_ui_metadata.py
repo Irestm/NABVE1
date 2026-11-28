@@ -6,32 +6,22 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class ParamField:
     name: str
-    type: str  # "number" | "text" | "select"
+    type: str
     label: str
     min: float | None = None
     max: float | None = None
     options: tuple[str, ...] | None = None
-    # When true, CommandPanel.tsx's isFormComplete lets the field stay
-    # empty — used where "nothing entered" is itself a meaningful choice
-    # (see toggle_timer: minutes given starts a new timer, left blank
-    # cancels every active one), not just an unfinished form.
     optional: bool = False
 
 
 @dataclass(frozen=True)
 class CommandUIMeta:
     label: str
-    icon: str  # lucide-react component name, e.g. "Power"
+    icon: str
     params_schema: tuple[ParamField, ...] | None
-    # Group id — see GROUP_LABELS below. Every command button belongs to
-    # exactly one group; CommandPanel.tsx renders one labeled section per
-    # group, in GROUP_ORDER, each with its own accent color instead of the
-    # old one-color-per-button-by-index scheme.
     group: str = "misc"
 
 
-# Display label for each group id, in the order CommandPanel.tsx should
-# render them — GROUP_ORDER is the single source of truth for both.
 GROUP_LABELS: dict[str, str] = {
     "power": "Питание и система",
     "sound": "Звук",
@@ -43,12 +33,6 @@ GROUP_LABELS: dict[str, str] = {
 GROUP_ORDER: tuple[str, ...] = ("power", "sound", "windows", "files", "time_lang", "modes")
 
 
-# UI-facing subset of core/dispatcher.py's registered commands — the ones
-# that make sense as a standalone button (as opposed to open_app, click,
-# type_text, ... which need free-text targets the voice/AI path resolves).
-# Keyed by the exact dispatcher command name so GET /api/commands/ui can
-# merge this with the live CommandDescriptor list (name/dangerous/description)
-# instead of duplicating that bookkeeping here.
 COMMAND_UI_METADATA: dict[str, CommandUIMeta] = {
     "shutdown": CommandUIMeta("Выключить ПК", "Power", None, group="power"),
     "restart": CommandUIMeta("Перезагрузить ПК", "RefreshCw", None, group="power"),
@@ -110,11 +94,6 @@ COMMAND_UI_METADATA: dict[str, CommandUIMeta] = {
         (ParamField("language_code", "select", "Язык", options=("ru", "uk", "en")),),
         group="time_lang",
     ),
-    # One button for both directions, like toggle_stopwatch — minutes given
-    # starts a new timer, left blank cancels every active one (see
-    # modules.timer.handlers._handle_toggle_timer). Still no separate
-    # "label" field: the handler accepts one from a voice/AI-classified
-    # call, but the UI button always uses the default.
     "toggle_timer": CommandUIMeta(
         "Таймер",
         "Timer",
@@ -122,10 +101,6 @@ COMMAND_UI_METADATA: dict[str, CommandUIMeta] = {
         group="time_lang",
     ),
     "toggle_stopwatch": CommandUIMeta("Секундомер", "Watch", None, group="time_lang"),
-    # One button for both games (was two separate ones) — picking which is
-    # now the same params_schema-driven "select" dialog every other
-    # multi-choice command already uses (see switch_keyboard_layout above),
-    # instead of a dedicated button per game.
     "start_board_game": CommandUIMeta(
         "Режим игры",
         "Gamepad2",
@@ -133,9 +108,4 @@ COMMAND_UI_METADATA: dict[str, CommandUIMeta] = {
         group="modes",
     ),
     "discussion_start": CommandUIMeta("Режим дискуссии", "MessagesSquare", None, group="modes"),
-    # gesture_start / gesture_stop / gesture_calibrate are NOT plain buttons:
-    # the "Режимы" group renders frontend/src/components/GestureModeControl.tsx
-    # instead — one entry that expands into stop/calibrate once the mode is
-    # active. Cursor size is a locked +10% (gesture_control/config.CURSOR_SCALE);
-    # the how-to is the "Управление жестами" card on the Ассистент tab.
 }

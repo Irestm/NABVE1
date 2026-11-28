@@ -45,9 +45,6 @@ from typing import Any
 _MAX_DEPTH = 6
 _MAX_NODES = 200
 
-# Roles worth printing — mirrors the "interactive elements" allowlist
-# planned for modules/ui_automation/atspi_adapter.py; container roles like
-# panel/frame/scroll pane are structural noise, not clickable targets.
 _INTERESTING_ROLES = {
     "push button",
     "menu item",
@@ -98,7 +95,7 @@ def list_apps(atspi: Any) -> None:
             continue
         try:
             pid = app.get_process_id()
-        except Exception as exc:  # noqa: BLE001 — diagnostic script, print and continue
+        except Exception as exc:  # noqa: BLE001
             pid = f"<error: {exc}>"
         try:
             name = app.get_name()

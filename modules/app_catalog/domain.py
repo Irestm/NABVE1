@@ -16,5 +16,5 @@ class InstalledApp:
 
     display_name: str
     launch_target: str
-    source: str  # "desktop" | "steam" | "shortcut" - diagnostic only for now
+    source: str
     launch_argv: tuple[str, ...] = ()

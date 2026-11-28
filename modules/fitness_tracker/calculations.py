@@ -2,11 +2,6 @@ from __future__ import annotations
 
 from modules.fitness_tracker.domain import Sex
 
-# WHO BMI reference bands (kg/m^2) — the same numeric thresholds regardless
-# of sex: BMI itself is not sex-adjusted anywhere in the standard clinical
-# reference, unlike body-fat-percentage ranges (see
-# get_body_fat_reference_note below, which IS sex-specific). Category labels
-# are the neutral clinical terms, not everyday judgement words.
 _UNDERWEIGHT_MAX = 18.5
 _NORMAL_MAX = 25.0
 _OVERWEIGHT_MAX = 30.0

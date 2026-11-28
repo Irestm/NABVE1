@@ -10,7 +10,6 @@ from core.logger import get_logger
 logger = get_logger(__name__)
 
 
-
 def _no_display_hint(exc: object) -> str:
     """A pyautogui/Xlib import or call failed. On Linux that is almost always
     a Wayland session (pyautogui drives the cursor through X11) — say so."""
@@ -27,15 +26,9 @@ def _no_display_hint(exc: object) -> str:
 def _require_pyautogui() -> tuple[ModuleType, float, bool]:
     try:
         import pyautogui
-    except Exception as exc:  # Xlib raises its own errors, not just ImportError
+    except Exception as exc:
         raise RuntimeError(_no_display_hint(exc)) from exc
 
-    # Driven many times a second from hand tracking — pyautogui's global
-    # 0.1s post-call PAUSE would make it unusable, and FAILSAFE (abort on a
-    # screen-corner hit) would fire on fast hand moves. These are MODULE
-    # globals shared with every other pyautogui user in this process
-    # (os_adapter/screen, figma_control, software_installer, ui_automation),
-    # so the originals are returned and put back in CursorController.release().
     prev_pause, prev_failsafe = pyautogui.PAUSE, pyautogui.FAILSAFE
     pyautogui.PAUSE = 0
     pyautogui.FAILSAFE = False
@@ -102,12 +95,8 @@ class CursorController:
         self._pyautogui, self._prev_pause, self._prev_failsafe = _require_pyautogui()
         self._button_down = False
         self._last_set: tuple[int, int] | None = None
-        # The target we last *commanded*. pyautogui.moveTo can return before
-        # the OS pointer has settled, so an immediate position() read after a
-        # move lags behind — checking against the commanded target too stops
-        # that lag from reading as a physical-mouse move on the next tick.
         self._last_cmd: tuple[int, int] | None = None
-        self.screen_size: tuple[int, int] = _virtual_screen_size(self._pyautogui)  # (w, h)
+        self.screen_size: tuple[int, int] = _virtual_screen_size(self._pyautogui)
         if self.screen_size[0] <= 0 or self.screen_size[1] <= 0:
             self._restore_pyautogui_globals()
             raise RuntimeError(_no_display_hint("не удалось определить размер экрана"))
@@ -127,8 +116,6 @@ class CursorController:
         if not far_from_set:
             return False
         if self._last_cmd is not None:
-            # Close to where we last told it to go -> it's our own move
-            # catching up, not the physical mouse.
             if math.hypot(cx - self._last_cmd[0], cy - self._last_cmd[1]) <= threshold_px:
                 return False
         return True
@@ -136,11 +123,6 @@ class CursorController:
     def move_cursor(self, x: int, y: int) -> None:
         self._pyautogui.moveTo(x, y, _pause=False)
         self._last_cmd = (x, y)
-        # Record where the cursor ACTUALLY landed, not what we asked for: the
-        # OS clamps the pointer out of reserved areas (a dock / panel), and
-        # anchoring _last_set to the unreachable target made every following
-        # tick read as a physical-mouse move and freeze gesture control near
-        # that edge.
         try:
             self._last_set = self.current_pos()
         except Exception:
@@ -197,6 +179,4 @@ class CursorController:
             self.click_up()
         except Exception:
             logger.debug("click_up during release raised", exc_info=True)
-        # Hand PAUSE / FAILSAFE back to whatever the rest of the process had,
-        # so other pyautogui users keep their corner-abort safety.
         self._restore_pyautogui_globals()

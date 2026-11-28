@@ -46,9 +46,6 @@ def test_philosophical_style_exists() -> None:
     assert style.label == "Философски"
 
 
-# --- parse_style_keys ---------------------------------------------------
-
-
 def test_parse_style_keys_none_returns_default() -> None:
     assert parse_style_keys(None) == [DEFAULT_STYLE_KEY]
 
@@ -58,7 +55,6 @@ def test_parse_style_keys_empty_returns_default() -> None:
 
 
 def test_parse_style_keys_single_legacy_value_still_works() -> None:
-    # Format used before trait-mixing existed: one bare key, no comma.
     assert parse_style_keys("aggressive") == ["aggressive"]
 
 
@@ -79,9 +75,6 @@ def test_parse_style_keys_caps_at_max_selected() -> None:
 
 def test_parse_style_keys_all_unknown_returns_default() -> None:
     assert parse_style_keys("bogus,also-bogus") == [DEFAULT_STYLE_KEY]
-
-
-# --- combine_styles ------------------------------------------------------
 
 
 def test_combine_single_style_returns_it_unchanged() -> None:

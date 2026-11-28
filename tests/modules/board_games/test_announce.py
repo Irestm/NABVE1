@@ -17,8 +17,6 @@ def test_engine_move_text_includes_notation() -> None:
 
 @pytest.mark.parametrize("ongoing_result", ["*", "-"])
 def test_result_text_ongoing_for_both_libraries_conventions(ongoing_result: str) -> None:
-    # chess_adapter uses "*" for ongoing, checkers_adapter uses "-" — both
-    # must read as "not finished yet," not as a draw.
     assert announce.result_text(ongoing_result) == "Партия ещё не закончена."
 
 

@@ -12,9 +12,6 @@ from modules.app_catalog.matching import shortlist_candidates
 
 logger = get_logger(__name__)
 
-# Below this, a resolution is treated as "not sure enough to act on
-# silently" — the caller (core/voice/pipeline.py) asks "did you mean X?"
-# instead of just launching it.
 CONFIDENCE_THRESHOLD = 60
 
 _JSON_OBJECT_PATTERN = re.compile(r"\{.*\}", re.DOTALL)

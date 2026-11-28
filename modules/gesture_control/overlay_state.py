@@ -4,11 +4,6 @@ import threading
 
 from modules.gesture_control.calibration import CalibrationProgress
 
-# Process-wide gesture-mode state read by core/main.py for /api/status: the
-# on/off flag plus, while the calibration wizard runs, its current step so
-# the frontend can draw the "5 dots" progress. The enlarged cursor itself is
-# the OS's own pointer (cursor_zoom.py) — there is no overlay window.
-
 
 class _OverlayState:
     def __init__(self) -> None:

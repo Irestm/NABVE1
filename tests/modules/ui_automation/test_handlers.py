@@ -75,11 +75,6 @@ def test_register_commands_registers_ui_action() -> None:
 
 
 def test_register_commands_registers_ui_action_as_dangerous() -> None:
-    # A click/type_text/press_key sequence is full remote control of this
-    # machine's mouse and keyboard — see core/main.py's POST /api/command,
-    # an unauthenticated pass-through listening on the LAN by default.
-    # dangerous=False here would let any device on the network drive this
-    # machine with zero confirmation.
     dispatcher = CommandDispatcher()
     handlers.register_commands(dispatcher)
     descriptor = next(d for d in dispatcher.list_commands() if d.name == "ui_action")

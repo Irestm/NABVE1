@@ -144,12 +144,6 @@ class CommandDispatcher:
         try:
             result = await handler(params)
             logger.info("Command '%s' executed with params=%s", command, redact(params))
-            # Handlers that actually have something to say (a search summary,
-            # "event created for <date>", the current time, ...) put it in
-            # result["message"]; core.voice.responses.localize_response speaks
-            # it verbatim instead of the generic "Done" when present. Handlers
-            # with nothing more to say than "it happened" (open_app, hide_window,
-            # ...) just omit it, same as before.
             message = result.get("message") if isinstance(result, dict) else None
             return CommandResponse(
                 status=CommandStatus.EXECUTED,
@@ -159,15 +153,6 @@ class CommandDispatcher:
             )
         except Exception as exc:
             logger.exception("Command '%s' failed", command)
-            # ValueError/RuntimeError are what every handler in this
-            # codebase deliberately raises for a user-facing business error
-            # (already in Russian — see e.g. this file's own _handle_*
-            # functions, or "Сначала войдите в Quizlet." elsewhere) — safe to
-            # show/speak verbatim. Anything else is an unexpected exception
-            # from a library/OS call, whose str() is often English and never
-            # meant for a user to see; those get the generic Russian
-            # fallback instead (the real exception is still fully logged
-            # above via logger.exception).
             message = str(exc) if isinstance(exc, (ValueError, RuntimeError)) else GENERIC_FAILED_MESSAGE
             return CommandResponse(
                 status=CommandStatus.FAILED,
@@ -375,20 +360,7 @@ async def _handle_get_brightness(_params: dict[str, Any]) -> dict[str, Any]:
     return {"percent": percent, "message": f"Текущая яркость: {percent} процентов."}
 
 
-# The assistant's own TTS output gain (core/voice/tts.py's
-# get_assistant_volume/set_assistant_volume) - separate mixer from the OS
-# volume above. Previously had no dispatcher command at all despite the
-# get/set functions already existing and being used internally by TTS: a
-# voice request for "свою"/"личную" volume had nowhere rule-based or
-# AI-classifiable to land, so it fell through to ai_router's free-text
-# fallback and could come back as a chat model's improvised "sure, done!"
-# reply with nothing actually changed - the assistant's own equivalent of
-# the same "command that doesn't exist gets a fake success" bug the OS
-# volume commands above were added to prevent.
 async def _handle_set_assistant_volume(params: dict[str, Any]) -> dict[str, Any]:
-    # Imported here, not at module level - core.voice.tts pulls in
-    # modules.user_profile, whose own handlers import core.dispatcher back,
-    # so a top-level import here would be circular.
     from core.voice import tts
 
     percent = params.get("percent")
@@ -471,9 +443,6 @@ async def _handle_create_folder(params: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("Не указан путь к папке.")
     adapter = get_os_adapter()
     result = await asyncio.to_thread(adapter.create_folder, path)
-    # adapter.create_folder already sets a message for the "already exists"
-    # case; setdefault leaves that alone and only fills the generic
-    # GENERIC_EXECUTED_MESSAGE gap for an actual fresh create.
     result.setdefault("message", f"Папка {path} создана.")
     return result
 
@@ -506,9 +475,6 @@ async def _handle_switch_keyboard_layout(params: dict[str, Any]) -> dict[str, An
         raise ValueError("Не указан код языка.")
     adapter = get_os_adapter()
     result = await asyncio.to_thread(adapter.switch_keyboard_layout, language_code)
-    # Some backends (Linux's gsettings fallback) already put a more specific
-    # message in result; setdefault leaves that alone and only fills in the
-    # generic GENERIC_EXECUTED_MESSAGE gap for the rest (setxkbmap, Windows).
     result.setdefault("message", f"Раскладка переключена на {language_code}.")
     return result
 
@@ -568,16 +534,12 @@ def build_dispatcher(confirmation_ttl_seconds: int = 60) -> CommandDispatcher:
     dispatcher.register(
         "lock_screen",
         _handle_lock_screen,
-        # Not dangerous: locking is trivially reversible (type your password)
-        # and the user asked for it to fire without a spoken confirmation.
         dangerous=False,
         description="Lock the desktop session (password required to return) — nothing is closed.",
     )
     dispatcher.register(
         "suspend",
         _handle_suspend,
-        # Interrupts running work, but resumes it intact on wake — and the
-        # user asked for no spoken confirmation, same as lock_screen.
         dangerous=False,
         description="Put the machine to sleep (suspend-to-RAM); running work resumes on wake.",
     )
@@ -748,16 +710,6 @@ def build_dispatcher(confirmation_ttl_seconds: int = 60) -> CommandDispatcher:
     dispatcher.register(
         "switch_keyboard_layout",
         _handle_switch_keyboard_layout,
-        # A false-positive match here (see
-        # modules/hardware_adaptive/command_classifier.py's
-        # _SIMILARITY_THRESHOLD — 0.80, empirically tuned but not zero-risk)
-        # silently leaves the *system* keyboard layout on whatever it just
-        # switched to, with nothing on screen announcing it happened — the
-        # user only discovers it later as "why is everything I type coming
-        # out in the wrong alphabet". dangerous=True routes it through the
-        # same spoken re-confirmation delete_folder/change_system_locale
-        # already get, so a stray match prompts and can be declined instead
-        # of applying immediately.
         dangerous=True,
         description="Switch the active keyboard input layout (language_code: ru/uk/en).",
     )

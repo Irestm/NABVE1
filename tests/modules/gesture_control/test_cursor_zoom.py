@@ -46,7 +46,7 @@ def gnome(monkeypatch):
     monkeypatch.setattr(cz, "sys", type("S", (), {"platform": "linux"}))
     monkeypatch.setattr(cz.shutil, "which", lambda _name: "/usr/bin/gsettings")
     monkeypatch.setattr(cz.subprocess, "run", fake)
-    monkeypatch.setattr(cz.time, "sleep", lambda _s: None)  # no real backoff waits
+    monkeypatch.setattr(cz.time, "sleep", lambda _s: None)
     return fake
 
 
@@ -77,7 +77,7 @@ def test_no_gsettings_is_a_silent_noop(monkeypatch) -> None:
     monkeypatch.setattr(cz.shutil, "which", lambda _name: None)
     zoom = cz.CursorZoom()
     zoom.enlarge()
-    zoom.restore()  # must not raise
+    zoom.restore()
 
 
 def test_non_linux_is_a_silent_noop(monkeypatch) -> None:
@@ -95,21 +95,19 @@ def test_non_linux_is_a_silent_noop(monkeypatch) -> None:
 
 
 def test_recover_if_stale_restores_size_from_the_recovery_file(gnome) -> None:
-    # live size (fake) is 24; the recovery marker says it should be 20
     cz._RECOVERY_FILE.write_text("20")
     cz.CursorZoom().recover_if_stale()
-    assert gnome.sets == [20]  # size put back
+    assert gnome.sets == [20]
     assert gnome.value == 20
-    assert not cz._RECOVERY_FILE.exists()  # and the marker cleared
+    assert not cz._RECOVERY_FILE.exists()
 
 
 def test_enlarge_heals_a_prior_unclean_exit_first(gnome) -> None:
-    cz._RECOVERY_FILE.write_text("20")  # left over from a killed run
+    cz._RECOVERY_FILE.write_text("20")
     zoom = cz.CursorZoom()
     zoom.enlarge()
-    # first the recovery put 20 back, then the fresh enlarge scaled from 20
     assert gnome.sets == [20, round(20 * cz.CURSOR_SCALE)]
-    assert cz._RECOVERY_FILE.read_text() == "20"  # a fresh marker holds the 20 base
+    assert cz._RECOVERY_FILE.read_text() == "20"
 
 
 def test_recover_if_stale_no_file_is_a_noop(gnome) -> None:
@@ -117,36 +115,33 @@ def test_recover_if_stale_no_file_is_a_noop(gnome) -> None:
     assert gnome.sets == []
 
 
-# --- hardening: a write that times out / no-ops must not be lost ---
-
-
 def test_restore_keeps_marker_and_original_when_the_write_fails(gnome) -> None:
     zoom = cz.CursorZoom()
     zoom.enlarge()
     assert zoom._original == 24 and cz._RECOVERY_FILE.read_text() == "24"
 
-    gnome.fail_sets = cz._SET_ATTEMPTS  # every retry inside restore() no-ops
+    gnome.fail_sets = cz._SET_ATTEMPTS
     gnome.raise_sets = True
     zoom.restore()
-    assert zoom._original == 24  # NOT dropped
-    assert cz._RECOVERY_FILE.read_text() == "24"  # marker kept for the next try
-    assert gnome.value == round(24 * cz.CURSOR_SCALE)  # still enlarged
+    assert zoom._original == 24
+    assert cz._RECOVERY_FILE.read_text() == "24"
+    assert gnome.value == round(24 * cz.CURSOR_SCALE)
 
     gnome.fail_sets = 0
     gnome.raise_sets = False
-    zoom.restore()  # the retry succeeds
+    zoom.restore()
     assert zoom._original is None
     assert gnome.value == 24
     assert not cz._RECOVERY_FILE.exists()
 
 
 def test_a_write_that_does_not_stick_is_not_reported_as_success(gnome) -> None:
-    gnome.fail_sets = cz._SET_ATTEMPTS  # `set` returns 0 but the value never moves
+    gnome.fail_sets = cz._SET_ATTEMPTS
     zoom = cz.CursorZoom()
     zoom.enlarge()
-    assert zoom._original is None  # enlarge did not latch a bogus original
-    assert gnome.sets == [round(24 * cz.CURSOR_SCALE)] * cz._SET_ATTEMPTS  # it retried
-    assert not cz._RECOVERY_FILE.exists()  # and cleaned up its own marker
+    assert zoom._original is None
+    assert gnome.sets == [round(24 * cz.CURSOR_SCALE)] * cz._SET_ATTEMPTS
+    assert not cz._RECOVERY_FILE.exists()
 
 
 def test_recover_if_stale_keeps_the_marker_when_it_cannot_write(gnome) -> None:
@@ -154,7 +149,7 @@ def test_recover_if_stale_keeps_the_marker_when_it_cannot_write(gnome) -> None:
     gnome.fail_sets = cz._SET_ATTEMPTS
     gnome.raise_sets = True
     cz.CursorZoom().recover_if_stale()
-    assert cz._RECOVERY_FILE.read_text() == "20"  # not cleared on failure
+    assert cz._RECOVERY_FILE.read_text() == "20"
 
     gnome.fail_sets = 0
     gnome.raise_sets = False
@@ -164,21 +159,16 @@ def test_recover_if_stale_keeps_the_marker_when_it_cannot_write(gnome) -> None:
 
 
 def test_enlarge_after_a_failed_recovery_uses_the_marker_value_not_the_inflated_size(gnome) -> None:
-    # A previous session enlarged 24 -> 36 and then failed to restore, so
-    # the marker still says 24 while the live size is stuck at 36.
     cz._RECOVERY_FILE.write_text("24")
-    gnome.value = round(24 * cz.CURSOR_SCALE)  # 36, stuck
-    gnome.fail_sets = cz._SET_ATTEMPTS  # recovery inside enlarge() also fails
+    gnome.value = round(24 * cz.CURSOR_SCALE)
+    gnome.fail_sets = cz._SET_ATTEMPTS
     gnome.raise_sets = True
 
     zoom = cz.CursorZoom()
     zoom.enlarge()
 
-    # enlarge fell back to the marker's 24 as the base, not the stuck 36
     assert zoom._original == 24
-    assert cz._RECOVERY_FILE.read_text() == "24"  # marker preserved, not overwritten with 36
-    # after the failed recovery, gnome.fail_sets is exhausted, so the actual
-    # enlarge write lands: 24 * scale, not 36 * scale
+    assert cz._RECOVERY_FILE.read_text() == "24"
     assert gnome.value == round(24 * cz.CURSOR_SCALE)
 
     zoom.restore()

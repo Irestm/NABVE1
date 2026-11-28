@@ -11,9 +11,6 @@ from modules.task_orchestrator.domain import PlanStep, TaskPlan
 
 logger = get_logger(__name__)
 
-# A hard cap on how many dispatcher commands one voice instruction can turn
-# into — mirrors modules.ui_automation.grounding.MAX_STEPS's reasoning: this
-# grounds a short spoken composite request, not a multi-minute macro.
 MAX_STEPS = 5
 
 _JSON_OBJECT_PATTERN = re.compile(r"\{.*\}", re.DOTALL)
@@ -44,10 +41,6 @@ def _parse_step(raw_step: Any, valid_commands: set[str]) -> PlanStep | None:
     raw_params = raw_step.get("params", {})
     if not isinstance(raw_params, dict):
         return None
-    # Every dispatcher handler already parses its params out of strings
-    # (see e.g. core/dispatcher.py's _handle_click doing int(x)) — this
-    # project's existing convention for every voice/HTTP path, not a new
-    # contract introduced here.
     params = {str(key): str(value) for key, value in raw_params.items()}
     return PlanStep(command=command, params=params)
 
@@ -74,11 +67,6 @@ def _parse_plan(raw: str, goal_text: str, valid_commands: set[str]) -> TaskPlan 
     for raw_step in raw_steps:
         step = _parse_step(raw_step, valid_commands)
         if step is None:
-            # Same reasoning as modules.ui_automation.grounding._parse_grounding:
-            # any single structurally-invalid or hallucinated-command step
-            # rejects the whole plan rather than silently dropping it and
-            # running a different, shorter sequence than what gets
-            # announced to the user.
             return None
         steps.append(step)
 

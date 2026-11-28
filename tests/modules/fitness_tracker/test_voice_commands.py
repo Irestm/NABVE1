@@ -6,8 +6,6 @@ from modules.fitness_tracker import meal_analyzer, service_layer, voice_commands
 from modules.fitness_tracker.domain import BioProfileSnapshot, BodyMeasurement, Goal, GoalType, MealLogEntry
 from modules.fitness_tracker.intent_parser import IntentCategory, ParsedIntent
 
-# --- merge_followup -----------------------------------------------------
-
 
 def test_merge_followup_fills_a_missing_number() -> None:
     parsed = ParsedIntent(category=IntentCategory.WEIGHT, entities={}, missing_fields=["weight_kg"])
@@ -35,9 +33,6 @@ def test_merge_followup_leaves_field_missing_when_still_unresolvable() -> None:
     merged = voice_commands.merge_followup(parsed, "не знаю")
 
     assert merged.missing_fields == ["weight_kg"]
-
-
-# --- apply_intent ---------------------------------------------------------
 
 
 async def test_apply_intent_weight(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -159,9 +154,6 @@ async def test_apply_intent_meal_still_logs_when_analysis_fails(monkeypatch: pyt
 async def test_apply_intent_raises_for_question_category() -> None:
     with pytest.raises(ValueError):
         await voice_commands.apply_intent(ParsedIntent(category=IntentCategory.QUESTION), "ru")
-
-
-# --- clarify_question_text -------------------------------------------------
 
 
 def test_clarify_question_text_for_missing_body_part() -> None:

@@ -5,12 +5,6 @@ from pathlib import Path
 
 from core.config import FITNESS_MEDIA_DIR
 
-# Shared by both progress-photo uploads and meal photos (core/main.py's
-# /api/fitness/progress_photos and /api/fitness/meals/photo) — both are the
-# same "save one uploaded image file locally" concern, so this isn't
-# fitness-progress-photo-specific despite the module name matching the
-# ТЗ's file list.
-
 
 def save_photo_bytes(data: bytes, suffix: str = ".jpg") -> Path:
     FITNESS_MEDIA_DIR.mkdir(parents=True, exist_ok=True)

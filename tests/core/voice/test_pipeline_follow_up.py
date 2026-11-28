@@ -25,9 +25,6 @@ class _FakeSTT:
         return TranscriptionResult(text=next(self._texts), detected_language="ru", language_probability=0.99)
 
 
-# --- _maybe_continue_free_text ---------------------------------------------
-
-
 def test_disabled_when_follow_up_window_is_zero(monkeypatch) -> None:
     loop = _make_loop(follow_up_window_seconds=0.0)
     called = []
@@ -38,7 +35,7 @@ def test_disabled_when_follow_up_window_is_zero(monkeypatch) -> None:
     result = loop._maybe_continue_free_text(_FakeSTT([]), tts=None, response_language="ru")
 
     assert result == (None, False)
-    assert called == []  # never even tries to listen
+    assert called == []
 
 
 def test_returns_none_false_on_silence(monkeypatch) -> None:
@@ -89,11 +86,6 @@ def test_recurses_into_classify_via_ai_bridge_on_captured_follow_up(monkeypatch)
 
 
 def test_stop_word_during_follow_up_pauses_instead_of_recursing(monkeypatch) -> None:
-    # Regression, found via live testing: this follow-up window used to have
-    # no stop-word check at all, so saying the stop word right after a
-    # spoken answer was sent straight into another AI round-trip as an
-    # ordinary follow-up question (candidate_chain/ai_router) instead of
-    # pausing - it read as the stop word randomly "not working"/hanging.
     loop = _make_loop()
     monkeypatch.setattr(
         pipeline_module.audio_io, "record_until_silence", lambda *a, **k: np.ones(10, dtype=np.float32)
@@ -106,7 +98,7 @@ def test_stop_word_during_follow_up_pauses_instead_of_recursing(monkeypatch) -> 
     result = loop._maybe_continue_free_text(stt, tts=None, response_language="ru")
 
     assert result == (None, False)
-    assert called == []  # never sent to the AI classifier
+    assert called == []
     assert loop._paused_event.is_set()
 
 
@@ -125,9 +117,6 @@ def test_empty_transcription_does_not_recurse(monkeypatch) -> None:
     assert called == []
 
 
-# --- _classify_via_ai_bridge opening the follow-up window -----------------
-
-
 def test_opens_follow_up_after_uninterrupted_direct_answer(monkeypatch) -> None:
     loop = _make_loop()
 
@@ -135,7 +124,7 @@ def test_opens_follow_up_after_uninterrupted_direct_answer(monkeypatch) -> None:
         return None, "Ответ от облака."
 
     monkeypatch.setattr(pipeline_module.ai_router, "resolve_free_text", fake_resolve_free_text)
-    monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: False)  # not interrupted
+    monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: False)
 
     follow_up_calls: list[int] = []
     monkeypatch.setattr(
@@ -157,7 +146,7 @@ def test_skips_follow_up_when_answer_was_interrupted(monkeypatch) -> None:
         return None, "Ответ от облака."
 
     monkeypatch.setattr(pipeline_module.ai_router, "resolve_free_text", fake_resolve_free_text)
-    monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: True)  # interrupted
+    monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: True)
 
     follow_up_calls: list[int] = []
     monkeypatch.setattr(
@@ -216,7 +205,7 @@ def test_ai_bridge_progress_updates_state_detail_via_on_progress(monkeypatch) ->
     loop._classify_via_ai_bridge("вопрос", _FakeSTT([]), tts=None, response_language="ru")
 
     assert seen_details == ["Пробую локальную модель", "Пробую Claude"]
-    assert state_manager.state == AssistantState.SPEAKING  # set after resolve_free_text returns
+    assert state_manager.state == AssistantState.SPEAKING
 
 
 def test_skips_follow_up_when_nothing_usable_came_back(monkeypatch) -> None:

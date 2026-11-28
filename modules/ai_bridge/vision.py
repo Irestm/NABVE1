@@ -10,14 +10,6 @@ from modules.ai_bridge.providers.keys import GEMINI_API_KEY_SECRET_NAME
 
 logger = get_logger(__name__)
 
-# Same general-purpose text+vision model modules.code_analysis.service_layer
-# uses for its screenshot analysis — distinct from modules.image_generation's
-# gemini-3.1-flash-image-preview, which only generates images, not analyzes
-# them. Not shared code with code_analysis (that module keeps its own
-# private copy of this same call) — see modules.fitness_tracker's plan for
-# why: extracting this shared helper here lets a new caller
-# (modules.fitness_tracker.meal_analyzer) reuse the exact same call shape
-# without touching code_analysis's already-tested implementation.
 _GEMINI_VISION_MODEL = "gemini-2.5-flash"
 _GEMINI_API_URL_TEMPLATE = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 _REQUEST_TIMEOUT_SECONDS = 30.0

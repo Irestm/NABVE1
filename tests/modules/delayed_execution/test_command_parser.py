@@ -46,7 +46,6 @@ def test_absolute_hour_already_passed_rolls_to_tomorrow() -> None:
 
 
 def test_bare_v_number_is_not_a_clock_time() -> None:
-    # "в 20 процентов" must not read as "at 20:00".
     assert extract_delay("поставь громкость в 20 процентов", "ru", now=_NOW) is None
 
 

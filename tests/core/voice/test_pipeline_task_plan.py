@@ -14,8 +14,6 @@ def _make_loop(dispatcher: CommandDispatcher | None = None) -> VoiceAssistantLoo
 
 
 def _run_coro_directly(coro, barge_in, language):
-    # Stands in for core.voice.interruption.run_cancellable in tests — see
-    # tests/core/voice/test_pipeline_ui_automation.py's identical helper.
     return asyncio.run(coro)
 
 
@@ -30,11 +28,6 @@ _PLAN = TaskPlan(
 
 
 def test_resolve_task_plan_dispatches_and_confirms_after_announcing(monkeypatch) -> None:
-    # run_task_plan is registered dangerous=True (it can dispatch any other
-    # command, including other dangerous ones — see
-    # modules/task_orchestrator/handlers.py), so the resolver must
-    # dispatch() -> get CONFIRMATION_REQUIRED -> confirm() itself, exactly
-    # like _resolve_ui_action already does for the same reason.
     _patch_no_barge_in(monkeypatch)
 
     async def fake_build_plan(raw_text, dispatcher):
@@ -98,7 +91,6 @@ def test_resolve_task_plan_does_not_dispatch_when_announcement_is_interrupted(mo
     dispatcher.register("run_task_plan", handler, dangerous=True, description="")
     loop = _make_loop(dispatcher)
 
-    # Barge-in cuts off the announcement itself.
     monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: True)
 
     command = Command(name="run_task_plan", params={"raw_text": "открой калькулятор и покажи окна"})
@@ -107,7 +99,7 @@ def test_resolve_task_plan_does_not_dispatch_when_announcement_is_interrupted(mo
 
     assert result is None
     assert interrupted is True
-    assert executed == []  # never dispatched — the user interrupted before hearing the plan
+    assert executed == []
 
 
 def test_resolve_task_plan_gives_up_when_planning_finds_nothing(monkeypatch) -> None:

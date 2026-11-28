@@ -2,9 +2,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-# Actions the grounding step (see grounding.py) can resolve a voice
-# instruction into. Kept as a small closed set on purpose — the model picks
-# one of these three per step, it never invents a new action kind.
 ACTIONS = ("click", "type_text", "press_key")
 
 
@@ -14,14 +11,10 @@ class UIElement:
     tree, already filtered down to something worth offering the grounding
     model as a click target — see atspi_adapter.py."""
 
-    index: int  # position in the list handed to the grounding prompt; the
-    # model picks an element *by this index*, not by matching its name back
-    # as a string — mirrors modules.app_catalog.resolver's index-based pick.
-    role: str  # AT-SPI role name, e.g. "push button", "menu item", "text"
-    name: str  # accessible name/label, e.g. "Сохранить"
-    bbox: tuple[int, int, int, int]  # x, y, width, height — absolute screen
-    # pixels, the same coordinate space core/os_adapter/screen.py already
-    # clicks in.
+    index: int
+    role: str
+    name: str
+    bbox: tuple[int, int, int, int]
 
 
 @dataclass(frozen=True)

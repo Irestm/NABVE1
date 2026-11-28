@@ -40,9 +40,6 @@ class Supervisor:
         max_backoff: float = _DEFAULT_MAX_BACKOFF_SECONDS,
         healthy_reset_seconds: float = _DEFAULT_HEALTHY_RESET_SECONDS,
     ) -> None:
-        # `host` is used only for the local health check (always loopback);
-        # `bind_host` is what uvicorn actually binds to (0.0.0.0 by default,
-        # so phones on the LAN can reach it) — see core/config.py.
         self._host = host
         self._port = port
         self._bind_host = bind_host
@@ -113,9 +110,6 @@ class Supervisor:
         self._process = None
 
     def _check_health(self) -> bool:
-        # /api/status is gated by core.main's require_api_token middleware
-        # like every other /api/* route — without this header every check
-        # gets a 401 and the supervisor kills a perfectly healthy process.
         request = urllib.request.Request(self._health_url, headers={"X-Assistant-Token": settings.api_token})
         try:
             with urllib.request.urlopen(request, timeout=self._health_timeout) as response:

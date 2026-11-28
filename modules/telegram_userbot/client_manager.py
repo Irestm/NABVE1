@@ -16,12 +16,6 @@ from modules.telegram_userbot.uow import TelegramUserbotUnitOfWork
 
 logger = get_logger(__name__)
 
-# Not per-account (see modules/telegram_userbot/__init__.py's design note):
-# a watched contact is watched regardless of which of the user's own
-# accounts they happen to message, so every connected account forwards
-# into the same modules.messaging source/identifier space. Which account a
-# message arrived on is folded into sender_label instead (see
-# _forward_incoming), not a separate schema field.
 SOURCE = "telegram"
 
 _clients: dict[int, TelegramClient] = {}

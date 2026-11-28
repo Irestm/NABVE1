@@ -41,7 +41,7 @@ async def test_send_desktop_notification_swallows_notify_failure(monkeypatch) ->
     monkeypatch.setattr(notification_adapter, "notify", _boom)
     event = ReminderDue(event_id=1, title="Meeting", event_time=datetime(2030, 1, 1))
 
-    await notification_adapter.send_desktop_notification(event)  # must not raise
+    await notification_adapter.send_desktop_notification(event)
 
 
 async def test_send_desktop_notification_calls_notify_with_event_title(monkeypatch) -> None:

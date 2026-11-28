@@ -2,10 +2,6 @@ from __future__ import annotations
 
 import numpy as np
 
-# webrtcvad only accepts 10/20/30ms frames; 30ms gives the most stable
-# classification of the three at the cost of a little latency, which is
-# irrelevant here since frames are only used to decide when to stop
-# recording, not for real-time streaming.
 FRAME_MS = 30
 
 

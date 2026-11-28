@@ -18,9 +18,6 @@ from core.logger import get_logger
 
 logger = get_logger(__name__)
 
-# Kept in sync with office_bridge/impress_handlers.py's ACTIONS dispatch
-# table — the two sides run in separate Python processes (system python3
-# with pyuno vs. this backend's own venv) and can't share a literal import.
 KNOWN_ACTIONS: frozenset[str] = frozenset(
     {
         "open_presentation",
@@ -41,8 +38,6 @@ KNOWN_ACTIONS: frozenset[str] = frozenset(
 
 _JSON_OBJECT_PATTERN = re.compile(r"\{.*\}", re.DOTALL)
 
-# Same "match by stem, not full declined form" reasoning as this app's other
-# command_parser.py modules — kept as its own small copy per module.
 _COLOR_STEMS_RU: dict[str, str] = {
     "красн": "FF0000",
     "зелен": "00FF00",
@@ -113,7 +108,7 @@ def _parse_text_format(text: str, target: str) -> ParsedImpressCommand | None:
         if color:
             params["color"] = color
 
-    if len(params) == 1:  # only "target" got set, no actual format cue matched
+    if len(params) == 1:
         return None
     return ParsedImpressCommand(action="set_slide_text_format", params=params)
 

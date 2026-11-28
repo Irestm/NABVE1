@@ -1,12 +1,5 @@
 from __future__ import annotations
 
-# Spoken/returned verbatim by "list_capabilities" (see core/dispatcher.py and
-# core/voice/intent.py's _CAPABILITIES_PHRASES) when the user asks something
-# like "что ты умеешь?" — a hand-curated, human-readable summary rather than
-# a dump of CommandDescriptor.description strings (those are written for the
-# AI intent classifier, not for a person listening to TTS). Keep this in
-# sync with what's actually wired in core/bootstrap.py when a feature is
-# added or removed.
 CAPABILITIES_MESSAGES: dict[str, str] = {
     "ru": (
         "Вот что я умею. Открывать приложения и игры голосом — скажите «открой» и название, "

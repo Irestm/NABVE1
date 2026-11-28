@@ -13,31 +13,10 @@ class AssistantState(str, Enum):
     THINKING = "thinking"
     SPEAKING = "speaking"
     ERROR = "error"
-    # First-run "getting acquainted" interview — see
-    # modules/user_profile/onboarding.py and core/voice/pipeline.py.
     ONBOARDING = "onboarding"
-    # Waiting for the activation phrase ("привет"/"эй джарвис"/custom — see
-    # core/voice/wake_word.py.resolve_wake_phrases), before a command turn
-    # starts. Set at the top of every non-paused pass through
-    # core/voice/pipeline.py._wait_for_wake_or_pause; once the phrase is
-    # heard the loop moves on to LISTENING (the same "actively listening for
-    # a command" state as pressing "Начать разговор"), so this exists only
-    # to give the background-waiting phase its own distinct CentralOrb look.
     BACKGROUND_LISTENING = "background_listening"
-    # The user said their configured stop word (set via
-    # frontend/src/components/SettingsPanel.tsx's Профиль tab) — the
-    # assistant ignores the wake word and everything else until the same
-    # word is said again (see core/voice/pipeline.py._wait_for_wake_or_pause).
     PAUSED = "paused"
-    # A critical calendar reminder has taken over: media is paused and the
-    # assistant is waiting for a spoken acknowledgement before restoring
-    # everything — see core/voice/critical_reminder.py and the orb's
-    # attention animation (frontend CentralOrb.css).
     CRITICAL_REMINDER = "critical_reminder"
-    # modules/discussion_mode: the assistant is silently listening to a
-    # conversation between people, transcribing but not acting on it, until
-    # asked for its opinion or told to exit — see core/voice/pipeline.py's
-    # _run_discussion_mode.
     DISCUSSION = "discussion"
 
 
@@ -58,29 +37,8 @@ class CommandStatus(str, Enum):
     FAILED = "failed"
 
 
-# CommandDispatcher._execute's fallback for handlers with nothing more
-# specific to say (see that method's docstring comment) — a sentinel, not
-# just copy: core.voice.responses.localize_response compares response.message
-# against this exact string to decide whether to speak it verbatim or fall
-# back to a per-status template, so this and that module's import of it must
-# stay the same string. Frontend paths that display response.message
-# directly (CommandPanel, TextChat's confirm flow) show this text as-is if a
-# handler didn't set anything more specific — it must read as real Russian,
-# not just avoid crashing.
 GENERIC_EXECUTED_MESSAGE = "Команда выполнена."
 
-# CommandDispatcher._execute's fallback message on failure, used only when
-# the caught exception isn't one of our own deliberately-raised, already-
-# Russian business errors (ValueError/RuntimeError — see that method's own
-# comment) — i.e. an unexpected exception from a library/OS call, which
-# would otherwise surface its raw (often English, sometimes a stack-trace
-# fragment) str() straight to the user: shown as on-screen error text
-# (CommandPanel, TextChat) and, worse, spoken aloud by TTS
-# (VoiceRecorder.tsx's handleConfirm) since neither path runs response.message
-# through core.voice.responses.localize_response before displaying/speaking
-# it. The real exception is still fully logged via logger.exception right
-# where this is used, for debugging — this constant is only what the user
-# sees/hears.
 GENERIC_FAILED_MESSAGE = "Не удалось выполнить команду."
 
 
@@ -93,8 +51,6 @@ class CommandResponse(BaseModel):
 
 
 class GestureCalibrationState(BaseModel):
-    # modules/gesture_control calibration wizard — one step per gesture, each
-    # demonstrated `reps_target` times. Drives the on-screen "5 dots".
     phase_index: int
     total_phases: int
     label: str
@@ -108,16 +64,8 @@ class GestureCalibrationState(BaseModel):
 class StatusResponse(BaseModel):
     state: AssistantState
     detail: str = ""
-    # Name of the currently active voice module context (e.g. "fitness"),
-    # or None when no such context is active — see
-    # core/voice/module_context.py. CentralOrb.tsx uses this to show a small
-    # indicator of which focused mode Jarvis is currently listening in.
     active_module_context: str | None = None
-    # modules/gesture_control: whether the webcam gesture mode is on. The
-    # frontend uses it only for a small on-screen indicator — the enlarged
-    # cursor is the OS's own (gesture_control/cursor_zoom.py), not an overlay.
     gesture_mode_active: bool = False
-    # Present only while the gesture calibration wizard is running.
     gesture_calibration: GestureCalibrationState | None = None
 
 
@@ -125,13 +73,10 @@ class DelayedTaskResponse(BaseModel):
     id: int
     original_text: str
     command_name: str
-    # ISO-8601 — the frontend formats the local time itself.
     run_at: str
 
 
 class ConversationTurnResponse(BaseModel):
-    # ISO-8601 UTC string straight from modules/conversation_log — the
-    # frontend formats the local time and day separators itself.
     timestamp: str
     role: str
     text: str
@@ -169,10 +114,6 @@ class VoiceLoopStatus(BaseModel):
 
 
 class VoiceLoopSignalResult(BaseModel):
-    # False means the loop wasn't running to receive the signal (e.g.
-    # voice_autostart is off, or it crashed) — distinct from `running` in
-    # VoiceLoopStatus, since this reports whether *this specific action*
-    # (manual wake / pause) took effect, not just current loop liveness.
     accepted: bool
 
 
@@ -189,7 +130,6 @@ class UIVisibilityRequest(BaseModel):
 
 
 class ImageRequest(BaseModel):
-    # Plain SVG text, not base64 — see core/state.py::StateManager.request_image.
     svg: str | None = None
 
 
@@ -210,8 +150,6 @@ class VoiceQueryResponse(BaseModel):
 class SpeakRequest(BaseModel):
     text: str = Field(..., min_length=1)
     language: str = "ru"
-    # Preview-only override: synthesize with this Silero speaker instead of
-    # the persisted default, without changing the persisted default.
     speaker: str | None = None
 
 
@@ -257,23 +195,9 @@ class SummaryStatus(str, Enum):
     GENERATING = "generating"
     DONE = "done"
     ERROR = "error"
-    # No transcript to summarize from (transcript_status ended in ERROR) —
-    # distinct from PENDING so the client doesn't show "waiting" forever.
     SKIPPED = "skipped"
 
 
-# NOTE: intentionally NOT imported from modules.meeting_recorder.domain
-# despite being value-for-value identical to the enums there — importing
-# that module from here forces Python to first run
-# modules/meeting_recorder/__init__.py (importing any submodule of a
-# package always runs its __init__ first), which eagerly builds
-# RecordingProcessor/RecordingTranscriber and, transitively, pulls in
-# core.dispatcher — which imports this very file. That's a real circular
-# import (confirmed: it breaks core.main at import time), not a
-# hypothetical one, so the duplication here is deliberate. If this
-# genuinely needs single-sourcing later, the fix is to stop
-# modules/meeting_recorder/__init__.py from importing the worker classes
-# eagerly, not to import across this particular boundary as-is.
 class MeetingRecordingCreateRequest(BaseModel):
     context_label: str | None = None
 
@@ -287,10 +211,6 @@ class MeetingRecordingChunkResponse(BaseModel):
 
 
 class MeetingRecordingFinishRequest(BaseModel):
-    # Client-reported fallback state (system audio capture failed/declined
-    # during this recording) — informational only, does not gate anything
-    # server-side. Actual duration/size limits are always re-checked
-    # independently by the server, never trusted from the client.
     mic_only: bool = False
 
 
@@ -312,9 +232,6 @@ class MeetingRecordingResponse(BaseModel):
 
 class MeetingRecordingDeleteResponse(BaseModel):
     deleted: bool
-    # True if the record couldn't be removed immediately because its
-    # background job (conversion/transcription) was still running — it was
-    # instead flagged for cleanup once that job notices and finishes.
     pending: bool = False
 
 
@@ -326,9 +243,6 @@ class MeetingSummaryResponse(BaseModel):
     text: str
 
 
-# --- modules/messaging bridge (see modules/messaging/BRIDGE.md) — used by
-# an external delivery process (e.g. a separate Telegram bot project), not
-# by the frontend. ---
 class MessagingIncomingRequest(BaseModel):
     source: str
     sender_identifier: str
@@ -350,7 +264,7 @@ class MessagingOutboundItem(BaseModel):
 
 
 class MessagingOutboundAckRequest(BaseModel):
-    status: str  # "sent" or "failed"
+    status: str
 
 
 class WordPressUploadResponse(BaseModel):
@@ -377,12 +291,12 @@ class CustomCommandListResponse(BaseModel):
 
 
 class BoardGameStartRequest(BaseModel):
-    kind: str  # "chess" | "checkers"
-    difficulty: str | None = None  # "very_easy".."impossible" (modules.board_games.domain.Difficulty) or None
+    kind: str
+    difficulty: str | None = None
 
 
 class BoardGameMoveRequest(BaseModel):
-    notation: str  # must be one of the current state's legal_moves
+    notation: str
 
 
 class LegalMoveSquares(BaseModel):
@@ -399,14 +313,9 @@ class BoardGameStateResponse(BaseModel):
     legal_move_squares: list[LegalMoveSquares]
     is_over: bool
     is_check: bool
-    result: str | None  # None while ongoing — "1-0"/"0-1"/"1/2-1/2"/"-" (draw) once over
+    result: str | None
     last_player_move: str | None = None
     last_engine_move: str | None = None
-    # The engine's own from/to squares — unlike the player's move (whose
-    # origin the frontend already knows, from whichever square they
-    # clicked), there's no other way for BoardGamesPanel.tsx to know where
-    # the engine's piece started, needed to animate its reply the same way
-    # the player's own move is (see modules.board_games.domain.EngineMove).
     last_engine_move_from: str | None = None
     last_engine_move_to: str | None = None
     mistake_message: str | None = None
@@ -602,10 +511,6 @@ class FitnessMealTextRequest(BaseModel):
     grams: float | None = None
 
 
-# progress photos and meal photos deliberately expose no raw filesystem
-# path in their REST responses (same privacy-conscious shape
-# GeneratedImageResponse already uses for generated images) — the actual
-# bytes are served by a dedicated /file endpoint instead, keyed by id.
 class FitnessProgressPhotoResponse(BaseModel):
     id: int
     note: str | None
@@ -618,4 +523,3 @@ class FitnessChatRequest(BaseModel):
 
 class FitnessChatResponse(BaseModel):
     reply: str
-

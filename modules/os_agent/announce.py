@@ -3,13 +3,6 @@ from __future__ import annotations
 from modules.ui_automation.announce import describe_step
 from modules.ui_automation.domain import UIStep
 
-# Fixed voice-response strings for modules/os_agent — same ru/uk/en shape as
-# modules/ui_automation/announce.py (which describe_step is reused from
-# below), NOT modules/board_games/announce.py's Russian-only precedent: this
-# is product-facing TTS output, driven by core/voice/pipeline.py's
-# response_language (which can differ from Russian when the user configured
-# response_language_override), unrelated to this assistant session's own
-# separate "reply to the user only in Russian" rule.
 
 _MODE_STARTED = {
     "ru": "Режим агента включён. Какую задачу выполнить?",

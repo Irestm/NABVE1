@@ -26,19 +26,11 @@ class _FakeSTT:
 
 
 def _run_coro_directly(coro, barge_in, language):
-    # Stands in for core.voice.interruption.run_cancellable in tests — runs
-    # the coroutine straight through with no real BargeInMonitor/mic
-    # involvement, since these tests care about the resolver logic, not
-    # barge-in itself (see tests/core/voice/test_interruption.py and
-    # test_pipeline_interruption.py for dedicated cancellation coverage).
     return asyncio.run(coro)
 
 
 def _patch_no_barge_in(monkeypatch) -> None:
     monkeypatch.setattr(pipeline_module, "run_cancellable", _run_coro_directly)
-
-
-# --- _resolve_messaging_watch_contact ---------------------------------------
 
 
 def test_resolve_watch_contact_strips_telegram_suffix(monkeypatch) -> None:
@@ -92,9 +84,6 @@ def test_resolve_watch_contact_empty_gives_up(monkeypatch) -> None:
 
     assert resolved is None
     assert interrupted is False
-
-
-# --- _resolve_pending_message_target -----------------------------------------
 
 
 def _uow_factory(tmp_path):
@@ -185,9 +174,6 @@ def test_resolve_target_multiple_pending_asks_who_and_matches_answer(tmp_path, m
     assert target.id == dima_msg.id
 
 
-# --- _resolve_messaging_reply -------------------------------------------------
-
-
 def test_resolve_messaging_reply_full_flow_sends_and_marks_replied(tmp_path, monkeypatch) -> None:
     uow_factory = _uow_factory(tmp_path)
     monkeypatch.setattr(pipeline_module, "MessagingUnitOfWork", uow_factory)
@@ -228,15 +214,6 @@ def test_resolve_messaging_reply_full_flow_sends_and_marks_replied(tmp_path, mon
 
     assert result is None
     assert interrupted is False
-    # Note: this test's dispatcher handler is a fake standing in for
-    # modules.messaging.handlers._handle_reply, so it deliberately doesn't
-    # exercise mark_replied/send_message itself — that's covered by
-    # tests/modules/messaging/test_handlers.py. What this test verifies is
-    # the resolver's own confirmation sequencing: dispatch() -> (dangerous,
-    # so CONFIRMATION_REQUIRED) -> confirm() -> handler actually runs, with
-    # the cleaned text, resolved message_id, and the received_at snapshot
-    # _handle_reply uses to detect a message merging in mid-conversation
-    # (see modules/messaging/handlers.py's own race-guard comment).
     assert executed == [
         {
             "message_id": pending.id,
@@ -284,11 +261,8 @@ def test_resolve_messaging_reply_declines_when_answer_is_negative(tmp_path, monk
     )
 
     assert result is None
-    assert executed == []  # never sent
-    assert [m.id for m in messaging_service_layer.list_pending(uow_factory())] == [pending.id]  # still pending
-
-
-# --- _resolve_messaging_snooze -------------------------------------------------
+    assert executed == []
+    assert [m.id for m in messaging_service_layer.list_pending(uow_factory())] == [pending.id]
 
 
 def test_resolve_messaging_snooze_with_inline_duration_asks_nothing(tmp_path, monkeypatch) -> None:
@@ -356,9 +330,6 @@ def test_resolve_messaging_snooze_gives_up_when_duration_never_parses(tmp_path, 
     assert result is None
 
 
-# --- _resolve_edit_pending_message -------------------------------------------
-
-
 def test_resolve_edit_pending_message_asks_for_instruction(tmp_path, monkeypatch) -> None:
     uow_factory = _uow_factory(tmp_path)
     monkeypatch.setattr(pipeline_module, "MessagingUnitOfWork", uow_factory)
@@ -419,9 +390,6 @@ def test_resolve_edit_pending_message_returns_none_when_nothing_pending(tmp_path
     assert interrupted is False
 
 
-# --- _handle_command: "ответь"/"отложи" with nothing pending falls through to AI ---
-
-
 def test_handle_command_falls_through_to_ai_when_nothing_is_pending(tmp_path, monkeypatch) -> None:
     """Regression: interpret() matches ANY utterance starting with
     "ответь"/"отложи" (see core/voice/intent.py's
@@ -433,8 +401,6 @@ def test_handle_command_falls_through_to_ai_when_nothing_is_pending(tmp_path, mo
     reaching the AI classifier that would have actually answered."""
     uow_factory = _uow_factory(tmp_path)
     monkeypatch.setattr(pipeline_module, "MessagingUnitOfWork", uow_factory)
-    # No add_watched_contact / record_incoming_message call: the pending
-    # table is empty, same as any user who has never used messaging_watch.
 
     dispatcher = CommandDispatcher()
     loop = VoiceAssistantLoop(dispatcher)
@@ -443,11 +409,6 @@ def test_handle_command_falls_through_to_ai_when_nothing_is_pending(tmp_path, mo
         pipeline_module.audio_io, "record_until_silence", lambda settings, stop_event, **kwargs: np.ones(1, dtype=np.float32)
     )
     monkeypatch.setattr(loop, "_learn_facts", lambda text, language: None)
-    # Isolates this test from whichever plugins happen to be registered in
-    # modules.plugin_agent.plugin_loader's global registry by the time the
-    # suite runs (e.g. a real "current time" plugin can fuzzy-match "который
-    # час") — this test is only about the messaging pending-check fallback,
-    # not plugin matching.
     monkeypatch.setattr(pipeline_module, "match_plugin_command", lambda text: None)
 
     ai_calls: list[str] = []
@@ -508,9 +469,6 @@ def test_handle_command_still_uses_messaging_flow_when_something_is_pending(tmp_
     spoken: list[str] = []
     monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: spoken.append(text) or False)
 
-    # ["ответь ире", "привет", "да отправляй"]: initial command, dictated
-    # reply, then the yes/no confirmation — three STT passes, same as any
-    # full messaging_reply turn through _handle_command.
     command_stt = _FakeSTT(["ответь ире", "привет", "да отправляй"])
     loop._handle_command(command_stt, tts=None)
 

@@ -113,8 +113,6 @@ def test_list_elements_skips_a_broken_node_without_losing_its_siblings(monkeypat
         elements = inspector.list_elements(ActiveWindow(title="x", pid=123))
 
     assert [e.name for e in elements] == ["ОК"]
-    # One node failed out of several visited — the per-walk debug summary,
-    # not the "everything failed" warning.
     assert any("node accesses failed" in record.message for record in caplog.records)
     assert not any("likely a systemic AT-SPI problem" in record.message for record in caplog.records)
 

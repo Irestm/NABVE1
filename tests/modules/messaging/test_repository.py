@@ -85,10 +85,10 @@ def test_find_active_matches_pending_and_snoozed_not_replied(tmp_path) -> None:
     with uow:
         assert uow.messages.find_active("telegram", "@a") is not None
         assert uow.messages.find_active("telegram", "@a").id == pending_id
-        assert uow.messages.find_active("telegram", "@b") is None  # replied -> not active
+        assert uow.messages.find_active("telegram", "@b") is None
         assert uow.messages.find_active("telegram", "@c").id == snoozed_id
         assert uow.messages.find_active("telegram", "@nobody") is None
-        assert replied  # keep flake8 quiet about the unused-looking local
+        assert replied
 
 
 def test_list_due_snoozes(tmp_path) -> None:

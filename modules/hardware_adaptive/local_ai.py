@@ -13,35 +13,9 @@ from modules.hardware_adaptive.model_tiers import TIER_NONE, select_tier
 
 logger = get_logger(__name__)
 
-# The loaded model pins several GB of VRAM in the local Ollama server (see
-# inference_engine.py) for as long as that server keeps it resident, even
-# during long stretches where every request goes through ai_bridge instead
-# (complex queries, or the local model simply not being asked anything for
-# a while) — on a laptop-class GPU that VRAM is often wanted for other
-# things. Unloading after a period of inactivity trades a one-time reload
-# cost (a few seconds) on the next local-model request for giving that
-# VRAM back in the meantime.
 _IDLE_UNLOAD_SECONDS = 300
 _IDLE_CHECK_INTERVAL_SECONDS = 30
 
-# Simple heuristic, intentionally not a full classifier (per spec): anything
-# that looks like it needs live/external information skips the local model
-# and goes straight to ai_bridge's Gemini -> ChatGPT -> DeepSeek -> Grok
-# chain. Grouped by category (rather than one flat tuple) so each kind of
-# "needs fresh data" query is easy to audit/extend on its own — a quantized
-# 3B/7B local model has no access to live information and will happily
-# hallucinate a plausible-looking but wrong answer for any of these instead
-# of admitting it doesn't know.
-#
-# Deliberately marker-only, no length threshold: a long-but-ordinary
-# question (no live-data need) has no reason to lose access to the user's
-# own configured Gemini API key (see core/ai_adapter_chain.py::
-# candidate_chain — is_complex_query's only caller) and be routed to the
-# much slower browser-automation chain instead. A length cutoff used to be
-# here as a rough "probably needs deeper reasoning" proxy, but it was too
-# blunt — it caught plenty of ordinary long questions that the API key
-# would have answered fine, just to also (unreliably) catch some that
-# actually needed live data, which the marker list already covers directly.
 _WEB_SEARCH_MARKERS: tuple[str, ...] = (
     "загугли", "погугли", "нагугли",
     "найди в интернете", "поищи в интернете", "найди в гугле",
@@ -83,9 +57,6 @@ class LocalEngineAdapter:
         self._tier = tier
 
     def _ensure_loaded(self) -> None:
-        # The idle watcher may have unloaded the model since this adapter was
-        # handed out; reload it on demand rather than making the caller deal
-        # with a stale/unavailable adapter.
         if not self._engine.is_loaded:
             logger.info("Local model was idle-unloaded; reloading tier='%s'", self._tier)
             self._engine.load_model(self._tier)
@@ -99,12 +70,6 @@ class LocalEngineAdapter:
         try:
             return self._engine.generate(text)
         except RuntimeError:
-            # _ensure_loaded()'s is_loaded check and this call aren't one
-            # atomic step, so the idle-unload watcher (see local_ai._idle_watcher)
-            # can still unload the model in between on rare timing — the
-            # engine then raises exactly this RuntimeError. Reload once and
-            # retry rather than surfacing a spurious failure for what should
-            # be a transparent reload.
             self._ensure_loaded()
             return self._engine.generate(text)
 
@@ -124,12 +89,10 @@ class LocalEngineAdapter:
                     for delta in self._engine.generate_stream(text):
                         loop.call_soon_threadsafe(queue.put_nowait, delta)
                 except RuntimeError:
-                    # Same idle-unload race as _generate() above — retry
-                    # the whole stream once after reloading.
                     self._ensure_loaded()
                     for delta in self._engine.generate_stream(text):
                         loop.call_soon_threadsafe(queue.put_nowait, delta)
-            except BaseException as exc:  # noqa: BLE001 - forwarded to the consumer, not swallowed
+            except BaseException as exc:  # noqa: BLE001
                 loop.call_soon_threadsafe(queue.put_nowait, exc)
             finally:
                 loop.call_soon_threadsafe(queue.put_nowait, None)
@@ -229,12 +192,6 @@ def _idle_watcher() -> None:
                 )
                 engine.unload()
         except Exception:
-            # An uncaught exception here would silently kill this daemon
-            # thread (Python's default unhandled-thread-exception behavior
-            # is a stderr dump, not an assistant.log entry) — idle VRAM
-            # unloading would then just stop happening for the rest of the
-            # process's life with no trace of why. Same reasoning as
-            # modules/plugin_agent/promotion_worker.py's poll-tick guard.
             logger.exception("Idle watcher tick failed")
 
 

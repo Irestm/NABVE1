@@ -114,9 +114,6 @@ def test_reject_marks_candidate_dismissed_and_removes_generated_file(tmp_path) -
     assert not generated.exists()
 
 
-# --- process_next_ready_candidate / PluginCandidateReadyForReview ---------
-
-
 def _ready_candidate(uow: FakePluginAgentUnitOfWork) -> int:
     candidate = GapCandidate(
         representative_text="открой калькулятор",

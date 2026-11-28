@@ -44,9 +44,6 @@ class FakeWebSocket:
 
 @pytest.fixture(autouse=True)
 def _fake_token(monkeypatch):
-    # core.config.Settings is a frozen dataclass, so its bridge_token field
-    # can't be monkeypatched in place — patch the name ws_server.py itself
-    # looks up instead (`from core.config import settings`).
     monkeypatch.setattr(ws_server_module, "settings", SimpleNamespace(bridge_token="secret-token"))
 
 

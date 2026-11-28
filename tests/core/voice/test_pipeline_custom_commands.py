@@ -203,8 +203,6 @@ def test_launch_app_asks_for_confirmation_when_enabled_and_approved(monkeypatch)
 
 
 def test_open_link_custom_command_is_never_gated_by_confirmation_setting(monkeypatch) -> None:
-    # Only launch_app/text_instruction are gated - see
-    # core/voice/pipeline.py's _handle_command comment.
     executed: list[str] = []
 
     async def handler(_params: dict) -> dict:
@@ -217,8 +215,6 @@ def test_open_link_custom_command_is_never_gated_by_confirmation_setting(monkeyp
     _base_setup(monkeypatch, loop)
 
     monkeypatch.setattr(pipeline_module.custom_commands, "match", lambda text: _direct_command())
-    # Confirmation is enabled globally, but open_link must still run
-    # immediately with no spoken question.
     monkeypatch.setattr(pipeline_module.custom_commands, "requires_confirmation", lambda: True)
     monkeypatch.setattr(pipeline_module.custom_commands, "dispatcher_command_name", lambda cid: f"custom_{cid}")
 

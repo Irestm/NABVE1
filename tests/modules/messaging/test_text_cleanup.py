@@ -52,8 +52,6 @@ def test_clean_dictated_text_falls_through_to_cloud_when_local_fails(monkeypatch
 def test_clean_dictated_text_falls_back_to_raw_text_when_every_adapter_fails(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # An unedited dictation is still a perfectly sendable message — failing
-    # to clean it up must never block the reply from going out at all.
     use_ai_chain(monkeypatch, _FailingAdapter())
 
     result = asyncio.run(clean_dictated_text("привет как дела"))

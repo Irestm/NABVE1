@@ -4,15 +4,10 @@ import numpy as np
 
 from modules.discussion_mode.config import SPEAKER_PITCH_GAP_HZ
 
-# Lightweight "sounds like one voice or two" heuristic — NOT real speaker
-# diarization. A per-utterance fundamental-frequency estimate (autocorrelation,
-# pure numpy) is matched against up to two running pitch centroids kept on
-# the DiscussionSession. Escalating to pyannote.audio would be the next step
-# if this proves too coarse in practice (see the task spec).
 
 _F0_MIN_HZ = 70.0
 _F0_MAX_HZ = 400.0
-_CENTROID_EMA = 0.3  # how fast a speaker's centroid follows new evidence
+_CENTROID_EMA = 0.3
 
 
 def estimate_f0(signal: np.ndarray, sample_rate: int) -> float | None:
@@ -21,7 +16,7 @@ def estimate_f0(signal: np.ndarray, sample_rate: int) -> float | None:
     if signal.ndim > 1:
         signal = signal.mean(axis=1)
     signal = np.asarray(signal, dtype=np.float64)
-    if signal.size < sample_rate // 20:  # < ~50ms, not enough to judge
+    if signal.size < sample_rate // 20:
         return None
     signal = signal - signal.mean()
     rms = float(np.sqrt(np.mean(signal**2)))
@@ -37,8 +32,6 @@ def estimate_f0(signal: np.ndarray, sample_rate: int) -> float | None:
     window = autocorr[min_lag:max_lag]
     if window.size == 0 or window.max() <= 0:
         return None
-    # Require the periodic peak to be a real fraction of the zero-lag energy
-    # — otherwise it's unvoiced noise and a "pitch" would be meaningless.
     if window.max() < 0.3 * autocorr[0]:
         return None
 

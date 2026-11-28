@@ -10,17 +10,7 @@ class StateManager:
         self._state: AssistantState = AssistantState.IDLE
         self._detail: str = ""
         self._lock = threading.Lock()
-        # Set by the "show_window"/"hide_window" commands (reachable via voice or
-        # the API) and polled+cleared by Electron's main process, since the Python
-        # backend has no direct handle to the renderer's BrowserWindow.
         self._ui_visibility_request: str | None = None
-        # Same mailbox shape as _ui_visibility_request above, for a
-        # different consumer: set by core/voice/pipeline.py::_resolve_board_game
-        # at the end of a chess/draughts game (an SVG string, not base64 —
-        # see request_image's own docstring for why), polled+cleared by the
-        # frontend directly (not Electron's main process — nothing here
-        # needs OS window control, just rendering, which belongs to the
-        # renderer) via GET /api/ui/image_request.
         self._image_request: str | None = None
 
     @property

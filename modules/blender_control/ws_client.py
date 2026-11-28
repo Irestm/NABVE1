@@ -25,15 +25,7 @@ from core.logger import get_logger
 
 logger = get_logger(__name__)
 
-# Most bpy calls this backs (create/move/rotate an object, add a modifier,
-# ...) finish in well under a second on Blender's main thread; this leaves
-# generous headroom for a main thread that's briefly busy with something
-# else (a modal operator, a UI redraw) before it drains the timer queue.
 DEFAULT_COMMAND_TIMEOUT_SECONDS = 10.0
-# start_render() (see blender_addon/handlers.py) only ever has to *kick off*
-# the render and return "started" - it doesn't wait for the render itself to
-# finish, so this timeout only needs to cover that handshake, not the actual
-# render duration. Progress is tracked separately via get_render_status.
 RENDER_START_TIMEOUT_SECONDS = 15.0
 HEALTH_CHECK_TIMEOUT_SECONDS = 1.5
 

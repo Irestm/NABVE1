@@ -28,9 +28,6 @@ class RecordingSizeLimitExceeded(Exception):
     it to a 413 response."""
 
 
-# --- CRUD used directly by the REST endpoints -------------------------------
-
-
 def create_recording(uow: MeetingRecordingUnitOfWork, context_label: str | None = None) -> Recording:
     with uow:
         recording = Recording(dir_path="", context_label=context_label)
@@ -132,9 +129,6 @@ def request_delete(uow: MeetingRecordingUnitOfWork, recording_id: int) -> tuple[
     return True, False
 
 
-# --- Background processor step (raw upload -> converted, validated audio) --
-
-
 def process_next(
     uow_factory: Callable[[], MeetingRecordingUnitOfWork],
     converter: AudioConverterPort,
@@ -205,9 +199,6 @@ def process_next(
     if error_message is not None:
         recording.audio_path.unlink(missing_ok=True)
     return current
-
-
-# --- Background transcriber+summarizer step (READY audio -> text) ----------
 
 
 def transcribe_next(
@@ -294,10 +285,6 @@ def transcribe_next(
             summary_error = str(exc)
             summary_status = SummaryStatus.ERROR
     elif transcript_error is not None and not needs_transcript:
-        # A summary-only retry (transcript_status was already DONE) whose
-        # re-read of the existing transcript file failed — a genuine
-        # failure, unlike the "nothing to summarize from" case SKIPPED
-        # otherwise means, so it's surfaced as an error instead.
         summary_status = SummaryStatus.ERROR
         summary_error = transcript_error
 
@@ -336,9 +323,6 @@ def transcribe_next(
         final_uow.recordings.update(current)
         final_uow.commit()
         return current
-
-
-# --- Startup recovery (see core/main.py's lifespan) -------------------------
 
 
 def recover_after_restart(uow: MeetingRecordingUnitOfWork) -> None:

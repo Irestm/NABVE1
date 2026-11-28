@@ -72,11 +72,6 @@ async def test_classify_falls_back_to_a_question_when_the_provider_raises() -> N
 
     assert result.matched_command is None
     assert result.is_direct_question is True
-    # Regression: a provider error must be distinguishable from a genuine
-    # "the model looked at this and decided it's a question" verdict — see
-    # ai_router.resolve_free_text, which uses this flag to avoid routing a
-    # failed classification into a conversational answer that could
-    # hallucinate a fake "done" for an unexecuted command.
     assert result.classification_failed is True
 
 
@@ -115,39 +110,22 @@ def test_build_prompt_includes_context_hint_when_given() -> None:
 
     assert hint in prompt
     assert "Контекст этого же разговора" in prompt
-    # The hint must come before the actual utterance being classified, not
-    # buried after the instructions.
     assert prompt.index(hint) < prompt.index("а сегодня какая была")
 
 
 def test_build_prompt_context_section_includes_a_few_shot_example() -> None:
-    # Regression, found live: a plain prose instruction ("use the context
-    # to fill in missing parameters") was unreliable on its own - even a
-    # weak model ignored a real "а сегодня какая была?" follow-up and
-    # answered "just a question". A worked example of the same pattern
-    # (with a *different* city/day, so it can't be mistaken for the real
-    # answer being spelled out) is what actually fixed it - this asserts
-    # the example stays in the prompt, not just the bare instruction.
     prompt = intent_classifier._build_prompt(
         "а сегодня какая была", _commands(), "Пользователь спросил про погоду в Киеве на завтра."
     )
 
-    assert "Одесса" in prompt  # the example's deliberately-different city
+    assert "Одесса" in prompt
     assert "day_after_tomorrow" in prompt
-    # Regression: a weather-only example didn't generalize live to a real
-    # non-weather follow-up ("ладно, на 50" after a volume command) — a
-    # second example from a different command family is what fixed it.
     assert "change_volume" in prompt
     assert "set_volume" in prompt
 
 
 @pytest.mark.asyncio
 async def test_classify_passes_context_hint_into_the_prompt_sent_to_the_provider() -> None:
-    # Regression: an elliptical follow-up ("а сегодня какая была?" - no
-    # "погода" at all) has nothing rule-based or a fresh AI call without
-    # context could reasonably resolve on its own - the previous exchange
-    # must actually reach the provider prompt, not just exist as a
-    # parameter nobody reads.
     manager = AsyncMock()
     manager.send_prompt.return_value = (
         '{"matched_command": "weather_get", "params": {"city": "Киев", "when": "today"}, '

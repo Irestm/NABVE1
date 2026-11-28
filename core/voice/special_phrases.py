@@ -48,25 +48,10 @@ def _resolve_show_phrases(settings: VoiceSettings) -> tuple[str, ...]:
 @dataclass(frozen=True)
 class SpecialPhrase:
     key: str
-    # Which pipeline states this phrase is listened for in: "idle" (waiting
-    # for the wake word, see core/voice/pipeline.py._wait_for_wake_or_pause),
-    # "paused" (waiting for the same word again to resume), "speaking"
-    # (assistant mid-reply or mid-"thinking" — see core/voice/barge_in.py,
-    # bracketed around every run_cancellable call, not just TTS playback),
-    # "recording" (the user's own command is being captured — see
-    # pipeline.py._record_command_audio, a second concurrent mic stream
-    # alongside audio_io.record_until_silence's own).
     contexts: frozenset[str]
     resolve_variants: Callable[[VoiceSettings], tuple[str, ...]]
 
 
-# Order is priority, shared by every context (previously only
-# _wait_for_wake_or_pause's own dict got this right - see its docstring):
-# "pause" must always win a race against "wake" when both fuzzy-match the
-# same utterance (e.g. the stop word said in the same breath as the wake
-# phrase, "привет стоп") - the default wake phrase "привет" alone can score
-# a perfect substring match against it, and a stop word silently losing that
-# race means it falls through as ordinary command text instead of pausing.
 REGISTRY: tuple[SpecialPhrase, ...] = (
     SpecialPhrase("pause", frozenset({"idle", "speaking", "recording"}), _resolve_stop_word),
     SpecialPhrase("resume", frozenset({"paused"}), _resolve_stop_word),

@@ -15,10 +15,6 @@ from modules.user_profile.uow import ProfileUnitOfWork
 
 logger = get_logger(__name__)
 
-# Spoken before the first question, in every supported language since the
-# user's language isn't known yet at this point — see run_onboarding.
-# Already includes the first question ("what should I call you") so it
-# isn't asked twice.
 _GREETING: dict[str, str] = {
     "ru": (
         "Здравствуйте! Кажется, мы ещё не знакомы. Прежде чем начать, я задам "
@@ -48,23 +44,11 @@ class OnboardingQuestion:
     prompts: dict[str, str]
 
 
-# Deliberately short and fixed (not AI-generated) — a first-run interview
-# needs to be reliable and can't depend on a browser-automated AI provider
-# being reachable. `importance` feeds directly into
-# modules.user_profile.domain.ProfileFact.retention_score, but as CORE
-# facts these are exempt from eviction regardless (see service_layer.set_fact).
-# Deliberately just the name — city/occupation/assistant name/stop
-# word/voice used to be asked here too, but the interview is meant to be
-# minimal (name, then a mention that the rest is set manually, done); every
-# other field can still be picked up later as an ordinary episodic fact or
-# set explicitly through the Настройки/Профиль panel (see
-# _MANUAL_SETUP_NOTE below), and communication style is set via the
-# Личность settings panel instead of a voice questionnaire.
 _QUESTIONS: tuple[OnboardingQuestion, ...] = (
     OnboardingQuestion(
         key="name",
         importance=1.0,
-        prompts={  # Unused: folded into _GREETING so it isn't asked twice.
+        prompts={
             "ru": "Как мне к вам обращаться?",
             "uk": "Як мені до вас звертатися?",
             "en": "What should I call you?",
@@ -73,15 +57,6 @@ _QUESTIONS: tuple[OnboardingQuestion, ...] = (
 )
 
 
-# Onboarding used to also ask for the assistant's own name, preview every
-# TTS voice out loud, and ask for a stop word — dropped in favor of a single
-# mention that all of that is configurable afterward, since walking through
-# four back-to-back voice questions made the interview noticeably longer
-# than just getting the user's name warranted. Every one of those fields is
-# already reachable anytime through the Настройки/Профиль panel (assistant
-# name and stop word via frontend/src/components/SettingsPanel.tsx's
-# profile_get/profile_set calls; voice via its own voice list + set
-# endpoint in core/voice/web_pipeline.py).
 _MANUAL_SETUP_NOTE: dict[str, str] = {
     "ru": (
         "Моё имя, стоп-слово и голос можно будет задать в любой момент в Настройках, "
@@ -129,8 +104,6 @@ def run_onboarding(settings: VoiceSettings, stop_event: threading.Event) -> None
 
         result = stt.transcribe(audio)
         if index == 0:
-            # The name question doubled as the language probe: everything
-            # asked after this uses the language actually spoken back.
             decision = resolve_language(result.detected_language, result.language_probability, settings)
             language = resolve_response_language(decision.resolved, settings)
             if language not in _GREETING:

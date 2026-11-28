@@ -18,25 +18,8 @@ PROFILES_DIR = DATA_DIR / "browser_profiles"
 RESPONSE_WAIT_TIMEOUT_SECONDS = 60
 RESPONSE_POLL_INTERVAL_SECONDS = 0.75
 RESPONSE_STABLE_READS_REQUIRED = 2
-# How long to wait for the prompt input box to actually appear after a fresh
-# navigation or right after the previous reply finished — see
-# _locate_prompt_box for why this can't be an instant check.
 PROMPT_BOX_WAIT_TIMEOUT_MS = 20_000
-# A brand-new browser context's very first navigation has to download and
-# hydrate the provider's whole JS bundle from nothing — cold disk cache, cold
-# V8 compile, and slower software rendering under the hidden Xvfb display
-# (see _ensure_page) than a real GPU-accelerated screen — meaningfully
-# slower than any later call, which just reuses the same already-warm page.
-# 20s was tuned for that warm case; on a cold context it was the actual
-# cause of "the very first prompt after a fresh launch reliably fails, and
-# never again after that" — the box just genuinely hadn't rendered yet.
 COLD_START_PROMPT_BOX_WAIT_TIMEOUT_MS = 45_000
-# Overall budget for _ensure_page's launch-context/new-page/goto sequence —
-# see _ensure_page's own comment for why this exists at all (none of those
-# individual Playwright calls reliably time out on their own if the browser
-# process dies mid-launch rather than just being slow). Generous enough for
-# a genuinely cold Xvfb+browser start on modest hardware, not so long that a
-# hung adapter blocks resolve_free_text's fallback chain for minutes.
 PAGE_READY_TIMEOUT_SECONDS = 75
 
 
@@ -103,17 +86,7 @@ class BrowserProviderAdapter(ABC):
 
     prompt_box_selectors: tuple[str, ...] = ("[contenteditable='true']", "textarea")
     response_block_selectors: tuple[str, ...] = ()
-    # Case-insensitive substrings/regex fragments that, if present in the page's
-    # visible text, mean the daily/usage limit has been hit. Provider UIs change
-    # over time without notice, so this is a best-effort list, not a guarantee.
     limit_markers: tuple[str, ...] = ()
-    # Same idea as limit_markers, inverted: if any of these guest-mode
-    # invitations ("Sign in", "Log in", ...) are visible on the page, the
-    # session is not authenticated. Deliberately text-scanning rather than
-    # CSS selectors (like limit_markers) — a login/account button's exact
-    # markup is exactly the kind of thing that changes across a redesign
-    # without notice, whereas "some visible text invites you to sign in"
-    # is a much sturdier signal across UI changes.
     guest_markers: tuple[str, ...] = ("sign in", "log in", "войти", "увійти")
 
     def __init__(self) -> None:
@@ -122,17 +95,8 @@ class BrowserProviderAdapter(ABC):
         self._page: Any = None
         self._headless = False
         self._on_virtual_display = False
-        # Set by _ensure_page to whichever engine resolve_browser_launcher
-        # picked ("firefox" or "chromium") — _set_window_bounds needs this
-        # since it uses CDP, which only Chromium speaks.
         self._browser_engine: str | None = None
         self._lock = asyncio.Lock()
-        # Set when _ensure_page just launched a brand-new context; cleared
-        # the moment _locate_prompt_box first succeeds on it. Only gates
-        # which timeout _locate_prompt_box uses (see
-        # COLD_START_PROMPT_BOX_WAIT_TIMEOUT_MS) — narrow on purpose, since
-        # widening it to retry the whole send_prompt on any failure risks
-        # re-submitting a prompt that actually went through the first time.
         self._is_fresh_context = False
 
     @property
@@ -141,11 +105,6 @@ class BrowserProviderAdapter(ABC):
 
     @property
     def _auth_marker(self) -> Any:
-        # Touched once send_prompt has actually completed successfully —
-        # i.e. login (and any interactive challenge) is done and the saved
-        # session in profile_dir is good. Its mere existence is the signal
-        # _ensure_page uses to launch headless next time, since there's then
-        # nothing left that needs a human to see or click.
         return self.profile_dir / ".authenticated"
 
     def _mark_authenticated(self) -> None:
@@ -170,19 +129,6 @@ class BrowserProviderAdapter(ABC):
                 timeout=PAGE_READY_TIMEOUT_SECONDS,
             )
         except asyncio.TimeoutError as exc:
-            # Nothing in the launch-context/new-page/goto sequence below has
-            # its own timeout (Playwright's own defaults, ~30s each, only
-            # cover a *responsive* browser - if the browser process crashes
-            # right after launch, as opposed to merely being slow, the
-            # driver can be left waiting on a connection that will never
-            # answer, with nothing here to ever time that out on its own).
-            # Confirmed the hard way: a stale Xvfb display collision (see
-            # virtual_display.py's lock-reuse fix) used to send this whole
-            # method into exactly that kind of silent, unbounded hang - the
-            # caller (resolve_free_text's per-adapter loop) never got an
-            # exception to catch and move on to the next adapter with, so
-            # the assistant just sat on "Уточняю у ИИ"/the browser-fallback
-            # detail state forever instead of trying the next candidate.
             await self._cleanup_after_timeout()
             raise RuntimeError(
                 f"Timed out preparing the {self.name} browser page after "
@@ -223,15 +169,6 @@ class BrowserProviderAdapter(ABC):
         if self._context is None:
             self.profile_dir.mkdir(parents=True, exist_ok=True)
             self._playwright = await async_playwright().start()
-            # Tried running headless once send_prompt had ever succeeded
-            # (self._auth_marker) to eliminate the window entirely instead of
-            # just hiding it — confirmed on Gemini specifically that it
-            # detects and blocks headless Chromium even with a fully valid,
-            # already-authenticated session (prompt box never renders), so
-            # that's opt-in only now via ASSISTANT_AI_BRIDGE_TRY_HEADLESS=1,
-            # in case that ever changes or doesn't apply to some other
-            # provider. force_headed=True (from reveal()) always launches
-            # headed regardless, for re-logging in after a session expires.
             try_headless_env = os.environ.get("ASSISTANT_AI_BRIDGE_TRY_HEADLESS") == "1"
             headless = not force_headed and try_headless_env and self._auth_marker.exists()
             self._headless = headless
@@ -239,11 +176,6 @@ class BrowserProviderAdapter(ABC):
             browser_type, engine_kwargs = resolve_browser_launcher(self._playwright)
             self._browser_engine = browser_type.name
 
-            # Small while hidden/backgrounded, full-size only when actually
-            # revealed to the user — see reveal()'s old CDP resize-on-reveal,
-            # which this replaces for engines (Firefox) that can't do that.
-            # Playwright's `viewport` is the cross-engine equivalent of the
-            # old Chromium-only `--window-size=W,H` launch arg.
             viewport = {"width": 1280, "height": 800} if force_headed else {"width": 480, "height": 360}
             launch_kwargs: dict[str, Any] = {
                 "user_data_dir": str(self.profile_dir),
@@ -253,25 +185,11 @@ class BrowserProviderAdapter(ABC):
             }
             on_virtual_display = False
             if not headless and not force_headed:
-                # Real headed rendering (Gemini requires it) without it
-                # ever touching the user's actual screen: point the
-                # browser subprocess at a hidden Xvfb display instead of
-                # the real one. A window that's launched on the real
-                # display but merely minimized/unfocused was confirmed
-                # the hard way to fail the same way headless does —
-                # Gemini's page never finishes rendering — so Xvfb (a
-                # real, focused compositor the browser is never aware is
-                # invisible to the user) is what actually solves both
-                # problems at once.
                 display = await virtual_display.get_display()
                 if display is not None:
                     launch_kwargs["env"] = {**os.environ, "DISPLAY": display}
                     on_virtual_display = True
                 elif browser_type is self._playwright.chromium:
-                    # Xvfb unavailable — fall back to the old best-effort
-                    # minimized-on-the-real-display hint. Chromium-only
-                    # flag; Firefox has no equivalent, so it just opens
-                    # normally on the real display in this fallback case.
                     launch_kwargs["args"] = ["--start-minimized"]
             self._on_virtual_display = on_virtual_display
 
@@ -303,22 +221,9 @@ class BrowserProviderAdapter(ABC):
         return page
 
     async def _set_window_bounds(self, bounds: dict[str, Any]) -> None:
-        # CDP, not a Playwright-native API: Playwright has no cross-platform
-        # "move/minimize window" call, and --start-minimized alone is
-        # unreliably honored by some Linux window managers. Best-effort —
-        # some window managers ignore CDP window-state requests too, but this
-        # is what actually keeps the automated browser out of sight in
-        # practice, without moving it off-screen (which stopped some of these
-        # sites, Gemini in particular, from finishing their own rendering).
         if self._page is None or self._context is None:
             return
         if self._browser_engine != "chromium":
-            # CDP (Chrome DevTools Protocol) window-bounds control is
-            # Chromium-only; Firefox has no Playwright-exposed equivalent.
-            # reveal() already launched this context at full viewport size
-            # (see _ensure_page's force_headed branch) and brings it to the
-            # front — only the precise on-screen position/minimized-state
-            # restore is skipped, which is cosmetic.
             return
         try:
             cdp = await self._context.new_cdp_session(self._page)
@@ -329,14 +234,6 @@ class BrowserProviderAdapter(ABC):
 
     async def reveal(self) -> None:
         if self._context is None or self._headless or self._on_virtual_display:
-            # No on-screen window to reveal yet (never opened), the current
-            # context is headless (nothing to reveal, by definition — e.g.
-            # the saved session just expired and re-login is needed), or
-            # it's rendering on the hidden Xvfb display, which the user's
-            # real screen can't show regardless of window state. In every
-            # case, tear down and relaunch headed on the real display —
-            # _ensure_page's own logic would otherwise just relaunch back
-            # onto Xvfb or headless.
             async with self._lock:
                 if self._context is not None:
                     await self._context.close()
@@ -345,9 +242,6 @@ class BrowserProviderAdapter(ABC):
                 await self._ensure_page(force_headed=True)
 
         if self._page is not None:
-            # windowState must be restored to "normal" in its own call before
-            # bounds can be changed — Chrome's CDP rejects setting size/
-            # position together with a state change out of "minimized" in one call.
             await self._set_window_bounds({"windowState": "normal"})
             await self._set_window_bounds({"left": 80, "top": 80, "width": 1280, "height": 800})
             await self._page.bring_to_front()

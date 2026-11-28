@@ -67,17 +67,9 @@ def test_key_without_value_raises() -> None:
 
 
 def test_truncated_nested_block_raises_instead_of_returning_partial_data() -> None:
-    # A file cut off mid-write (e.g. Steam killed while updating
-    # appmanifest_*.acf) must not silently succeed with partial/mis-scoped
-    # data - the whole point of raising ValueError here is that callers
-    # (modules/app_catalog/steam.py) already know to catch it and skip the
-    # file entirely.
     with pytest.raises(ValueError):
         parse_vdf('"AppState" { "appid" "1" "name" "Dead Cells"')
 
 
 def test_truncated_top_level_bare_document_does_not_raise() -> None:
-    # A bare top-level document (no enclosing root "{ }") has no closing
-    # brace to miss in the first place - running out of tokens here is just
-    # the normal end of input, not truncation.
     assert parse_vdf('"key" "value"') == {"key": "value"}

@@ -124,7 +124,7 @@ def test_load_model_is_a_noop_when_already_loaded_for_the_same_tier(monkeypatch:
     engine.load_model(TIER_MID)
     engine.load_model(TIER_MID)
 
-    assert len(calls) == 1  # second call short-circuited before ever hitting /api/tags
+    assert len(calls) == 1
 
 
 def test_load_model_switches_tiers_when_a_different_one_is_requested(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -181,8 +181,6 @@ def test_pull_succeeds_through_progress_lines_with_no_error(monkeypatch: pytest.
 
 
 def test_pull_skips_blank_keepalive_lines(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Ollama's NDJSON stream can include blank lines as a plain keep-alive,
-    # not a progress update — must be skipped, not fail json.loads("").
     engine = LocalInferenceEngine()
     monkeypatch.setattr(inference_engine.httpx, "get", lambda url, timeout: _FakeResponse({"models": []}))
     fake_client = _FakeClient(
@@ -289,7 +287,7 @@ def test_unload_is_a_noop_when_nothing_was_loaded(monkeypatch: pytest.MonkeyPatc
     calls: list[object] = []
     monkeypatch.setattr(inference_engine.httpx, "post", lambda *a, **k: calls.append(1))
 
-    engine.unload()  # should not raise
+    engine.unload()
 
     assert calls == []
 
@@ -307,6 +305,6 @@ def test_unload_swallows_a_failed_signal_to_ollama(monkeypatch: pytest.MonkeyPat
 
     monkeypatch.setattr(inference_engine.httpx, "post", fake_post)
 
-    engine.unload()  # should not raise even though the signal failed
+    engine.unload()
 
     assert engine.is_loaded is False

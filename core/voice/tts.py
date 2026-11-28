@@ -35,9 +35,6 @@ from modules.user_profile.uow import ProfileUnitOfWork
 
 logger = get_logger(__name__)
 
-# Silence between the breath sound and the actual reply, so the two don't
-# blend into one noise — long enough to read as a pause, short enough not
-# to feel like a delay.
 _BREATH_GAP_SECONDS = 0.08
 
 _DEFAULT_DELAY_SECONDS = 0.3
@@ -101,11 +98,6 @@ def _apply_assistant_volume(samples: np.ndarray) -> np.ndarray:
     return np.clip(samples * (percent / 100.0), -1.0, 1.0).astype(np.float32)
 
 
-# WSOLA time-stretch parameters (see _time_stretch). A ~40ms frame at 50%
-# overlap is the usual speech-friendly choice; the ±10ms waveform-similarity
-# search between successive grains is what keeps them phase-aligned, so the
-# result avoids the metallic "phasiness" plain overlap-add produces on
-# voiced speech.
 _STRETCH_FRAME_SECONDS = 0.040
 _STRETCH_OVERLAP = 0.5
 _STRETCH_SEEK_SECONDS = 0.010

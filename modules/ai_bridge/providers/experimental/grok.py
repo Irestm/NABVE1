@@ -30,8 +30,6 @@ class GrokAdapter(BrowserProviderAdapter):
         return "Grok (grok.com)"
 
     async def _ensure_fast_mode(self, page: Any) -> None:
-        # Best-effort: disable the "Think" toggle so the prompt goes to Grok's
-        # fast default mode rather than an extended-reasoning mode.
         toggle = page.get_by_role("button", name=re.compile("^think$", re.I))
         if await toggle.count() == 0:
             return

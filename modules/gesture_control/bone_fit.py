@@ -5,16 +5,13 @@ import math
 from modules.gesture_control.config import BONE_FIT_BLEND, BONE_SCAN_FRAMES
 from modules.gesture_control.hand_tracker import Landmarks
 
-# MediaPipe hand skeleton: parent landmark of each of the 21 points. Every
-# parent index is lower than its child, so a single forward pass fits the
-# whole hand.
 _PARENT = (
     -1,
-    0, 1, 2, 3,        # thumb
-    0, 5, 6, 7,        # index
-    0, 9, 10, 11,      # middle
-    0, 13, 14, 15,     # ring
-    0, 17, 18, 19,     # pinky
+    0, 1, 2, 3,
+    0, 5, 6, 7,
+    0, 9, 10, 11,
+    0, 13, 14, 15,
+    0, 17, 18, 19,
 )
 
 
@@ -44,9 +41,9 @@ class BoneModel:
 
     def __init__(self) -> None:
         self._samples: list[list[float]] = [[] for _ in _PARENT]
-        self._lengths: list[float] = [0.0] * len(_PARENT)  # fraction of palm length
-        self._seen = 0   # frames offered
-        self._good = 0   # frames actually sampled (not a grip)
+        self._lengths: list[float] = [0.0] * len(_PARENT)
+        self._seen = 0
+        self._good = 0
         self.ready = False
 
     @property
@@ -69,9 +66,6 @@ class BoneModel:
                     math.hypot(hand[i][0] - hand[p][0], hand[i][1] - hand[p][1]) / scale
                 )
             self._good += 1
-        # Ready on enough clean samples, or — if grips kept dominating — on a
-        # usable minimum after waiting 3x as long, so the fit can't stay
-        # disabled forever for a user whose relaxed hand reads low.
         enough = self._good >= BONE_SCAN_FRAMES
         timed_out = self._seen >= BONE_SCAN_FRAMES * 3 and self._good >= BONE_SCAN_FRAMES // 3
         if enough or timed_out:
@@ -97,10 +91,6 @@ class BoneModel:
             fx = parent[0] + direction[0] * length
             fy = parent[1] + direction[1] * length
             rx, ry = hand[i]
-            # Blend raw -> rigid: gentle for small corrections (keeps natural
-            # micro-motion and the real finger-curl signal), but snap fully
-            # once the raw point is a whole bone-length or more off — that is
-            # a blowup, not real motion.
             err = math.hypot(rx - fx, ry - fy)
             blend = BONE_FIT_BLEND + (1.0 - BONE_FIT_BLEND) * min(
                 err / max(length, 1e-6), 1.0

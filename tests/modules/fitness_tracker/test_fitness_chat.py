@@ -31,9 +31,6 @@ def _no_ai_keys_by_default(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(fitness_chat, "has_cloud_api_key", lambda: False)
 
 
-# --- build_context_summary ---------------------------------------------------
-
-
 def test_build_context_summary_is_none_when_nothing_recorded(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(service_layer, "get_current_bio_profile", lambda: None)
     monkeypatch.setattr(service_layer, "list_goals", lambda: [])
@@ -80,9 +77,6 @@ def test_build_context_summary_excludes_achieved_goals(monkeypatch: pytest.Monke
     assert fitness_chat.build_context_summary() is None
 
 
-# --- save_important_fact / _learn_from_chat ----------------------------------
-
-
 def test_save_important_fact_tags_the_key(monkeypatch: pytest.MonkeyPatch) -> None:
     recorded = {}
     monkeypatch.setattr(
@@ -113,9 +107,6 @@ def test_learn_from_chat_never_raises(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(fitness_chat, "extract_facts", _boom)
 
     fitness_chat._learn_from_chat("что угодно", "ru")
-
-
-# --- answer_question ----------------------------------------------------------
 
 
 async def test_answer_question_returns_the_first_adapters_reply(monkeypatch: pytest.MonkeyPatch) -> None:

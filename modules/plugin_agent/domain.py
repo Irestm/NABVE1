@@ -6,12 +6,6 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 
-# A repeated free-text question that went to the AI bridge instead of a
-# known command is a "gap" in what the assistant can do natively. This
-# lifecycle tracks it from first sighting through to an enabled plugin:
-#   collecting -> ready_for_generation -> (requires_review | pending_review)
-#     -> enabled | generation_failed
-#   collecting -> ... -> dismissed  (rejected by the user at any review step)
 class GapCandidateStatus(str, Enum):
     COLLECTING = "collecting"
     READY_FOR_GENERATION = "ready_for_generation"
@@ -22,8 +16,6 @@ class GapCandidateStatus(str, Enum):
     DISMISSED = "dismissed"
 
 
-# Statuses where a new occurrence of a similar question should still be
-# folded into this candidate rather than starting a new one.
 OPEN_STATUSES = (
     GapCandidateStatus.COLLECTING,
     GapCandidateStatus.READY_FOR_GENERATION,

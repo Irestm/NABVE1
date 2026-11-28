@@ -19,12 +19,6 @@ PENDING_DIR = PLUGINS_DIR / "_pending"
 try:
     PENDING_DIR.mkdir(parents=True, exist_ok=True)
 except OSError:
-    # AI-assisted generation deliberately stays tied to BASE_DIR (see
-    # git_safety.py — it rolls back anything a generation run touched
-    # outside _pending/ via the real project git repo, which only makes
-    # sense against a live, writable checkout). A packaged build's BASE_DIR
-    # is a read-only mount; generation just isn't available there —
-    # process_next_ready_candidate's caller already logs and moves on.
     logger.warning("%s is not writable; AI-assisted plugin generation is unavailable.", PENDING_DIR)
 
 INTERFACE_PATH = "modules/plugin_agent/plugin_interface.py"
@@ -86,10 +80,6 @@ def invoke_claude_code(
     if permission_mode:
         argv += ["--permission-mode", permission_mode]
     if allowed_tools:
-        # Best-effort scoping so the CLI itself avoids touching anything but
-        # what's allowed; git_safety.enforce_pending_only() (for plugin
-        # generation specifically) is the actual authority and rolls back
-        # anything that slips past this anyway.
         argv += ["--allowedTools", allowed_tools]
     if disallowed_tools:
         argv += ["--disallowedTools", disallowed_tools]

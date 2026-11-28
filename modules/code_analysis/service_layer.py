@@ -17,9 +17,6 @@ from modules.ai_bridge.providers.keys import GEMINI_API_KEY_SECRET_NAME
 
 logger = get_logger(__name__)
 
-# A general-purpose text+vision model — distinct from
-# modules/image_generation's gemini-3.1-flash-image-preview, which only
-# generates images, not analyzes them.
 _GEMINI_VISION_MODEL = "gemini-2.5-flash"
 _GEMINI_API_URL_TEMPLATE = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 _REQUEST_TIMEOUT_SECONDS = 30.0
@@ -28,15 +25,7 @@ _GITHUB_BLOB_PATTERN = re.compile(r"^https://github\.com/([^/]+)/([^/]+)/blob/([
 
 GITHUB_PAT_SECRET_NAME = "github_pat"
 
-# Confirmed by hand that Linux PyCharm's WM_CLASS starts with "jetbrains-"
-# followed by the product name; matching just "pycharm" as a substring
-# covers both that and any older/differently-cased variant without
-# depending on the exact prefix.
 _PYCHARM_WM_CLASS_MARKER = "pycharm"
-# Best-effort: PyCharm's window title only shows a full absolute path when
-# the window is wide enough and certain settings are on — not guaranteed.
-# When this finds nothing, analyze_active_editor falls back to the
-# screenshot+vision path below instead of failing outright.
 _ABSOLUTE_PATH_PATTERN = re.compile(r"(/[^\s:]+\.[A-Za-z0-9]+)")
 
 
@@ -79,9 +68,6 @@ async def fetch_github_file(url: str) -> str:
     headers = {}
     pat = get_secret(GITHUB_PAT_SECRET_NAME)
     if pat:
-        # raw.githubusercontent.com honors the same token auth as the REST
-        # API for private-repo access — public repos work identically with
-        # or without it, so this is always safe to attach when configured.
         headers["Authorization"] = f"token {pat}"
     async with httpx.AsyncClient(timeout=_REQUEST_TIMEOUT_SECONDS) as client:
         response = await client.get(raw_url, headers=headers)

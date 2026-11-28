@@ -18,10 +18,7 @@ class DiscussionSession:
 
     _active: bool = False
     _lines: list[_Line] = field(default_factory=list)
-    # Index into _lines up to which Jarvis has already given an opinion, so
-    # transcript_since_last_opinion() returns only the new part.
     _opinion_mark: int = 0
-    # 0-2 running pitch centroids for speaker_diarization.
     pitch_centroids: list[float] = field(default_factory=list)
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 

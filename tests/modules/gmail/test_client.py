@@ -220,7 +220,7 @@ def test_load_stored_credentials_incomplete_blob_raises_actionable_error(monkeyp
     `data["refresh_token"]` — a confusing raw traceback instead of the same
     clear "run the login helper" guidance every other missing-credentials
     path in this module already gives."""
-    incomplete = json.dumps({"token": "abc", "client_id": "id"})  # missing refresh_token/token_uri/client_secret
+    incomplete = json.dumps({"token": "abc", "client_id": "id"})
     monkeypatch.setattr(keyring, "get_password", lambda service, username: incomplete)
 
     with pytest.raises(RuntimeError, match="incomplete"):

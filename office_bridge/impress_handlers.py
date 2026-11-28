@@ -37,10 +37,6 @@ _PARA_ADJUST_BY_NAME: dict[str, str] = {
     "justify": "BLOCK",
 }
 
-# com.sun.star.presentation.DrawPage's Layout is a plain int, not an enum —
-# only the two layouts this module ever sets. Any other slide layout a
-# document already has (title-only, two-content, ...) is left as-is; v1
-# only creates/normalizes to one of these two.
 _LAYOUT_TITLE_CONTENT = 1
 _LAYOUT_BLANK = 20
 _TITLE_SHAPE_INDEX = 0
@@ -100,11 +96,6 @@ def _open_presentation(session: OfficeSession, params: dict[str, Any]) -> dict[s
             _to_file_url(path), "_blank", 0, (_prop("Hidden", False),)
         )
     else:
-        # loadComponentFromURL on a path that doesn't exist yet hangs
-        # indefinitely rather than erroring — verified empirically
-        # (writer_handlers.py hit the same issue first, see
-        # AGENT_NOTES.md) — so always create blank and give it the
-        # requested location via storeAsURL instead.
         document = session.desktop.loadComponentFromURL(
             "private:factory/simpress", "_blank", 0, (_prop("Hidden", False),)
         )

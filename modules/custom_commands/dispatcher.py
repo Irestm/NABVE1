@@ -89,7 +89,6 @@ class CustomCommandRegistry:
         return _handler
 
     def _unlocked_unregister(self, command_id: str) -> None:
-        # Caller already holds self._lock.
         existing = self._commands.pop(command_id, None)
         self._dispatcher.unregister(_dispatcher_name(command_id))
         if existing is not None:
@@ -100,30 +99,10 @@ class CustomCommandRegistry:
     def register_one(self, command: CustomCommand) -> None:
         with self._lock:
             self._unlocked_unregister(command.id)
-            # TEXT_INSTRUCTION is never registered into CommandDispatcher —
-            # it needs the full voice pipeline (STT-recognized substitute
-            # text re-entering interpret()/plugin/system/ai_bridge), which a
-            # synchronous dispatcher handler can't do. Only tracked here for
-            # match()/trigger-index purposes; core/voice/pipeline.py checks
-            # the action_type itself before deciding to dispatch() vs.
-            # substitute-and-continue.
             if command.action_type is not ActionType.TEXT_INSTRUCTION:
                 self._dispatcher.register(
                     _dispatcher_name(command.id),
                     self._make_handler(command),
-                    # Not registered dangerous=True even for launch_app: the
-                    # dispatcher's dangerous flag is frozen at registration
-                    # time, but CUSTOM_COMMANDS_REQUIRE_CONFIRMATION_KEY (see
-                    # modules/user_profile/domain.py) can be toggled at any
-                    # time without necessarily touching a custom command
-                    # (which is what triggers a re-register via refresh()) —
-                    # that would leave the confirmation gate stale until the
-                    # next unrelated CRUD action. core/voice/pipeline.py
-                    # checks requires_confirmation() itself, fresh, right
-                    # before dispatching a matched launch_app/text_instruction
-                    # command instead, the same "re-read every time, don't
-                    # cache" approach already used for the stop word/wake
-                    # phrase.
                     dangerous=False,
                     description=f"Своя команда: {command.trigger_phrase}",
                 )

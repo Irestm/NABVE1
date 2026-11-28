@@ -2,22 +2,12 @@ from __future__ import annotations
 
 import numpy as np
 
-# Quiet relative to speech (which sits close to full scale) — this is meant
-# to read as a subtle atmospheric touch before the reply, not a sound effect
-# competing with it.
 _PEAK_AMPLITUDE = 0.14
 
 _DRAG_DURATION_SECONDS = 0.6
 _HOLD_DURATION_SECONDS = 0.15
 _EXHALE_DURATION_SECONDS = 1.2
 
-# Inserted into an AI-generated reply's text — see
-# modules.ai_bridge.system_prompt's breath-marker instruction and
-# core/voice/tts.py, which splits on this marker and stitches the actual
-# generated sound in at that exact position instead of always prepending it
-# before the whole reply. The model decides per-reply whether a marker
-# belongs at all (and where) — see the instruction text for when it's told
-# that's appropriate.
 BREATH_MARKER = "[ЗАТЯЖКА]"
 
 

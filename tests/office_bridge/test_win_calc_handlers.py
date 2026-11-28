@@ -99,8 +99,8 @@ def test_set_cell_format_color_and_fill_color_are_bgr_converted() -> None:
 
     handlers.ACTIONS["set_cell_format"](session, {"range": "A1", "color": "#00FF00", "fill_color": "#0000FF"})
 
-    assert cell_range.Font.Color == 0x00FF00  # green is byte-symmetric, sanity only
-    assert cell_range.Interior.Color == 0xFF0000  # #0000FF -> BGR 0xFF0000
+    assert cell_range.Font.Color == 0x00FF00
+    assert cell_range.Interior.Color == 0xFF0000
 
 
 def test_set_cell_format_unknown_align_raises() -> None:
@@ -153,8 +153,6 @@ def test_sheet_rename_defaults_to_active_sheet() -> None:
 
 def test_sheet_switch_raises_for_unknown_sheet() -> None:
     session, _, workbook = _session_with_workbook()
-    # Sheets must stay callable (Sheets(name) below) as well as iterable
-    # (existing_names' list comprehension) — a plain list can't do both.
     sheet_a = MagicMock(Name="Sheet1")
     workbook.Sheets.__iter__.return_value = iter([sheet_a])
     with pytest.raises(OfficeCommandError, match="не существует"):

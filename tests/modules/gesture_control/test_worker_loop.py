@@ -9,17 +9,6 @@ import modules.gesture_control.dispatcher as gd
 from core.message_bus import MessageBus
 from modules.gesture_control.hand_tracker import FrameResult
 
-# --- synthetic 21-point hands ---------------------------------------------
-# Offsets from the palm centre (cx, cy): wrist +0.15 below, middle knuckle
-# -0.15 above => hand_scale 0.30. Curled fingers have BENT joints so the
-# straightness metric (chord/path) reads them as curled (~0.3), extended
-# ones read ~0.97.
-#   "point"    = ONLY the index straight (middle/ring/pinky curled) -> MOVE.
-#   "arm"      = index + middle straight and apart -> cursor held, no click.
-#   "click"    = all four fingers curled, thumb tucked -> LEFT click (a fist).
-#   "onlymid"  = middle straight, index curled -> nothing (cursor held).
-#   "fist"     = same as "click" (all curled, thumb tucked) -> LEFT click.
-#   "thumbsup" = all curled + thumb tip far from fingers -> right click.
 _STRAIGHT_INDEX = {5: (-0.05, -0.13), 6: (-0.06, -0.22), 7: (-0.07, -0.28), 8: (-0.10, -0.34)}
 _STRAIGHT_MIDDLE = {9: (0.00, -0.15), 10: (0.01, -0.24), 11: (0.02, -0.30), 12: (0.04, -0.36)}
 _CURL_INDEX = {5: (-0.05, -0.13), 6: (-0.05, -0.20), 7: (-0.05, -0.14), 8: (-0.05, -0.08)}
@@ -46,17 +35,14 @@ def _hand(cx: float, cy: float, pose: str = "point") -> list[tuple[float, float]
     elif pose == "point":
         parts.update(_STRAIGHT_INDEX)
         parts.update(_CURL_MIDDLE)
-    elif pose == "open":  # index+middle straight AND thumb spread -> do nothing
+    elif pose == "open":
         parts.update(_STRAIGHT_INDEX)
         parts.update(_STRAIGHT_MIDDLE)
         parts.update(_THUMB_OUT)
-    else:  # "arm" — index + middle both straight, apart, thumb tucked
+    else:
         parts.update(_STRAIGHT_INDEX)
         parts.update(_STRAIGHT_MIDDLE)
     return [(cx + dx, cy + dy) for _i, (dx, dy) in sorted(parts.items())]
-
-
-# --- fakes --------------------------------------------------------------
 
 
 class _ScriptedTracker:
@@ -200,9 +186,6 @@ def _wait_for(pred, timeout: float = 3.0) -> None:
     raise AssertionError("condition not met in time")
 
 
-# --- cursor: absolute mapping ------------------------------------------
-
-
 def test_pointing_hand_drives_the_cursor_to_the_mapped_point(monkeypatch) -> None:
     tracker, cursor, controller = _make(monkeypatch)
     for _ in range(25):
@@ -213,7 +196,6 @@ def test_pointing_hand_drives_the_cursor_to_the_mapped_point(monkeypatch) -> Non
     finally:
         controller.stop()
     assert cursor.moves, "pointing hand never moved the cursor"
-    # default zone (0.2..0.8); tip ~ (0.43, 0.28) -> x ~ 0.38 of the screen
     x, _y = cursor.moves[-1]
     assert 500 < x < 950
 
@@ -233,9 +215,9 @@ def test_cursor_follows_the_pointing_hand_across_the_frame(monkeypatch) -> None:
 def test_non_pointing_pose_holds_the_cursor(monkeypatch) -> None:
     tracker, cursor, controller = _make(monkeypatch)
     for _ in range(10):
-        tracker.feed([_hand(0.5, 0.55, "point")])   # establish a position
+        tracker.feed([_hand(0.5, 0.55, "point")])
     for _ in range(20):
-        tracker.feed([_hand(0.5, 0.55, "fist")])    # fist = not pointing -> hold
+        tracker.feed([_hand(0.5, 0.55, "fist")])
     controller.start()
     try:
         _pump(tracker, 30)
@@ -273,33 +255,27 @@ def test_no_hand_leaves_the_cursor_alone(monkeypatch) -> None:
     assert cursor.moves == []
 
 
-# --- scroll: two fingers up -----------------------------------------
-
-
 def test_two_fingers_up_scrolls_on_vertical_travel(monkeypatch) -> None:
     tracker, cursor, controller = _make(monkeypatch, fps=200)
     for _ in range(10):
-        tracker.feed([_hand(0.5, 0.60, "arm")])            # settle into scroll pose
+        tracker.feed([_hand(0.5, 0.60, "arm")])
     for i in range(40):
-        tracker.feed([_hand(0.5, 0.60 - i * 0.01, "arm")])  # fingertip travels UP
+        tracker.feed([_hand(0.5, 0.60 - i * 0.01, "arm")])
     controller.start()
     try:
         _pump(tracker, 50)
     finally:
         controller.stop()
     assert cursor.scrolls, "two-finger vertical travel produced no wheel events"
-    assert sum(cursor.scrolls) > 0                         # finger up -> wheel up
-    assert cursor.downs == 0                               # not a click
-    # the cursor is held while scrolling
+    assert sum(cursor.scrolls) > 0
+    assert cursor.downs == 0
     assert not cursor.moves or all(m == cursor.moves[0] for m in cursor.moves)
 
 
 def test_open_palm_does_nothing(monkeypatch) -> None:
-    # A fully open palm (index up + thumb spread) is the "reposition" pose:
-    # cursor held, no scroll, no click, whatever the hand does.
     tracker, cursor, controller = _make(monkeypatch, fps=200)
     for _ in range(16):
-        tracker.feed([_hand(0.5, 0.55, "point")])           # settle onto a position
+        tracker.feed([_hand(0.5, 0.55, "point")])
     controller.start()
     try:
         _pump(tracker, 16)
@@ -307,13 +283,11 @@ def test_open_palm_does_nothing(monkeypatch) -> None:
         time.sleep(0.05)
         settled = len(cursor.moves)
         for i in range(30):
-            tracker.feed([_hand(0.30 + i * 0.013, 0.30, "open")])  # open + travel
+            tracker.feed([_hand(0.30 + i * 0.013, 0.30, "open")])
         _pump(tracker, 46)
         time.sleep(0.05)
     finally:
         controller.stop()
-    # a few transition frames may still land while the median/dwell catches
-    # up, but the cursor must not chase the open hand across the zone
     assert len(cursor.moves) - settled <= 8
     assert cursor.downs == 0 and cursor.rights == 0 and cursor.scrolls == []
 
@@ -321,7 +295,7 @@ def test_open_palm_does_nothing(monkeypatch) -> None:
 def test_two_fingers_still_do_not_scroll(monkeypatch) -> None:
     tracker, cursor, controller = _make(monkeypatch, fps=200)
     for _ in range(40):
-        tracker.feed([_hand(0.5, 0.55, "arm")])            # both up but not moving
+        tracker.feed([_hand(0.5, 0.55, "arm")])
     controller.start()
     try:
         _pump(tracker, 40)
@@ -330,11 +304,7 @@ def test_two_fingers_still_do_not_scroll(monkeypatch) -> None:
     assert cursor.scrolls == []
 
 
-# --- click: finger state ----------------------------------------------
-
-
 def test_fist_is_a_left_click(monkeypatch) -> None:
-    # LEFT click = curl all four fingers into a fist (thumb tucked).
     tracker, cursor, controller = _make(monkeypatch, fps=200)
     for _ in range(6):
         tracker.feed([_hand(0.5, 0.55, "point")])
@@ -348,27 +318,24 @@ def test_fist_is_a_left_click(monkeypatch) -> None:
     finally:
         controller.stop()
     assert cursor.downs >= 1 and cursor.ups >= 1
-    assert cursor.rights == 0  # a plain fist must NOT right-click
+    assert cursor.rights == 0
 
 
 def test_opening_a_fist_does_not_stray_right_click(monkeypatch) -> None:
-    # Opening a fist pops the thumb out while the fingers are still curled;
-    # that briefly looks like a thumbs-up. The post-left-click lockout must
-    # swallow it.
     tracker, cursor, controller = _make(monkeypatch, fps=200)
     for _ in range(6):
         tracker.feed([_hand(0.5, 0.55, "point")])
     for _ in range(8):
-        tracker.feed([_hand(0.5, 0.55, "fist")])       # left click
+        tracker.feed([_hand(0.5, 0.55, "fist")])
     for _ in range(8):
-        tracker.feed([_hand(0.5, 0.55, "thumbsup")])   # fist-open blip -> would-be right
+        tracker.feed([_hand(0.5, 0.55, "thumbsup")])
     controller.start()
     try:
         _pump(tracker, 22)
     finally:
         controller.stop()
-    assert cursor.downs >= 1        # the left click happened
-    assert cursor.rights == 0       # ...and no stray right click followed
+    assert cursor.downs >= 1
+    assert cursor.rights == 0
 
 
 def test_thumbs_up_is_a_right_click(monkeypatch) -> None:
@@ -383,7 +350,7 @@ def test_thumbs_up_is_a_right_click(monkeypatch) -> None:
     finally:
         controller.stop()
     assert cursor.rights >= 1
-    assert cursor.downs == 0  # a thumbs-up must NOT also left-click
+    assert cursor.downs == 0
 
 
 def test_held_click_does_not_machine_gun(monkeypatch) -> None:
@@ -417,9 +384,6 @@ def test_drag_moves_the_held_cursor(monkeypatch) -> None:
     assert cursor.moves[-1][0] > cursor.moves[0][0] + 60
 
 
-# --- robustness (kept from earlier blocks) ---------------------------
-
-
 def test_worker_shuts_down_cleanly_on_camera_fault_mid_stream(monkeypatch) -> None:
     tracker, _cursor, controller = _make(monkeypatch)
     for _ in range(5):
@@ -440,7 +404,7 @@ def test_sustained_hand_loss_pulses_cursor_and_announces_once(monkeypatch) -> No
     for _ in range(6):
         tracker.feed([_hand(0.5, 0.55, "point")])
     for _ in range(60):
-        tracker.feed([])                       # sustained loss
+        tracker.feed([])
     controller.start()
     try:
         _pump(tracker, 66)
@@ -464,7 +428,6 @@ def test_physical_mouse_override_does_not_lurch_on_resume(monkeypatch) -> None:
         _pump(tracker, 50)
     finally:
         controller.stop()
-    # after the override ends the cursor resumes at the mapped point, no fling
     assert cursor.moves
 
 

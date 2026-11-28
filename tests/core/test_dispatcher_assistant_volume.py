@@ -8,14 +8,6 @@ import core.dispatcher as dispatcher_module
 import core.voice.tts as tts
 
 
-# Regression: core/voice/tts.py's get_assistant_volume/set_assistant_volume
-# already existed (used internally by TTS to scale output samples) but had
-# no dispatcher command at all — a voice request for "свою"/"личную"
-# громкость had nothing to resolve to and fell through to the AI free-text
-# fallback, which could answer as if it complied without changing anything.
-# These exercise the three handlers added to close that gap.
-
-
 def _fake_store(monkeypatch: pytest.MonkeyPatch, start: int = 100) -> dict[str, int]:
     state = {"percent": start}
     monkeypatch.setattr(tts, "get_assistant_volume", lambda: state["percent"])

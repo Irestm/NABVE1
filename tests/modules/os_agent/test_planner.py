@@ -32,9 +32,6 @@ class _FailingAdapter:
         raise RuntimeError("boom")
 
 
-# --- _parse_decision -----------------------------------------------------
-
-
 def test_parse_decision_click_step() -> None:
     elements = _elements()
     decision = planner._parse_decision(
@@ -82,9 +79,6 @@ def test_parse_decision_extracts_json_from_surrounding_text() -> None:
     decision = planner._parse_decision(raw, _elements())
     assert decision is not None
     assert decision.kind == "done"
-
-
-# --- decide_next / has_configured_key / has_available_adapter ------------
 
 
 def test_has_configured_key_false_without_any_key(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -136,9 +130,6 @@ def test_decide_next_falls_through_a_failing_adapter(monkeypatch: pytest.MonkeyP
 
     assert decision is not None
     assert decision.kind == "stuck"
-
-
-# --- explain ---------------------------------------------------------------
 
 
 def test_explain_returns_none_without_any_adapter(monkeypatch: pytest.MonkeyPatch) -> None:

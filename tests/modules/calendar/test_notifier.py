@@ -68,7 +68,7 @@ def test_check_once_swallows_service_layer_exceptions(tmp_path, monkeypatch) -> 
 
     monkeypatch.setattr(service_layer, "check_due_reminders", _boom)
 
-    checker._check_once()  # must not raise
+    checker._check_once()
 
 
 def test_start_and_stop_lifecycle(tmp_path) -> None:
@@ -78,7 +78,7 @@ def test_start_and_stop_lifecycle(tmp_path) -> None:
     checker.start()
     try:
         assert checker.is_running is True
-        checker.start()  # calling start() again while running is a no-op
+        checker.start()
     finally:
         checker.stop()
 

@@ -51,18 +51,10 @@ from office_session import OfficeCommandError, OfficeSession
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8767
-# Purely internal loopback port soffice's UNO listener binds to — this is
-# never exposed outside this bridge process, so it doesn't need to be
-# configurable alongside the HTTP host/port above.
 _UNO_SOCKET_PORT = 2002
 _UNO_CONNECT_TIMEOUT_SECONDS = 40.0
 _UNO_CONNECT_POLL_SECONDS = 0.5
-# Actions that need a live Desktop before they can run at all — everything
-# else assumes one of these already ran and its document is sitting in
-# _session.
 _OPEN_ACTIONS = frozenset({"open_document", "open_spreadsheet", "open_presentation", "open_database"})
-# Disjoint by construction (see this module's docstring) — merging is safe
-# without a namespacing prefix.
 _HANDLERS: dict[str, Callable[[OfficeSession, dict[str, Any]], dict[str, Any]]] = {
     **writer_handlers.ACTIONS,
     **calc_handlers.ACTIONS,
@@ -72,11 +64,6 @@ _HANDLERS: dict[str, Callable[[OfficeSession, dict[str, Any]], dict[str, Any]]] 
 
 _session = OfficeSession()
 _bridge_token: str = bridge_auth.token_from_env()
-# Serializes every UNO call through this bridge — ThreadingHTTPServer hands
-# each request its own thread, but LibreOffice's UNO bridge isn't meant to
-# be hammered concurrently from unrelated calls, and Jarvis only ever has
-# one voice command in flight at a time anyway, so a plain lock (rather than
-# Blender addon's main-thread timer-queue dance) is enough here.
 _session_lock = threading.Lock()
 
 
@@ -164,7 +151,7 @@ def _ensure_desktop() -> Any:
 
 
 class _RequestHandler(BaseHTTPRequestHandler):
-    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002 - stdlib's exact signature
+    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
         _log(format % args)
 
     def do_GET(self) -> None:
@@ -215,7 +202,7 @@ class _RequestHandler(BaseHTTPRequestHandler):
             except OfficeCommandError as exc:
                 _log(f"'{action}' rejected: {exc}")
                 return "error", str(exc), None
-            except Exception as exc:  # raw UNO/IDL exception types land here
+            except Exception as exc:
                 _log(f"'{action}' failed: {exc}")
                 return "error", str(exc), None
 

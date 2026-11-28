@@ -9,12 +9,6 @@ from core.logger import get_logger
 
 logger = get_logger(__name__)
 
-# Kept in sync with figma_plugin/code.ts's HANDLERS map and
-# modules/figma_control/screen_fallback.py's action set — this is the
-# complete vocabulary either execution path can act on. Used to validate
-# whatever the AI fallback (_parse_with_ai below) comes back with, so a
-# hallucinated action name fails fast as "couldn't understand" instead of
-# being forwarded to the plugin/fallback as-is.
 KNOWN_ACTIONS: frozenset[str] = frozenset(
     {
         "create_rectangle",
@@ -35,14 +29,6 @@ KNOWN_ACTIONS: frozenset[str] = frozenset(
 
 _JSON_OBJECT_PATTERN = re.compile(r"\{.*\}", re.DOTALL)
 
-# Voice colour names -> hex, keyed by word STEM rather than the full
-# nominative adjective: Russian adjectives decline by case/gender, and a
-# spoken command is just as likely to say "покрась в красный" (accusative)
-# as "сделай его красным" (instrumental) or "красная" (feminine) — matching
-# only the exact dictionary form silently dropped every phrasing but one.
-# Deliberately small and literal otherwise (see the module's "не
-# переусложнять" instruction) rather than a general colour-name library —
-# extend as real usage surfaces gaps.
 _COLOR_STEMS_RU: dict[str, str] = {
     "красн": "#FF0000",
     "зелен": "#00FF00",
@@ -128,10 +114,6 @@ def _resolve_layer_name(explicit: str | None) -> str | None:
     return session_state.last_selected_layer
 
 
-# Order matters: more specific patterns (with an explicit "слой <имя>")
-# are checked before the vaguer "his/its" phrasing that falls back to
-# session_state.last_selected_layer, same locality-of-check reasoning as
-# core/voice/intent.py's interpret().
 _CREATE_RECTANGLE = re.compile(r"прямоугольник(?:а|ом)?\s+(\d+)\s*(?:на|x|х|\*)\s*(\d+)")
 _CREATE_FRAME = re.compile(
     r"фрейм(?:а|ом)?\s+(\d+)\s*(?:на|x|х|\*)\s*(\d+)(?:\s+(?:с именем|по имени|назови\w*)\s+(.+))?"

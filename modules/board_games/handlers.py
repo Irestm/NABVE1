@@ -7,11 +7,6 @@ from core.dispatcher import CommandDispatcher
 from modules.board_games import ui_session
 from modules.board_games.domain import GameKind
 
-# Duplicate entry point for the same board-game UI section on the
-# Ассистент tab (frontend/src/components/BoardGamesPanel.tsx) — lets
-# CommandPanel's grid start a game too, not just the section itself or a
-# spoken "сыграем в шахматы". Both paths call the same ui_session.start(),
-# so whichever one the user reaches for, it's the same game state.
 
 _GAME_LABELS: dict[GameKind, str] = {
     GameKind.CHESS: "Шахматы",

@@ -15,18 +15,9 @@ from core.os_adapter.base import ActiveWindow, OSAdapter, log_privileged_action
 
 logger = get_logger(__name__)
 
-# Windows Language Identifiers (LCID hex, zero-padded to 8 digits) for
-# LoadKeyboardLayoutW — see switch_keyboard_layout below.
 _KEYBOARD_LAYOUT_KLID: dict[str, str] = {"ru": "00000419", "uk": "00000422", "en": "00000409"}
-# BCP-47 tags for Set-WinUserLanguageList — see change_system_locale below.
 _LOCALE_TAGS: dict[str, str] = {"ru": "ru-RU", "uk": "uk-UA", "en": "en-US"}
 
-# ShellExecuteW's "runas" verb return value on failure: values <= 32 are the
-# classic SE_ERR_* codes (e.g. 5 = SE_ERR_ACCESSDENIED — the target itself
-# refused, not a UAC decision). Declining the UAC consent prompt specifically
-# returns 1223 (ERROR_CANCELLED), which is > 32 — a naive "> 32 means
-# success" check (an earlier version of this file did exactly that) reads a
-# declined prompt as a successful launch. Both must be treated as failure.
 _UAC_DECLINED_CODE = 1223
 
 
@@ -123,19 +114,12 @@ class WindowsAdapter(OSAdapter):
         window = pygetwindow.getActiveWindow()
         if window is None:
             return None
-        # pygetwindow doesn't expose a PID; not needed on this platform
-        # anyway, since the AT-SPI-based grounding that consumes it
-        # (modules/ui_automation) is Linux-only this round — this method
-        # only exists for OSAdapter's per-OS symmetry. bbox is cheap to
-        # include (pygetwindow already tracks it) for modules/ui_automation's
-        # OCR fallback (see ocr_adapter.py), which works cross-platform.
         return ActiveWindow(
             title=window.title,
             pid=None,
             bbox=(window.left, window.top, window.width, window.height),
         )
 
-    # --- volume ---
 
     @staticmethod
     def _volume_interface():
@@ -175,10 +159,7 @@ class WindowsAdapter(OSAdapter):
         volume.SetMute(1 if new_state else 0, None)
         return new_state
 
-    # --- brightness ---
 
-    # Never let a voice command drop the screen to a level the user then
-    # can't see well enough to raise back.
     _MIN_BRIGHTNESS_PERCENT = 5
 
     @staticmethod
@@ -207,39 +188,24 @@ class WindowsAdapter(OSAdapter):
             raise RuntimeError("This display does not report WMI brightness.")
         return int(readings[0].CurrentBrightness)
 
-    # --- media ---
 
     def pause_media(self) -> list[str]:
-        # Windows has no built-in per-player MPRIS-style control, and the
-        # only key available (VK_MEDIA_PLAY_PAUSE) is a toggle that would
-        # START playback if nothing is playing — worse than doing nothing
-        # for the critical-reminder use case. Documented best-effort no-op;
-        # the reminder still pauses via the app's own controls if the user
-        # does it. A future win32 SystemMediaTransportControls integration
-        # could replace this.
         logger.info("pause_media: not supported on Windows without extra tooling; nothing paused")
         return []
 
     def resume_media(self, tokens: list[str]) -> None:
         return None
 
-    # --- session ---
 
     def lock_screen(self) -> None:
-        # Returns nonzero on success, 0 on failure (unlike most Win32 calls).
         if not ctypes.windll.user32.LockWorkStation():
             raise RuntimeError("LockWorkStation failed to lock the session.")
 
     def suspend(self) -> None:
-        # SetSuspendState(bHibernate=FALSE, bForce=FALSE, bWakeupEventsDisabled=FALSE).
         if not ctypes.windll.powrprof.SetSuspendState(False, False, False):
             raise RuntimeError("SetSuspendState failed to put the machine to sleep.")
 
-    # --- power profile ---
 
-    # Windows' built-in power-scheme GUIDs. Balanced/High performance are
-    # always present; "Power saver" usually is. `powercfg` is what actually
-    # switches them — no built-in ctypes call for it.
     _POWER_SCHEME_GUIDS = {
         "power-saver": "a1841308-3541-4fab-bc81-f71556f20b4a",
         "balanced": "381b4222-f694-41f0-9685-ff5bb260df2e",
@@ -262,7 +228,6 @@ class WindowsAdapter(OSAdapter):
             raise RuntimeError(f"Unknown power profile '{profile}'.")
         subprocess.run(["powercfg", "/setactive", guid], check=True)
 
-    # --- windows / tabs ---
 
     @staticmethod
     def _resolve_window(app_name: str | None):
@@ -290,7 +255,6 @@ class WindowsAdapter(OSAdapter):
     def close_tab(self) -> None:
         screen.hotkey("ctrl", "w")
 
-    # --- filesystem ---
 
     def create_folder(self, path: str) -> dict[str, Any]:
         target = Path(path).expanduser()
@@ -365,7 +329,6 @@ class WindowsAdapter(OSAdapter):
             raise RuntimeError("Удаление с повышенными правами не завершилось за 30 секунд.")
         return {"path": str(target), "deleted": True, "used_elevation": True, "elevation_mechanism": "uac_runas"}
 
-    # --- system language ---
 
     def switch_keyboard_layout(self, language_code: str) -> dict[str, Any]:
         klid = _KEYBOARD_LAYOUT_KLID.get(language_code)
@@ -380,9 +343,6 @@ class WindowsAdapter(OSAdapter):
         if not hkl:
             raise RuntimeError(f"LoadKeyboardLayoutW failed for layout {klid}")
 
-        # Changes the layout for whatever window currently has focus, same
-        # as the physical Win+Space/Alt+Shift shortcut a user would press —
-        # there is no single "system-wide" active layout to set instead.
         hwnd = user32.GetForegroundWindow()
         if hwnd:
             user32.PostMessageW(hwnd, WM_INPUTLANGCHANGEREQUEST, 0, hkl)
@@ -423,7 +383,6 @@ class WindowsAdapter(OSAdapter):
             ),
         }
 
-    # --- device / system status ---
 
     def get_battery_status(self) -> dict[str, Any]:
         import psutil

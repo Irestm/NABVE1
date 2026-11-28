@@ -61,13 +61,6 @@ class BlenderSession:
 
 blender_session = BlenderSession()
 
-# Blender's own default names for bpy.ops.mesh.primitive_*_add() are English
-# ("Cube", "Sphere", ...), not the Russian word the user actually said, so a
-# bare Russian type word ("куб") can never literally match a real object
-# name. Voice UX for these words also almost always means "the one I just
-# made/last touched" rather than a literal identifier anyway, so they
-# resolve through last_active_object exactly like a pronoun does — see
-# _resolve_object_ref below.
 _PRIMITIVE_TYPES: dict[str, str] = {
     "куб": "cube", "кубик": "cube",
     "сферу": "sphere", "сфера": "sphere", "шар": "sphere",
@@ -76,12 +69,6 @@ _PRIMITIVE_TYPES: dict[str, str] = {
     "конус": "cone",
 }
 
-# Word stems (not full forms) for the same "does this token even refer to a
-# real object name" check as _PRIMITIVE_TYPES above, tolerant of Russian
-# noun declension: a governing preposition changes the case ending ("к
-# кубу", "у куба", "с кубом", ...), so matching the bare dictionary form
-# alone would miss every prepositional phrase. Checked via startswith, not
-# equality — see _resolve_object_ref.
 _PRIMITIVE_STEMS: tuple[str, ...] = ("куб", "сфер", "шар", "цилиндр", "плоскост", "конус")
 
 _PRONOUNS = {"его", "её", "это", "этот", "текущий", "объект", "текущий объект"}
@@ -130,9 +117,6 @@ def _vec3_from_numbers(numbers: list[float]) -> list[float]:
     if len(numbers) >= 3:
         return numbers[:3]
     if len(numbers) == 1:
-        # A single bare number ("поверни куб на 90") is the common
-        # shorthand for "rotate/move around the vertical (Z) axis" in
-        # everyday Blender voice phrasing.
         return [0.0, 0.0, numbers[0]]
     raise ValueError(f"Expected 1 or 3 numbers, got {len(numbers)}")
 

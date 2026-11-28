@@ -8,11 +8,6 @@ import core.dispatcher as dispatcher_module
 from core.models import CommandStatus
 
 
-# Screen lock (core/dispatcher.py's lock_screen) — a session action distinct
-# from shutdown/restart: nothing is closed, only the desktop is locked. Still
-# dangerous=True so it goes through the same spoken-confirmation flow.
-
-
 class _FakeAdapter:
     def __init__(self) -> None:
         self.locked = False

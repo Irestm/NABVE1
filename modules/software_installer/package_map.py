@@ -2,11 +2,6 @@ from __future__ import annotations
 
 import re
 
-# Local "known program -> how to install it" table. Keyed by a normalized
-# lowercase name; the value maps a package-manager id per backend. A None
-# means "this backend has no first-party package for it" (installer.py then
-# falls through to flatpak/snap on Linux). Deliberately small and hand-kept
-# — the common programs a person asks for by voice, not an exhaustive index.
 
 _PackageIds = dict[str, str | None]
 
@@ -39,7 +34,6 @@ PACKAGE_MAP: dict[str, _PackageIds] = {
     "handbrake": {"apt": "handbrake", "dnf": "HandBrake-gui", "pacman": "handbrake", "flatpak": "fr.handbrake.ghb", "snap": None, "winget": "HandBrake.HandBrake"},
 }
 
-# Spoken/typed forms that aren't the canonical key.
 _ALIASES: dict[str, str] = {
     "вэ эл си": "vlc", "в л ц": "vlc", "влц": "vlc",
     "фаерфокс": "firefox", "файрфокс": "firefox", "мозила": "firefox", "мозилла": "firefox",
@@ -85,7 +79,6 @@ def resolve(name: str) -> str | None:
         return normalized
     if normalized in _ALIASES:
         return _ALIASES[normalized]
-    # Tolerate a trailing filler word ("установи вэлси плеер").
     collapsed = normalized.replace(" ", "")
     for key in PACKAGE_MAP:
         if collapsed == key.replace(" ", ""):

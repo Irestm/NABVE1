@@ -83,26 +83,12 @@ logger = get_logger(__name__)
 
 _SENTENCE_END = re.compile(r"(?<=[.!?…])\s+")
 
-# Strips a trailing "в телеграме"/"в телеграм"/"in telegram" from a spoken
-# "следи за X (в телеграме)" instruction — see _resolve_messaging_watch_contact.
-# _normalize() in core/voice/intent.py already strips punctuation (including
-# a leading '@') before this ever runs, so what's left is just the bare
-# identifier text either way.
 _TELEGRAM_SUFFIX_PATTERN = re.compile(r"\s*(?:в\s+телеграм[е]?|in\s+telegram)\s*$", re.IGNORECASE)
 
-# Same idea, for "следи за X на почте/в gmail" — see
-# _resolve_messaging_watch_contact, which tries both suffixes and lets
-# whichever one actually stripped something decide the source.
 _GMAIL_SUFFIX_PATTERN = re.compile(
     r"\s*(?:на\s+почте|в\s+gmail|на\s+email|in\s+gmail)\s*$", re.IGNORECASE
 )
 
-# Keyed by PromptProviderPort.name (see core/ai_adapter_chain.py:candidate_chain
-# and its adapters) — surfaced via ai_router.resolve_free_text's on_progress in
-# _classify_via_ai_bridge below, so a slow chain (local model down, browser
-# fallback) shows something other than a static "Уточняю у ИИ" the whole time.
-# Any name not listed here (there isn't one currently) falls back to that
-# same default text rather than a KeyError.
 _AI_ADAPTER_PROGRESS_DETAIL = {
     "ollama": "Пробую локальную модель",
     "groq_api": "Пробую быстрый облачный ИИ",
@@ -192,17 +178,6 @@ class _SentenceStreamSpeaker:
         try:
             await asyncio.to_thread(audio_io.play_audio, samples, sample_rate, stop_event=self._playback_stop)
         except Exception:
-            # A hardware/device failure here isn't the AI adapter's fault
-            # (a different adapter wouldn't fix a broken speaker), so this
-            # is handled like the TTS failure above — skip this sentence —
-            # rather than raised. Letting it propagate out of feed()/
-            # _handle_sentence() had two bugs: it left this method's own
-            # barge-in monitor thread running forever (finish() never
-            # reached the code that stops it), and — for any sentence past
-            # the first — it made ai_router's adapter-fallback loop treat a
-            # pure playback glitch as "this adapter's answer was bad,
-            # discard it", silently dropping a perfectly good fallback
-            # answer instead of speaking it.
             logger.exception("Audio playback failed mid-stream")
 
 
@@ -215,39 +190,12 @@ class VoiceAssistantLoop:
         self._dispatcher = dispatcher
         self._settings = settings
         self._stop_event = threading.Event()
-        # Separate from _stop_event on purpose: _stop_event tears the whole
-        # loop/thread down (see stop()), while pausing (see
-        # _wait_for_wake_or_pause) must leave it dormant-but-alive so the
-        # stop word can wake it back up later.
         self._paused_event = threading.Event()
-        # Separate from both events above: set by request_manual_wake() to
-        # let something outside this thread (the Electron "Начать разговор"
-        # button, via /api/voice/trigger) emulate hearing the wake phrase
-        # without a stop_event-style full loop teardown. Checked by
-        # _wait_for_wake_or_pause as an extra_stop_event passed into
-        # wake_word.listen_for_phrases, so it interrupts a blocking listen
-        # call rather than only being noticed on the next pass.
         self._manual_trigger_event = threading.Event()
-        # Set by request_discussion_mode() (the "Режим дискуссии" command
-        # button) so the next command turn enters discussion mode directly
-        # instead of recording a command — see _handle_command's top.
         self._pending_discussion = False
-        # Set by request_end_discussion() (the "Закончить дискуссию" button)
-        # to leave modules/discussion_mode without the spoken exit phrase —
-        # doubles as the record_until_silence barge-in event so it cuts the
-        # current listen short rather than only landing on the next boundary.
         self._end_discussion = threading.Event()
         self._thread: threading.Thread | None = None
         self._barge_in = BargeInMonitor(settings)
-        # One-line summary of the previous exchange within the current
-        # continuous-conversation activation (see _run()) — lets an
-        # elliptical follow-up ("а сегодня какая была?" with no "погода" at
-        # all) resolve against the same topic/params as the turn before it
-        # instead of every utterance being classified in total isolation.
-        # Set at _handle_command's single choke point for a dispatched
-        # command, or in _classify_via_ai_bridge for a direct answer; reset
-        # to None at the start of each fresh activation in _run() so it
-        # never leaks into an unrelated later conversation.
         self._last_exchange: str | None = None
 
     @property
@@ -356,12 +304,6 @@ class VoiceAssistantLoop:
         exactly like any other barge-in interruption: propagate it up as
         `interrupted` until it reaches VoiceAssistantLoop._run, which pauses
         (AssistantState.PAUSED), not "go straight back to listening"."""
-        # Recorded here, before synthesis, so the on-screen transcript
-        # still shows what the assistant meant to say even if TTS or the
-        # speaker fails below. Every spoken command result, prompt and
-        # acknowledgement in this loop passes through _speak_safely; the
-        # streamed free-text answers that don't are recorded in
-        # _classify_via_ai_bridge instead.
         if text and text.strip():
             record_assistant(text, "voice")
         try:
@@ -506,30 +448,11 @@ class VoiceAssistantLoop:
                 if not self._paused_event.is_set():
                     logger.info("Manual trigger received; starting a turn")
                     return True
-                # else: this trigger was request_pause()'s own interrupt-
-                # only use of the event (see its docstring) - fall through
-                # to the paused branch below, which (re)broadcasts PAUSED
-                # and genuinely starts listening for the resume phrase,
-                # instead of a blocking call from before the pause was
-                # requested just continuing to run as if nothing changed.
 
             if self._paused_event.is_set():
-                # Re-asserted on every pass through this branch, not just
-                # once when the pause was first requested (by the "pause"
-                # branch below, a barge-in interruption, or
-                # request_pause()) — a pause requested while a command turn
-                # was still in flight (see request_pause's own docstring)
-                # otherwise left /api/status showing whatever that turn's
-                # own later state updates (processing/thinking/speaking/
-                # idle) landed on once it finally finished, even though the
-                # loop really had moved on to waiting here for the resume
-                # phrase and wouldn't react to the wake word at all — a
-                # real, observed live-testing bug, not hypothetical.
                 state_manager.set_state(AssistantState.PAUSED, "Скажите стоп-слово ещё раз, чтобы продолжить")
                 phrases = special_phrases.variants_for_context(self._settings, "paused")
                 if "resume" not in phrases:
-                    # Nothing to resume on; shouldn't normally happen since
-                    # pausing requires a stop word, but don't get stuck here.
                     self._paused_event.clear()
                     continue
                 heard = wake_word.listen_for_phrases(
@@ -545,30 +468,8 @@ class VoiceAssistantLoop:
                     logger.info("Stop word heard again; resuming")
                 continue
 
-            # Explicit "waiting for the activation phrase" state, distinct
-            # from the LISTENING state _handle_command sets once "wake" is
-            # actually heard below — see AssistantState.BACKGROUND_LISTENING
-            # and CentralOrb.tsx, which renders the two noticeably
-            # differently (quiet background pulse vs. active listening).
             state_manager.set_state(AssistantState.BACKGROUND_LISTENING, "Жду активационную фразу")
 
-            # model_size=whisper_model_size (the bigger command tier, not
-            # the fast wake-tier default): see wake_word.listen_for_phrases
-            # for why an arbitrary user-chosen phrase (stop word, tray
-            # hide/show, custom activation phrase) needs the more accurate
-            # model to be recognized reliably. This does make wake-word
-            # detection itself a bit slower than the fast single-word path
-            # — but reliably honoring a pause/hide/show/wake request matters
-            # more here than shaving time off wake latency.
-            # "pause" comes out of REGISTRY ahead of "wake" on purpose: see
-            # special_phrases.REGISTRY's own docstring — a stop word said
-            # right after the wake/activation phrase in the same breath
-            # ("привет стоп") must always win that race, never lose to
-            # "wake" and get treated as ordinary command text that falls
-            # through every local resolver straight into the AI-classification
-            # fallback (see _classify_via_ai_bridge and its "Уточняю у ИИ"
-            # state — that's what silently swallowing the stop word here used
-            # to produce).
             phrases = special_phrases.variants_for_context(self._settings, "idle")
             heard = wake_word.listen_for_phrases(
                 self._settings,
@@ -604,15 +505,6 @@ class VoiceAssistantLoop:
             try:
                 detected = self._wait_for_wake_or_pause(tts)
             except Exception:
-                # continue (not return): a transient failure here — a
-                # brief audio-device hiccup, a one-off STT error — used
-                # to permanently kill the whole voice loop (ERROR state,
-                # thread exits) with nothing to auto-recover it, while
-                # the exact same category of transient failure in
-                # _handle_command just below already logs and keeps
-                # going. Mirror that: log with a traceback, report ERROR
-                # transiently, and let the next loop iteration retry the
-                # wake-word wait instead of ending the thread for good.
                 logger.exception("Wake-word detector failed")
                 state_manager.set_state(AssistantState.ERROR, "Ошибка распознавания слова пробуждения")
                 continue
@@ -623,56 +515,17 @@ class VoiceAssistantLoop:
             command_stt.prewarm()
             tts.prewarm()
 
-            # Fresh activation, fresh conversation - no memory of whatever
-            # topic an earlier, already-ended session was about.
             self._last_exchange = None
 
-            # Continuous conversation: one activation (spoken wake phrase
-            # or the manual-trigger button) now covers a whole back-to-back
-            # exchange, not just one command — after a command finishes
-            # without being paused/interrupted, this goes straight into the
-            # next _handle_command() instead of falling back to
-            # _wait_for_wake_or_pause(), which would require the wake
-            # phrase again. Found live: the assistant "ending the dialog"
-            # after every single question, needing the wake phrase said
-            # again for each follow-up, is exactly the behavior the user
-            # reported and asked to have removed. Only a real pause (stop
-            # word, mid-reply barge-in, or the "Завершить разговор" button
-            # — both land here via self._paused_event) or a hard error ends
-            # this inner loop; deliberately no silence/idle timeout of its
-            # own, since the whole point is to keep listening until the
-            # user explicitly stops it, exactly as asked. This makes
-            # _maybe_continue_free_text's own narrower, shorter follow-up
-            # window (free-text AI answers only) redundant in spirit but
-            # not wrong to keep — it still gives a quick, low-latency
-            # continuation for that one case before this broader,
-            # unbounded wait would otherwise kick in.
             while not self._stop_event.is_set() and not self._paused_event.is_set():
                 try:
                     interrupted = self._handle_command(command_stt, tts)
                 except Exception:
-                    # Retreat to requiring the wake phrase again rather than
-                    # risking a tight retry loop with no blocking mic wait
-                    # in between if _handle_command fails before it ever
-                    # gets to one (e.g. SpeechToText/TextToSpeech
-                    # construction itself broken) — same caution as the
-                    # wake-word-detector except above, just scoped to not
-                    # spinning *inside* an already-active conversation.
                     logger.exception("Voice command handling failed")
                     state_manager.set_state(AssistantState.IDLE)
                     break
 
                 if interrupted:
-                    # BargeInMonitor only ever sets this when it heard the
-                    # user's own configured stop word mid-reply (see
-                    # core/voice/barge_in.py) — the same phrase, the same
-                    # meaning as everywhere else: a full pause, not "keep
-                    # listening right away" (which this used to do at one
-                    # point, skipping straight back into _handle_command
-                    # unconditionally — a different, already-fixed bug from
-                    # this same continuous-conversation behavior, which
-                    # only ever re-enters _handle_command when NOT
-                    # interrupted).
                     self._paused_event.set()
                     state_manager.set_state(AssistantState.PAUSED, "Скажите стоп-слово ещё раз, чтобы продолжить")
                     logger.info("Stop word heard while speaking; pausing")
@@ -733,13 +586,6 @@ class VoiceAssistantLoop:
             return command, answer, await speaker.finish()
 
         try:
-            # run_cancellable, not a bare asyncio.run(run()) — every other
-            # AI-calling resolver in this file already goes through this so
-            # a stop phrase said mid-call cancels it; this one used to be
-            # the one exception, so saying the stop word while stuck on
-            # "Уточняю у ИИ" (this state, set above) was silently unheard —
-            # the barge-in monitor only started later, inside on_chunk,
-            # once a streamed local-model answer actually began speaking.
             command, answer, streamed_interrupted = run_cancellable(run(), self._barge_in, response_language)
         except TurnCancelled:
             raise
@@ -753,10 +599,6 @@ class VoiceAssistantLoop:
             return command, False
 
         if answer is not None:
-            # Recorded regardless of whether the answer ends up interrupted
-            # below — the user's question and what was determined as its
-            # answer are both valid context for a follow-up either way, the
-            # interruption only affects whether it finished being *spoken*.
             self._last_exchange = f"Пользователь спросил: «{text}». Ассистент ответил: «{answer}»."
             record_assistant(answer, "voice")
 
@@ -904,15 +746,6 @@ class VoiceAssistantLoop:
         query = command.params.get("query", "").strip()
 
         if query:
-            # The user already named a specific title/topic, so STT's raw
-            # text goes straight into the search — but if that title is a
-            # foreign (usually English) word, speech recognition routinely
-            # mangles it into a Cyrillic phonetic transliteration ("дед
-            # селс" for "Dead Cells") that searches nothing like the real
-            # thing, so this used to only find the right video on a lucky
-            # second attempt. correct_query never raises and falls back to
-            # the original text on failure, so this is safe even when every
-            # AI adapter is unavailable.
             query = run_cancellable(
                 media_query_correction.correct_query(query), self._barge_in, response_language
             )
@@ -1475,7 +1308,6 @@ class VoiceAssistantLoop:
                 if not text:
                     continue
 
-                # These leave the mode — they are never treated as commands.
                 if special_phrases.check(text, "recording", self._settings) == "pause":
                     self._paused_event.set()
                     return False
@@ -1746,11 +1578,6 @@ class VoiceAssistantLoop:
                 {
                     "message_id": target.id,
                     "text": cleaned,
-                    # Lets _handle_reply detect a new message merging into
-                    # this same row while this multi-turn confirmation was
-                    # in progress (see modules/messaging/handlers.py) —
-                    # without it, that arrival would get silently marked
-                    # REPLIED along with the original.
                     "expected_received_at": target.received_at.isoformat() if target.received_at else None,
                 },
             ),
@@ -1963,10 +1790,6 @@ class VoiceAssistantLoop:
         word — see VoiceAssistantLoop._run, which then pauses (same as
         _wait_for_wake_or_pause's own "pause" branch) instead of listening
         for a new command right away."""
-        # A "Режим дискуссии" button press (see request_discussion_mode /
-        # modules/discussion_mode/handlers.py) enters the mode directly,
-        # without a command utterance first — same shape as the spoken
-        # "давай подискутируем" branch in _resolve_and_run_one.
         if self._pending_discussion:
             self._pending_discussion = False
             interrupted = self._run_discussion_mode(command_stt, tts, self._ack_language())
@@ -1988,39 +1811,16 @@ class VoiceAssistantLoop:
             result.text, result.detected_language, result.language_probability,
         )
 
-        # Backstop for _record_command_audio's own live BargeInMonitor
-        # (context="recording") above — that one covers the ordinary case
-        # (stop word heard mid-utterance cuts the recording short right
-        # away), but two things can still slip past it: the second mic
-        # stream failing to open at all on this audio backend (silent
-        # best-effort degradation — see BargeInMonitor.run), or the stop
-        # word being said so close to the very end of the utterance that
-        # VAD silence-detection already ended the recording before the
-        # live monitor's own ~1.2s window got a chance to transcribe it.
-        # Either way, this text-level check on what actually got
-        # transcribed still catches it before interpret()/custom_commands/
-        # board-game ever sees it — mirrors the same pause behavior
-        # _wait_for_wake_or_pause uses for "heard == pause": set
-        # _paused_event and go straight to PAUSED, no command processing
-        # at all for this turn.
         if self._pause_if_stop_word(result.text, context="as the command itself"):
             return False
 
         record_user(result.text, "voice")
 
         decision = resolve_language(result.detected_language, result.language_probability, self._settings)
-        # decision.resolved drives interpretation of the user's own words (interpret,
-        # is_affirmative); response_language drives what the assistant speaks back and
-        # may differ from it when response_language_override is configured.
         response_language = resolve_response_language(decision.resolved, self._settings)
 
         self._learn_facts(result.text, decision.resolved)
 
-        # A time marker anywhere in the utterance ("... через 10 минут",
-        # "... в 18 часов") schedules whatever is left for later instead of
-        # running it now — checked before the multi-command split so a
-        # single delayed command with an "и" in its object still schedules
-        # as one. See modules/delayed_execution.
         delay = delayed_command_parser.extract_delay(result.text, decision.resolved)
         if delay is not None:
             interrupted = self._schedule_delayed_command(
@@ -2029,11 +1829,6 @@ class VoiceAssistantLoop:
             state_manager.set_state(AssistantState.IDLE)
             return interrupted
 
-        # A chained utterance ("выключи звук и сверни окно") runs as a
-        # sequence of independent commands, each through the full resolve/
-        # dispatch path below — but only when the whole thing isn't itself a
-        # single custom trigger phrase or one rule-based command that merely
-        # contains "и"/"потом"/a comma. See modules/multi_command_parser.
         parts = multi_command_parser.split_commands(result.text, decision.resolved)
         if (
             len(parts) > 1
@@ -2114,25 +1909,9 @@ class VoiceAssistantLoop:
         interrupted this segment (its spoken reply, the recording of a
         follow-up, or the dispatch itself), which the caller treats exactly
         as _handle_command's own return does."""
-        # Custom commands (modules/custom_commands) are checked before even
-        # the rule-based interpret() — a user-authored trigger phrase is
-        # meant to be an unconditional personal shortcut, so it must win
-        # over generic built-in interpretation too, not just over the AI
-        # fallback. This does mean a carelessly chosen trigger phrase could
-        # shadow a built-in command; that's the same accepted trade-off
-        # modules/plugin_agent's trigger phrases already carry today, not a
-        # new risk category.
         text_to_interpret = raw_text
         custom_match = custom_commands.match(raw_text)
         if custom_match is not None:
-            # launch_app runs an arbitrary stored executable path and
-            # text_instruction can trigger anything the AI/command pipeline
-            # is capable of — both optionally gated behind one spoken
-            # yes/no first. open_link/play_audio/open_media just open
-            # something, same risk tier as the existing open_app command,
-            # so they're never gated here. Off by default — see
-            # modules/user_profile/domain.py's
-            # CUSTOM_COMMANDS_REQUIRE_CONFIRMATION_KEY.
             needs_confirmation = (
                 custom_match.action_type in (ActionType.LAUNCH_APP, ActionType.TEXT_INSTRUCTION)
                 and custom_commands.requires_confirmation()
@@ -2151,15 +1930,6 @@ class VoiceAssistantLoop:
                     return False
 
             if custom_match.action_type is ActionType.TEXT_INSTRUCTION:
-                # A TEXT_INSTRUCTION custom command is a personal shortcut
-                # for a longer spoken request — e.g. a trigger phrase
-                # "напиши маме" standing in for "напиши в телеграм маме что
-                # я задержусь". Substitute the stored instruction in place
-                # of what was actually said and let it flow through the
-                # normal chain below exactly once — custom_match is cleared
-                # so it isn't re-checked against custom commands again,
-                # guarding against an instruction that itself happens to
-                # match another trigger phrase turning into an alias loop.
                 text_to_interpret = custom_match.action_payload.get("instruction", "")
                 custom_match = None
 
@@ -2168,10 +1938,6 @@ class VoiceAssistantLoop:
                 name=custom_commands.dispatcher_command_name(custom_match.id), params={}
             )
         else:
-            # Checked before interpret() itself: a bare move ("пешка е3")
-            # against a game already in progress must win over every other
-            # interpretation, the same priority custom commands get above —
-            # see _resolve_active_board_game_utterance's own docstring.
             command = self._resolve_active_board_game_utterance(text_to_interpret, response_language)
             if command is None:
                 command = self._resolve_active_os_agent_utterance(text_to_interpret, response_language)
@@ -2180,37 +1946,13 @@ class VoiceAssistantLoop:
             if command is None:
                 command = interpret(text_to_interpret, decision.resolved)
             if command is not None and command.name in ("messaging_reply", "messaging_snooze"):
-                # "ответь"/"отложи" are common phrase-openers for plenty of non-
-                # messaging requests too ("ответь, который час", "отложи это на
-                # потом" as a throwaway remark) — _MESSAGING_REPLY_PATTERNS/
-                # _MESSAGING_SNOOZE_PATTERNS in intent.py match on the verb
-                # alone, with no way to check for an actual pending message from
-                # a regex. Only claim the utterance as one of these commands
-                # when there's really something to act on; otherwise treat it
-                # exactly as if interpret() hadn't matched at all, so it still
-                # gets a chance at plugin matching / a real AI answer instead of
-                # a flat "Нет ожидающих сообщений." dead end.
                 if not messaging_service_layer.list_pending(MessagingUnitOfWork()):
                     command = None
             if command is None:
                 command = match_plugin_command(text_to_interpret)
             if command is None:
-                # Fast, fully local system-command filter (volume, windows,
-                # filesystem, language, battery, updates) — tried before ever
-                # spending time/quota on an external AI provider. See
-                # modules/hardware_adaptive/command_classifier.py's module
-                # docstring for why this sits here, between plugin matching and
-                # the AI classifier.
                 command = command_classifier.match_system_command(text_to_interpret)
             if command is None:
-                # Own try/except here rather than relying on the big
-                # try/except TurnCancelled below (starting at the
-                # command.name dispatch): that one only wraps resolving a
-                # command's *parameters* and dispatch()/confirm() itself —
-                # this call happens earlier, while `command` is still being
-                # determined at all, so it isn't covered by it. Mirrors that
-                # same block's own TurnCancelled handling exactly (stop
-                # silently, listen again immediately, no error logged).
                 try:
                     command, interrupted = self._classify_via_ai_bridge(
                         text_to_interpret, command_stt, tts, response_language
@@ -2219,11 +1961,6 @@ class VoiceAssistantLoop:
                     state_manager.set_state(AssistantState.IDLE)
                     return True
                 if command is None:
-                    # As one segment of a chained utterance, a silent bail
-                    # would leave the user unsure which part failed — name it,
-                    # the way the stateless endpoint's combined reply does
-                    # (see web_pipeline._resolve_and_dispatch_multi). Standalone,
-                    # _classify_via_ai_bridge has already said its piece.
                     if part_of_multi and not interrupted:
                         state_manager.set_state(AssistantState.SPEAKING)
                         interrupted = self._speak_safely(
@@ -2232,20 +1969,6 @@ class VoiceAssistantLoop:
                     state_manager.set_state(AssistantState.IDLE)
                     return interrupted
 
-        # `command` is now a real command about to be resolved/dispatched —
-        # as opposed to a plain conversational answer, which
-        # _classify_via_ai_bridge already speaks and returns from above
-        # without ever reaching here. This is the single choke point every
-        # command type passes through (system command, custom command,
-        # plugin match, Figma/Blender command, ...), so it's also the right
-        # place for the Jarvis-style "Да, сэр"/"Да, мэм" acknowledgement —
-        # see modules/user_profile/domain.py's CONFIRMATION_PHRASE_ENABLED_KEY
-        # — and for recording this turn as the session's _last_exchange
-        # (see its own docstring in __init__) regardless of which tier
-        # resolved it (rule-based interpret(), a custom/plugin trigger, the
-        # local embedding classifier, or the AI classifier) — a later
-        # elliptical follow-up needs this recorded no matter how *this*
-        # turn itself got resolved.
         self._last_exchange = (
             f"Пользователь сказал: «{text_to_interpret}». Ассистент выполнил команду "
             f"{command.name} с параметрами {command.params}."
@@ -2353,12 +2076,6 @@ class VoiceAssistantLoop:
                     state_manager.set_state(AssistantState.IDLE)
                     return interrupted
             elif command.name == "messaging_reply":
-                # Unlike every other branch here, this resolver always
-                # returns (None, ...) — it dispatches (and, since
-                # messaging_reply is dangerous=True, confirms) the send
-                # itself, entirely inside _resolve_messaging_reply, rather
-                # than handing a Command back for the generic dispatch call
-                # below to run. See that method's docstring for why.
                 _, interrupted = self._resolve_messaging_reply(
                     command, command_stt, tts, response_language, decision.resolved
                 )
@@ -2370,16 +2087,6 @@ class VoiceAssistantLoop:
             )
 
             if response.status == CommandStatus.CONFIRMATION_REQUIRED and response.token:
-                # Unlike every other _speak_safely call in this file, a barge-in
-                # interruption here must NOT bail out early: dispatch() has
-                # already created a live pending token that needs resolving one
-                # way or another, and the interruption itself carries no
-                # yes/no answer (BargeInMonitor only recognizes the stop word,
-                # never "да"). Bailing used to silently abandon the token and
-                # let the next loop iteration treat whatever the user said
-                # next as a brand new top-level command instead of the
-                # answer to this question - the exact
-                # "да воспринимается как ещё один запрос" symptom this fixes.
                 state_manager.set_state(AssistantState.SPEAKING)
                 self._speak_safely(tts, localize_response(response, response_language), response_language)
 
@@ -2393,12 +2100,6 @@ class VoiceAssistantLoop:
                     self._dispatcher.confirm(response.token, approved), self._barge_in, response_language
                 )
         except TurnCancelled:
-            # A stop phrase was heard while a resolve step or dispatch()
-            # itself (the actual command execution — clicks, keystrokes,
-            # launching an app, ...) was still running. Mirrors how a
-            # barge-in interruption during speech already behaves: stop
-            # silently, no "остановлено" acknowledgment, and listen again
-            # immediately rather than requiring the wake word again.
             state_manager.set_state(AssistantState.IDLE)
             return True
 

@@ -2,11 +2,6 @@ from __future__ import annotations
 
 import re
 
-# Clause-level separators that almost always mark a genuine boundary between
-# two spoken commands. "и"/"і"/"and" are far more collision-prone (they occur
-# inside single commands: "туда и обратно", "мама и папа", "громче и ярче"),
-# so a split on one of them only survives when every resulting fragment
-# clears the structural guards in split_commands below.
 _HARD_SEPARATORS: dict[str, tuple[str, ...]] = {
     "ru": ("а потом", "а затем", "после этого", "после чего", "потом", "затем", "дальше", "далее"),
     "uk": ("а потім", "після цього", "потім", "тоді", "далі"),
@@ -18,9 +13,6 @@ _SOFT_SEPARATORS: dict[str, tuple[str, ...]] = {
     "en": ("and",),
 }
 
-# A fragment shorter than this (in words) is treated as a tail of the
-# previous command ("выключи свет и музыку" — "музыку" is not its own
-# command), which collapses the whole utterance back to one command.
 _MIN_FRAGMENT_WORDS = 2
 
 _LEADING_CONNECTIVES: dict[str, tuple[str, ...]] = {
@@ -47,8 +39,6 @@ def _build_pattern(language: str) -> re.Pattern[str]:
     hard = _HARD_SEPARATORS.get(language, _HARD_SEPARATORS["ru"])
     soft = _SOFT_SEPARATORS.get(language, _SOFT_SEPARATORS["ru"])
     alternatives = "|".join(re.escape(phrase) for phrase in _ordered_alternatives(hard, soft))
-    # A comma splits on its own; a word separator only splits when framed by
-    # whitespace, so it never fires inside a longer word ("иди", "andrew").
     return re.compile(rf"\s*,\s*|\s+(?:{alternatives})\s+", re.IGNORECASE)
 
 

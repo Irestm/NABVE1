@@ -32,7 +32,7 @@ async def test_publish_calls_subscribed_handlers_in_order() -> None:
 
 async def test_publish_with_no_subscribers_is_a_noop() -> None:
     bus = MessageBus()
-    await bus.publish(_Pinged(value=1))  # must not raise
+    await bus.publish(_Pinged(value=1))
 
 
 async def test_a_failing_handler_does_not_stop_other_handlers() -> None:
@@ -48,7 +48,7 @@ async def test_a_failing_handler_does_not_stop_other_handlers() -> None:
     bus.subscribe(_Pinged, failing_handler)
     bus.subscribe(_Pinged, surviving_handler)
 
-    await bus.publish(_Pinged(value=42))  # must not raise
+    await bus.publish(_Pinged(value=42))
 
     assert received == [42]
 

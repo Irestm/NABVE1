@@ -14,18 +14,8 @@ from core.logger import get_logger
 
 logger = get_logger(__name__)
 
-# Wall-clock ceiling for one plugin execute() call. Plugins in this project
-# are meant to be quick, synchronous helpers (e.g. "what time is it") — this
-# is generous headroom for that, not a budget for genuinely long-running
-# work, which doesn't belong in a voice-triggered plugin anyway.
 _TIMEOUT_SECONDS = 15.0
 
-# Allowlist, not a blocklist: this project keeps adding new secret-bearing
-# env vars as features grow (GROQ_API_KEY, ASSISTANT_TELEGRAM_API_HASH,
-# ASSISTANT_GMAIL_CLIENT_SECRET, ASSISTANT_API_TOKEN, ...), and a blocklist
-# would silently miss whichever one gets added next. Only what's actually
-# needed to run a plain Python interpreter and its stdlib is passed through
-# to the sandboxed process.
 _ENV_ALLOWLIST = (
     "PATH", "LANG", "LC_ALL", "TMPDIR", "TEMP", "TMP", "SYSTEMROOT", "PYTHONIOENCODING",
 )
@@ -40,11 +30,6 @@ def _sandboxed_env(work_dir: Path) -> dict[str, str]:
     env["HOME"] = str(work_dir)
     env["ASSISTANT_DATA_DIR"] = str(work_dir / "data")
     env["ASSISTANT_LOGS_DIR"] = str(work_dir / "logs")
-    # Needed for `python -m modules.plugin_agent.sandbox_runner` to resolve
-    # the `modules`/`core` packages at all: the subprocess runs with cwd set
-    # to a throwaway temp directory (see run_in_sandbox), not the project
-    # root, so it isn't on sys.path by default the way it is for the main
-    # process.
     env["PYTHONPATH"] = str(BASE_DIR)
     return env
 
@@ -91,13 +76,6 @@ async def run_in_sandbox(plugin_path: Path, params: dict[str, Any]) -> dict[str,
                 f"Plugin '{plugin_path.name}' timed out after {_TIMEOUT_SECONDS:.0f}s"
             ) from exc
 
-    # _main() below always exits 1 on any execute()/import failure, but
-    # still writes a structured {"ok": false, "error": "..."} payload to
-    # stdout first — checking that JSON before the exit code means a
-    # reported failure (a forbidden import, execute() raising, ...) surfaces
-    # its real reason instead of a generic "crashed" message. A non-zero
-    # exit with no parseable payload at all (a genuine crash before _main
-    # could even write anything) still falls through to that generic error.
     payload: dict[str, Any] | None = None
     if stdout:
         try:
@@ -136,12 +114,6 @@ def _main() -> None:
         params = json.loads(raw_params) if raw_params.strip() else {}
 
         source = plugin_path.read_text(encoding="utf-8")
-        # Defense in depth: PluginRegistry.load_file already ran this same
-        # check before this plugin was ever registered, but that happened
-        # against the file as it was at load/hot-reload time — re-checking
-        # here closes the gap where the file changes on disk after that
-        # (e.g. hot-reload disabled because `watchdog` isn't installed)
-        # without ever being re-validated before running again.
         forbidden = find_forbidden_import(source)
         if forbidden:
             raise ImportError(f"forbidden import '{forbidden}' (plugins may never access secrets storage)")
@@ -163,7 +135,7 @@ def _main() -> None:
             result = instance.execute(params)
         payload: str = json.dumps({"ok": True, "result": result})
         result_stream.write(payload)
-    except Exception as exc:  # noqa: BLE001 - reported to the parent process, not swallowed
+    except Exception as exc:  # noqa: BLE001
         result_stream.write(json.dumps({"ok": False, "error": str(exc)}))
         sys.exit(1)
 

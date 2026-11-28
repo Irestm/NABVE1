@@ -13,8 +13,6 @@ from core.logger import get_logger
 
 logger = get_logger(__name__)
 
-# Chrome/Chromium's cookie timestamps are microseconds since 1601-01-01
-# (Windows FILETIME epoch) — this is the offset (in seconds) to Unix epoch.
 _CHROME_EPOCH_OFFSET_SECONDS = 11_644_473_600
 
 _FIREFOX_COOKIE_COLUMNS = (
@@ -37,12 +35,12 @@ class CookieRow:
     expiry_unix: int
     is_secure: bool
     is_http_only: bool
-    same_site: int  # 0=None, 1=Lax, 2=Strict — matches both Firefox's and Chrome's encoding
+    same_site: int
 
 
 @dataclass
 class ImportResult:
-    source: str  # e.g. "Firefox (snap)" or "Google Chrome" — for the UI/log message
+    source: str
     cookies_written: int
     warnings: list[str]
 
@@ -50,8 +48,6 @@ class ImportResult:
 class NoBrowserSessionFoundError(RuntimeError):
     pass
 
-
-# --- Firefox: source discovery + plain-text cookies.sqlite -----------------
 
 _FIREFOX_PROFILES_INI_CANDIDATES = (
     "~/.mozilla/firefox/profiles.ini",
@@ -73,8 +69,6 @@ def _firefox_default_profile_dirs() -> list[Path]:
             logger.debug("Could not parse Firefox profiles.ini at %s", ini_path, exc_info=True)
             continue
         sections = [s for s in config.sections() if s.startswith("Profile")]
-        # Prefer the profile explicitly marked Default=1; fall back to the
-        # first one found rather than skipping this install entirely.
         chosen = next((s for s in sections if config.get(s, "Default", fallback="0") == "1"), None)
         chosen = chosen or (sections[0] if sections else None)
         if chosen is None:
@@ -134,8 +128,6 @@ def _read_firefox_cookies(profile_dir: Path, domain_suffixes: list[str]) -> list
     ]
 
 
-# --- Chrome/Chromium: source discovery + encrypted Cookies db --------------
-
 _CHROME_PROFILE_ROOTS = (
     "~/.config/google-chrome",
     "~/.config/chromium",
@@ -144,12 +136,7 @@ _CHROME_PROFILE_ROOTS = (
     "~/.var/app/org.chromium.Chromium/config/chromium",
 )
 _CHROME_PROFILE_SUBDIRS = ("Default", "Profile 1", "Profile 2", "Profile 3")
-# The libsecret/keyring item Chrome stores its cookie-encryption password
-# under — varies by which of these it is.
 _CHROME_KEYRING_LABELS = ("Chrome Safe Storage", "Chromium Safe Storage")
-# Chrome's own documented fallback when no keyring backend is reachable at
-# all (e.g. a minimal Linux setup with neither GNOME Keyring nor KWallet) —
-# not a secret, this is Chrome's literal hardcoded fallback password.
 _CHROME_FALLBACK_PASSWORD = "peanuts"
 
 
@@ -190,8 +177,6 @@ def _chrome_decrypt(encrypted_value: bytes, key: bytes) -> str | None:
         return None
     prefix = encrypted_value[:3]
     if prefix not in (b"v10", b"v11"):
-        # Unencrypted (rare, old Chrome) or an unrecognized future scheme —
-        # treat as opaque rather than guessing.
         return None
     try:
         from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
@@ -257,8 +242,6 @@ def _read_chrome_cookies(db_path: Path, domain_suffixes: list[str]) -> tuple[lis
     return rows, undecryptable
 
 
-# --- Writing into the destination Firefox automation profile ---------------
-
 _FIREFOX_COOKIES_BOOTSTRAP_SCHEMA = f"""
     CREATE TABLE IF NOT EXISTS moz_cookies (
         id INTEGER PRIMARY KEY,
@@ -281,12 +264,12 @@ def _write_cookies_into_firefox_profile(profile_dir: Path, domain_suffixes: list
         now_us = int(time.time() * 1_000_000)
         values = [
             (
-                "",  # originAttributes — default container
+                "",
                 row.name, row.value, row.host, row.path, row.expiry_unix,
-                now_us, now_us,  # lastAccessed, creationTime
+                now_us, now_us,
                 int(row.is_secure), int(row.is_http_only),
-                0, row.same_site, 0, 0,  # inBrowserElement, sameSite, schemeMap, isPartitionedAttributeSet
-                now_us,  # updateTime
+                0, row.same_site, 0, 0,
+                now_us,
             )
             for row in rows
         ]
@@ -299,9 +282,6 @@ def _write_cookies_into_firefox_profile(profile_dir: Path, domain_suffixes: list
         return len(values)
     finally:
         con.close()
-
-
-# --- Top-level orchestrator --------------------------------------------
 
 
 def import_session_cookies(automation_profile_dir: Path, domain_suffixes: list[str]) -> ImportResult:

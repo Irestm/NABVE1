@@ -20,12 +20,6 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
         )
         """
     )
-    # Additive migration: existing deployments only have the three columns
-    # above (plain key-value store). New columns get a sensible default so
-    # `profile_set`/`profile_get`/`profile_delete`/`profile_list_keys` keep
-    # working unchanged on upgrade, and pre-existing rows are treated as
-    # "core" facts (they were explicitly set, so they should never be
-    # auto-evicted like episodic memory).
     existing_columns = {row[1] for row in conn.execute(f"PRAGMA table_info({_TABLE})")}
     migrations = {
         "category": f"ALTER TABLE {_TABLE} ADD COLUMN category TEXT NOT NULL DEFAULT '{FactCategory.CORE.value}'",
@@ -36,8 +30,6 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
     for column, ddl in migrations.items():
         if column not in existing_columns:
             conn.execute(ddl)
-    # Backfill learned_at/last_used_at from the original updated_at for rows
-    # written before this migration (both new columns are NULL for them).
     conn.execute(
         f"UPDATE {_TABLE} SET learned_at = updated_at WHERE learned_at IS NULL"
     )

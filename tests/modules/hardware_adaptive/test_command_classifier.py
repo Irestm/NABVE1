@@ -146,13 +146,6 @@ def test_match_system_command_returns_none_when_extractor_declines(monkeypatch: 
     assert cc.match_system_command("смени раскладку без указания языка") is None
 
 
-# Regression: toggle_timer/toggle_stopwatch were found live with no fast
-# path at all (missing from both this catalog and core/voice/intent.py's
-# regexes), forcing every voice timer/stopwatch request through the slower,
-# less reliable AI classifier chain. This asserts every catalog command
-# has a matching extractor going forward, so a new command added to one
-# without the other fails a test instead of silently degrading to that
-# same fallback-only behavior.
 def test_extract_software_install_pulls_the_app_name() -> None:
     assert cc._extract_software_install("установи программу vlc") == {"app": "vlc"}
     assert cc._extract_software_install("install the app obs studio") == {"app": "obs studio"}

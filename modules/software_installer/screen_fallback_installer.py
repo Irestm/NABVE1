@@ -11,14 +11,8 @@ logger = get_logger(__name__)
 
 TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
 
-# Same TM_CCOEFF_NORMED threshold and reasoning as
-# modules/figma_control/screen_fallback.py: a false positive here clicks the
-# wrong button in a real installer, so stay conservative.
 _TEMPLATE_MATCH_CONFIDENCE = 0.86
 
-# One logical button, several reference crops (localized text, light/dark
-# theme, different installer toolkits). Capture your own into TEMPLATES_DIR
-# — none are bundled, this repo can't ship third-party installer chrome.
 _BUTTON_TEMPLATES: dict[str, tuple[str, ...]] = {
     "next": ("next_en.png", "next_ru.png", "continue_en.png", "dalee_ru.png"),
     "install": ("install_en.png", "install_ru.png", "ustanovit_ru.png"),
@@ -26,10 +20,6 @@ _BUTTON_TEMPLATES: dict[str, tuple[str, ...]] = {
     "accept": ("accept_en.png", "agree_en.png", "prinyat_ru.png", "soglasen_ru.png"),
 }
 
-# If the active window looks like a browser (or our own assistant UI), a
-# click-based "press Install" almost certainly means a web page's fake
-# install button or the app itself — refuse rather than click blind. Same
-# spirit as figma_control's ensure_figma_focused guard.
 _REFUSE_WINDOW_MARKERS = (
     "mozilla firefox", "google chrome", "chromium", "microsoft edge", "opera", "brave",
     "safari", "vivaldi", "yandex", "assistant core", "neural assistant",

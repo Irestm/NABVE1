@@ -2,9 +2,6 @@ from __future__ import annotations
 
 import re
 
-# Fixed phrases that don't reduce to "<number> <unit>". Checked before the
-# regex below (order matters only in that these short-circuit first — none
-# of them overlap with a digit-led phrase anyway).
 _FIXED_PHRASES: dict[str, int] = {
     "полчаса": 30,
     "пол часа": 30,
@@ -35,10 +32,6 @@ def parse_duration_minutes(text: str) -> int | None:
     if not normalized:
         return None
 
-    # Digit-led phrases are checked first and take priority: a fixed phrase
-    # like "час" is a plain substring of "часа", so "2 часа" would
-    # otherwise match _FIXED_PHRASES["час"] (60) before the regex ever got
-    # a chance to see the "2" and return the correct 120.
     match = _NUMBER_UNIT_PATTERN.search(normalized)
     if match:
         amount = int(match.group(1))

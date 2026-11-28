@@ -14,11 +14,6 @@ from modules.user_profile.domain import (
 )
 from modules.user_profile.uow import ProfileUnitOfWork
 
-# extract_facts's patterns are keyed by language; "about me" text from the
-# settings panel has no separate language selector, so every supported
-# language is tried and whatever matches is kept - the patterns are narrow
-# fixed phrases ("meня зовут"/"my name is"/...), so trying all three costs
-# nothing on the common case where only one actually matches anything.
 _ABOUT_ME_LANGUAGES = ("ru", "uk", "en")
 
 logger = get_logger(__name__)
@@ -79,9 +74,6 @@ def get_fact(uow: ProfileUnitOfWork, key: str) -> str | None:
         fact = uow.facts.get(key)
         if fact is None:
             return None
-        # Being asked-about is itself a signal the fact is still relevant —
-        # reinforces it against eviction the same way record_episodic_fact's
-        # eviction pass scores by last_used_at.
         uow.facts.touch(key)
         uow.commit()
         return fact.value
@@ -96,10 +88,6 @@ def delete_fact(uow: ProfileUnitOfWork, key: str) -> bool:
     return deleted
 
 
-# `forget` is the explicit-user-request entry point (voice: "forget X" /
-# `profile_forget` command) — same operation as delete_fact, named
-# separately so call sites read intentionally rather than looking like
-# internal bookkeeping.
 forget = delete_fact
 
 

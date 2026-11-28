@@ -87,10 +87,10 @@ def test_drain_pending_stops_and_logs_on_exception_instead_of_crashing(monkeypat
     monkeypatch.setattr(worker_module.service_layer, "transcribe_next", fake_transcribe_next)
 
     transcriber = RecordingTranscriber(transcriber=_FakeTranscriber(), summarizer=_FakeSummarizer())
-    transcriber._drain_pending()  # must not raise
+    transcriber._drain_pending()
 
 
 def test_stop_before_start_is_a_safe_noop() -> None:
     transcriber = RecordingTranscriber(transcriber=_FakeTranscriber(), summarizer=_FakeSummarizer())
-    transcriber.stop()  # must not raise
+    transcriber.stop()
     assert transcriber.is_running is False

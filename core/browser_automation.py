@@ -9,15 +9,6 @@ from core.logger import get_logger
 logger = get_logger(__name__)
 
 
-# `navigator.webdriver` is Playwright's own automation flag — both engines
-# set it to `true` by default (confirmed by hand for Firefox too), and it's
-# a standard, widely-checked signal bot-detection services (Cloudflare
-# Turnstile in particular — confirmed to trigger a repeat "Just a moment..."
-# challenge loop on quizlet.com without this) key off. Hiding it doesn't
-# change what these persistent contexts actually do — the human at the
-# keyboard still solves any real captcha/2FA themselves — it just stops a
-# real user's own login from being misread as a bot on that one signal.
-# Pass to BrowserContext.add_init_script() right after launch.
 HIDE_WEBDRIVER_INIT_SCRIPT = "Object.defineProperty(navigator, 'webdriver', {get: () => undefined});"
 
 

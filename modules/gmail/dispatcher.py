@@ -31,9 +31,6 @@ _NOT_CONFIGURED_MESSAGE = (
 )
 _UNAVAILABLE_MESSAGE = "Не удалось подключиться к Gmail, попробуй ещё раз чуть позже."
 
-# Voice read-aloud of an entire email body has to stop somewhere — this is
-# generous enough for a normal message while keeping TTS from choking on a
-# multi-page thread quote.
 _MAX_SPOKEN_BODY_CHARS = 2000
 
 

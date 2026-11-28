@@ -94,7 +94,6 @@ async def test_check_due_reminders_publishes_one_event_per_due_reminder() -> Non
 
     assert handled == 1
     assert [e.event_id for e in received] == [due_id]
-    # Marked notified so the next poll doesn't re-fire it.
     assert uow.events.get(due_id).notified is True
 
 
@@ -118,8 +117,6 @@ async def test_check_due_reminders_advances_a_recurring_event_instead_of_marking
     assert handled == 1
     stored = uow.events.get(event_id)
     assert stored is not None
-    # Still not "notified forever" — advanced to the next daily occurrence,
-    # ready to fire again tomorrow.
     assert stored.notified is False
     assert stored.event_time == datetime(2030, 1, 6, 9, 0)
 

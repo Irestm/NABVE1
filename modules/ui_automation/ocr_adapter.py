@@ -7,10 +7,6 @@ from modules.ui_automation.domain import UIElement
 
 logger = get_logger(__name__)
 
-# Below this OCR confidence (pytesseract's 0-100 scale; it also emits -1 for
-# non-text regions it didn't even attempt to read) a "word" is more likely a
-# misread icon or antialiasing artifact than a genuine label worth offering
-# the grounding model as a click target.
 _MIN_CONFIDENCE = 60
 _MAX_ELEMENTS = 200
 

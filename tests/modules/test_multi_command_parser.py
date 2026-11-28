@@ -40,7 +40,6 @@ def test_three_way_split() -> None:
 
 
 def test_short_tail_fragment_collapses_to_single_command() -> None:
-    # "музыку" alone is not a command — do not cut a noun tail off the verb.
     assert split_commands("выключи свет и музыку", "ru") == ["выключи свет и музыку"]
 
 

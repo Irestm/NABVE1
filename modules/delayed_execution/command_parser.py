@@ -4,9 +4,6 @@ import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-# One universal "run this later" parser, applied to the whole utterance
-# before it is classified as any particular command — "открой браузер через
-# 10 минут", "выключи компьютер через час", "напомни позвонить в 18 часов".
 
 _UNIT_SECONDS: tuple[tuple[str, int], ...] = (
     ("сек", 1), ("second", 1),
@@ -14,8 +11,6 @@ _UNIT_SECONDS: tuple[tuple[str, int], ...] = (
     ("час", 3600), ("годин", 3600), ("hour", 3600),
 )
 
-# "через <N> <unit>" / "за <N> <unit>" / "in <N> <unit>". The number is
-# optional so "через час" / "через минуту" / "через полчаса" also parse.
 _RELATIVE_RE = re.compile(
     r"\b(?:через|за|спустя|in|after)\s+"
     r"(?:(?P<num>\d+)\s+)?"
@@ -26,9 +21,6 @@ _RELATIVE_RE = re.compile(
     re.IGNORECASE,
 )
 
-# "в 18 часов" / "о 9 годині" (uk) / "at 18" — deliberately requires the
-# hour word (English "at" needs minutes, "o'clock" or to end the phrase) so "поставь громкость в 20 процентов" and
-# "открой файл в 2 колонки" don't read as a clock time.
 _ABSOLUTE_RE = re.compile(
     r"\b(?:в|о)\s+(?P<hh>[01]?\d|2[0-3])(?:[:.](?P<mm>[0-5]\d))?\s+(?:час(?:ов|а)?|годин\w*)"
     r"|\bat\s+(?P<hh2>[01]?\d|2[0-3])"

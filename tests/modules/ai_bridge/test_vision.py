@@ -53,7 +53,7 @@ async def test_analyze_image_returns_the_text_reply(monkeypatch: pytest.MonkeyPa
 
     assert result == "Овсянка, ~350 ккал"
     encoded = fake_client.last_json["contents"][0]["parts"][1]["inline_data"]["data"]
-    assert encoded  # base64 of the image bytes was embedded
+    assert encoded
 
 
 async def test_analyze_image_raises_on_http_error(monkeypatch: pytest.MonkeyPatch) -> None:

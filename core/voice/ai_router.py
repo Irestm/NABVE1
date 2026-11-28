@@ -21,12 +21,6 @@ logger = get_logger(__name__)
 
 _MEMORY_CONTEXT_FACT_BUDGET = 10
 
-# Only ever appended for a genuine free-text answer (see
-# _with_memory_context below) — never for intent_classifier's JSON-only
-# classification prompt, which lives entirely in a different module and
-# never touches this function. Telling the model about the marker on every
-# single prompt, including ones that must return strict JSON, would risk it
-# turning up somewhere that breaks parsing.
 _BREATH_MARKER_INSTRUCTION = (
     f"Если в этом конкретном ответе уместна многозначительная пауза — как будто ты затягиваешься "
     f"сигаретой и выдыхаешь дым, для эффекта веса или философской глубины перед важной мыслью — "
@@ -34,21 +28,9 @@ _BREATH_MARKER_INSTRUCTION = (
     f"пауза не нужна — просто не пиши маркер вообще."
 )
 
-# A small local quantized model doesn't reliably follow soft frequency
-# guidance like "use rarely" once a special token is offered as an option
-# at all - in practice it started reaching for it on nearly every answer.
-# Rather than trust the model's own restraint, the option itself is only
-# ever offered on a fraction of prompts, so "always/every answer" is
-# structurally impossible regardless of how the model behaves once it does
-# see the instruction.
 _BREATH_MARKER_OFFER_PROBABILITY = 0.15
 
 _MIN_ANSWER_LENGTH = 2
-# A word repeated this many times in a row is treated as a degenerate
-# generation loop rather than a real answer — a known small-quantized-model
-# failure mode (e.g. Qwen2.5-3B under an aggressive quantization), not
-# something the cloud ai_bridge providers exhibit, but cheap enough to check
-# for every adapter's output regardless of source.
 _DEGENERATE_REPEAT_RUN = 8
 
 
@@ -177,14 +159,6 @@ async def resolve_free_text(
         return Command(name=result.matched_command, params=dict(result.params)), None
 
     if result.classification_failed:
-        # The classifier never actually looked at this text and decided
-        # "it's a question" - the round-trip itself failed (provider error,
-        # unparseable output). Falling through to the conversational-answer
-        # loop below for this case used to produce a hallucinated "sure,
-        # done!" reply from whichever fallback adapter answered next, for
-        # what may well have been a real command nobody executed. Safer to
-        # report "didn't understand" (see callers' not_understood()) than to
-        # let a chat model improvise a confirmation with nothing behind it.
         logger.warning("Command classification failed for %r; reporting as unhandled, not asking a chat model", text)
         return None, None
 

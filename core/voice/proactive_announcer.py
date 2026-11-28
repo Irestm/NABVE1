@@ -12,10 +12,6 @@ from modules.hardware_adaptive.events import HardwareAlertRaised
 
 logger = get_logger(__name__)
 
-# Speaking an unprompted notification mid-turn would step on whatever the
-# assistant is already doing (answering a question, running the onboarding
-# interview) — these states mean "leave it alone, the next poll will try
-# again if the condition is still true", not "queue and interrupt".
 BUSY_STATES = frozenset(
     {AssistantState.SPEAKING, AssistantState.PROCESSING, AssistantState.ONBOARDING}
 )
@@ -47,6 +43,4 @@ class ProactiveAnnouncer:
         try:
             await asyncio.to_thread(self._tts.speak, event.message, language)
         except Exception:
-            # Also carries TimerFired and SoftwareInstallFinished now — none
-            # of which have a `metric`, so read it defensively.
             logger.exception("Failed to speak proactive event %s", getattr(event, "metric", type(event).__name__))

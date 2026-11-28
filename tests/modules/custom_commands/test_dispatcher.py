@@ -49,13 +49,9 @@ def test_register_one_does_not_register_text_instruction_in_the_dispatcher() -> 
 
     names = [c.name for c in dispatcher.list_commands()]
     assert "custom_txt1" not in names
-    # Still matchable, though - see test_match_finds_text_instruction_commands_too.
 
 
 def test_register_one_never_marks_a_custom_command_dangerous() -> None:
-    # See modules/custom_commands/dispatcher.py's register_one comment: the
-    # confirmation gate is re-checked fresh in core/voice/pipeline.py
-    # instead, so a toggle flip can't go stale behind a cached dangerous flag.
     dispatcher = CommandDispatcher()
     registry = dispatcher_module.CustomCommandRegistry(dispatcher)
     command = _command("app1", "запусти игру", ActionType.LAUNCH_APP, {"executable_path": "/opt/game/run.sh"})
@@ -117,7 +113,6 @@ def test_load_all_drops_commands_deleted_from_storage(monkeypatch) -> None:
     registry.register_one(kept)
     registry.register_one(removed)
 
-    # Simulate storage now only having `kept` (the other row was deleted).
     monkeypatch.setattr(dispatcher_module, "get_all_commands", lambda uow: [kept])
 
     registry.load_all()

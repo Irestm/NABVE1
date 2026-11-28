@@ -43,9 +43,6 @@ def _figma_window(title: str = "Untitled — Figma") -> ActiveWindow:
 
 @pytest.fixture(autouse=True)
 def _no_real_gui(monkeypatch):
-    # Guard rail: if a test forgets to stub out ensure_figma_focused's
-    # adapter lookup, fail loudly instead of silently hitting a real
-    # display/pyautogui.
     fake_pyautogui = _FakePyautogui()
     monkeypatch.setattr(screen_fallback, "_require_pyautogui", lambda: fake_pyautogui)
     return fake_pyautogui
@@ -55,7 +52,7 @@ def test_ensure_figma_focused_passes_when_figma_is_active(monkeypatch):
     monkeypatch.setattr(
         screen_fallback, "get_os_adapter", lambda: type("A", (), {"get_active_window": lambda self: _figma_window()})()
     )
-    screen_fallback.ensure_figma_focused()  # must not raise
+    screen_fallback.ensure_figma_focused()
 
 
 def test_ensure_figma_focused_refuses_other_window(monkeypatch):
@@ -201,5 +198,4 @@ def test_find_icon_on_screen_returns_absolute_center_above_confidence(monkeypatc
 
     location = screen_fallback.find_icon_on_screen("align_left.png")
 
-    # offset (100, 200) + match_loc (5, 5) + needle_size (10, 10) // 2
     assert location == (100 + 5 + 5, 200 + 5 + 5)

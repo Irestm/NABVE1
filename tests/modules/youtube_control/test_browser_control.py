@@ -176,9 +176,6 @@ async def test_control_unknown_action_raises_value_error(monkeypatch, tmp_path) 
         await session.control("teleport", {})
 
 
-# --- has_loaded_video / is_playing (used by modules.media_control) ---------
-
-
 def test_has_loaded_video_false_before_any_page_exists() -> None:
     session = browser_control.YouTubeBrowserSession()
 

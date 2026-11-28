@@ -68,9 +68,6 @@ class GmailPoller:
         try:
             creds = gmail_client.ensure_credentials()
         except RuntimeError:
-            # Not configured yet — same silent degrade as TelegramWatcher
-            # with no stored session: nothing to poll until
-            # python -m modules.gmail.login has been run once.
             return
         except Exception:
             logger.exception("Gmail poller: failed to load Gmail credentials")
@@ -85,8 +82,6 @@ class GmailPoller:
             cursor = self._get_cursor()
 
             if cursor is None:
-                # First-ever run: start from "now" rather than backfilling
-                # the whole mailbox history.
                 self._set_cursor(gmail_client.get_current_history_id(service))
                 return
 
@@ -97,14 +92,6 @@ class GmailPoller:
                 self._set_cursor(gmail_client.get_current_history_id(service))
                 return
 
-            # Messages already recorded from an earlier attempt at this same
-            # cursor position (see _record_message) — the cursor only
-            # advances once every message in the batch succeeds, so a
-            # failure partway through means the next tick re-fetches the
-            # exact same batch from Gmail. Without this, re-recording an
-            # already-handled message would append its subject/snippet into
-            # the same PendingMessage row a second time (see
-            # service_layer.record_incoming_message's merge behavior).
             already_processed = self._get_processed_message_ids()
 
             newly_pending: list[PendingMessage] = []
@@ -139,11 +126,6 @@ class GmailPoller:
             return uow.sync_state.get_last_history_id()
 
     def _set_cursor(self, value: str) -> None:
-        # Clears processed_message_ids along with advancing the cursor:
-        # once history moves past this batch, the History API can never
-        # return these same message ids again, so there's nothing left for
-        # that set to protect against — see the schema migration's own
-        # comment in modules/gmail/repository.py.
         with self._gmail_uow_factory() as uow:
             uow.sync_state.set_last_history_id_and_clear_processed(value)
             uow.commit()

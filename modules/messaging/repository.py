@@ -45,11 +45,6 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
         )
         """
     )
-    # See modules/messaging/BRIDGE.md — a separate, external process (not
-    # part of this codebase) polls this table for PENDING rows, delivers
-    # them, and flips status to SENT/FAILED. The exact schema below is that
-    # process's contract; changing a column here is a breaking change on
-    # that side too.
     conn.execute(
         f"""
         CREATE TABLE IF NOT EXISTS {_OUTBOUND_TABLE} (

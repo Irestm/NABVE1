@@ -18,11 +18,6 @@ from core.logger import get_logger
 
 logger = get_logger(__name__)
 
-# Multilingual (not the smaller English-only all-MiniLM-L6-v2), same
-# reasoning as modules.hardware_adaptive.command_classifier's original
-# module docstring: real usage is Russian/Ukrainian/English voice commands.
-# CPU-only, ~470MB, downloaded from HuggingFace on first use and cached
-# under ~/.cache/torch/sentence_transformers after that.
 DEFAULT_MODEL_NAME = "paraphrase-multilingual-MiniLM-L12-v2"
 
 _LOAD_TIMEOUT_SECONDS = 600.0

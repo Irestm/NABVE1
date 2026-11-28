@@ -12,11 +12,6 @@ from modules.board_games.domain import Difficulty
 
 _STOCKFISH_AVAILABLE = shutil.which("stockfish") is not None
 
-# Methods below only touch session.board, never session.engine — exercising
-# them doesn't need a real Stockfish subprocess, so `engine` is left
-# deliberately unset (None) rather than skipped whenever the system binary
-# isn't installed (see README's system packages list).
-
 
 def _session(board: chess.Board | None = None) -> ChessSession:
     return ChessSession(board=board or chess.Board(), engine=None)  # type: ignore[arg-type]
@@ -24,7 +19,7 @@ def _session(board: chess.Board | None = None) -> ChessSession:
 
 def test_legal_move_labels_lists_all_opening_moves() -> None:
     labels = chess_adapter.legal_move_labels(_session())
-    assert len(labels) == 20  # standard chess opening: 20 legal first moves
+    assert len(labels) == 20
     assert "e4" in labels
     assert "Nf3" in labels
 
@@ -60,8 +55,6 @@ def test_render_svg_highlights_lastmove_after_a_push() -> None:
     board = chess.Board()
     board.push_san("e4")
     svg = chess_adapter.render_svg(_session(board))
-    # python-chess renders lastmove-highlighted squares with this fill —
-    # a cheap way to confirm `lastmove=` was actually passed through.
     assert "lastmove" in svg or "fill:#cdd16a" in svg or "e4" in svg
 
 
@@ -76,12 +69,12 @@ def _fake_engine_returning(move_uci: str) -> SimpleNamespace:
 
 def test_apply_player_move_flags_a_real_mistake(monkeypatch: pytest.MonkeyPatch) -> None:
     session = _session()
-    session.engine = _fake_engine_returning("e2e4")  # engine "wants" e4 instead
+    session.engine = _fake_engine_returning("e2e4")
 
-    evals = iter([200, 200])  # eval_before=200; eval_after_raw=200 -> eval_after=-200
+    evals = iter([200, 200])
     monkeypatch.setattr(chess_adapter, "_relative_eval_centipawns", lambda s: next(evals))
 
-    judgement = chess_adapter.apply_player_move(session, "a3")  # a deliberately passive move
+    judgement = chess_adapter.apply_player_move(session, "a3")
 
     assert judgement.notation == "a3"
     assert judgement.was_mistake is True
@@ -93,7 +86,7 @@ def test_apply_player_move_not_a_mistake_when_delta_is_small(monkeypatch: pytest
     session = _session()
     session.engine = _fake_engine_returning("e2e4")
 
-    evals = iter([50, 50])  # delta = 50 - (-50) = 100, not > threshold (100)
+    evals = iter([50, 50])
     monkeypatch.setattr(chess_adapter, "_relative_eval_centipawns", lambda s: next(evals))
 
     judgement = chess_adapter.apply_player_move(session, "a3")
@@ -105,9 +98,9 @@ def test_apply_player_move_not_a_mistake_when_delta_is_small(monkeypatch: pytest
 
 def test_apply_player_move_not_a_mistake_when_engine_agrees(monkeypatch: pytest.MonkeyPatch) -> None:
     session = _session()
-    session.engine = _fake_engine_returning("e2e4")  # engine's own top choice
+    session.engine = _fake_engine_returning("e2e4")
 
-    evals = iter([500, 500])  # huge delta, but the player played the engine's own move
+    evals = iter([500, 500])
     monkeypatch.setattr(chess_adapter, "_relative_eval_centipawns", lambda s: next(evals))
 
     judgement = chess_adapter.apply_player_move(session, "e4")
@@ -116,14 +109,11 @@ def test_apply_player_move_not_a_mistake_when_engine_agrees(monkeypatch: pytest.
 
 
 def test_apply_player_move_short_circuits_on_checkmate(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Fool's mate: the mating move ends the game, so a finished position is
-    # never handed back to the engine for a second eval() call — this must
-    # not even call _relative_eval_centipawns a second time.
     board = chess.Board()
     for san in ("f3", "e5", "g4"):
         board.push_san(san)
     session = _session(board)
-    session.engine = _fake_engine_returning("b1c3")  # any legal move in this position
+    session.engine = _fake_engine_returning("b1c3")
 
     calls = {"n": 0}
 
@@ -137,7 +127,7 @@ def test_apply_player_move_short_circuits_on_checkmate(monkeypatch: pytest.Monke
 
     assert judgement.was_mistake is False
     assert judgement.better_move is None
-    assert calls["n"] == 1  # only the before-move eval, never an after-move one
+    assert calls["n"] == 1
     assert chess_adapter.is_over(session)
 
 
@@ -159,7 +149,7 @@ def test_real_stockfish_engine_start_and_play_a_move() -> None:
 def test_difficulty_elo_map_covers_every_tier_within_stockfishs_supported_range() -> None:
     for tier in Difficulty:
         elo = chess_adapter._DIFFICULTY_ELO[tier]
-        assert 1320 <= elo <= 3190  # Stockfish's own UCI_Elo min/max
+        assert 1320 <= elo <= 3190
 
 
 @pytest.mark.skipif(not _STOCKFISH_AVAILABLE, reason="requires the system stockfish binary")
@@ -168,6 +158,6 @@ def test_start_with_a_difficulty_configures_the_engine_and_still_plays() -> None
     try:
         engine_move = chess_adapter.apply_engine_move(session)
         assert len(session.board.move_stack) == 1
-        assert engine_move.notation  # a legal first move was actually played, engine wasn't left unusable
+        assert engine_move.notation
     finally:
         chess_adapter.close(session)

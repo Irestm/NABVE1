@@ -20,9 +20,7 @@ def test_next_occurrence_returns_event_time_unchanged_when_still_in_the_future()
 def test_daily_recurrence_steps_forward_one_day_at_a_time() -> None:
     event = CalendarEvent(title="A", event_time=datetime(2030, 1, 1, 9, 0), recurrence=RecurrenceRule.DAILY)
 
-    # Exactly on a boundary — the reference IS a valid occurrence.
     assert event.next_occurrence_on_or_after(datetime(2030, 1, 5, 9, 0)) == datetime(2030, 1, 5, 9, 0)
-    # Between two occurrences — rounds up to the next one, same time-of-day.
     assert event.next_occurrence_on_or_after(datetime(2030, 1, 5, 10, 0)) == datetime(2030, 1, 6, 9, 0)
 
 
@@ -39,8 +37,6 @@ def test_monthly_recurrence_preserves_day_of_month() -> None:
 
 
 def test_monthly_recurrence_clamps_day_overflow_into_shorter_months() -> None:
-    # Jan 31 recurring monthly -> Feb has no 31st, clamps to the 28th (2031
-    # is not a leap year).
     event = CalendarEvent(title="A", event_time=datetime(2031, 1, 31, 9, 0), recurrence=RecurrenceRule.MONTHLY)
 
     assert event.next_occurrence_on_or_after(datetime(2031, 2, 1)) == datetime(2031, 2, 28, 9, 0)
@@ -55,9 +51,7 @@ def test_yearly_recurrence_preserves_month_and_day() -> None:
 def test_yearly_recurrence_clamps_feb_29_on_a_non_leap_year() -> None:
     event = CalendarEvent(title="A", event_time=datetime(2028, 2, 29, 9, 0), recurrence=RecurrenceRule.YEARLY)
 
-    # 2029 is not a leap year.
     assert event.next_occurrence_on_or_after(datetime(2029, 1, 1)) == datetime(2029, 2, 28, 9, 0)
-    # 2032 is a leap year again — the 29th is back.
     assert event.next_occurrence_on_or_after(datetime(2032, 1, 1)) == datetime(2032, 2, 29, 9, 0)
 
 

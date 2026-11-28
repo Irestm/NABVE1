@@ -47,14 +47,8 @@ from modules.gesture_control.config import (
 
 logger = get_logger(__name__)
 
-# The manual-exposure ramp uses V4L2 CAP_PROP semantics ("exposure_absolute"
-# in 100 µs units, AUTO_EXPOSURE=1 meaning manual). Those values are
-# meaningless / harmful on the DirectShow / AVFoundation backends, so the
-# whole exposure machinery is Linux-only.
 _IS_LINUX = sys.platform.startswith("linux")
 
-# A hand is (x, y) pairs in normalized [0, 1] camera-frame coordinates —
-# index i is MediaPipe landmark i (0 wrist, 4 thumb tip, 8 index tip, ...).
 Landmarks = list[tuple[float, float]]
 
 
@@ -68,10 +62,10 @@ class CameraUnavailable(RuntimeError):
 
 @dataclass(frozen=True)
 class FrameResult:
-    frame: object  # mirrored BGR frame from cv2 (for the optional preview)
-    hands: list[Landmarks]  # 0-2 raw hands, left-to-right by wrist x
-    brightness: float = -1.0  # mean pixel value 0-255 of this frame, -1 if unknown
-    capture_t: float = 0.0  # time.monotonic() when the reader grabbed this frame
+    frame: object
+    hands: list[Landmarks]
+    brightness: float = -1.0
+    capture_t: float = 0.0
 
 
 class _CameraReader:
@@ -86,29 +80,19 @@ class _CameraReader:
     def __init__(self, cv2, camera_index: int, configure, capture) -> None:
         self._cv2 = cv2
         self._camera_index = camera_index
-        self._configure = configure  # (cap) -> None, applies fourcc/res/fps
-        self._cap = capture  # already opened + configured by HandTracker.open()
+        self._configure = configure
+        self._cap = capture
         self._lock = threading.Lock()
         self._frame = None
-        self._frame_id = 0  # bumped on every successful read — lets HandTracker spot re-used frames
-        self._frame_t = time.monotonic()  # capture time of _frame, for a real One-Euro dt
-        self._reads = 0  # successful reads since start, for the reader-fps diagnostic
+        self._frame_id = 0
+        self._frame_t = time.monotonic()
+        self._reads = 0
         self._stop = threading.Event()
         self._last_ok = time.monotonic()
         self._start_t = time.monotonic()
         self._ever_ok = False
-        # Set once the reader decides the camera is unrecoverable (never
-        # delivered a frame, or stalled and won't reopen). HandTracker.read()
-        # turns this into a CameraUnavailable for the worker.
         self._fatal: str | None = None
         self._reopen_fail_streak = 0
-        # Exposure control. _manual_exposure None = the camera's own auto
-        # exposure (fine in bright light); an int = a forced short shutter,
-        # either set once from NABVE_GESTURE_EXPOSURE (_exposure_forced) or
-        # reached by the adaptive ramp stepping through CAMERA_EXPOSURE_STEPS
-        # when the delivered fps stays too low.
-        # Non-Linux: leave exposure entirely to the OS/driver — the V4L2
-        # values would do more harm than good.
         self._exposure_forced = _IS_LINUX and CAMERA_FORCE_EXPOSURE is not None
         self._manual_exposure: int | None = CAMERA_FORCE_EXPOSURE if _IS_LINUX else None
         self._exposure_step_idx = -1
@@ -136,7 +120,7 @@ class _CameraReader:
         if self._manual_exposure is None:
             return
         try:
-            cap.set(self._cv2.CAP_PROP_AUTO_EXPOSURE, 1)  # 1 = manual on V4L2 UVC
+            cap.set(self._cv2.CAP_PROP_AUTO_EXPOSURE, 1)
             cap.set(self._cv2.CAP_PROP_EXPOSURE, self._manual_exposure)
             cap.set(self._cv2.CAP_PROP_BRIGHTNESS, CAMERA_MANUAL_BRIGHTNESS)
         except Exception:
@@ -191,7 +175,7 @@ class _CameraReader:
         opened = cap.isOpened()
         if opened:
             self._configure(cap)
-            self._apply_exposure(cap)  # keep the chosen shutter across a reopen
+            self._apply_exposure(cap)
         self._cap = cap
         self._last_ok = time.monotonic()
         return opened
@@ -220,9 +204,6 @@ class _CameraReader:
                     self._stop.wait(0.03)
                     now = time.monotonic()
                     if not self._ever_ok:
-                        # Opened but never delivered a frame — almost always
-                        # the device is held by another app. Bail with a
-                        # reason instead of idling forever.
                         if now - self._start_t > CAMERA_NO_FRAMES_FAIL_SECONDS:
                             self._fatal = (
                                 "камера открылась, но не отдаёт кадры — вероятно занята "
@@ -230,9 +211,6 @@ class _CameraReader:
                             )
                             logger.warning("Gesture camera: %s", self._fatal)
                             break
-                    # Only treat a gap as a stall if frames were flowing
-                    # before — a merely slow (few-fps) feed must not trigger
-                    # a reopen loop.
                     elif now - self._last_ok > CAMERA_STALL_REOPEN_SECONDS:
                         logger.warning("Gesture camera stalled — reopening")
                         if self._reopen():
@@ -244,9 +222,6 @@ class _CameraReader:
                                 logger.warning("Gesture camera: %s", self._fatal)
                                 break
         finally:
-            # Release the camera from *this* thread once the loop is done —
-            # calling cap.release() from another thread while this one is
-            # blocked in cap.read() used to hang gesture_stop.
             try:
                 self._cap.release()
             except Exception:
@@ -333,7 +308,7 @@ def ensure_model() -> None:
     logger.info("Downloading MediaPipe HandLandmarker model to %s", HAND_LANDMARKER_TASK_PATH)
     tmp = HAND_LANDMARKER_TASK_PATH.with_suffix(".task.part")
     try:
-        with urllib.request.urlopen(  # noqa: S310 - fixed HTTPS Google URL
+        with urllib.request.urlopen(  # noqa: S310
             HAND_LANDMARKER_TASK_URL, timeout=MODEL_DOWNLOAD_TIMEOUT_S
         ) as response:
             data = response.read()
@@ -362,9 +337,6 @@ class HandTracker:
         self._capture = None
         self._reader: _CameraReader | None = None
         self._landmarker = None
-        # Diagnostics: rolling processing FPS + last detect latency, plus (when
-        # GESTURE_DIAG) camera-reader rate, re-used-frame count and per-gate
-        # rejection tally — all reset every time _log_diagnostics() emits.
         self._diag_frames = 0
         self._diag_since = time.monotonic()
         self._diag_detect_ms = 0.0
@@ -412,11 +384,8 @@ class HandTracker:
             int(cap.get(self._cv2.CAP_PROP_FRAME_HEIGHT)),
             cap.get(self._cv2.CAP_PROP_FPS),
         )
-        # The reader thread owns this single, already-configured capture —
-        # opening the camera twice (probe + reader) left some UVC drivers
-        # renegotiating and dropped the real fps to near zero.
         self._reader = _CameraReader(self._cv2, self._camera_index, _configure, cap)
-        self._capture = True  # sentinel: camera is owned by the reader thread
+        self._capture = True
 
         self._image_mode = GESTURE_MP_MODE == "image"
         run_mode = (
@@ -453,9 +422,6 @@ class HandTracker:
         logger.info("Gesture HandLandmarker: running mode %s", "IMAGE" if self._image_mode else "VIDEO")
         self._mp_image_cls = mp.Image
         self._mp_image_format = mp.ImageFormat.SRGB
-        # VIDEO mode wants a real, monotonically increasing millisecond
-        # timestamp — a frame counter (1, 2, 3, ...) made the model treat
-        # frames as 1 ms apart and its temporal tracking fell apart.
         self._epoch = time.monotonic()
         self._last_timestamp_ms = -1
 
@@ -469,15 +435,10 @@ class HandTracker:
         if raw is None:
             return None
         if frame_id == self._last_frame_id:
-            # Same pixels as last tick — skip detection entirely so we neither
-            # burn GPU nor advance MediaPipe's VIDEO timestamp on a frame it
-            # already saw. The worker reads None as "hold position".
             self._diag_dup += 1
             return None
         self._last_frame_id = frame_id
 
-        # Mirror horizontally so moving your hand right moves the cursor
-        # right — a raw webcam frame is un-mirrored.
         frame = self._cv2.flip(raw, 1)
         try:
             brightness = float(frame.mean())
@@ -485,9 +446,6 @@ class HandTracker:
             brightness = -1.0
         rgb = self._cv2.cvtColor(frame, self._cv2.COLOR_BGR2RGB)
         mp_image = self._mp_image_cls(image_format=self._mp_image_format, data=rgb)
-        # Timestamp from the frame's capture time, not "now" — the reader
-        # thread runs ahead of this loop, and a wall-clock stamp made the
-        # One-Euro dt (and MediaPipe's tracking) lie whenever the two drifted.
         timestamp_ms = int((frame_t - self._epoch) * 1000)
         if timestamp_ms <= self._last_timestamp_ms:
             timestamp_ms = self._last_timestamp_ms + 1

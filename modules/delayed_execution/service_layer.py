@@ -69,8 +69,6 @@ async def run_due(
                 response = await dispatcher.dispatch_preconfirmed(task.command_name, task.command_params)
             else:
                 response = await dispatcher.dispatch(task.command_name, task.command_params)
-            # dispatch() swallows a handler exception into a FAILED response
-            # rather than raising, so the status is the real signal here.
             failed = response.status is CommandStatus.FAILED
             logger.info(
                 "Delayed command %s (%s) fired: status=%s", task.id, task.command_name, response.status.value

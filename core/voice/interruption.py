@@ -23,13 +23,6 @@ async def _race(coro: "Coroutine[object, object, T]", stop_event: threading.Even
     done, _pending = await asyncio.wait({task, stop_waiter}, return_when=asyncio.FIRST_COMPLETED)
 
     if task in done:
-        # `stop_waiter` wraps a real OS thread blocked inside
-        # threading.Event.wait() with no timeout (via asyncio.to_thread) —
-        # merely cancelling the asyncio Task around it does NOT stop that
-        # thread. asyncio.run()'s own cleanup blocks waiting for every
-        # executor thread to finish, so without waking it here first, the
-        # whole call would deadlock: the executor shutdown waits for this
-        # thread, which waits for stop_event, which nothing ever sets.
         stop_event.set()
         try:
             await stop_waiter
@@ -37,18 +30,10 @@ async def _race(coro: "Coroutine[object, object, T]", stop_event: threading.Even
             pass
         return task.result()
 
-    # stop_event fired first — cancel the wrapped coroutine. This only
-    # takes effect at its next await boundary, not mid-syscall, if `coro`
-    # is currently blocked inside e.g. an asyncio.to_thread(...) call —
-    # see run_cancellable's docstring for why that's an accepted,
-    # sufficient limitation rather than a bug.
     task.cancel()
     try:
         await task
-    except BaseException:  # noqa: BLE001 — swallow CancelledError *and* any
-        # exception the coroutine happened to raise on its way out; either
-        # way the user asked to stop, so TurnCancelled below is what
-        # actually surfaces to the caller.
+    except BaseException:  # noqa: BLE001
         pass
     raise TurnCancelled
 

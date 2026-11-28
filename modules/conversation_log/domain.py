@@ -9,15 +9,9 @@ Source = Literal["voice", "text"]
 
 @dataclass(frozen=True)
 class ConversationTurn:
-    # ISO-8601 UTC, second precision - the frontend formats the local
-    # HH:MM / day separators itself, so storing a single unambiguous
-    # instant (not a pre-formatted local string) is enough here.
     timestamp: str
     role: Role
     text: str
-    # "voice" for a spoken exchange through the wake-word loop,
-    # "text" for one typed into the desktop UI's text chat - kept so the
-    # merged on-screen log can still tell the two apart if it ever needs to.
     source: Source
 
     def to_dict(self) -> dict[str, Any]:

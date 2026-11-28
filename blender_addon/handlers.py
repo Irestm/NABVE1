@@ -27,12 +27,6 @@ RENDER_STATUS_DONE = "done"
 RENDER_STATUS_FAILED = "failed"
 RENDER_STATUS_CANCELLED = "cancelled"
 
-# Updated by the render handlers registered in _ensure_render_handlers()
-# below and read by get_render_status() — this is the async-render status
-# cell start_render() hands back a "started" reply for immediately, rather
-# than blocking the whole main-thread timer callback for however long the
-# render actually takes (which would freeze Blender's UI and every other
-# pending command for the same duration).
 _render_status: dict[str, Any] = {"state": RENDER_STATUS_IDLE, "output_path": None, "error": None}
 
 _PRIMITIVE_ADD_OPS: dict[str, Callable[..., Any]] = {
@@ -76,8 +70,6 @@ def _vec3(value: Any, *, fallback: tuple[float, float, float] = (0.0, 0.0, 0.0))
     return (float(value[0]), float(value[1]), float(value[2]))
 
 
-# --- Objects -----------------------------------------------------------
-
 def create_primitive(params: dict[str, Any]) -> dict[str, Any]:
     kind = _require(params, "type").lower()
     op = _PRIMITIVE_ADD_OPS.get(kind)
@@ -87,10 +79,6 @@ def create_primitive(params: dict[str, Any]) -> dict[str, Any]:
     location = _vec3(params.get("location"))
     size = params.get("size")
     kwargs: dict[str, Any] = {"location": location}
-    # bpy's primitive_*_add operators don't share a single "size" kwarg name
-    # (cube/plane take size=, sphere/cylinder/cone take radius=), so a
-    # generic voice-level "size" param maps to whichever the target
-    # primitive actually accepts.
     if size is not None:
         if kind in ("cube", "plane"):
             kwargs["size"] = float(size)
@@ -129,10 +117,6 @@ def rotate_object(params: dict[str, Any]) -> dict[str, Any]:
 def scale_object(params: dict[str, Any]) -> dict[str, Any]:
     name = _require(params, "name")
     obj = _get_object(name)
-    # Absolute {"scale": [x, y, z]} takes priority; {"scale_factor": f} is a
-    # relative multiply on top of the current scale — the shape command_parser
-    # needs for "сделай его больше"/"сделай его меньше" without the object's
-    # current scale being known on the voice side.
     if params.get("scale") is not None:
         obj.scale = _vec3(params["scale"])
     elif params.get("scale_factor") is not None:
@@ -170,8 +154,6 @@ def select_object(params: dict[str, Any]) -> dict[str, Any]:
     bpy.context.view_layer.objects.active = obj
     return {"name": name}
 
-
-# --- Modifiers -----------------------------------------------------------
 
 def add_modifier(params: dict[str, Any]) -> dict[str, Any]:
     object_name = _require(params, "object_name")
@@ -216,8 +198,6 @@ def apply_modifier(params: dict[str, Any]) -> dict[str, Any]:
         raise BlenderCommandError(f"Failed to apply modifier '{modifier_name}' on '{object_name}'")
     return {"object_name": object_name, "modifier_name": modifier_name}
 
-
-# --- Materials -------------------------------------------------------------
 
 def create_material(params: dict[str, Any]) -> dict[str, Any]:
     name = _require(params, "name")
@@ -264,8 +244,6 @@ def assign_material(params: dict[str, Any]) -> dict[str, Any]:
     return {"object_name": object_name, "material_name": material_name}
 
 
-# --- Modes & viewport --------------------------------------------------
-
 def switch_mode(params: dict[str, Any]) -> dict[str, Any]:
     mode = _require(params, "mode").upper()
     if mode not in _MODE_VALUES:
@@ -293,8 +271,6 @@ def switch_viewport_shading(params: dict[str, Any]) -> dict[str, Any]:
     return {"shading": shading}
 
 
-# --- Animation -----------------------------------------------------------
-
 _KEYFRAME_PROPERTIES = {"location", "rotation", "scale"}
 _KEYFRAME_DATA_PATH = {"location": "location", "rotation": "rotation_euler", "scale": "scale"}
 
@@ -319,8 +295,6 @@ def set_current_frame(params: dict[str, Any]) -> dict[str, Any]:
     bpy.context.scene.frame_set(int(frame))
     return {"frame": bpy.context.scene.frame_current}
 
-
-# --- Render ----------------------------------------------------------------
 
 def _ensure_render_handlers() -> None:
     if _on_render_complete not in bpy.app.handlers.render_complete:
@@ -363,8 +337,6 @@ def start_render(params: dict[str, Any]) -> dict[str, Any]:
     _render_status["error"] = None
 
     try:
-        # write_still=True so a still-image render actually lands on disk;
-        # animation renders (params.get("animation")) don't need it.
         bpy.ops.render.render(
             "INVOKE_DEFAULT", write_still=not params.get("animation", False), animation=bool(params.get("animation", False))
         )
@@ -379,8 +351,6 @@ def start_render(params: dict[str, Any]) -> dict[str, Any]:
 def get_render_status(_params: dict[str, Any]) -> dict[str, Any]:
     return dict(_render_status)
 
-
-# --- Scene -------------------------------------------------------------
 
 def save_file(params: dict[str, Any]) -> dict[str, Any]:
     path = params.get("path")

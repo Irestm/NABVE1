@@ -30,10 +30,6 @@ def _build_dispatcher() -> tuple[CommandDispatcher, list[str]]:
 
 
 async def _dispatch_and_confirm(dispatcher: CommandDispatcher, params: dict):
-    # run_task_plan is itself dangerous=True, so a direct dispatch() call
-    # returns CONFIRMATION_REQUIRED — confirm it explicitly, mirroring what
-    # core/voice/pipeline.py's _resolve_task_plan does right after speaking
-    # the plan (see tests/core/voice/test_pipeline_task_plan.py).
     result = await dispatcher.dispatch("run_task_plan", params)
     assert result.status == CommandStatus.CONFIRMATION_REQUIRED
     return await dispatcher.confirm(result.token, True)
@@ -76,12 +72,9 @@ def test_stops_at_first_failing_step() -> None:
 
     result = asyncio.run(_dispatch_and_confirm(dispatcher, params))
 
-    # run_task_plan's own handler never raised, so it still reports
-    # EXECUTED at the top level — the failure is carried in the message,
-    # same convention as modules/ui_automation's handler.
     assert result.status == CommandStatus.EXECUTED
     assert "Не всё выполнилось" in result.message
-    assert calls == []  # step_ok never ran
+    assert calls == []
 
 
 def test_missing_steps_raises_and_reports_failed() -> None:

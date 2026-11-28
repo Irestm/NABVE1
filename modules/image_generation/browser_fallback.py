@@ -12,12 +12,6 @@ BROWSER_CHAIN_NAME = BrowserChainProvider.name
 logger = get_logger(__name__)
 
 _IMAGE_WAIT_TIMEOUT_MS = 60_000
-# Best-effort, not verified against a live Gemini session — same caveat as
-# modules/youtube_control/browser_control.py's selectors: Gemini's web UI
-# markup isn't ours to pin down, so this is the most plausible selector for
-# a freshly generated image, not a guarantee. If Gemini changes its layout,
-# this raises BrowserImageGenerationError with a clear message rather than
-# silently returning nothing.
 _GENERATED_IMAGE_SELECTOR = "img[src^='blob:'], img[src^='data:image']"
 
 

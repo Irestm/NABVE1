@@ -51,8 +51,6 @@ def test_confirmation_prompt_barge_in_still_reaches_the_confirm_step(monkeypatch
     )
     monkeypatch.setattr(loop, "_learn_facts", lambda text, language: None)
 
-    # First _speak_safely call (the confirmation question) is interrupted;
-    # every subsequent call (the final "Command executed" reply) is not.
     speak_calls: list[str] = []
 
     def fake_speak_safely(tts, text, language) -> bool:
@@ -67,7 +65,7 @@ def test_confirmation_prompt_barge_in_still_reaches_the_confirm_step(monkeypatch
     loop._handle_command(command_stt, tts)
 
     assert executed == ["shutdown"]
-    assert len(speak_calls) == 2  # the question, then the final result
+    assert len(speak_calls) == 2
 
 
 def test_confirmation_declined_still_resolves_the_token_instead_of_leaking_it(monkeypatch) -> None:

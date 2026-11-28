@@ -31,8 +31,6 @@ class DeepSeekAdapter(BrowserProviderAdapter):
         return "DeepSeek (chat.deepseek.com)"
 
     async def _ensure_fast_mode(self, page: Any) -> None:
-        # Best-effort: make sure the slower "DeepThink"/R1 reasoning toggle is
-        # off so prompts go to the fast default chat model.
         toggle = page.get_by_role("button", name=re.compile("deepthink", re.I))
         if await toggle.count() == 0:
             return

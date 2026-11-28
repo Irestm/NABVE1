@@ -8,11 +8,6 @@ from modules.figma_control.ws_server import FigmaPluginUnavailableError, figma_w
 
 logger = get_logger(__name__)
 
-# Actions that create or select a layer — after any of these succeeds
-# (through either execution path), session_state.last_selected_layer is
-# updated so a follow-up command like "сделай его красным" can resolve
-# "его" without the user repeating the layer's name (see
-# command_parser.py's FigmaSessionState docstring).
 _SELECTS_A_LAYER = frozenset({"select_layer", "create_rectangle", "create_text", "create_frame"})
 
 
@@ -26,9 +21,6 @@ def _update_session_state(action: str, params: dict, plugin_result: dict | None)
     if action not in _SELECTS_A_LAYER:
         return
 
-    # The plugin knows the real Figma-assigned name (e.g. "Rectangle 1" for
-    # a freshly created shape); screen_fallback doesn't create through the
-    # API so it only ever has whatever layer_name the user already gave.
     name = None
     if plugin_result:
         name = plugin_result.get("name")
@@ -62,11 +54,6 @@ async def _try_plugin(action: str, params: dict) -> str | None:
         _update_session_state(action, params, response.get("result") if isinstance(response.get("result"), dict) else None)
         return message or "Готово."
 
-    # status == "error" (or anything else the plugin might send) is a
-    # definitive answer, not a reason to fall back — the plugin DID handle
-    # this action, it just failed (e.g. "layer not found"), and
-    # screen_fallback has no better chance at succeeding with the same
-    # missing information.
     return message or "Не удалось выполнить команду в Figma."
 
 
@@ -80,7 +67,6 @@ def _try_fallback(action: str, params: dict) -> str:
         logger.info("Figma fallback has no way to do this: %s", exc)
         return "Не могу выполнить эту команду в Figma."
     except RuntimeError as exc:
-        # _require_pyautogui/_require_cv2's dependency-missing errors.
         logger.warning("Figma fallback dependency missing: %s", exc)
         return "Не могу выполнить эту команду в Figma: не хватает нужного компонента на компьютере."
     except Exception:

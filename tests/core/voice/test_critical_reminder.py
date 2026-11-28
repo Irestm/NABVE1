@@ -102,9 +102,7 @@ def test_non_acknowledgement_retries_then_gives_up(monkeypatch) -> None:
 
     asyncio.run(handler.handle(ReminderDue(event_id=1, title="X", event_time=None, critical=True)))
 
-    # media still restored even though the user never acknowledged
     assert adapter.resumed_with == [["firefox"]]
-    # prompted to acknowledge on each of the first attempts
     assert tts.said.count("Скажите «понял», чтобы продолжить.") >= 3
 
 

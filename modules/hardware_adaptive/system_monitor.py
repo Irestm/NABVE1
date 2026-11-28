@@ -15,9 +15,6 @@ logger = get_logger(__name__)
 
 _BATTERY_LOW_PERCENT = 15
 _DISK_LOW_FREE_PERCENT = 10
-# Once a metric has alerted, it won't alert again for this long even if the
-# threshold is still crossed on every poll — a laptop sitting at 8% battery
-# for an hour should be mentioned once, not every _interval_seconds.
 _ALERT_COOLDOWN_SECONDS = 30 * 60
 
 
@@ -80,8 +77,6 @@ class HardwareMonitor:
         await self._bus.publish(HardwareAlertRaised(metric=metric, severity=severity, message=message, value=value))
 
     async def _check_battery(self) -> None:
-        # None on desktops/most Linux setups without a battery sensor — not
-        # an error, just nothing to check.
         battery = psutil.sensors_battery()
         if battery is None or battery.power_plugged:
             return

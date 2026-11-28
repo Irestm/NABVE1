@@ -21,9 +21,6 @@ class AbstractUnitOfWork(ABC):
         exc: BaseException | None,
         traceback: TracebackType | None,
     ) -> None:
-        # Uncommitted-on-exit means "the service layer forgot to call
-        # commit()" or "an exception was raised" — either way, roll back
-        # rather than silently persisting a half-finished use case.
         self.rollback()
 
     @abstractmethod

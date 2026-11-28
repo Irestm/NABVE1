@@ -5,11 +5,6 @@ from rich.panel import Panel
 from rich.prompt import Confirm
 from rich.table import Table
 
-# One shared Console rather than one per call — rich detects terminal
-# width/color support once and reuses it; these are all short-lived,
-# one-shot interactive scripts (modules/telegram/login.py,
-# modules/gmail/login.py), never imported by the running server, so a
-# single module-level instance is fine.
 _console = Console()
 
 
@@ -43,9 +38,6 @@ def confirm_identity_mismatch(
     table.add_column("Поле", style="bold")
     table.add_column("Сейчас сохранено", style="yellow")
     table.add_column("Новый аккаунт", style="cyan")
-    # dict.fromkeys(...) here is just "union of both dicts' keys, in a
-    # stable first-seen order" — the values themselves are irrelevant and
-    # immediately overwritten by None below, only the key order matters.
     for field in dict.fromkeys([*old_identity, *new_identity]):
         table.add_row(field, old_identity.get(field, "—"), new_identity.get(field, "—"))
     _console.print(table)

@@ -42,18 +42,6 @@ def register_commands(dispatcher: CommandDispatcher) -> None:
     dispatcher.register(
         "ui_action",
         _handle_ui_action,
-        # dangerous=True — a click/type_text/press_key sequence is full
-        # remote control of this machine's mouse and keyboard (e.g. type
-        # arbitrary text into a focused terminal, then press_key "Return").
-        # core/main.py's POST /api/command is an unauthenticated pass-
-        # through listening on the LAN by default (see modules/messaging's
-        # equivalent finding for messaging_reply): dangerous=False here
-        # would let any device on the network drive this machine with zero
-        # confirmation. The live voice loop's own resolver
-        # (core/voice/pipeline.py._resolve_ui_action) already speaks the
-        # planned action aloud before dispatching and auto-confirms right
-        # after, so the "speak, don't block" UX the user asked for is
-        # unaffected by this flag — it only closes the raw-API bypass.
         dangerous=True,
         description=(
             "Кликнуть, напечатать текст или нажать клавишу в текущем активном окне приложения, "

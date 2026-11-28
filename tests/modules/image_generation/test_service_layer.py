@@ -82,11 +82,6 @@ async def test_generate_and_store_persists_the_prompt(monkeypatch, tmp_path) -> 
 
 
 async def test_generate_and_store_persists_the_real_dir_path_to_the_db(monkeypatch, tmp_path) -> None:
-    # Regression: dir_path is only known after the row's id is assigned, but
-    # the in-memory record being updated afterward doesn't persist by
-    # itself — the row must be explicitly re-saved, or a later fetch (e.g.
-    # delete_image's cleanup) sees the empty placeholder dir_path the row
-    # was first inserted with and silently rm -rf's nothing.
     monkeypatch.setattr(service_layer, "ImageGenerationUnitOfWork", _uow_factory(tmp_path))
     monkeypatch.setattr(service_layer, "get_secret", lambda name: None)
     monkeypatch.setattr(browser_fallback, "generate_image", lambda prompt: _bytes())

@@ -97,7 +97,6 @@ async def test_submit_code_reports_password_needed(monkeypatch) -> None:
 
     assert done is False
     assert session_string == ""
-    # Still pending — 2FA password comes next, not cleaned up yet.
     assert login.pending_login_info(token) == ("Личный", "+1000")
 
 

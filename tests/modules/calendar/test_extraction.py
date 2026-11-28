@@ -27,9 +27,6 @@ class _FailingAdapter:
         raise RuntimeError("boom")
 
 
-# --- _parse_extraction -----------------------------------------------------
-
-
 def test_parses_valid_extraction() -> None:
     raw = '{"title": "Купить молока", "event_time": "2026-08-06T09:00:00", "remind_before_minutes": 15}'
     result = _parse_extraction(raw)
@@ -96,9 +93,6 @@ def test_negative_remind_before_is_clamped_to_zero() -> None:
     result = _parse_extraction(raw)
     assert result is not None
     assert result.remind_before_minutes == 0
-
-
-# --- extract_event -----------------------------------------------------------
 
 
 def test_extract_event_uses_local_adapter_first(monkeypatch: pytest.MonkeyPatch) -> None:

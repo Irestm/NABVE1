@@ -20,7 +20,7 @@ class _FakeTracker:
         self.opened = True
 
     def read(self):
-        return None  # no frames -> worker just idles until stopped
+        return None
 
     def set_min_cutoff(self, _value: float) -> None:
         pass
@@ -74,7 +74,6 @@ def _no_profile_db(monkeypatch):
     monkeypatch.setattr(gd.calibration, "load_deadzone_px", lambda: 4)
     monkeypatch.setattr(gd.calibration, "load_click_gap_thresholds", lambda: (0.22, 0.40))
     monkeypatch.setattr(gd.calibration, "load_zone_bounds", lambda: None)
-    # Never touch the real desktop cursor size from a test run.
     monkeypatch.setattr(gd.cursor_zoom, "enlarge", lambda: None)
     monkeypatch.setattr(gd.cursor_zoom, "restore", lambda: None)
 
@@ -106,11 +105,11 @@ def test_start_then_stop_toggles_and_releases_camera(monkeypatch) -> None:
 
     assert controller.start() is True
     _wait_active(controller, True)
-    assert controller.start() is False  # already running
+    assert controller.start() is False
 
     assert controller.stop() is True
     _wait_active(controller, False)
-    assert controller.stop() is False  # already stopped
+    assert controller.stop() is False
     assert holder["t"].closed is True
 
 
@@ -136,7 +135,7 @@ def test_stop_that_times_out_keeps_handle_and_blocks_restart(monkeypatch) -> Non
     release = threading.Event()
 
     class _SlowCloseTracker(_FakeTracker):
-        def close(self) -> None:  # blocks the worker's cleanup past the join
+        def close(self) -> None:
             release.wait(3.0)
             super().close()
 
@@ -147,9 +146,9 @@ def test_stop_that_times_out_keeps_handle_and_blocks_restart(monkeypatch) -> Non
     controller.start()
     _wait_active(controller, True)
     try:
-        assert controller.stop() is False  # join timed out
-        assert controller._thread is not None  # handle NOT cleared
-        assert controller.start() is False  # no second worker over the hung one
+        assert controller.stop() is False
+        assert controller._thread is not None
+        assert controller.start() is False
         assert "остановить" in (controller.last_error() or "").lower()
     finally:
         release.set()
@@ -179,11 +178,11 @@ def test_camera_unavailable_is_surfaced_and_shuts_down(monkeypatch) -> None:
 
 
 def test_overlay_inactive_until_first_frame(monkeypatch) -> None:
-    controller, _ = _make_controller(monkeypatch)  # _FakeTracker.read() -> None forever
+    controller, _ = _make_controller(monkeypatch)
     controller.start()
     _wait_active(controller, True)
     try:
-        assert gd.overlay_state.active is False  # worker alive but no frames yet
+        assert gd.overlay_state.active is False
     finally:
         controller.stop()
 
@@ -197,9 +196,6 @@ def test_recalibration_needs_an_active_session(monkeypatch) -> None:
     controller.stop()
 
 
-# --- cursor-zoom lifecycle (enlargement only, no tracking/movement) ---
-
-
 def test_start_recovers_a_stale_cursor_zoom_before_enlarging(monkeypatch) -> None:
     controller, _ = _make_controller(monkeypatch)
     calls: list[str] = []
@@ -208,9 +204,9 @@ def test_start_recovers_a_stale_cursor_zoom_before_enlarging(monkeypatch) -> Non
     assert controller.start() is True
     _wait_active(controller, True)
     try:
-        assert calls == ["recover"]  # healed a possible prior unclean exit
-        assert controller.start() is False  # already active
-        assert calls == ["recover"]  # not run again over a live session
+        assert calls == ["recover"]
+        assert controller.start() is False
+        assert calls == ["recover"]
     finally:
         controller.stop()
         _wait_active(controller, False)
@@ -223,7 +219,7 @@ def test_stop_timeout_still_restores_the_cursor_zoom(monkeypatch) -> None:
     release = threading.Event()
 
     class _SlowCloseTracker(_FakeTracker):
-        def close(self) -> None:  # keeps the worker wedged past the join
+        def close(self) -> None:
             release.wait(3.0)
             super().close()
 
@@ -234,8 +230,8 @@ def test_stop_timeout_still_restores_the_cursor_zoom(monkeypatch) -> None:
     controller.start()
     _wait_active(controller, True)
     try:
-        assert controller.stop() is False  # join timed out
-        assert restores == ["restore"]  # cursor size put back despite the wedge
+        assert controller.stop() is False
+        assert restores == ["restore"]
     finally:
         release.set()
         _wait_active(controller, False, timeout=5.0)
@@ -261,13 +257,10 @@ def test_stop_after_self_termination_restores_the_cursor_zoom(monkeypatch) -> No
     controller = gd.GestureController(bus=MessageBus())
 
     controller.start()
-    _wait_active(controller, False)  # worker self-terminated on the camera fault
-    restores.clear()  # ignore the worker's own finally restore
-    assert controller.stop() is False  # nothing left to stop
-    assert restores == ["restore"]  # stop() still nets the size back as a safety net
-
-
-# --- command handlers ---
+    _wait_active(controller, False)
+    restores.clear()
+    assert controller.stop() is False
+    assert restores == ["restore"]
 
 
 class _FakeController:
@@ -317,10 +310,10 @@ def test_gesture_command_handlers(monkeypatch) -> None:
 def test_gesture_stop_reports_a_wedged_worker_instead_of_claiming_off(monkeypatch) -> None:
     class _WedgedController:
         def stop(self) -> bool:
-            return False  # join timed out, handle kept
+            return False
 
         def is_active(self) -> bool:
-            return True  # worker still alive
+            return True
 
         def last_error(self) -> str:
             return "Не удалось остановить режим жестов вовремя — попробуйте ещё раз."
@@ -380,7 +373,7 @@ def test_announce_is_non_blocking_and_delivered_via_the_bound_loop() -> None:
 
         t0 = time.monotonic()
         ctrl._announce("проверка связи")
-        assert time.monotonic() - t0 < 0.2  # returned at once, no TTS wait
+        assert time.monotonic() - t0 < 0.2
 
         deadline = time.monotonic() + 3.0
         while not delivered and time.monotonic() < deadline:

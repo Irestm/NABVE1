@@ -103,4 +103,4 @@ def test_clear_removes_all_turns(tmp_path: Path) -> None:
 
 
 def test_clear_on_an_already_empty_log_is_a_noop(tmp_path: Path) -> None:
-    _make_log(tmp_path).clear()  # must not raise
+    _make_log(tmp_path).clear()

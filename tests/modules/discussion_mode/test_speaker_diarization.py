@@ -23,8 +23,8 @@ def test_estimate_f0_returns_none_for_silence() -> None:
 def test_two_distinct_pitches_are_two_speakers() -> None:
     centroids: list[float] = []
     assert sd.estimate_speaker(_tone(120.0), 16000, centroids) == "спикер 1"
-    assert sd.estimate_speaker(_tone(122.0), 16000, centroids) == "спикер 1"  # same voice
-    assert sd.estimate_speaker(_tone(240.0), 16000, centroids) == "спикер 2"  # clearly higher
+    assert sd.estimate_speaker(_tone(122.0), 16000, centroids) == "спикер 1"
+    assert sd.estimate_speaker(_tone(240.0), 16000, centroids) == "спикер 2"
     assert len(centroids) == 2
 
 

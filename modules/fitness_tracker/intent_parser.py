@@ -10,12 +10,6 @@ from modules.ai_bridge.semantic_matcher import SemanticMatcher
 
 logger = get_logger(__name__)
 
-# Looser than modules.hardware_adaptive.command_classifier's 0.80: a
-# false-negative here just means the utterance falls through to
-# fitness_chat.py as a plain question (still answered, just not logged as
-# structured data), while a false positive at worst produces a clarifying
-# follow-up question — neither is the "silently does something unintended"
-# failure mode that justified 0.80 for immediately-executed system commands.
 _SIMILARITY_THRESHOLD = 0.62
 
 
@@ -38,13 +32,6 @@ class ParsedIntent:
     confidence: float = 0.0
 
 
-# Example phrases per category, embedded once via the shared multilingual
-# model (modules.ai_bridge.semantic_matcher) rather than matched against
-# fixed regex templates — the task spec explicitly asks for meaning-based
-# recognition here, unlike the rest of this app's rule-based command
-# matching, since real phrasing varies too much to enumerate
-# ("поменяй мой вес на 78" / "я сегодня вешу 78 кг" / "весы показали 78" /
-# "стал 78 кг" must all land on the same category).
 _CATALOG: dict[str, tuple[str, ...]] = {
     IntentCategory.WEIGHT.value: (
         "поменяй мой вес на 78", "я сегодня вешу 78 кг", "весы показали 78",
@@ -185,12 +172,6 @@ def _parse_measurement(text: str, score: float) -> ParsedIntent:
 
 
 def _parse_meal(text: str, score: float) -> ParsedIntent:
-    # Grams are a nice-to-have for estimate_from_text's accuracy, not a
-    # blocking requirement — modules.fitness_tracker.meal_analyzer already
-    # accepts grams=None and degrades its confidence accordingly, so there's
-    # nothing to clarify here: the whole utterance is a usable description
-    # either way, matching the task spec's own canonical example ("я съел
-    # овсянку с бананом", no grams at all).
     grams = _extract_number(text)
     entities: dict[str, Any] = {"description": text}
     if grams is not None:

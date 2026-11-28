@@ -8,10 +8,6 @@ from core.logger import get_logger
 
 logger = get_logger(__name__)
 
-# Matches a bare number (optional leading minus, optional decimal part with
-# either separator) with an optional trailing "%" glued directly to it —
-# the exact shape numbers show up in generated reply text (e.g.
-# modules/weather/domain.py's "22", "-5", a volume level's "100%").
 _NUMBER_PATTERN = re.compile(r"-?\d+(?:[.,]\d+)?%?")
 
 _NUM2WORDS_LANGUAGE_BY_VOICE_LANGUAGE: dict[str, str] = {

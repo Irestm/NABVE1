@@ -50,10 +50,6 @@ class LocalWhisperMeetingTranscriber:
         self._stt = SpeechToText(voice_settings)
 
     def transcribe(self, audio_path: Path, *, on_progress: Callable[[float], None]) -> str:
-        # Reuses crm_transcribe's decode helper rather than duplicating the
-        # "faster-whisper's ffmpeg-backed decode_audio, tried under both its
-        # old and new import paths" fallback logic a third time in this
-        # codebase.
         audio = crm_transcriber.decode_audio_file(str(audio_path))
         chunk_samples = self._chunk_seconds * voice_settings.sample_rate
         total_samples = audio.shape[0]
@@ -66,12 +62,6 @@ class LocalWhisperMeetingTranscriber:
         for index, start in enumerate(chunk_bounds):
             end = min(start + chunk_samples, total_samples)
             chunk_audio = np.ascontiguousarray(audio[start:end])
-            # One bad window (a transient STT error, a corrupted/silent
-            # stretch) must not throw away every chunk already transcribed
-            # before it — for a near-2h30m/15-chunk recording, letting this
-            # propagate used to fail transcript_status for the whole
-            # recording over a single 10-minute window. Skip just this
-            # chunk's text and keep going instead.
             try:
                 result = self._stt.transcribe(chunk_audio)
             except Exception:

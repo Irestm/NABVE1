@@ -265,16 +265,9 @@ def test_transcribe_next_returns_none_when_nothing_pending(uow_factory) -> None:
 
 
 def test_transcribe_next_resumes_summary_only_after_crash_recovery(uow_factory, repo) -> None:
-    # Regression: recover_after_restart resets a summary stuck GENERATING
-    # back to PENDING while leaving transcript_status DONE (see
-    # test_recover_after_restart_resets_stuck_generating_summary_to_pending).
-    # Before MeetingRecordingRepository.list_pending_summary_only existed,
-    # transcribe_next's only claim query required transcript_status =
-    # PENDING, so such a row could never be picked up again and its
-    # summary stayed PENDING forever.
     recording = _ready_recording(uow_factory)
     transcriber = FakeTranscriber(text="Уже готовый транскрипт.")
-    service_layer.transcribe_next(uow_factory, transcriber, None)  # writes transcript, summary SKIPPED (no summarizer)
+    service_layer.transcribe_next(uow_factory, transcriber, None)
     stuck = repo.get(recording.id)
     assert stuck.transcript_status == TranscriptStatus.DONE
     stuck.summary_status = SummaryStatus.PENDING
@@ -286,7 +279,6 @@ def test_transcribe_next_resumes_summary_only_after_crash_recovery(uow_factory, 
 
     assert result is not None
     assert result.transcript_status == TranscriptStatus.DONE
-    # Transcript itself must not have been redone/touched a second time.
     assert recording.transcript_path.read_text(encoding="utf-8") == "Уже готовый транскрипт."
     assert result.summary_status == SummaryStatus.DONE
     assert recording.summary_path.read_text(encoding="utf-8") == "Саммари после сбоя."
@@ -298,7 +290,7 @@ def test_transcribe_next_summary_only_retry_errors_if_transcript_file_missing(uo
     stuck = repo.get(recording.id)
     stuck.summary_status = SummaryStatus.PENDING
     repo.update(stuck)
-    recording.transcript_path.unlink()  # simulate the file having gone missing
+    recording.transcript_path.unlink()
 
     result = service_layer.transcribe_next(uow_factory, FakeTranscriber(), FakeSummarizer())
 

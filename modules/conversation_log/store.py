@@ -13,9 +13,6 @@ logger = get_logger(__name__)
 
 _LOG_PATH: Path = DATA_DIR / "conversation_log.jsonl"
 
-# Rolling cap so an always-on assistant can't grow this file without
-# bound. This is a convenience transcript for the user to read back, not
-# an audit trail - on crossing the cap the oldest turns are dropped.
 _MAX_TURNS: int = 5000
 
 

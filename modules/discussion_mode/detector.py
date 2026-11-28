@@ -5,10 +5,6 @@ import re
 from core.voice.phrase_matching import fuzzy_contains_phrase
 from modules.discussion_mode.config import DEFAULT_ENTER_PHRASES, DEFAULT_EXIT_PHRASES
 
-# No listening thread here — enter phrases are matched by core/voice/intent.py
-# in the normal command pass; exit / "what do you think" phrases are matched
-# on the already-transcribed line inside pipeline.py's discussion sub-loop.
-
 
 def enter_phrases(custom_phrase: str | None) -> tuple[str, ...]:
     if not custom_phrase:

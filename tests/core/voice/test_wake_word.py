@@ -24,9 +24,6 @@ def _gate_passes_any_non_empty_window(monkeypatch) -> None:
 
 
 def setup_function() -> None:
-    # Module-level cache (see wake_word._phrase_stt_by_size) persists across
-    # tests otherwise, letting an earlier test's instances leak into a later
-    # one's assertions.
     wake_word_module._phrase_stt_by_size.clear()
 
 
@@ -91,19 +88,7 @@ def test_caches_one_instance_per_model_size(monkeypatch) -> None:
     wake_word_module.listen_for_phrases(settings, {"wake": "x"}, threading.Event(), model_size="tiny")
     wake_word_module.listen_for_phrases(settings, {"wake": "x"}, threading.Event(), model_size="base")
 
-    assert construction_count["n"] == 2  # one for "tiny", one for "base" - "tiny" reused on the second call
-
-
-# --- _listen_for_any pins the transcription language -----------------------
-# Regression: a short 1-2 word window (exactly what a wake word or a
-# one-word stop word usually is) gave Whisper's own per-window language
-# autodetect too little to go on, and it routinely misclassified it as a
-# different language - a stop word saved as "нос" came back transcribed as
-# "NOS"/"¡Nos!" (detected as English/Spanish) often enough that
-# fuzzy_contains_phrase, which has no notion of cross-alphabet equivalence,
-# could never match it against the stored Cyrillic phrase. This was measured
-# directly via a real TTS->STT round trip against the actual configured
-# stop word before being fixed, not assumed.
+    assert construction_count["n"] == 2
 
 
 class _RecordingSTT:
@@ -137,11 +122,6 @@ def test_listen_for_any_pins_language_to_fallback_language(monkeypatch) -> None:
 
 
 def test_listen_for_any_returns_none_immediately_when_extra_stop_event_is_already_set(monkeypatch) -> None:
-    # request_manual_wake()'s whole point: cut a blocking listen short
-    # without a phrase ever being heard. If extra_stop_event is already set
-    # before the first iteration, _listen_for_any must not touch the mic at
-    # all - read_window would loop forever here otherwise (always returns a
-    # non-empty window, never satisfying stop_event).
     settings = VoiceSettings()
     stt = _RecordingSTT("never transcribed")
 
@@ -182,9 +162,6 @@ def test_listen_for_phrases_forwards_extra_stop_event_to_listen_for_any(monkeypa
 
 
 def test_listen_for_any_matches_any_variant_in_a_phrase_tuple(monkeypatch) -> None:
-    # modules/tray_hide passes a tuple of interchangeable phrases (defaults
-    # plus an optional custom one) under a single name - any one of them
-    # heard should count as that name matching.
     settings = VoiceSettings()
     stt = _RecordingSTT("скройся")
 
@@ -203,9 +180,6 @@ def test_listen_for_any_matches_any_variant_in_a_phrase_tuple(monkeypatch) -> No
     )
 
     assert result == "tray_hide"
-
-
-# --- resolve_wake_phrases ----------------------------------------------------
 
 
 def test_resolve_wake_phrases_returns_defaults_plus_settings_wake_word_when_no_custom_phrase() -> None:

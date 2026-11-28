@@ -120,8 +120,6 @@ def result_string(session: GameSession) -> str:
 
 
 def is_check(session: GameSession) -> bool:
-    # Only chess has a "check" concept the player benefits from hearing
-    # called out mid-game; draughts has no equivalent.
     return session.kind == GameKind.CHESS and chess_adapter.is_check(session.inner)
 
 

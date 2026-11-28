@@ -32,8 +32,6 @@ class ChatGPTAdapter(BrowserProviderAdapter):
         return "ChatGPT (chatgpt.com)"
 
     async def _ensure_fast_mode(self, page: Any) -> None:
-        # Best-effort: open the model switcher and pick a fast/mini model
-        # instead of a slower reasoning model, if the picker exists.
         switcher = page.get_by_role("button", name=re.compile("model|gpt", re.I))
         if await switcher.count() == 0:
             return
@@ -42,5 +40,4 @@ class ChatGPTAdapter(BrowserProviderAdapter):
         if await option.count() > 0:
             await option.first.click()
         else:
-            # Close the picker again if nothing matched, so it doesn't sit open.
             await page.keyboard.press("Escape")

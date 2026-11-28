@@ -44,9 +44,6 @@ from core.voice.whisper_engine import import_faster_whisper
 
 logger = get_logger(__name__)
 
-# Both faster-whisper (STT) and piper-tts (TTS) hold model weights in memory
-# once loaded; a single process-wide instance of each avoids reloading them
-# per HTTP request from a phone/browser thin client.
 _stt = SpeechToText(voice_settings)
 _tts = TextToSpeech(voice_settings)
 
@@ -151,17 +148,10 @@ async def _resolve_and_dispatch(
     process_text_query (text typed directly into the desktop UI) — kept in
     one place so the two entry points can't drift on how a command actually
     gets resolved. Returns (reply_text, status, token)."""
-    # A time marker ("... через 10 минут", "... в 18 часов") schedules
-    # whatever is left for later instead of running it now — checked first,
-    # before the chained-command split. See modules/delayed_execution.
     delay = delayed_command_parser.extract_delay(text, input_language)
     if delay is not None:
         return await _schedule_delayed(dispatcher, delay, text, input_language, response_language)
 
-    # A chained utterance ("выключи звук и сверни окно") is handled as a
-    # sequence of independent commands — but only when it isn't itself a
-    # single custom trigger phrase or a single rule-based command that just
-    # happens to contain "и"/"потом"/a comma. See modules/multi_command_parser.
     parts = multi_command_parser.split_commands(text, input_language)
     if (
         len(parts) > 1
@@ -170,12 +160,6 @@ async def _resolve_and_dispatch(
     ):
         return await _resolve_and_dispatch_multi(dispatcher, parts, input_language, response_language)
 
-    # Custom commands (modules/custom_commands) are checked before even the
-    # rule-based interpret() here too, same priority core/voice/pipeline.py's
-    # live mic loop gives them (see that method's own comment) — previously
-    # this endpoint never checked them at all, so a custom trigger phrase
-    # only ever worked from the desktop mic, never from the phone/LAN thin
-    # client or the typed-text box that both call into this function.
     text_to_interpret = text
     reply_text: str | None = None
     command: Command | None = None
@@ -187,24 +171,11 @@ async def _resolve_and_dispatch(
             and custom_commands_registry.requires_confirmation()
         )
         if needs_confirmation:
-            # Confirming out loud needs the live mic loop's own follow-up
-            # turn (core/voice/pipeline.py's _confirm_custom_command) — this
-            # stateless request/response endpoint has nowhere to hold that,
-            # same reasoning as start_board_game/messaging_reply below.
-            # Refusing here keeps the confirmation gate meaningful instead
-            # of silently bypassing it from the phone/LAN/typed-text paths —
-            # checked for TEXT_INSTRUCTION here too, before the
-            # substitute-and-continue branch below ever gets a chance to
-            # skip the gate entirely.
             reply_text = (
                 f"Команда «{custom_match.trigger_phrase}» требует подтверждения — "
                 "выполните её через голосового ассистента на компьютере."
             )
         elif custom_match.action_type is ActionType.TEXT_INSTRUCTION:
-            # Same substitute-and-continue-once handling as core/voice/pipeline.py:
-            # a TEXT_INSTRUCTION command is a personal shortcut for a longer
-            # request, never dispatched directly (see
-            # modules/custom_commands/dispatcher.py's register_one docstring).
             text_to_interpret = custom_match.action_payload.get("instruction", "")
         else:
             command = Command(name=custom_commands_registry.dispatcher_command_name(custom_match.id), params={})
@@ -213,25 +184,12 @@ async def _resolve_and_dispatch(
         command = interpret(text_to_interpret, input_language) or match_plugin_command(text_to_interpret)
 
     if command is None and reply_text is None:
-        # Same fast, fully local system-command filter as core/voice/pipeline.py's
-        # mic loop — see modules/hardware_adaptive/command_classifier.py.
-        # Offloaded to a thread (unlike interpret()/match_plugin_command above,
-        # which are cheap regex): the embedding encode is ~20-30ms of real CPU
-        # work, and this function runs on the shared FastAPI event loop, not
-        # pipeline.py's own dedicated voice-loop thread — blocking it here
-        # would stall every other in-flight request for that long. Same
-        # to_thread treatment modules.hardware_adaptive.local_ai already gives
-        # its own CPU-bound local-model calls.
         command = await asyncio.to_thread(command_classifier.match_system_command, text_to_interpret)
 
     if command is None and reply_text is None:
         command, reply_text = await ai_router.resolve_free_text(text_to_interpret, dispatcher.list_commands())
 
     if command is not None and command.name == "schedule_event":
-        # No multi-turn "what and when?" here either (see open_app/open_media
-        # below for why) — only a request that already gave enough detail in
-        # one utterance can be resolved; a bare "напомни мне" is told to be
-        # more specific instead of guessing.
         raw_text = command.params.get("raw_text", "").strip()
         extracted = None
         if raw_text:
@@ -256,18 +214,8 @@ async def _resolve_and_dispatch(
             reply_text = not_understood(response_language)
 
     if command is not None and command.name == "open_media":
-        # No multi-turn "what's your mood?" here either (see the open_app
-        # handling below for why) — only a request that already named a
-        # specific title/topic can be resolved in one shot; a bare "включи
-        # музыку" is told to be more specific instead of guessing.
         query = command.params.get("query", "").strip()
         if query:
-            # See modules.media.query_correction: raw STT text for a foreign
-            # (usually English) title routinely comes back as a Cyrillic
-            # phonetic transliteration that searches nothing like the real
-            # thing — this asks an AI adapter to fix that before building the
-            # search URL. Falls back to the original text on failure, never
-            # raises.
             query = await media_query_correction.correct_query(query)
             target = media_youtube.build_search_url(query)
             command = Command(name=command.name, params={**command.params, "target": target})
@@ -276,12 +224,6 @@ async def _resolve_and_dispatch(
             reply_text = not_understood(response_language)
 
     if command is not None and command.name == "open_app":
-        # No multi-turn "did you mean X?" here — this is a stateless
-        # request/response endpoint (see this module's docstrings), so
-        # there's nowhere to hold a pending confirmation between requests.
-        # Only the confident branch of core/voice/pipeline.py's resolution
-        # applies: swap the target when sure, otherwise fall back to the
-        # raw spoken text exactly as before this feature existed.
         try:
             resolved = await app_resolver.resolve(command.params.get("target", ""))
         except Exception:
@@ -291,17 +233,6 @@ async def _resolve_and_dispatch(
             command = Command(name=command.name, params={**command.params, "target": resolved.app.launch_target})
 
     if command is not None and command.name == "ui_action":
-        # No "speak, then act" ordering here (unlike core/voice/pipeline.py's
-        # _resolve_ui_action) — this is a stateless request/response
-        # endpoint with nowhere to hold a spoken announcement before
-        # dispatch. ui_action is dangerous=True (see modules/ui_automation/
-        # handlers.py), so dispatch() below doesn't actually click/type
-        # anything either: like every other dangerous command through this
-        # endpoint, it only returns CONFIRMATION_REQUIRED + a token, and the
-        # real action runs later, from POST /api/command/confirm, once the
-        # client has shown/read back reply_text and the user has agreed —
-        # that confirmation step is what stands in for the live voice
-        # loop's spoken announcement here.
         raw_text = command.params.get("raw_text", "").strip()
         steps = None
         if raw_text:
@@ -320,13 +251,6 @@ async def _resolve_and_dispatch(
             reply_text = not_understood(response_language)
 
     if command is not None and command.name == "run_task_plan":
-        # Same stateless-endpoint reasoning as ui_action just above: no
-        # "speak, then act" ordering here, and run_task_plan is
-        # dangerous=True (see modules/task_orchestrator/handlers.py), so
-        # dispatch() below returns CONFIRMATION_REQUIRED + a token rather
-        # than actually running anything — the real execution happens
-        # later, from POST /api/command/confirm, once the client has
-        # shown/read back reply_text and the user has agreed.
         raw_text = command.params.get("raw_text", "").strip()
         task_plan = None
         if raw_text:
@@ -348,37 +272,14 @@ async def _resolve_and_dispatch(
             reply_text = not_understood(response_language)
 
     if command is not None and command.name == "start_board_game":
-        # Scoped to the live mic voice loop only (see
-        # core/voice/pipeline.py::_resolve_board_game) — a whole game is an
-        # unbounded number of voice round-trips, which this stateless
-        # request/response endpoint has nowhere to hold between requests,
-        # same reasoning as messaging_reply/messaging_snooze just below.
         command = None
         reply_text = "Играть в шахматы или шашки можно только через голосового ассистента на компьютере."
 
     if command is not None and command.name == "start_os_agent":
-        # Scoped to the live mic voice loop only (see core/voice/pipeline.py's
-        # _resolve_os_agent_start/_resolve_active_os_agent_utterance) — same
-        # reasoning as start_board_game just above: agent mode is an
-        # unbounded number of voice round-trips (wait for the task, run the
-        # autonomous loop, ask for a spoken confirm), which this stateless
-        # request/response endpoint has nowhere to hold between requests.
         command = None
         reply_text = "Режим агента доступен только через голосового ассистента на компьютере."
 
     if command is not None and command.name in ("messaging_reply", "messaging_snooze"):
-        # Deliberately scoped to the live mic voice loop only (see
-        # core/voice/pipeline.py's _resolve_messaging_reply/_resolve_
-        # messaging_snooze) — both need at least one more voice round-trip
-        # (which pending message, what to actually say, how long to
-        # snooze), which this stateless request/response endpoint has
-        # nowhere to hold between requests, same reason schedule_event/
-        # open_media/open_app above only ever take their single-shot,
-        # already-unambiguous branch here. Rather than let this fall
-        # through to dispatch() with raw_target/raw_text params the real
-        # handler doesn't understand (producing a confusing generic
-        # "Missing required parameter 'message_id'"), say plainly that
-        # this isn't supported from here.
         command = None
         reply_text = (
             "Ответить или отложить сообщение можно только через голосового ассистента "

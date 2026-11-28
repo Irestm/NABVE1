@@ -104,10 +104,6 @@ def _run_login() -> None:
     try:
         creds = flow.run_local_server(port=0)
     except Exception as exc:
-        # _fail's friendly panel only ever shows str(exc) to the user — if
-        # the real cause is a code bug rather than a user-facing auth
-        # problem (browser closed, network hiccup, ...), the traceback
-        # would otherwise be gone for good the moment this process exits.
         logger.exception("Gmail login failed")
         _fail("Gmail login failed", str(exc))
 

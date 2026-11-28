@@ -35,9 +35,6 @@ def test_candidate_adapters_uses_complex_chain_for_live_data_query(monkeypatch) 
     assert ai_router._candidate_adapters("погугли последние новости про AI") == ["cloud", "local"]
 
 
-# --- resolve_free_text's on_progress reporting ------------------------------
-
-
 class _FakeAdapter:
     def __init__(self, name: str, *, answer: str | None = None, raises: bool = False) -> None:
         self.name = name
@@ -76,14 +73,6 @@ async def test_resolve_free_text_reports_progress_for_each_adapter_tried(monkeyp
     assert progress_calls == ["local", "local", "ai_bridge"]
 
 
-# Regression for the "assistant lies about doing something" bug found
-# live: a rate-limited/erroring classify() call used to be treated exactly
-# like a genuine "this is a question" verdict, so resolve_free_text went on
-# to ask a fallback adapter to just answer the (mis-transcribed, command-
-# shaped) text conversationally — which could return a plausible "sure,
-# done!" reply with no command ever dispatched. classification_failed must
-# short-circuit straight to (None, None) instead, so the caller reports an
-# honest "didn't understand" (see core/voice/pipeline.py's not_understood).
 async def test_resolve_free_text_reports_unhandled_when_classification_failed(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -103,9 +92,6 @@ async def test_resolve_free_text_reports_unhandled_when_classification_failed(
     assert answer is None
 
 
-# --- _with_memory_context's breath-marker offer ----------------------------
-
-
 def _mock_profile_context(monkeypatch, *, breath_effect: str | None) -> None:
     monkeypatch.setattr(ai_router.profile_service_layer, "get_context_facts", lambda uow, budget=10: [])
     monkeypatch.setattr(ai_router.profile_service_layer, "format_context_summary", lambda facts: None)
@@ -118,7 +104,7 @@ def _mock_profile_context(monkeypatch, *, breath_effect: str | None) -> None:
 
 def test_breath_instruction_never_offered_when_effect_disabled(monkeypatch) -> None:
     _mock_profile_context(monkeypatch, breath_effect="0")
-    monkeypatch.setattr(ai_router.random, "random", lambda: 0.0)  # would always "win" the roll if reached
+    monkeypatch.setattr(ai_router.random, "random", lambda: 0.0)
 
     assert ai_router.BREATH_MARKER not in ai_router._with_memory_context("Привет")
 
@@ -162,9 +148,6 @@ def test_with_memory_context_without_hint_is_unaffected(monkeypatch) -> None:
 async def test_resolve_free_text_passes_context_hint_to_classify_and_memory_context(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # Regression: an elliptical follow-up needs the previous exchange to
-    # actually reach both the command classifier and the direct-answer
-    # prompt, not just be accepted as a parameter nobody forwards.
     adapter = _FakeAdapter("local", answer="Ответ с учётом контекста")
     monkeypatch.setattr(ai_router, "_candidate_adapters", lambda text: [adapter])
 
@@ -198,11 +181,7 @@ async def test_resolve_free_text_passes_context_hint_to_classify_and_memory_cont
 
 
 def test_breath_instruction_not_offered_on_most_prompts_even_when_enabled(monkeypatch) -> None:
-    # Regression: the model was over-using the marker once it was offered on
-    # every single prompt ("use it rarely" isn't reliable soft guidance for
-    # a small local model) - the offer itself must be probabilistic so
-    # "practically every answer" is structurally impossible.
     _mock_profile_context(monkeypatch, breath_effect="1")
-    monkeypatch.setattr(ai_router.random, "random", lambda: 0.99)  # would always "lose" the roll
+    monkeypatch.setattr(ai_router.random, "random", lambda: 0.99)
 
     assert ai_router.BREATH_MARKER not in ai_router._with_memory_context("Привет")

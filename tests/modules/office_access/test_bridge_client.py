@@ -127,9 +127,9 @@ async def test_ensure_bridge_running_skips_spawn_when_already_up(monkeypatch: py
 async def test_ensure_bridge_running_spawns_and_waits_for_health(monkeypatch: pytest.MonkeyPatch) -> None:
     responses = iter(
         [
-            httpx.ConnectError("refused"),  # initial check: not up yet
-            httpx.ConnectError("refused"),  # first poll after spawning
-            _FakeResponse(status_code=200),  # second poll: up
+            httpx.ConnectError("refused"),
+            httpx.ConnectError("refused"),
+            _FakeResponse(status_code=200),
         ]
     )
 
@@ -175,9 +175,6 @@ async def test_ensure_bridge_running_raises_when_never_comes_up(monkeypatch: pyt
     monkeypatch.setattr(bridge_client_module.subprocess, "Popen", lambda *a, **k: None)
     monkeypatch.setattr(bridge_client_module, "_BRIDGE_SCRIPT", _FakeScriptPath(exists=True))
     monkeypatch.setattr(bridge_client_module.asyncio, "sleep", _no_sleep)
-    # A negative timeout puts the deadline in the past relative to
-    # time.monotonic() right away, so the poll loop exits on its first
-    # check instead of actually waiting BRIDGE_STARTUP_TIMEOUT_SECONDS.
     monkeypatch.setattr(bridge_client_module, "BRIDGE_STARTUP_TIMEOUT_SECONDS", -1.0)
 
     client = OfficeAccessBridgeClient(host="127.0.0.1", port=8767)
@@ -194,9 +191,6 @@ async def _no_sleep(_seconds: float) -> None:
 async def test_ensure_bridge_running_spawns_server_win_with_this_interpreter_on_windows(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # See modules/office_writer/test_bridge_client.py's identical test for
-    # why _IS_WINDOWS/_BRIDGE_SCRIPT are patched directly rather than via
-    # platform.system() (computed once at import time, not per-call).
     import sys
 
     responses = iter(

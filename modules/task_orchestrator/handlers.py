@@ -61,18 +61,6 @@ def register_commands(dispatcher: CommandDispatcher) -> None:
     dispatcher.register(
         "run_task_plan",
         _handle_run_task_plan,
-        # dangerous=True: this can dispatch ANY registered command,
-        # including other dangerous=True ones (auto-confirmed, see the
-        # handler's own docstring above) — strictly more powerful than any
-        # single command, so it must be gated at least as tightly as the
-        # most dangerous thing it could end up running.
-        # core/voice/pipeline.py's own resolver (_resolve_task_plan)
-        # already speaks the full plan aloud before dispatching and
-        # auto-confirms right after, mirroring modules/ui_automation's
-        # ui_action — see that command's own dangerous=True comment for
-        # the identical raw-API-bypass reasoning (a raw /api/command call
-        # can't supply the already-resolved `steps` shape this handler
-        # requires without having gone through the announcement step).
         dangerous=True,
         description=(
             "Разбить составную, многошаговую голосовую команду (raw_text) на последовательность "

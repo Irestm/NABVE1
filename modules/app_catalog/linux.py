@@ -15,31 +15,18 @@ _DESKTOP_DIRS: tuple[Path, ...] = (
     Path("/usr/share/applications"),
     Path("/usr/local/share/applications"),
     Path.home() / ".local/share/applications",
-    # Flatpak exports each installed app's .desktop file here (a symlink
-    # farm, not the app's own install dir) — system-wide and per-user
-    # installs land in different trees.
     Path("/var/lib/flatpak/exports/share/applications"),
     Path.home() / ".local/share/flatpak/exports/share/applications",
-    # Snap's equivalent aggregated location.
     Path("/var/lib/snapd/desktop/applications"),
 )
 
 _STEAM_ROOTS: tuple[Path, ...] = (
     Path.home() / ".steam/steam",
     Path.home() / ".local/share/Steam",
-    # Steam itself installed via Flatpak (com.valvesoftware.Steam) keeps its
-    # data under Flatpak's sandboxed per-app home instead of the usual
-    # ~/.steam - a different root entirely, not just a different subpath.
     Path.home() / ".var/app/com.valvesoftware.Steam/.local/share/Steam",
     Path.home() / ".var/app/com.valvesoftware.Steam/data/Steam",
 )
 
-# AppImages are just standalone executables with no package-manager
-# registration at all — there's no system registry to query, so the best
-# we can do is look in the handful of places people conventionally keep
-# them. An AppImage integrated via AppImageLauncher (which creates a real
-# .desktop entry in ~/.local/share/applications) is already covered by the
-# desktop-file scan above; this catches the ones that aren't.
 _APPIMAGE_DIRS: tuple[Path, ...] = (
     Path.home() / "Applications",
     Path.home() / ".local/share/applications",
@@ -109,16 +96,11 @@ def _parse_desktop_entry(path: Path) -> InstalledApp | None:
     try:
         tokens = shlex.split(exec_line)
     except ValueError:
-        # Unbalanced quotes - a malformed Exec line, not worth guessing at.
         logger.debug("Could not parse Exec line in %s: %r", path, exec_line)
         return None
     if not tokens:
         return None
 
-    # The executable is normally just the first token, with everything
-    # after being arguments/field codes (%f, %U, ...) open_application() has
-    # no use for. Flatpak is the one common exception: its exported Exec
-    # line's first token alone (bare `flatpak`) doesn't launch anything.
     flatpak_argv = _resolve_flatpak_launch(tokens)
     if flatpak_argv is not None:
         return InstalledApp(

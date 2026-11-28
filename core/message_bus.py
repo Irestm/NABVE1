@@ -39,9 +39,6 @@ class MessageBus:
             try:
                 await handler(event)
             except Exception:
-                # A subscriber failing must never break the publisher's own
-                # use case (e.g. a notification adapter erroring shouldn't
-                # fail the calendar-event creation that triggered it).
                 logger.exception(
                     "Message bus handler '%s' failed while handling %s",
                     getattr(handler, "__qualname__", handler),

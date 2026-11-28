@@ -11,10 +11,6 @@ from core.voice.listening_stt import ListeningSpeechToText
 from core.voice.phrase_matching import fuzzy_matches_any
 from core.voice.speech_gate import SpeechGate
 
-# Natural variations of the default Russian wake phrase, so "Привет!" said
-# plainly, "Привет, Джарвис" and "Эй, Джарвис" all activate the assistant
-# without the user needing to know one exact configured string. See
-# resolve_wake_phrases, the only place this is read.
 DEFAULT_WAKE_PHRASES: tuple[str, ...] = ("привет", "привет джарвис", "эй джарвис", "привет набве")
 
 MIN_CUSTOM_WAKE_PHRASE_LENGTH = 4

@@ -28,7 +28,6 @@ def test_uncommitted_changes_are_rolled_back_on_exit(tmp_db_path: Path) -> None:
 
     with SqliteUnitOfWork(tmp_db_path) as uow:
         uow.connection.execute("INSERT INTO t VALUES ('b')")
-        # No uow.commit() here — should be rolled back on __exit__.
 
     with SqliteUnitOfWork(tmp_db_path) as uow:
         rows = uow.connection.execute("SELECT value FROM t").fetchall()

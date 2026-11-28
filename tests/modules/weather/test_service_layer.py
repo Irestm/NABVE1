@@ -17,9 +17,6 @@ class _FakeEngine:
 
 
 def _forecast(**overrides) -> WeatherForecast:
-    # WeatherForecast.when stores a resolved day *offset* (int) - distinct
-    # from the raw WHEN_TODAY/WHEN_TOMORROW keyword strings _FakeEngine's
-    # get_forecast is called with below, which are unaffected by that.
     defaults = dict(
         city="Киев", when=resolve_day_offset(WHEN_TODAY), temperature_max_c=20.0, temperature_min_c=10.0,
         description="ясно", wind_speed_max_kph=15.0,
@@ -33,7 +30,7 @@ async def test_get_weather_returns_the_forecast_and_a_spoken_message() -> None:
 
     result = await service_layer.get_weather(engine, "Киев", None)
 
-    assert engine.last_call == ("Киев", WHEN_TODAY)  # defaults to today when `when` is omitted
+    assert engine.last_call == ("Киев", WHEN_TODAY)
     assert result["city"] == "Киев"
     assert "Киев" in result["message"]
 

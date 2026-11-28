@@ -21,7 +21,7 @@ def test_watch_contact_then_list_watched(monkeypatch) -> None:
     assert result["identifier"] == "@ira"
 
     listed = asyncio.run(handlers._handle_list_watched({}))
-    assert listed["contacts"][0]["identifier"] == "ira"  # normalized, no leading @
+    assert listed["contacts"][0]["identifier"] == "ira"
     assert "ira" in listed["message"]
 
 
@@ -47,9 +47,6 @@ def test_watch_contact_accepts_a_phone_number_for_telegram() -> None:
 
 
 def test_watch_contact_cyrillic_identifier_still_allowed_for_gmail() -> None:
-    # The ASCII/no-space check only applies to telegram — a Gmail address's
-    # local part is always ASCII anyway, but the source-gated check must
-    # not accidentally reject non-telegram sources.
     result = asyncio.run(
         handlers._handle_watch_contact({"identifier": "ира@example.com", "source": "gmail"})
     )
@@ -65,7 +62,7 @@ def test_reply_queues_outbound_message_and_marks_replied() -> None:
     result = asyncio.run(handlers._handle_reply({"message_id": pending.id, "text": "привет!"}))
 
     assert result["message_id"] == pending.id
-    assert service_layer.list_pending(db_path_uow) == []  # marked replied, no longer pending
+    assert service_layer.list_pending(db_path_uow) == []
     queued = service_layer.list_pending_outbound(db_path_uow)
     assert len(queued) == 1
     assert queued[0].recipient_identifier == "ira"
@@ -80,7 +77,6 @@ def test_reply_to_gmail_source_raises() -> None:
 
     with pytest.raises(ValueError):
         asyncio.run(handlers._handle_reply({"message_id": pending.id, "text": "привет!"}))
-    # Still pending — the rejected reply attempt must not mark it replied.
     assert len(service_layer.list_pending(uow)) == 1
 
 

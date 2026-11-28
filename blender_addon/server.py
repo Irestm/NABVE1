@@ -34,21 +34,11 @@ from . import bridge_auth, handlers
 HOST = "127.0.0.1"
 PORT = 8766
 
-# How long a request-handler thread waits for the main-thread timer callback
-# to actually run and hand back a result, before giving up and replying with
-# an error, rather than hanging the connection forever. Generous because
-# Blender's main thread may be busy (modal operators, UI redraws, ...)
-# before it gets to the timer queue. start_render() is exempt from this by
-# design — it schedules the render and returns immediately; the caller polls
-# get_render_status() for progress instead of waiting on this timeout.
 _MAIN_THREAD_TIMEOUT_SECONDS = 30.0
 
 
 class _RequestHandler(BaseHTTPRequestHandler):
-    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002 - stdlib's exact signature
-        # BaseHTTPRequestHandler logs every request to stderr by default;
-        # route it through Blender's own console output instead of silencing
-        # it, so a misbehaving connection is still visible to the user.
+    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
         print("[jarvis-blender-addon] " + (format % args))
 
     def do_GET(self) -> None:
@@ -88,12 +78,6 @@ class _RequestHandler(BaseHTTPRequestHandler):
 
     def _run_on_main_thread(self, action: str, params: dict[str, Any]) -> tuple[str, str, Any]:
         result_queue: "queue.Queue[tuple[bool, Any]]" = queue.Queue(maxsize=1)
-        # Set once the caller below has already given up and replied with a
-        # timeout error — bpy.app.timers.register has no thread-safe way to
-        # cancel run_once from here, so without this flag a Blender main
-        # thread that was merely busy (not stuck) would still run run_once
-        # later and silently perform the action after the caller was already
-        # told it failed.
         gave_up_waiting = threading.Event()
 
         def run_once() -> None:
@@ -103,10 +87,10 @@ class _RequestHandler(BaseHTTPRequestHandler):
             try:
                 data = handlers.dispatch(action, params)
                 result_queue.put((True, data))
-            except Exception as exc:  # reported back over the wire, never swallowed
+            except Exception as exc:
                 print(f"[jarvis-blender-addon] '{action}' failed: {exc}")
                 result_queue.put((False, str(exc)))
-            return None  # returning None (vs. a float) unregisters this timer
+            return None
 
         bpy.app.timers.register(run_once, first_interval=0.0)
 

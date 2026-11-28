@@ -14,12 +14,6 @@ logger = get_logger(__name__)
 API_ID_SECRET_NAME = "telegram_api_id"
 API_HASH_SECRET_NAME = "telegram_api_hash"
 
-# A phone -> code -> [2FA password] login needs one *live, connected*
-# TelegramClient held across separate HTTP requests until the flow
-# finishes — same in-memory-pending-state idea as
-# modules/spotify_control/oauth.py's PKCE login, just holding a live
-# connection instead of a code_verifier string. Losing this on a process
-# restart just means starting the login over, not a correctness problem.
 _PENDING_LOGIN_TTL_SECONDS = 600.0
 
 

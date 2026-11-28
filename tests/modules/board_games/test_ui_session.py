@@ -8,9 +8,6 @@ from modules.board_games.domain import GameKind
 
 @pytest.fixture(autouse=True)
 def _reset_current_session() -> None:
-    # ui_session._current is module-level global state — tests must not
-    # leak a started game (with a live Stockfish subprocess, for chess)
-    # into the next test.
     ui_session._current = None
     yield
     if ui_session._current is not None:

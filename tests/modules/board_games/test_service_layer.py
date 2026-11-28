@@ -33,16 +33,10 @@ def _checkers_game_session() -> GameSession:
     return GameSession(kind=GameKind.CHECKERS, inner=CheckersSession(board=draughts.RussianBoard(), engine=draughts.SimpleEngine(depth_limit=4)))
 
 
-# --- start_game / legal_move_labels ----------------------------------------
-
-
 def test_start_game_checkers_returns_a_playable_session() -> None:
     session = service_layer.start_game(GameKind.CHECKERS)
     assert session.kind == GameKind.CHECKERS
     assert len(service_layer.legal_move_labels(session)) == 7
-
-
-# --- resolve_player_move -----------------------------------------------------
 
 
 def test_resolve_player_move_matches_by_index(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -82,9 +76,6 @@ def test_resolve_player_move_returns_none_when_every_adapter_fails(monkeypatch: 
     assert asyncio.run(service_layer.resolve_player_move(session, "что угодно")) is None
 
 
-# --- apply_player_move: mistake bookkeeping ---------------------------------
-
-
 def test_apply_player_move_records_a_mistake_on_the_session(monkeypatch: pytest.MonkeyPatch) -> None:
     session = _checkers_game_session()
     mistake = MoveJudgement(notation="24-19", was_mistake=True, better_move="23-18", eval_delta=4.0)
@@ -106,9 +97,6 @@ def test_apply_player_move_does_not_record_a_non_mistake(monkeypatch: pytest.Mon
     assert session.mistakes == []
 
 
-# --- is_check: only chess has the concept -----------------------------------
-
-
 def test_is_check_true_for_a_checked_chess_position() -> None:
     board = chess.Board()
     for san in ("e4", "e5", "Qh5", "Nc6", "Qxf7"):
@@ -121,9 +109,6 @@ def test_is_check_true_for_a_checked_chess_position() -> None:
 def test_is_check_false_for_checkers_regardless_of_position() -> None:
     session = _checkers_game_session()
     assert not service_layer.is_check(session)
-
-
-# --- finish ------------------------------------------------------------------
 
 
 def test_finish_checkers_builds_summary_without_touching_chess_close(monkeypatch: pytest.MonkeyPatch) -> None:

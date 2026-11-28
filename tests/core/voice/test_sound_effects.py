@@ -4,7 +4,6 @@ import numpy as np
 
 from core.voice.sound_effects import generate_breath_sound
 
-# 0.6s drag + 0.15s hold + 1.2s exhale.
 _DRAG_SECONDS = 0.6
 _HOLD_SECONDS = 0.15
 _EXHALE_SECONDS = 1.2
@@ -29,8 +28,6 @@ def test_is_quiet_relative_to_full_scale_speech() -> None:
 
 
 def test_starts_near_silence() -> None:
-    # The drag phase has a quick attack from zero, so the very first
-    # samples shouldn't be an abrupt on/off click.
     breath = generate_breath_sound(48000)
     assert abs(breath[0]) < 0.01
 

@@ -36,11 +36,6 @@ def test_a_deliberate_runtimeerror_is_shown_verbatim() -> None:
 
 
 def test_an_unexpected_exception_is_replaced_with_the_generic_russian_fallback() -> None:
-    # Simulates a library/OS exception nobody wrote deliberately for the
-    # user to see — e.g. a raw ConnectionError from a network call, whose
-    # str() would otherwise be English and confusing (and, worse, get
-    # spoken aloud by TTS — see core/models.py's GENERIC_FAILED_MESSAGE
-    # docstring).
     async def handler(_params):
         raise ConnectionError("Connection refused")
 

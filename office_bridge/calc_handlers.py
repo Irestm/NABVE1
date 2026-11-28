@@ -32,11 +32,6 @@ _HORI_JUSTIFY_BY_NAME: dict[str, str] = {
     "justify": "BLOCK",
 }
 
-# com.sun.star.sheet.CellFlags is a constants group (plain ints, not an
-# enum), same reasoning as writer_handlers.py's _PARAGRAPH_BREAK: VALUE=1,
-# DATETIME=2, STRING=4, FORMULA=16 — everything clear_range should wipe,
-# deliberately excluding STYLES/OBJECTS/ANNOTATION so formatting and
-# comments survive a "clear the values" command.
 _CLEAR_CONTENT_FLAGS = 1 | 2 | 4 | 16
 
 
@@ -73,11 +68,6 @@ def _open_spreadsheet(session: OfficeSession, params: dict[str, Any]) -> dict[st
             _to_file_url(path), "_blank", 0, (_prop("Hidden", False),)
         )
     else:
-        # loadComponentFromURL on a path that doesn't exist yet hangs
-        # indefinitely rather than erroring — verified empirically
-        # (writer_handlers.py hit the same issue first, see
-        # AGENT_NOTES.md) — so always create blank and give it the
-        # requested location via storeAsURL instead.
         document = session.desktop.loadComponentFromURL(
             "private:factory/scalc", "_blank", 0, (_prop("Hidden", False),)
         )

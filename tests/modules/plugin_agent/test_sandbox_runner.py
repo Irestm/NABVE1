@@ -10,10 +10,6 @@ import pytest
 import modules.plugin_agent.sandbox_runner as sandbox_runner
 from modules.plugin_agent.sandbox_runner import PluginSandboxError, run_in_sandbox
 
-# Real subprocesses (see run_in_sandbox) — slower than a typical unit test,
-# but this is exactly the boundary the feature exists to enforce, so faking
-# it away would test nothing real.
-
 
 def _write_plugin(tmp_path: Path, source: str) -> Path:
     path = tmp_path / "plugin.py"
@@ -138,4 +134,4 @@ plugin = P()
     start = time.monotonic()
     with pytest.raises(PluginSandboxError, match="timed out"):
         asyncio.run(run_in_sandbox(path, {}))
-    assert time.monotonic() - start < 10  # well under the plugin's own 60s sleep
+    assert time.monotonic() - start < 10

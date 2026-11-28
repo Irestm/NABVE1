@@ -16,9 +16,6 @@ def _fake_process(return_code: int) -> MagicMock:
 
 
 def test_open_application_succeeds_when_process_keeps_running(monkeypatch) -> None:
-    # A real GUI app is still starting up (or just running) past the grace
-    # window - wait() times out rather than returning, which must count as
-    # success, not failure.
     monkeypatch.setattr("core.os_adapter.linux.shutil.which", lambda name: None)
     process = MagicMock()
     process.wait.side_effect = subprocess.TimeoutExpired(cmd="xdg-open", timeout=0.6)
@@ -28,9 +25,6 @@ def test_open_application_succeeds_when_process_keeps_running(monkeypatch) -> No
 
 
 def test_open_application_fails_when_xdg_open_exits_immediately_with_error(monkeypatch) -> None:
-    # Regression: this used to report success just because Popen() itself
-    # didn't raise, even though the xdg-open process it launched went on to
-    # fail (no handler for a garbled/nonexistent target) a moment later.
     monkeypatch.setattr("core.os_adapter.linux.shutil.which", lambda name: None)
     monkeypatch.setattr("core.os_adapter.linux.subprocess.Popen", lambda *a, **k: _fake_process(3))
 
@@ -61,9 +55,6 @@ def test_open_application_returns_false_when_popen_itself_raises(monkeypatch) ->
     assert LinuxAdapter().open_application("does-not-exist") is False
 
 
-# --- close_application ------------------------------------------------------
-
-
 def test_close_application_succeeds_when_wmctrl_finds_a_matching_window(monkeypatch) -> None:
     monkeypatch.setattr("core.os_adapter.linux.shutil.which", lambda name: "/usr/bin/wmctrl")
     monkeypatch.setattr(
@@ -82,17 +73,12 @@ def test_close_application_fails_when_no_window_matches(monkeypatch) -> None:
     assert LinuxAdapter().close_application("no such window") is False
 
 
-# --- _resolve_launch_argv --------------------------------------------------
-
-
 def test_resolve_launch_argv_direct_executable(monkeypatch) -> None:
     monkeypatch.setattr("core.os_adapter.linux.shutil.which", lambda name: name if name == "steam" else None)
     assert _resolve_launch_argv("steam") == ["steam"]
 
 
 def test_resolve_launch_argv_path_with_space_is_not_split(monkeypatch) -> None:
-    # A real file whose path happens to contain a space must be treated as
-    # ONE argument, not shell-split into two bogus tokens.
     target = "/opt/my app/bin/run"
     monkeypatch.setattr("core.os_adapter.linux.shutil.which", lambda name: name if name == target else None)
     assert _resolve_launch_argv(target) == [target]
@@ -158,9 +144,6 @@ def test_resolve_launch_argv_falls_back_when_multiword_first_token_is_not_execut
     assert _resolve_launch_argv(target) == ["xdg-open", target]
 
 
-# --- get_active_window -------------------------------------------------------
-
-
 def _xdotool_side_effect(
     name_stdout: str,
     name_rc: int,
@@ -168,8 +151,6 @@ def _xdotool_side_effect(
     pid_rc: int,
     class_stdout: str = "",
     class_rc: int = 0,
-    # Failing by default (rc=1) so existing callers that don't care about
-    # geometry get bbox=None, same as before this subcommand existed.
     geometry_stdout: str = "",
     geometry_rc: int = 1,
 ):
@@ -219,8 +200,6 @@ def test_get_active_window_returns_title_pid_and_wm_class_on_success(monkeypatch
 
 
 def test_get_active_window_pid_none_when_pid_lookup_fails(monkeypatch) -> None:
-    # Title is still usable even when the PID subcommand fails/returns
-    # something unparseable — the three calls are independent.
     monkeypatch.setattr("core.os_adapter.linux.shutil.which", lambda name: "/usr/bin/xdotool")
     monkeypatch.setattr(
         "core.os_adapter.linux.subprocess.run",
@@ -270,9 +249,6 @@ def test_get_active_window_bbox_none_when_geometry_lookup_fails(monkeypatch) -> 
     assert result.bbox is None
 
 
-# --- brightness -----------------------------------------------------------
-
-
 def test_brightness_backend_prefers_brightnessctl(monkeypatch) -> None:
     monkeypatch.setattr(
         "core.os_adapter.linux.shutil.which",
@@ -316,7 +292,6 @@ def test_set_brightness_downgrades_to_xrandr_when_brightnessctl_lacks_permission
     adapter.set_brightness(40)
 
     assert calls == [["xrandr", "--output", "eDP-1", "--brightness", "0.40"]]
-    # Sticky: subsequent reads/writes stay on xrandr, not back to brightnessctl.
     assert adapter._brightness_backend() == "xrandr"
 
 

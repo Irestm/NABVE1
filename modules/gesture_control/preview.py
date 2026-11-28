@@ -6,28 +6,25 @@ from modules.gesture_control.hand_tracker import Landmarks, _require_cv2
 
 logger = get_logger(__name__)
 
-# MediaPipe hand skeleton — pairs of landmark indices to connect.
 _CONNECTIONS = (
-    (0, 1), (1, 2), (2, 3), (3, 4),  # thumb
-    (0, 5), (5, 6), (6, 7), (7, 8),  # index
-    (5, 9), (9, 10), (10, 11), (11, 12),  # middle
-    (9, 13), (13, 14), (14, 15), (15, 16),  # ring
-    (13, 17), (17, 18), (18, 19), (19, 20),  # pinky
-    (0, 17),  # palm base
+    (0, 1), (1, 2), (2, 3), (3, 4),
+    (0, 5), (5, 6), (6, 7), (7, 8),
+    (5, 9), (9, 10), (10, 11), (11, 12),
+    (9, 13), (13, 14), (14, 15), (15, 16),
+    (13, 17), (17, 18), (18, 19), (19, 20),
+    (0, 17),
 )
 
-# fingertip landmark -> (label, BGR colour). Each finger gets its own colour
-# so the user can see which tips MediaPipe is actually holding.
 _TIPS = {
-    4: ("T", (0, 165, 255)),   # thumb  — orange
-    8: ("1", (0, 235, 0)),     # index  — green
-    12: ("2", (255, 235, 0)),  # middle — cyan
-    16: ("3", (255, 0, 235)),  # ring   — magenta
-    20: ("4", (40, 40, 255)),  # pinky  — red
+    4: ("T", (0, 165, 255)),
+    8: ("1", (0, 235, 0)),
+    12: ("2", (255, 235, 0)),
+    16: ("3", (255, 0, 235)),
+    20: ("4", (40, 40, 255)),
 }
 
 _JPEG_QUALITY = 60
-_MAX_WIDTH = 640  # downscale the preview so the poll stays light
+_MAX_WIDTH = 640
 
 
 def render_jpeg(frame, hands: list[Landmarks]) -> bytes | None:
@@ -50,11 +47,9 @@ def render_jpeg(frame, hands: list[Landmarks]) -> bytes | None:
             for a, b in _CONNECTIONS:
                 if a < len(pts) and b < len(pts):
                     cv2.line(img, pts[a], pts[b], (0, 150, 0), 2)
-            # non-tip joints: small grey dots
             for i, p in enumerate(pts):
                 if i not in _TIPS:
                     cv2.circle(img, p, 3, (150, 150, 150), -1)
-            # fingertips: big filled dot + outline + label, one colour each
             for idx, (label, colour) in _TIPS.items():
                 if idx >= len(pts):
                     continue
@@ -66,7 +61,6 @@ def render_jpeg(frame, hands: list[Landmarks]) -> bytes | None:
                     cv2.FONT_HERSHEY_SIMPLEX, 0.5, colour, 2, cv2.LINE_AA
                 )
 
-            # per-finger straightness readout + thumb gap, top-left
             if len(hand) >= 21:
                 s_idx, s_mid, s_ring, s_pnk = finger_straightness(hand)
                 tg = thumb_gap(hand)

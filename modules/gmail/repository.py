@@ -16,15 +16,6 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
         )
         """
     )
-    # Additive migration: existing deployments only have last_history_id.
-    # processed_message_ids tracks which Gmail message ids from the CURRENT
-    # (not-yet-cursor-advanced) history batch have already been turned into
-    # a PendingMessage — see GmailPoller._check_once. Without it, a poll
-    # tick that records message A successfully and then fails on message B
-    # would re-fetch the same batch (last_history_id never advanced past
-    # it) next tick and append A's text into its PendingMessage row a
-    # second time, since record_incoming_message has no idea A was already
-    # handled.
     existing_columns = {row[1] for row in conn.execute(f"PRAGMA table_info({_TABLE})")}
     if "processed_message_ids" not in existing_columns:
         conn.execute(f"ALTER TABLE {_TABLE} ADD COLUMN processed_message_ids TEXT")

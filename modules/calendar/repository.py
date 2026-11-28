@@ -22,8 +22,6 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
         )
         """
     )
-    # Additive migration — same "PRAGMA table_info, ALTER TABLE per missing
-    # column" shape as modules/user_profile/repository.py's own migration.
     existing_columns = {row[1] for row in conn.execute(f"PRAGMA table_info({_TABLE})")}
     migrations = {
         "color": f"ALTER TABLE {_TABLE} ADD COLUMN color TEXT",
@@ -83,13 +81,6 @@ class CalendarEventRepository(AbstractRepository[CalendarEvent, int]):
         return _row_to_event(row) if row is not None else None
 
     def list_upcoming(self, now: datetime, limit: int = 20) -> list[CalendarEvent]:
-        # A recurring event's own stored event_time can be in the past (its
-        # first-ever occurrence) while it still recurs into the future, so a
-        # plain "event_time >= now" filter would hide it — pull every
-        # recurring row regardless of its stored event_time too, project
-        # each to its actual next occurrence in Python (CalendarEvent.
-        # next_occurrence_on_or_after — the same recurrence arithmetic
-        # check_due_reminders relies on), then sort/limit on that.
         rows = self._conn.execute(
             f"""
             SELECT * FROM {_TABLE}
@@ -103,9 +94,6 @@ class CalendarEventRepository(AbstractRepository[CalendarEvent, int]):
         return [event for _occurrence, event in projected[:limit]]
 
     def list_not_notified(self) -> list[CalendarEvent]:
-        # Domain-level `CalendarEvent.is_due(now)` decides actual due-ness so
-        # the reminder-window arithmetic lives in one place (testable
-        # without a database) instead of duplicated in SQL.
         rows = self._conn.execute(f"SELECT * FROM {_TABLE} WHERE notified = 0").fetchall()
         return [_row_to_event(row) for row in rows]
 

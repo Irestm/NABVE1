@@ -13,29 +13,14 @@ from modules.gesture_control.config import CURSOR_SCALE
 
 logger = get_logger(__name__)
 
-# The pre-enlarge cursor size is also written here so it can be recovered if
-# the backend is killed (SIGKILL / power loss) before restore() runs and the
-# user is otherwise left with a permanently oversized desktop pointer.
 _RECOVERY_FILE = DATA_DIR / "gesture_cursor_size.recovery"
 
-# The enlarged cursor while gesture mode is on is the OS's *own* pointer,
-# resized in place — not a separate overlay window that trails behind it
-# (the user saw that as a doubled cursor). On GNOME/X11 the live pointer
-# size is org.gnome.desktop.interface cursor-size, same gsettings surface
-# core/os_adapter/linux.py already uses for the keyboard layout fallback.
-# Elsewhere (other Linux DEs, Windows) there is no dependency-free live
-# resize, so enlarge()/restore() are a logged no-op.
 
 _GSETTINGS_SCHEMA = "org.gnome.desktop.interface"
 _GSETTINGS_KEY = "cursor-size"
 _MAX_CURSOR_SIZE = 128
-# `gsettings set` goes through dconf over the session bus and can stall or
-# silently no-op when the machine is under load. Retry, give it more room
-# than a read, and only trust a write we can read back.
 _SET_TIMEOUT_S = 10
 _SET_ATTEMPTS = 3
-# `gsettings get` prints e.g. "uint32 24" — take the trailing integer, not
-# the "32" inside the type tag.
 _INT_RE = re.compile(r"(\d+)\s*$")
 
 
@@ -43,7 +28,7 @@ class CursorZoom:
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self._original: int | None = None
-        self._enlarged: int | None = None   # size set by enlarge(), for pulse()
+        self._enlarged: int | None = None
         self._pulsing = False
 
     def recover_if_stale(self) -> None:
@@ -86,7 +71,6 @@ class CursorZoom:
             logger.info("Gesture mode: recovered cursor size to %d after an unclean exit", stale)
             _RECOVERY_FILE.unlink(missing_ok=True)
         else:
-            # Leave the marker in place; a later start() / boot retries.
             logger.warning(
                 "Gesture mode: could not recover cursor size to %d — keeping the marker",
                 stale,
@@ -96,11 +80,7 @@ class CursorZoom:
         with self._lock:
             if self._original is not None:
                 return
-            self._recover_locked()  # heal a prior crash before we change anything
-            # If recovery couldn't put the size back, the marker is still on
-            # disk and holds the TRUE pre-enlarge size — trust that over the
-            # current (still-oversized) reading, and don't overwrite it, so
-            # restore() can't capture an inflated "original" and compound.
+            self._recover_locked()
             pending = self._pending_recovery_size()
             current = pending if pending is not None else self._read_gnome_cursor_size()
             if current is None:
@@ -130,10 +110,6 @@ class CursorZoom:
                 self._enlarged = None
                 _RECOVERY_FILE.unlink(missing_ok=True)
             else:
-                # Keep _original and the recovery marker so the next start()
-                # (recover_if_stale) or backend boot puts the size back —
-                # never drop them on a failed write, that's how the pointer
-                # got stuck oversized with nothing left to heal it.
                 logger.warning(
                     "Gesture mode: could not restore cursor size to %d — leaving the "
                     "recovery marker to retry on the next start / backend boot",
@@ -158,7 +134,6 @@ class CursorZoom:
                     self._write_gnome_cursor_size(base)
                     time.sleep(period / 2)
             finally:
-                # leave it at whatever enlarge()/restore() wants, not mid-blink
                 self._write_gnome_cursor_size(self._enlarged or base)
                 self._pulsing = False
 

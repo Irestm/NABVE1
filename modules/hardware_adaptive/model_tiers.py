@@ -8,9 +8,6 @@ TIER_NONE = "none"
 TIER_MID = "mid"
 TIER_HIGH = "high"
 
-# NVIDIA CUDA GPU is a hard requirement for the local model. Below this VRAM
-# even the smallest supported tier isn't viable, so the local model is
-# disabled entirely and every request goes through ai_bridge instead.
 MIN_VRAM_GB_FOR_LOCAL = 4
 
 _HIGH_TIER_MIN_VRAM_GB = 6
@@ -21,11 +18,6 @@ _MID_TIER_MIN_RAM_GB = 16
 @dataclass(frozen=True)
 class ModelTierSpec:
     tier: str
-    # An Ollama model-library tag (e.g. "qwen2.5:3b") — pulled automatically
-    # by modules.hardware_adaptive.inference_engine.LocalInferenceEngine on
-    # first use via Ollama's own `/api/pull`, unlike the older raw
-    # llama-cpp-python backend this replaced, which needed a GGUF file
-    # downloaded by hand into data/models/.
     model_name: str
     quantization: str
     min_ram_gb: int

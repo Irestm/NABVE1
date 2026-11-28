@@ -12,8 +12,6 @@ logger = get_logger(__name__)
 KEYRING_SERVICE = "assistant-gmail"
 KEYRING_USERNAME = "token"
 
-# read-only by design — see modules/messaging's original constraint that
-# email stays a notify-only source, never dictate-and-send like Telegram.
 SCOPES = ["https://www.googleapis.com/auth/gmail.readonly"]
 
 
@@ -62,11 +60,6 @@ def _load_stored_credentials() -> Any:
     data = json.loads(blob)
     missing = [key for key in ("refresh_token", "token_uri", "client_id", "client_secret") if not data.get(key)]
     if missing:
-        # A malformed/partial blob (hand-edited, corrupted, or written by an
-        # older format) would otherwise surface as a bare KeyError here —
-        # same "run the login helper" guidance as the missing-blob case
-        # above, rather than a confusing raw traceback several layers
-        # removed from the actual problem.
         raise RuntimeError(
             f"Stored Gmail credentials are incomplete (missing: {', '.join(missing)}). "
             "Run the interactive login helper again with: python -m modules.gmail.login"
@@ -172,13 +165,9 @@ def list_new_messages(service: Any, start_history_id: str) -> tuple[list[dict[st
         for added in history_record.get("messagesAdded", []):
             message_ids.append(added["message"]["id"])
 
-    # history.list can paginate too, but a local single-user assistant
-    # polling every minute will essentially never accumulate enough new
-    # mail in one interval to hit a second page — not worth a pageToken
-    # loop for this use case.
 
     messages: list[dict[str, str]] = []
-    for message_id in dict.fromkeys(message_ids):  # de-dup, preserve order
+    for message_id in dict.fromkeys(message_ids):
         detail = (
             service.users()
             .messages()
@@ -246,9 +235,6 @@ def _extract_plain_text(payload: dict[str, Any]) -> str:
     if payload.get("mimeType") == "text/plain":
         data = payload.get("body", {}).get("data")
         if data:
-            # Gmail's base64url omits padding; urlsafe_b64decode requires
-            # it, hence the "==" (decode() below only consumes as much
-            # padding as it actually needs).
             return base64.urlsafe_b64decode(data + "==").decode("utf-8", errors="replace")
     for part in payload.get("parts") or []:
         text = _extract_plain_text(part)

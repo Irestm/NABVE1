@@ -4,12 +4,6 @@ from modules.fitness_tracker import announce, intent_parser, meal_analyzer, serv
 from modules.fitness_tracker.domain import GoalType
 from modules.fitness_tracker.intent_parser import IntentCategory, ParsedIntent
 
-# Applies an already-classified ParsedIntent (see intent_parser.py) to the
-# domain and produces the spoken confirmation — the "action" half of the
-# voice flow, kept separate from intent_parser.py's pure classification so
-# each stays independently testable (no service_layer/announce dependency
-# needed to test parse() itself).
-
 
 def merge_followup(parsed: ParsedIntent, followup_text: str) -> ParsedIntent:
     """Fills whichever fields were in `parsed.missing_fields` using the same
@@ -48,9 +42,6 @@ async def _apply_meal(entities: dict, language: str) -> str:
     try:
         analysis = await meal_analyzer.estimate_from_text(description, grams)
     except meal_analyzer.MealAnalysisError as exc:
-        # Still logged, just without a calorie estimate — a failed AI call
-        # shouldn't lose the fact that the user ate something, only the
-        # derived number.
         service_layer.log_meal(description, None, "low", "text")
         return announce.meal_analysis_failed_text(str(exc), language)
 

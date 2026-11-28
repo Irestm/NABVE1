@@ -12,10 +12,6 @@ logger = get_logger(__name__)
 
 TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
 
-# cv2.matchTemplate's TM_CCOEFF_NORMED score (-1..1) above which a found
-# icon is trusted enough to click. Conservative on purpose: a false
-# positive here means clicking the wrong Figma tool/button, not just
-# failing silently like a too-low OCR confidence would.
 _TEMPLATE_MATCH_CONFIDENCE = 0.85
 
 _DRAG_DURATION_SECONDS = 0.15
@@ -158,20 +154,6 @@ def _viewport_center() -> tuple[int, int]:
     return size[0] // 2, size[1] // 2
 
 
-# ---- per-action fallbacks --------------------------------------------
-#
-# Only actions this module can carry out honestly are registered in
-# _ACTIONS below — see execute()'s docstring. Real, resolution-independent
-# global keyboard shortcuts (Figma's default tool/edit shortcuts) are
-# preferred wherever they exist; everything else goes through
-# find_icon_on_screen/_find_text_on_screen rather than a fixed coordinate.
-# move_layer/resize_layer/change_color/export_selection have no reliable
-# fallback (they need precise numeric-field entry in Figma's right panel,
-# which OCR/template matching can't target safely) and are deliberately
-# left unimplemented — execute() reports those as unsupported rather than
-# risk typing into the wrong field.
-
-
 def create_rectangle(params: dict[str, Any]) -> str:
     ensure_figma_focused()
     pyautogui = _require_pyautogui()
@@ -229,10 +211,6 @@ def group_selection(_params: dict[str, Any]) -> str:
 
 
 def delete_layer(_params: dict[str, Any]) -> str:
-    # No safe, resolution-independent way to select a layer purely by name
-    # from the screen beyond select_layer's OCR best-effort above — this
-    # only deletes whatever is already selected (e.g. right after a
-    # select_layer that just ran, via either execution path).
     ensure_figma_focused()
     pyautogui = _require_pyautogui()
     pyautogui.press("delete")

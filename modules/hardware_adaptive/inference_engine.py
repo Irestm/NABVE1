@@ -16,9 +16,6 @@ logger = get_logger(__name__)
 
 _BASE_URL: str = os.environ.get("ASSISTANT_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 _REQUEST_TIMEOUT_SECONDS = 60.0
-# A first-run model pull is a multi-GB download - generous on purpose, this
-# only ever applies to that one-time request, not the ordinary chat calls
-# below (_REQUEST_TIMEOUT_SECONDS covers those).
 _PULL_TIMEOUT_SECONDS = 1800.0
 _DEFAULT_CONTEXT_SIZE = 4096
 _DEFAULT_MAX_TOKENS = 512
@@ -201,12 +198,6 @@ class LocalInferenceEngine:
             self._tier = None
         if model_name is None:
             return
-        # This class never held the model in its own memory to begin with
-        # (Ollama's server does) — "unload" here means asking that server
-        # to evict it from VRAM right away (keep_alive: 0) instead of
-        # waiting out its own default keep-alive window, mirroring the old
-        # backend's immediate-unload behavior. Best-effort: if this request
-        # fails, Ollama's own keep-alive timeout still frees it eventually.
         try:
             httpx.post(
                 f"{self._base_url}/api/generate",

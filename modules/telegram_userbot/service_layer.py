@@ -8,10 +8,6 @@ from modules.telegram_userbot import client_manager, login
 from modules.telegram_userbot.domain import MAX_ACCOUNTS, TelegramAccount
 from modules.telegram_userbot.uow import TelegramUserbotUnitOfWork
 
-# Not per-account — see modules/telegram_userbot/client_manager.py's design
-# note on SOURCE: whichever account they message you on, a favorite
-# contact is a favorite contact. The 5-contact cap is therefore shared
-# across every connected account, not 5 each.
 MAX_WATCHED_CONTACTS = 5
 
 
@@ -97,11 +93,6 @@ def is_account_connected(account_id: int) -> bool:
 
 
 def list_watched_contacts() -> list[WatchedContact]:
-    # messaging_service_layer's functions each own their own `with uow:`
-    # lifecycle (open/commit-or-rollback/close) — pass a fresh, not-yet-
-    # entered MessagingUnitOfWork() into each call, never wrap one of our
-    # own around them, or the inner call's __exit__ closes the connection
-    # out from under an outer `with` block still expecting it open.
     contacts = messaging_service_layer.list_watched_contacts(MessagingUnitOfWork())
     return [c for c in contacts if c.source == client_manager.SOURCE]
 

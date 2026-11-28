@@ -58,7 +58,7 @@ async def test_does_nothing_when_not_configured(monkeypatch) -> None:
 
     await notifier.handle_reminder(ReminderDue(event_id=1, title="Позвонить маме", event_time=datetime.now()))
 
-    assert fake_cls.instances == []  # never even constructed a client
+    assert fake_cls.instances == []
 
 
 async def test_sends_reminder_notification_when_configured(monkeypatch) -> None:
@@ -117,7 +117,4 @@ async def test_send_failure_is_caught_and_does_not_raise(monkeypatch) -> None:
     monkeypatch.setattr(httpx, "AsyncClient", _RaisingClient)
     notifier = TelegramNotifier(_settings(telegram_notify_bot_token="123:abc", telegram_notify_chat_id="42"))
 
-    # Must not raise — a failed notification is not a reason to break the
-    # rest of the message-bus publish (core/message_bus.py already isolates
-    # handler errors, but this shouldn't need to rely on that safety net).
     await notifier.handle_reminder(ReminderDue(event_id=1, title="x", event_time=datetime.now()))

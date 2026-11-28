@@ -50,7 +50,6 @@ def test_cancel_marks_cancelled(tmp_db_path) -> None:
     )
     assert service_layer.cancel(_uow(tmp_db_path), task_id) is True
     assert service_layer.list_pending(_uow(tmp_db_path)) == []
-    # second cancel is a no-op, not an error
     assert service_layer.cancel(_uow(tmp_db_path), task_id) is False
 
 
@@ -85,8 +84,6 @@ def test_run_due_uses_preconfirmed_path_for_dangerous(tmp_db_path) -> None:
 
     handled = asyncio.run(service_layer.run_due(_uow(tmp_db_path), dispatcher))
 
-    # Dangerous command actually ran (not stuck at confirmation) because it
-    # was pre-confirmed at schedule time.
     assert handled == 1
     assert fired == ["boom"]
 

@@ -38,8 +38,6 @@ def test_generate_fix_extracts_code_and_saves_to_disk(_isolated_fixes_dir: Path)
     assert saved_path.read_text(encoding="utf-8") == fix.php_code
     assert (_isolated_fixes_dir / f"{fix.filename}.meta.json").is_file()
 
-    # never grants file-write/edit tools or Bash — this is a WordPress
-    # install outside the repo, there's nothing safe to scope writes to.
     _, kwargs = mock_invoke.call_args
     assert kwargs["allowed_tools"] is None
     assert kwargs["permission_mode"] is None

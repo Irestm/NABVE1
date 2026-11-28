@@ -15,39 +15,19 @@ from core.os_adapter.base import ActiveWindow, OSAdapter, log_privileged_action
 
 logger = get_logger(__name__)
 
-# hide_window/close_window(app_name=None) and switch_keyboard_layout below
-# rely on wmctrl/xdotool/setxkbmap, all of which are X11-native tools. Under
-# a Wayland compositor they work only through XWayland — i.e. only against
-# other XWayland (X11-compat) clients, never against native Wayland windows
-# — and most Wayland compositors deliberately don't let any client query or
-# control *other* clients' windows for security reasons, with no portable
-# replacement API. GNOME/KDE users on Wayland should expect hide_window/
-# close_window(app_name=None) and switch_keyboard_layout's setxkbmap path to
-# simply fail; switch_keyboard_layout falls back to gsettings (GNOME-only)
-# in that case. This is a real platform limitation, not a bug in this file.
 _VOLUME_TOOL_INSTALL_HINT = (
     "Volume control requires pactl (PulseAudio/PipeWire) or amixer (ALSA). "
     "Install with: sudo apt-get install pulseaudio-utils"
 )
 _PERCENT_RE = re.compile(r"(\d+)%")
 
-# brightnessctl drives the real backlight without root (it talks to logind);
-# xrandr is a fallback that only applies a software gamma ramp on the primary
-# output (no backlight change) but always works under X11 with no extra
-# package. Neither exists under a bare Wayland session with no compositor
-# helper — same platform caveat as the wmctrl/xdotool tools above.
 _BRIGHTNESS_TOOL_INSTALL_HINT = (
     "Brightness control requires brightnessctl or xrandr. "
     "Install with: sudo apt-get install brightnessctl"
 )
-# Never let a voice command drop the screen to an unreadable level it would
-# then be impossible to raise back by looking at the screen.
 _MIN_BRIGHTNESS_PERCENT = 5
 _XRANDR_BRIGHTNESS_RE = re.compile(r"Brightness:\s*([\d.]+)")
 
-# Ordered most-portable-first: loginctl (systemd-logind) locks the seat on
-# nearly every modern desktop regardless of DE or X11/Wayland; the rest are
-# narrower fallbacks for setups without a working logind lock.
 _SCREEN_LOCK_COMMANDS: tuple[tuple[str, ...], ...] = (
     ("loginctl", "lock-session"),
     ("gnome-screensaver-command", "-l"),
@@ -58,8 +38,6 @@ _SCREEN_LOCK_INSTALL_HINT = (
     "or xdg-screensaver. None is available on this system."
 )
 
-# The three profiles power-profiles-daemon (powerprofilesctl) exposes, in
-# order of increasing performance / power draw.
 _POWER_PROFILES: tuple[str, ...] = ("power-saver", "balanced", "performance")
 
 _KEYBOARD_LAYOUT_CODES: dict[str, str] = {"ru": "ru", "uk": "ua", "en": "us"}
@@ -104,12 +82,6 @@ def _run_elevated(cmd: list[str]) -> subprocess.CompletedProcess[str]:
             stderr=f"Timed out after {_ELEVATED_COMMAND_TIMEOUT_SECONDS}s waiting for elevated command",
         )
 
-# xdg-open (and some direct executables that fail fast — e.g. a missing
-# shared library) exits almost immediately when it can't do anything with
-# `target` — Popen() succeeding only means the OS could fork/exec the
-# process, not that it actually opened anything. This grace window catches
-# that class of failure without blocking on a real GUI app's entire
-# lifetime, which we don't want to wait for at all.
 _OPEN_APPLICATION_GRACE_SECONDS = 0.6
 
 
@@ -142,12 +114,6 @@ class LinuxAdapter(OSAdapter):
             logger.exception("Failed to open application '%s': %s", target, exc)
             return False
 
-        # Without this check, a target xdg-open has no handler for (a typo'd
-        # app name, an app that isn't actually installed, a garbled voice
-        # transcription) silently "succeeded" — Popen() never raises just
-        # because the child process it launched (xdg-open itself) went on to
-        # fail on its own a moment later. That was reported back as "Готово"
-        # even though nothing opened.
         try:
             return_code = process.wait(timeout=_OPEN_APPLICATION_GRACE_SECONDS)
         except subprocess.TimeoutExpired:
@@ -162,10 +128,6 @@ class LinuxAdapter(OSAdapter):
         return True
 
     def close_application(self, target: str) -> bool:
-        # wmctrl -c already does a substring match against open window
-        # titles (same as focus_window's -a) and asks the window to close
-        # gracefully via WM_DELETE_WINDOW rather than killing the process,
-        # so a well-behaved app gets to save state/prompt before exiting.
         _require_wmctrl()
         result = subprocess.run(["wmctrl", "-c", target], capture_output=True, text=True)
         return result.returncode == 0
@@ -178,13 +140,6 @@ class LinuxAdapter(OSAdapter):
 
     @staticmethod
     def _power_action(systemctl_verb: str, shutdown_flag: str) -> None:
-        # `shutil.which`/bare `subprocess.run(["shutdown", ...])` rely on
-        # $PATH, which under some launch contexts (desktop session services,
-        # IDE run configs) doesn't include /usr/sbin where `shutdown` lives
-        # on Debian/Ubuntu — that produced a bare, unhelpful
-        # "FileNotFoundError: [Errno 2] No such file or directory: 'shutdown'"
-        # in production. Try systemctl by PATH, then `shutdown` by PATH, then
-        # both by their standard absolute locations before giving up.
         systemctl = shutil.which("systemctl")
         if systemctl:
             subprocess.run([systemctl, systemctl_verb], check=True)
@@ -231,8 +186,6 @@ class LinuxAdapter(OSAdapter):
         return result.returncode == 0
 
     def get_active_window(self) -> ActiveWindow | None:
-        # wmctrl -l lists every window but never marks which one is focused —
-        # xdotool is the tool that actually answers "what's active right now".
         _require_xdotool()
         name_result = subprocess.run(
             ["xdotool", "getactivewindow", "getwindowname"], capture_output=True, text=True
@@ -251,11 +204,6 @@ class LinuxAdapter(OSAdapter):
         )
         wm_class = class_result.stdout.strip() if class_result.returncode == 0 else None
 
-        # --shell prints KEY=VALUE lines (X, Y, WIDTH, HEIGHT among them) —
-        # used by modules/ui_automation/ocr_adapter.py to screenshot just
-        # this window instead of the whole desktop. Best-effort: any
-        # unexpected output just leaves bbox as None, same as a tool that
-        # isn't installed.
         geometry_result = subprocess.run(
             ["xdotool", "getactivewindow", "getwindowgeometry", "--shell"],
             capture_output=True, text=True,
@@ -275,7 +223,6 @@ class LinuxAdapter(OSAdapter):
             title=name_result.stdout.strip(), pid=pid, wm_class=wm_class or None, bbox=bbox
         )
 
-    # --- volume ---
 
     @staticmethod
     def _volume_backend() -> str:
@@ -337,13 +284,8 @@ class LinuxAdapter(OSAdapter):
         ).stdout
         return "[off]" in output.lower()
 
-    # --- brightness ---
 
     def _brightness_backend(self) -> str:
-        # Sticky downgrade: once a brightnessctl write has failed on permission
-        # (user not in the "video" group / no udev uaccess), stay on xrandr for
-        # the rest of this process so get and set never straddle two backends
-        # with unrelated scales. Reset naturally on the next app start.
         if not getattr(self, "_brightness_force_xrandr", False) and shutil.which("brightnessctl"):
             return "brightnessctl"
         if shutil.which("xrandr"):
@@ -408,13 +350,8 @@ class LinuxAdapter(OSAdapter):
             raise RuntimeError("Could not parse brightness from xrandr output")
         return round(float(match.group(1)) * 100)
 
-    # --- media ---
 
     def pause_media(self) -> list[str]:
-        # playerctl speaks MPRIS, so this covers browsers (YouTube), Spotify,
-        # VLC, mpv, ... — anything exposing a standard media interface. No
-        # playerctl -> nothing we can do, but a reminder must not fail over
-        # it, so return [] rather than raising.
         if not shutil.which("playerctl"):
             logger.info("pause_media: playerctl not installed, nothing paused")
             return []
@@ -443,7 +380,6 @@ class LinuxAdapter(OSAdapter):
                 ["playerctl", "--player", player, "play"], capture_output=True, text=True
             )
 
-    # --- session ---
 
     def suspend(self) -> None:
         if shutil.which("systemctl"):
@@ -454,7 +390,6 @@ class LinuxAdapter(OSAdapter):
             return
         raise RuntimeError("Suspend requires systemctl or loginctl (systemd).")
 
-    # --- power profile ---
 
     def _require_powerprofilesctl(self) -> str:
         path = shutil.which("powerprofilesctl")
@@ -479,7 +414,6 @@ class LinuxAdapter(OSAdapter):
         ctl = self._require_powerprofilesctl()
         subprocess.run([ctl, "set", profile], check=True)
 
-    # --- session (lock) ---
 
     def lock_screen(self) -> None:
         for command in _SCREEN_LOCK_COMMANDS:
@@ -494,10 +428,8 @@ class LinuxAdapter(OSAdapter):
             )
         raise RuntimeError(_SCREEN_LOCK_INSTALL_HINT)
 
-    # --- windows / tabs ---
 
     def hide_window(self, app_name: str | None) -> bool:
-        # See the Wayland caveat comment at the top of this file.
         if app_name:
             _require_wmctrl()
             result = subprocess.run(
@@ -522,7 +454,6 @@ class LinuxAdapter(OSAdapter):
     def close_tab(self) -> None:
         screen.hotkey("ctrl", "w")
 
-    # --- filesystem ---
 
     def create_folder(self, path: str) -> dict[str, Any]:
         target = Path(path).expanduser()
@@ -583,27 +514,16 @@ class LinuxAdapter(OSAdapter):
             raise RuntimeError(f"Elevated deletion failed: {result.stderr.strip() or 'unknown error'}")
         return {"path": str(target), "deleted": True, "used_elevation": True, "elevation_mechanism": mechanism}
 
-    # --- system language ---
 
     def switch_keyboard_layout(self, language_code: str) -> dict[str, Any]:
         layout = _KEYBOARD_LAYOUT_CODES.get(language_code, language_code)
         if shutil.which("setxkbmap"):
-            # Passing just `layout` here would silently replace the user's
-            # whole configured layout list (e.g. a us/ru/ua set toggled via a
-            # hotkey) with that one language, breaking the toggle until they
-            # reconfigure it by hand. Reorder the existing list instead so the
-            # requested layout becomes active (group 0) while the rest stay
-            # available; falls back to a plain single-layout switch if the
-            # current list can't be read (_current_xkb_layouts() returns []).
             existing = _current_xkb_layouts()
             ordered = [layout] + [item for item in existing if item != layout]
             target_arg = ",".join(ordered)
             result = subprocess.run(["setxkbmap", target_arg], capture_output=True, text=True)
             if result.returncode == 0:
                 return {"layout": layout, "backend": "setxkbmap"}
-            # Falls through to gsettings below — e.g. setxkbmap has nothing to
-            # talk to under a pure-Wayland session (see the caveat comment at
-            # the top of this file).
         if shutil.which("gsettings"):
             source = f"[('xkb','{layout}')]"
             result = subprocess.run(
@@ -651,7 +571,6 @@ class LinuxAdapter(OSAdapter):
             "message": "Локаль изменена. Полностью изменения вступят в силу после перезахода в систему.",
         }
 
-    # --- device / system status ---
 
     def get_battery_status(self) -> dict[str, Any]:
         battery = psutil.sensors_battery()
@@ -686,10 +605,6 @@ class LinuxAdapter(OSAdapter):
 
     @staticmethod
     def _check_updates_apt() -> dict[str, Any]:
-        # Reads apt's current package index as-is — does not run `apt-get
-        # update` first (that needs root and network, and silently doing it
-        # on every check would be a surprising side effect of a status query).
-        # Results reflect whenever the index was last refreshed.
         result = subprocess.run(
             ["apt", "list", "--upgradable"], capture_output=True, text=True, timeout=60
         )
@@ -703,8 +618,6 @@ class LinuxAdapter(OSAdapter):
 
     @staticmethod
     def _check_updates_dnf() -> dict[str, Any]:
-        # dnf check-update's exit code IS the signal: 100 = updates available,
-        # 0 = none, anything else = a real error.
         result = subprocess.run(["dnf", "check-update"], capture_output=True, text=True, timeout=120)
         if result.returncode not in (0, 100):
             raise RuntimeError(f"dnf check-update failed: {result.stderr.strip() or result.stdout.strip()}")
@@ -721,9 +634,6 @@ class LinuxAdapter(OSAdapter):
 
     @staticmethod
     def _check_updates_pacman() -> dict[str, Any]:
-        # Checks against the local sync database as-is (no -Sy refresh —
-        # same "don't silently touch package state from a status query"
-        # reasoning as _check_updates_apt above).
         result = subprocess.run(["pacman", "-Qu"], capture_output=True, text=True, timeout=60)
         lines = [line for line in result.stdout.splitlines() if line.strip()]
         count = len(lines)

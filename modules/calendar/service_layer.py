@@ -64,18 +64,6 @@ async def check_due_reminders(uow: CalendarUnitOfWork, bus: MessageBus, now: dat
             if event.recurrence == RecurrenceRule.NONE:
                 uow.events.mark_notified(event.id)
             else:
-                # Advance in place to the next occurrence strictly after
-                # this one (and at/after `now`, so if the reminder checker
-                # was down for a while, this catches up to the next real
-                # occurrence instead of leaving a backlog of overdue
-                # reminders) — a daily/weekly/monthly/yearly reminder keeps
-                # firing on every cycle instead of going silent for good
-                # after its first ever notification.
-                # +1s so the occurrence that just fired (event.event_time
-                # itself, still un-advanced at this point) is excluded —
-                # next_occurrence_on_or_after treats its argument as
-                # inclusive, and without this the very next poll a moment
-                # later would find the "same" occurrence due all over again.
                 reference = max(now, event.event_time) + timedelta(seconds=1)
                 next_occurrence = event.next_occurrence_on_or_after(reference)
                 uow.events.reschedule_recurrence(event.id, next_occurrence)

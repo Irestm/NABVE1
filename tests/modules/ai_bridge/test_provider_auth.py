@@ -55,4 +55,4 @@ async def test_logout_closes_context_and_wipes_profile_dir(tmp_path: Path) -> No
 async def test_logout_is_safe_when_profile_dir_never_existed(tmp_path: Path) -> None:
     adapter = MagicMock(close=AsyncMock(), profile_dir=tmp_path / "never_launched")
     with patch.object(provider_auth, "get_provider_manager", return_value=_fake_manager({"gemini": adapter})):
-        await provider_auth.logout("gemini")  # should not raise
+        await provider_auth.logout("gemini")

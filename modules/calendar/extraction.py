@@ -25,16 +25,8 @@ class ExtractedEvent:
     title: str
     event_time: datetime
     remind_before_minutes: int
-    # Both inferred from the same free text — "каждый день"/"по будням"
-    # implies recurrence, "день рождения Иры" implies a "Дни рождения"
-    # category — rather than always asking a separate clarifying question
-    # for every single event, which would make one-off reminders (the
-    # overwhelmingly common case) annoyingly slower to create by voice.
     recurrence: RecurrenceRule
     category: str | None
-    # Set from a keyword match on the raw request text, not from the model
-    # — "критическое"/"важное"/"обязательно не пропустить" means the
-    # reminder should take over on firing (see CalendarEvent.critical).
     critical: bool = False
 
 

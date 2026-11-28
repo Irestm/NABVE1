@@ -19,11 +19,6 @@ class _FakeResponse:
 
 _GEOCODING_PAYLOAD = {"results": [{"name": "Киев", "latitude": 50.45, "longitude": 30.52}]}
 
-# The real adapter always requests the full past_days=7/forecast_days=8
-# window (see open_meteo._PAST_DAYS/_FORECAST_DAYS) regardless of which
-# single day is actually asked for, so the fake payload must be the same
-# 15-entry shape - index _PAST_DAYS (7) is "today", 8 is "tomorrow". Other
-# indices are filler and never asserted on.
 _TODAY_INDEX = resolve_day_offset(WHEN_TODAY) + 7
 _TOMORROW_INDEX = resolve_day_offset(WHEN_TOMORROW) + 7
 _FORECAST_PAYLOAD = {
@@ -114,14 +109,6 @@ async def test_get_forecast_queries_geocoding_then_forecast(monkeypatch) -> None
     assert "geocoding" not in fake_client.requested_urls[1]
 
 
-# --- Oblique-case city name normalization (found live) ---------------------
-# core/voice/intent.py's city regex extracts the city exactly as spoken -
-# "в Киеве" -> "киеве", not the nominative "Киев" - and Open-Meteo's
-# geocoding matches names fairly literally, so the raw oblique form either
-# matched nothing ("одессе") or a coincidentally similar but wrong place
-# ("киеве" -> "Киёвец", an actual small town, not Kyiv).
-
-
 def test_city_geocoding_candidates_tries_masculine_then_feminine_then_raw() -> None:
     assert open_meteo._city_geocoding_candidates("киеве") == ["киев", "киева", "киеве"]
 
@@ -154,11 +141,6 @@ class _FakeGeocodingByNameClient:
 
 
 async def test_get_forecast_falls_back_through_candidates_until_one_matches(monkeypatch) -> None:
-    # "киев" (the masculine-stem candidate) has no result, but "киева" (the
-    # feminine-stem candidate, tried next) does - a real geocoding provider
-    # would obviously never behave exactly like this for the same city, but
-    # this isolates that the fallback loop itself tries every candidate in
-    # order rather than giving up after the first miss.
     fake_client = _FakeGeocodingByNameClient(
         {"киева": {"results": [{"name": "Киев", "latitude": 50.45, "longitude": 30.52}]}}, _FORECAST_PAYLOAD
     )

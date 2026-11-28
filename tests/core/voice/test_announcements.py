@@ -69,12 +69,10 @@ async def test_handle_swallows_tts_failure_without_raising(monkeypatch: pytest.M
     monkeypatch.setattr(announcements, "TextToSpeech", _RaisingTTS)
     announcer = ReminderAnnouncer(_FakeVoiceLoop(running=True))
 
-    await announcer.handle(_event())  # must not raise
+    await announcer.handle(_event())
 
 
 async def test_handle_skips_a_critical_reminder(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Critical reminders are handled by core.voice.critical_reminder instead;
-    # ReminderAnnouncer must not also speak them.
     monkeypatch.setattr(announcements, "TextToSpeech", _FakeTTS)
     announcer = ReminderAnnouncer(_FakeVoiceLoop(running=True))
 

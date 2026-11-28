@@ -79,7 +79,7 @@ def test_build_figma_plugin_zip_bakes_in_the_token_and_uses_existing_code_js(fig
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         ui_html = archive.read("figma_plugin/ui.html").decode("utf-8")
         code_js = archive.read("figma_plugin/code.js").decode("utf-8")
-        archive.read("figma_plugin/manifest.json")  # present, doesn't raise
+        archive.read("figma_plugin/manifest.json")
 
     assert 'const WS_TOKEN = "bridge-token-456";' in ui_html
     assert "master-token-000" not in ui_html

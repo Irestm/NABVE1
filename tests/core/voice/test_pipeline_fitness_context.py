@@ -47,9 +47,6 @@ def _patch_no_recording(monkeypatch: pytest.MonkeyPatch) -> None:
     )
 
 
-# --- _resolve_active_fitness_context_utterance ------------------------------
-
-
 def test_active_utterance_returns_none_when_context_is_off() -> None:
     loop = _make_loop()
     assert loop._resolve_active_fitness_context_utterance("я вешу 78", "ru") is None
@@ -64,9 +61,6 @@ def test_active_utterance_claims_any_text_when_context_is_on() -> None:
     assert command == Command(name="fitness_utterance", params={"text": "выключи компьютер"})
 
 
-# --- _resolve_fitness_activate -----------------------------------------------
-
-
 def test_resolve_fitness_activate_turns_on_the_context_and_speaks(monkeypatch: pytest.MonkeyPatch) -> None:
     loop = _make_loop()
     spoken: list[str] = []
@@ -77,9 +71,6 @@ def test_resolve_fitness_activate_turns_on_the_context_and_speaks(monkeypatch: p
     assert interrupted is False
     assert fitness_context_state.is_active() is True
     assert spoken == [pipeline_module.fitness_announce.context_activated_text("ru")]
-
-
-# --- _resolve_fitness_utterance: exit ----------------------------------------
 
 
 def test_resolve_fitness_utterance_exit_phrase_deactivates(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -94,9 +85,6 @@ def test_resolve_fitness_utterance_exit_phrase_deactivates(monkeypatch: pytest.M
     assert interrupted is False
     assert fitness_context_state.is_active() is False
     assert spoken == [pipeline_module.fitness_announce.context_deactivated_text("ru")]
-
-
-# --- _resolve_fitness_utterance: off-topic -> chat ---------------------------
 
 
 def test_resolve_fitness_utterance_routes_off_topic_speech_to_chat(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -139,9 +127,6 @@ def test_resolve_fitness_utterance_chat_error_speaks_not_understood(monkeypatch:
     assert spoken == [pipeline_module.not_understood("ru")]
 
 
-# --- _resolve_fitness_utterance: fully-resolved intent -----------------------
-
-
 def test_resolve_fitness_utterance_applies_a_complete_intent(monkeypatch: pytest.MonkeyPatch) -> None:
     _patch_no_barge_in(monkeypatch)
     fitness_context_state.activate()
@@ -162,9 +147,6 @@ def test_resolve_fitness_utterance_applies_a_complete_intent(monkeypatch: pytest
 
     assert interrupted is False
     assert spoken == ["Записал, твой вес теперь 78 килограмм."]
-
-
-# --- _resolve_fitness_utterance: clarify round -------------------------------
 
 
 def test_resolve_fitness_utterance_clarifies_a_missing_field_then_applies(monkeypatch: pytest.MonkeyPatch) -> None:

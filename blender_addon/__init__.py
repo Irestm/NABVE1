@@ -22,10 +22,6 @@ from . import server
 
 
 def register() -> None:
-    # Runs the server in a background thread (see server.start()) so
-    # Blender's own UI thread is never blocked waiting on it — the server
-    # only ever hands work *back* to the main thread via bpy.app.timers,
-    # never the other way around.
     server.start()
 
 

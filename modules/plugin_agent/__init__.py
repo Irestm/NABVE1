@@ -14,10 +14,6 @@ logger = get_logger(__name__)
 
 
 async def _handle_unhandled_question(event: UnhandledQuestionAsked) -> None:
-    # A plugin that already covers this text isn't a "gap" — checked here
-    # (not inside service_layer.record_question) because it's a query
-    # against the plugin registry, a different concern from candidate
-    # lifecycle bookkeeping.
     if match_command(event.text) is not None:
         return
     await asyncio.to_thread(record_question, PluginAgentUnitOfWork(), event.text)

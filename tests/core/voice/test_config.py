@@ -31,9 +31,6 @@ def test_invalid_response_language_override_is_cleared_with_a_warning(caplog) ->
 
 
 def test_default_settings_have_no_response_language_override() -> None:
-    # The actual env-derived default (no ASSISTANT_RESPONSE_LANGUAGE_OVERRIDE/
-    # ASSISTANT_FORCED_LANGUAGE set in this test run) must round-trip through
-    # __post_init__ unchanged.
     settings = VoiceSettings()
     assert settings.response_language_override is None or (
         settings.response_language_override in settings.supported_languages

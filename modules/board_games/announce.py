@@ -3,12 +3,6 @@ from __future__ import annotations
 from core.voice import gender as gender_module
 from modules.board_games.domain import GameKind, MoveJudgement
 
-# The player always moves first (see modules.board_games.service_layer's
-# module docstring for why this first slice doesn't offer a color/side
-# choice) — so "1-0" always means the player won, "0-1" always means NABVE
-# won, regardless of which game. "*" (chess) and "-" (checkers) both mean
-# "still in progress" — see checkers_adapter.result_string's own docstring
-# for why they differ between the two libraries.
 _ONGOING_RESULTS = {"*", "-"}
 
 GAME_NAME: dict[GameKind, str] = {

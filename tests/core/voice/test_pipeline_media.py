@@ -11,9 +11,6 @@ def _make_loop() -> VoiceAssistantLoop:
 
 
 def test_resolve_media_target_corrects_a_named_query_before_building_the_search_url(monkeypatch) -> None:
-    # Regression: "открой видео дед селс" used to build a YouTube search URL
-    # straight from the raw, garbled STT text, which usually found nothing
-    # (or the wrong thing) on the first try - see modules.media.query_correction.
     loop = _make_loop()
     command = Command(name="open_media", params={"kind": "video", "query": "дед селс"})
 
@@ -35,10 +32,6 @@ def test_resolve_media_target_corrects_a_named_query_before_building_the_search_
 
 
 def test_resolve_media_target_skips_correction_for_the_mood_flow(monkeypatch) -> None:
-    # A bare "включи музыку" (no named query) is turned into a search query
-    # by modules.media.recommender's own AI call, which already returns a
-    # clean, correct query - running it through correct_query again would
-    # just be a wasted extra AI call.
     loop = _make_loop()
     command = Command(name="open_media", params={"kind": "music", "query": ""})
 

@@ -22,18 +22,11 @@ from core.bridge_auth import bridge_auth_headers, bridge_spawn_env
 from core.config import settings
 from core.logger import get_logger
 
-# See modules/office_writer/bridge_client.py's identical constant/comment —
-# pywin32 is a pip wheel (this project's venv), so Windows spawns the bridge
-# with this same interpreter instead of settings.office_bridge_system_python.
 _IS_WINDOWS = platform.system() == "Windows"
 
 logger = get_logger(__name__)
 
 DEFAULT_COMMAND_TIMEOUT_SECONDS = 15.0
-# "open_database" may have to launch soffice cold and wait for its UNO
-# listener — office_bridge/server.py's own retry loop there can take up to
-# 40s, so this timeout has to stay comfortably above that or a
-# slow-starting soffice looks indistinguishable from a dead bridge.
 OPEN_DATABASE_TIMEOUT_SECONDS = 45.0
 HEALTH_CHECK_TIMEOUT_SECONDS = 1.5
 BRIDGE_STARTUP_TIMEOUT_SECONDS = 15.0

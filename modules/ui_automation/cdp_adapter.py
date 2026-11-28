@@ -12,10 +12,6 @@ logger = get_logger(__name__)
 
 _DEFAULT_PORT = "9222"
 
-# Chrome/Chromium appends one of these after the page's own title in the OS
-# window title — stripped for comparison against a Playwright Page's own
-# title() when looking for the tab that matches the OS-focused window.
-# Heuristic, not a hard identifier (see _find_page).
 _TITLE_SUFFIXES = (" - Google Chrome", " - Chromium", " - Chromium Web Browser")
 
 _INTERACTIVE_SELECTOR = (
@@ -24,8 +20,6 @@ _INTERACTIVE_SELECTOR = (
     "[onclick]"
 )
 
-# A hard cap, same purpose as atspi_adapter.py's _MAX_ELEMENTS — keeps the
-# eventual grounding prompt's token budget sane on a content-heavy page.
 _MAX_ELEMENTS = 200
 
 _ARIA_ROLE_MAP = {
@@ -66,7 +60,7 @@ def normalize_role(tag: str, input_type: str, aria_role: str | None) -> str:
         return "entry"
     if tag == "input":
         return _INPUT_TYPE_MAP.get(input_type, "entry")
-    return "push button"  # <button>, [onclick], or an unrecognized aria role
+    return "push button"
 
 
 def to_absolute_bbox(
@@ -148,11 +142,6 @@ class ChromeCdpElementInspector:
                     continue
                 if title == target_title:
                     return page
-                # str.startswith("") is always True, so this branch must
-                # never run when either title is empty — a still-loading
-                # tab, about:blank, or a titleless devtools/background page
-                # would otherwise match ANY active window title and get
-                # picked over the real match.
                 if title and target_title and (target_title.startswith(title) or title.startswith(target_title)):
                     return page
         return None

@@ -63,10 +63,6 @@ _HANDLERS: dict[str, Callable[[WinOfficeSession, dict[str, Any]], dict[str, Any]
     **win_access_handlers.ACTIONS,
 }
 
-# Which Application object each "open_*" action needs alive before its
-# handler runs — disjoint from server.py's single shared _ensure_desktop()
-# since Word/Excel/PowerPoint/Access are four separate COM servers here,
-# not four document types inside one shared LibreOffice desktop.
 _OPEN_ACTION_APP: dict[str, str] = {
     "open_document": "word",
     "open_spreadsheet": "excel",
@@ -84,8 +80,6 @@ def _log(message: str) -> None:
 
 def _is_alive(app: Any) -> bool:
     try:
-        # Any harmless property read — raises if the underlying process was
-        # closed/crashed out from under this bridge (not through Jarvis).
         _ = app.Visible
         return True
     except Exception:
@@ -117,7 +111,7 @@ def _ensure_app(kind: str) -> None:
 
 
 class _RequestHandler(BaseHTTPRequestHandler):
-    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002 - stdlib's exact signature
+    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
         _log(format % args)
 
     def do_GET(self) -> None:
@@ -168,7 +162,7 @@ class _RequestHandler(BaseHTTPRequestHandler):
         except OfficeCommandError as exc:
             _log(f"'{action}' rejected: {exc}")
             return "error", str(exc), None
-        except Exception as exc:  # raw COM exception types land here
+        except Exception as exc:
             _log(f"'{action}' failed: {exc}")
             return "error", str(exc), None
 
@@ -204,8 +198,6 @@ def main() -> None:
     if not _bridge_token:
         _log(f"{bridge_auth.TOKEN_ENV_VAR} is not set, every command will be rejected")
 
-    # Must run on this same thread as every later COM call this process
-    # makes — see this module's own docstring on apartment threading.
     pythoncom.CoInitialize()
     try:
         server = HTTPServer((args.host, args.port), _RequestHandler)

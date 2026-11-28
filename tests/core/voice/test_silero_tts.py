@@ -31,8 +31,6 @@ def test_variant_resolves_to_underlying_real_speaker() -> None:
 
 
 def test_variant_has_a_distinct_timbre() -> None:
-    # "Василич" / "Артём" are pitch-shifted (deeper / brighter) at normal
-    # tempo; "Алиса" keeps her pitch but speaks a little slower.
     assert resolve_voice_pitch_shift("aidar-deep") < 1.0
     assert resolve_voice_prosody_rate("aidar-deep") == 1.0
     assert resolve_voice_pitch_shift("eugene-bright") > 1.0

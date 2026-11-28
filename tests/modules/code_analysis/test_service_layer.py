@@ -18,9 +18,6 @@ class _FakeAdapter:
         return self._reply or ""
 
 
-# --- analyze_code -------------------------------------------------------------
-
-
 async def test_analyze_code_returns_the_first_adapters_reply(monkeypatch) -> None:
     adapter = _FakeAdapter("gemini_api", reply="Это функция сортировки.")
     monkeypatch.setattr(service_layer, "candidate_chain", lambda text: [adapter])
@@ -37,9 +34,6 @@ async def test_analyze_code_raises_when_every_adapter_fails(monkeypatch) -> None
 
     with pytest.raises(service_layer.CodeAnalysisError):
         await service_layer.analyze_code("code", "объясни")
-
-
-# --- fetch_github_file ---------------------------------------------------------
 
 
 class _FakeResponse:
@@ -126,9 +120,6 @@ async def test_fetch_github_file_raises_on_http_error(monkeypatch) -> None:
 
     with pytest.raises(service_layer.CodeAnalysisError):
         await service_layer.fetch_github_file("https://github.com/owner/repo/blob/main/missing.py")
-
-
-# --- analyze_active_editor ------------------------------------------------------
 
 
 async def test_analyze_active_editor_reads_the_file_directly_for_pycharm(monkeypatch, tmp_path) -> None:

@@ -55,7 +55,7 @@ def test_value_is_encrypted_at_rest(tmp_path) -> None:
     finally:
         conn.close()
 
-    assert b"\xd1\x81\xd1\x82\xd0\xbe\xd0\xbf" not in row[0]  # UTF-8 for "стоп" must not appear in the ciphertext
+    assert b"\xd1\x81\xd1\x82\xd0\xbe\xd0\xbf" not in row[0]
 
 
 def test_get_returns_none_for_unknown_key(tmp_path) -> None:

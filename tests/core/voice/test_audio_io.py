@@ -51,8 +51,8 @@ class _FakeSoundDevice:
 def _settings(**overrides: object) -> SimpleNamespace:
     defaults = dict(
         sample_rate=_SAMPLE_RATE,
-        command_silence_timeout_seconds=0.09,  # 3 frames at 30ms
-        command_max_seconds=0.3,  # 10 frames hard cap
+        command_silence_timeout_seconds=0.09,
+        command_max_seconds=0.3,
         vad_aggressiveness=2,
     )
     defaults.update(overrides)
@@ -60,12 +60,6 @@ def _settings(**overrides: object) -> SimpleNamespace:
 
 
 def test_stops_after_speech_followed_by_enough_silence(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Generous trailing silence and a hard cap well beyond what's needed, so
-    # the silence-timeout stop is clearly distinguishable from the
-    # command_max_seconds cap: webrtcvad is a stateful streaming detector
-    # with a short "hangover" after speech, so a frame or two of true
-    # silence right after speech can still classify as speech — the trailing
-    # run needs enough frames to outlast that before the timeout can fire.
     chunks = [_silence_frame(), _silence_frame()] + [_speech_frame()] * 2 + [_silence_frame()] * 20
     fake_sd = _FakeSoundDevice(chunks)
     monkeypatch.setattr(audio_io, "require_sounddevice", lambda: fake_sd)
@@ -81,14 +75,12 @@ def test_leading_silence_before_any_speech_never_triggers_a_stop(
     """Regression test for the original bug: silence before the user has
     said anything must never by itself satisfy the stop timeout — only
     silence *after* real speech should."""
-    chunks = [_silence_frame()] * 20  # never any speech at all
+    chunks = [_silence_frame()] * 20
     fake_sd = _FakeSoundDevice(chunks)
     monkeypatch.setattr(audio_io, "require_sounddevice", lambda: fake_sd)
 
     result = audio_io.record_until_silence(_settings(), threading.Event())
 
-    # Recording must run all the way to the command_max_seconds hard cap
-    # (10 frames), not stop early on leading silence.
     assert result.shape[0] == _FRAME_SAMPLES * 10
 
 
@@ -107,11 +99,6 @@ def test_stop_event_interrupts_recording(monkeypatch: pytest.MonkeyPatch) -> Non
 def test_barge_in_stop_event_interrupts_recording_independently_of_stop_event(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # Distinct from stop_event (the whole assistant shutting down) - this is
-    # the per-call signal a concurrent BargeInMonitor sets on hearing the
-    # user's own stop word mid-recording (see
-    # core/voice/pipeline.py._record_command_audio). Must cut the recording
-    # short even though stop_event itself is never set.
     fake_sd = _FakeSoundDevice([_speech_frame()] * 50)
     monkeypatch.setattr(audio_io, "require_sounddevice", lambda: fake_sd)
 
@@ -138,12 +125,12 @@ def test_barge_in_stop_event_none_does_not_affect_ordinary_recording(
 
 
 def test_onset_timeout_gives_up_when_no_speech_ever_starts(monkeypatch: pytest.MonkeyPatch) -> None:
-    chunks = [_silence_frame()] * 20  # never any speech at all
+    chunks = [_silence_frame()] * 20
     fake_sd = _FakeSoundDevice(chunks)
     monkeypatch.setattr(audio_io, "require_sounddevice", lambda: fake_sd)
 
     result = audio_io.record_until_silence(
-        _settings(), threading.Event(), onset_timeout_seconds=0.09  # 3 frames
+        _settings(), threading.Event(), onset_timeout_seconds=0.09
     )
 
     assert result.shape[0] == 0
@@ -152,15 +139,12 @@ def test_onset_timeout_gives_up_when_no_speech_ever_starts(monkeypatch: pytest.M
 def test_onset_timeout_does_not_cut_off_speech_that_already_started(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # Speech starts right away, before the onset timeout would even fire —
-    # onset_timeout_seconds only guards "nothing said at all," never an
-    # already-started utterance that happens to run past that same duration.
     chunks = [_speech_frame()] * 2 + [_silence_frame()] * 20
     fake_sd = _FakeSoundDevice(chunks)
     monkeypatch.setattr(audio_io, "require_sounddevice", lambda: fake_sd)
 
     result = audio_io.record_until_silence(
-        _settings(command_max_seconds=0.9), threading.Event(), onset_timeout_seconds=0.03  # 1 frame
+        _settings(command_max_seconds=0.9), threading.Event(), onset_timeout_seconds=0.03
     )
 
     assert result.shape[0] > 0
@@ -207,10 +191,6 @@ class _FakeSoundDeviceForBuffer:
 
 
 def test_rolling_audio_buffer_closes_the_stream_if_start_fails(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Regression test: InputStream's constructor already opens the PortAudio
-    # handle before .start() is even called — a failure in .start() used to
-    # leave that handle assigned to self._stream with nothing ever closing
-    # it, since the assignment happened before the call that could raise.
     fake_sd = _FakeSoundDeviceForBuffer(fail_on_start=True)
     monkeypatch.setattr(audio_io, "require_sounddevice", lambda: fake_sd)
     buffer = audio_io.RollingAudioBuffer(_settings())
@@ -281,4 +261,3 @@ def test_stop_all_audio_closes_every_open_microphone_buffer(monkeypatch: pytest.
     assert stream.closed is True
     assert buffer._stream is None
     buffer.stop()
-

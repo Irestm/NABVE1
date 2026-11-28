@@ -17,9 +17,6 @@ def _session_with_document() -> tuple[WinOfficeSession, MagicMock, MagicMock]:
     return session, word_app, document
 
 
-# --- open/save/close ---------------------------------------------------
-
-
 def test_open_document_opens_existing_path(tmp_path) -> None:
     path = tmp_path / "existing.docx"
     path.write_text("x")
@@ -98,16 +95,10 @@ def test_actions_requiring_a_document_raise_without_one() -> None:
         handlers.ACTIONS["insert_text"](session, {"content": "hi"})
 
 
-# --- undo/redo -----------------------------------------------------------
-
-
 def test_undo_calls_application_undo() -> None:
     session, word_app, _ = _session_with_document()
     handlers.ACTIONS["undo"](session, {})
     word_app.Undo.assert_called_once()
-
-
-# --- insert_text / replace_selection / delete_selection ------------------
 
 
 def test_insert_text_at_cursor_collapses_selection_first() -> None:
@@ -161,9 +152,6 @@ def test_delete_selection_calls_delete() -> None:
     word_app.Selection.Delete.assert_called_once()
 
 
-# --- set_format ------------------------------------------------------------
-
-
 def test_set_format_applies_only_given_properties() -> None:
     session, word_app, _ = _session_with_document()
     selection = word_app.Selection
@@ -177,7 +165,6 @@ def test_set_format_applies_only_given_properties() -> None:
 def test_set_format_color_is_converted_from_rgb_to_bgr() -> None:
     session, word_app, _ = _session_with_document()
     handlers.ACTIONS["set_format"](session, {"color": "#FF8000"})
-    # #RRGGBB = FF8000 -> BGR packed = 0x0080FF
     assert word_app.Selection.Font.Color == 0x0080FF
 
 
@@ -201,9 +188,6 @@ def test_set_format_unknown_align_raises() -> None:
         handlers.ACTIONS["set_format"](session, {"align": "diagonal"})
 
 
-# --- insert_heading / insert_list / list_headings -------------------------
-
-
 def test_insert_heading_rejects_out_of_range_level() -> None:
     session, _, _ = _session_with_document()
     with pytest.raises(OfficeCommandError, match="от 1 до 9"):
@@ -218,8 +202,7 @@ def test_insert_heading_sets_style_then_resets_to_normal() -> None:
 
     selection.TypeText.assert_called_once_with("Заголовок")
     selection.TypeParagraph.assert_called_once()
-    # Style was assigned twice: -(2+1) then back to Normal (-1).
-    assert selection.Style == -1  # final value after reset
+    assert selection.Style == -1
 
 
 def test_insert_list_requires_nonempty_items() -> None:
@@ -261,9 +244,6 @@ def test_list_headings_reads_heading_style_names_from_document(monkeypatch) -> N
     assert result == {"headings": [{"level": 2, "text": "Заголовок"}]}
 
 
-# --- tables -----------------------------------------------------------------
-
-
 def test_insert_table_rejects_invalid_dimensions() -> None:
     session, _, _ = _session_with_document()
     with pytest.raises(OfficeCommandError, match="не меньше 1"):
@@ -284,7 +264,7 @@ def test_current_table_position_reads_row_and_column() -> None:
 
     table, row, col = handlers._current_table_position(session)
 
-    assert (row, col) == (2, 1)  # 0-based
+    assert (row, col) == (2, 1)
     assert table is selection.Tables.return_value
 
 
@@ -297,7 +277,7 @@ def test_table_insert_row_appends_when_at_last_row() -> None:
 
     handlers.ACTIONS["table_insert_row"](session, {})
 
-    table.Rows.Add.assert_called_once_with()  # no BeforeRow — appended at end
+    table.Rows.Add.assert_called_once_with()
 
 
 def test_table_insert_row_inserts_before_the_next_row() -> None:
@@ -309,7 +289,7 @@ def test_table_insert_row_inserts_before_the_next_row() -> None:
 
     handlers.ACTIONS["table_insert_row"](session, {})
 
-    table.Rows.assert_any_call(2)  # BeforeRow = row right after current (0-based row=0 -> 1-based 2)
+    table.Rows.assert_any_call(2)
 
 
 def test_table_delete_row_deletes_requested_count() -> None:

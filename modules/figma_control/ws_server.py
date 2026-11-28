@@ -14,11 +14,6 @@ from core.logger import get_logger
 
 logger = get_logger(__name__)
 
-# How long send_command() waits for the plugin to reply before treating it
-# as unreachable. modules/figma_control/dispatcher.py falls back to
-# screen_fallback.py the moment this fires, same as it does for "the
-# plugin isn't connected at all" — a hung plugin should fail exactly the
-# same way as a missing one, not hang the whole voice turn.
 DEFAULT_COMMAND_TIMEOUT_SECONDS = 5.0
 
 WEBSOCKET_PATH = "/ws/figma_plugin"

@@ -14,7 +14,7 @@ from modules.gesture_control.config import (
     STEADY_CALIBRATION_SAMPLES,
 )
 
-_REPS = calibration._REQUIRED_REPS  # 5
+_REPS = calibration._REQUIRED_REPS
 
 
 def _frame(
@@ -40,8 +40,8 @@ def _do_corners(session) -> None:
 
 def _do_click(session) -> None:
     for _ in range(_REPS + 1):
-        session.observe(_frame(fist=0.95))  # hand open
-        session.observe(_frame(fist=0.30))  # fist closed
+        session.observe(_frame(fist=0.95))
+        session.observe(_frame(fist=0.30))
 
 
 def _do_all(session) -> None:
@@ -102,12 +102,11 @@ def test_non_pointing_frames_are_ignored_in_steady() -> None:
     s = calibration.CalibrationSession(px_per_norm=3000.0)
     for _ in range(STEADY_CALIBRATION_SAMPLES * 2):
         s.observe(_frame(tip=(0.9, 0.1), pointing=False))
-    assert s._phase == calibration._PHASE_STEADY  # nothing counted
+    assert s._phase == calibration._PHASE_STEADY
     assert len(s._steady_pts) == 0
 
 
 def test_persist_stores_nothing_and_returns_defaults() -> None:
-    # "Обучение" is a tutorial now: it never persists, control uses defaults.
     s = calibration.CalibrationSession(px_per_norm=3000.0)
     _do_all(s)
     applied = s.persist()
@@ -131,7 +130,7 @@ def test_click_phase_times_out_and_uses_defaults() -> None:
     _do_corners(s)
     assert s._phase == calibration._PHASE_CLICK
     for _ in range(CALIBRATION_PHASE_MAX_FRAMES + 2):
-        s.observe(_frame(gap=0.5))  # flat -> never a rep
+        s.observe(_frame(gap=0.5))
     assert s._phase != calibration._PHASE_CLICK
     assert s.click_gap_engage == FIST_CLICK_ENGAGE
     assert s.aborted is False
@@ -149,7 +148,7 @@ def test_going_dark_aborts_at_the_next_boundary() -> None:
     _do_steady(s)
     assert s._phase == calibration._PHASE_CORNERS
     for _ in range(CALIBRATION_PHASE_MAX_FRAMES + 10):
-        s.observe(_frame(tip=(0.5, 0.5), brightness=8.0))  # dark + not sweeping -> times out
+        s.observe(_frame(tip=(0.5, 0.5), brightness=8.0))
     assert s.aborted is True and "темно" in s.abort_reason
 
 

@@ -29,7 +29,7 @@ def test_check_once_skips_silently_when_credentials_missing(monkeypatch, tmp_pat
     monkeypatch.setattr(
         gmail_client, "ensure_credentials", lambda: (_ for _ in ()).throw(RuntimeError("no creds"))
     )
-    poller._check_once()  # must not raise
+    poller._check_once()
 
 
 def test_check_once_skips_when_no_gmail_contacts_watched(monkeypatch, tmp_path) -> None:
@@ -157,9 +157,6 @@ def test_check_once_does_not_duplicate_text_when_a_later_message_fails(monkeypat
     call_count = {"m2": 0}
 
     def flaky_record(uow, source, sender_identifier, sender_label, text):
-        # m1 always succeeds; m2 fails on its first appearance in each of
-        # the two _check_once calls below, simulating a transient DB error
-        # partway through the batch.
         if "still there?" in text or "Hi again" in text:
             call_count["m2"] += 1
             if call_count["m2"] == 1:
@@ -168,17 +165,17 @@ def test_check_once_does_not_duplicate_text_when_a_later_message_fails(monkeypat
 
     monkeypatch.setattr(messaging_service_layer, "record_incoming_message", flaky_record)
 
-    poller._check_once()  # m1 recorded, m2 fails -> cursor NOT advanced
+    poller._check_once()
     with gmail_uow_factory() as uow:
         assert uow.sync_state.get_last_history_id() == "100"
 
-    poller._check_once()  # same batch re-fetched; m1 must be skipped this time
+    poller._check_once()
     with gmail_uow_factory() as uow:
-        assert uow.sync_state.get_last_history_id() == "200"  # now advances
+        assert uow.sync_state.get_last_history_id() == "200"
 
     pending = messaging_service_layer.list_pending(messaging_uow_factory())
     assert len(pending) == 1
-    assert pending[0].text == "Hi\nhello\nHi again\nstill there?"  # m1's text appears once
+    assert pending[0].text == "Hi\nhello\nHi again\nstill there?"
 
 
 def test_check_once_resyncs_from_now_on_history_expired(monkeypatch, tmp_path) -> None:
@@ -214,4 +211,4 @@ def test_check_once_swallows_unexpected_errors(monkeypatch, tmp_path) -> None:
 
     monkeypatch.setattr(gmail_client, "build_service", raise_unexpected)
 
-    poller._check_once()  # must not raise
+    poller._check_once()

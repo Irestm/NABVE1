@@ -13,10 +13,8 @@ from typing import Any, Callable
 
 from win_session import OfficeCommandError, WinOfficeSession, bgr_color
 
-# xlUnderlineStyleNone / xlUnderlineStyleSingle.
 _XL_UNDERLINE_NONE = -4142
 _XL_UNDERLINE_SINGLE = 2
-# xlHAlignLeft / xlHAlignCenter / xlHAlignRight / xlHAlignJustify.
 _XL_ALIGN_BY_NAME: dict[str, int] = {
     "left": -4131, "center": -4108, "right": -4152, "justify": -4130,
 }
@@ -55,8 +53,6 @@ def _open_spreadsheet(session: WinOfficeSession, params: dict[str, Any]) -> dict
     if path and os.path.exists(_abs_path(path)):
         workbook = session.excel_app.Workbooks.Open(_abs_path(path))
     else:
-        # Same "never Open() a path that doesn't exist yet" reasoning as
-        # win_writer_handlers.py's _open_document.
         workbook = session.excel_app.Workbooks.Add()
         if path:
             workbook.SaveAs(_abs_path(path))
@@ -86,12 +82,6 @@ def _close_spreadsheet(session: WinOfficeSession, params: dict[str, Any]) -> dic
 
 
 def _calc_undo(session: WinOfficeSession, params: dict[str, Any]) -> dict[str, Any]:
-    # Excel's Application.Undo() over COM automation is a known weak spot —
-    # unlike Word, many Excel operations (formatting, sheet structure
-    # changes) simply aren't on its undo stack when driven by automation, so
-    # this can silently no-op for some actions. Calling it is still strictly
-    # better than not offering undo at all, but flag this honestly rather
-    # than implying full parity with Writer's undo.
     session.require_excel_workbook()
     session.excel_app.Undo()
     return {}
@@ -122,8 +112,6 @@ def _set_cell_value(session: WinOfficeSession, params: dict[str, Any]) -> dict[s
 def _clear_range(session: WinOfficeSession, params: dict[str, Any]) -> dict[str, Any]:
     sheet = _active_sheet(session)
     range_name = _require(params, "range")
-    # ClearContents wipes values/formulas but leaves formatting/comments in
-    # place — the same intent as calc_handlers.py's explicit CellFlags mask.
     sheet.Range(range_name).ClearContents()
     return {}
 

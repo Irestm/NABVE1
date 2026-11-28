@@ -63,9 +63,6 @@ def tmp_db_path(tmp_path: Path) -> Iterator[Path]:
 def _isolate_conversation_log(
     tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # modules/conversation_log's process-wide singleton otherwise appends
-    # to the real data/conversation_log.jsonl - any pipeline/web_pipeline/
-    # API test that reaches a spoken or typed reply would pollute it.
     from modules.conversation_log import conversation_log
 
     log_path = tmp_path_factory.mktemp("conversation_log") / "conversation_log.jsonl"

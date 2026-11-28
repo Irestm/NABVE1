@@ -107,8 +107,6 @@ def record_until_silence(
                 continue
 
             if not speech_detected:
-                # Silence before the user has said anything yet — waiting,
-                # not counting down to a stop.
                 continue
 
             silence_seconds += frame_seconds
@@ -133,18 +131,6 @@ def record_confirmation(settings: VoiceSettings, stop_event: threading.Event) ->
     )
 
 
-# sd.play()/.stop() (python-sounddevice's convenience functions) share one
-# global playback slot — its own docs say a second concurrent play() call
-# just cuts off whatever the first one was doing rather than queuing or
-# mixing. Nothing enforced that at the Python level: the always-on voice
-# loop (core/voice/pipeline.py), calendar reminder announcements
-# (core/voice/announcements.py) and hardware-alert announcements
-# (core/voice/proactive_announcer.py) each run on their own thread and could
-# all call this function at once, so a reminder firing mid-question used to
-# audibly stomp on/layer over whatever the assistant was already saying.
-# Holding this for the whole call (not just around sd.play()) makes a
-# second caller wait its turn instead of colliding with the first one's
-# still-playing audio.
 _PLAYBACK_LOCK = threading.Lock()
 
 
@@ -216,11 +202,6 @@ class RollingAudioBuffer:
             latency="high",
             callback=self._callback,
         )
-        # Only assign to self._stream once .start() has actually succeeded —
-        # InputStream's constructor already opens the PortAudio handle, so a
-        # failure here (device busy, unplugged, ...) still needs the handle
-        # closed instead of leaked; a caller catching this exception never
-        # gets a chance to call stop() on a stream that was never assigned.
         try:
             stream.start()
         except Exception:

@@ -32,11 +32,6 @@ logger = get_logger(__name__)
 
 _UNAVAILABLE_MESSAGE = "Не удалось подключиться к блокноту, попробуй ещё раз через пару секунд."
 
-# Notebook names come from voice/AI-parsed text and get turned directly
-# into a filename under NOTES_DIR — anything outside this small safe set
-# (letters incl. Cyrillic, digits, spaces, dash, underscore, dot) is
-# stripped so a stray "/" or ".." in a misheard name can't escape NOTES_DIR
-# or collide with an unintended path.
 _UNSAFE_FILENAME_CHARS = re.compile(r"[^\w\-. а-яёА-ЯЁ]", re.UNICODE)
 
 

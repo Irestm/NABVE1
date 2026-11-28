@@ -7,11 +7,6 @@ import pytest
 import core.dispatcher as dispatcher_module
 
 
-# Screen brightness voice control (core/dispatcher.py's set_brightness/
-# change_brightness/get_brightness) — added alongside the intent.py regex
-# patterns and the OS-adapter methods, mirroring the system-volume commands.
-
-
 class _FakeAdapter:
     def __init__(self, start: int = 60) -> None:
         self.percent = start

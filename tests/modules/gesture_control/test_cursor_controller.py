@@ -41,9 +41,9 @@ def test_release_restores_pyautogui_globals(monkeypatch) -> None:
     from modules.gesture_control.cursor_controller import CursorController
 
     c = CursorController()
-    assert fake.PAUSE == 0 and fake.FAILSAFE is False  # gesture mode disabled them
+    assert fake.PAUSE == 0 and fake.FAILSAFE is False
     c.release()
-    assert fake.PAUSE == 0.1 and fake.FAILSAFE is True  # handed back to the process
+    assert fake.PAUSE == 0.1 and fake.FAILSAFE is True
 
 
 def test_physical_move_check_tolerates_lagging_position_reads(monkeypatch) -> None:
@@ -56,7 +56,7 @@ def test_physical_move_check_tolerates_lagging_position_reads(monkeypatch) -> No
         FAILSAFE=False,
         position=lambda: pos["xy"],
         size=lambda: (1920, 1080),
-        moveTo=lambda *a, **k: None,  # NB: does NOT update pos -> simulates lag
+        moveTo=lambda *a, **k: None,
         mouseDown=lambda **k: None,
         mouseUp=lambda **k: None,
     )
@@ -64,10 +64,10 @@ def test_physical_move_check_tolerates_lagging_position_reads(monkeypatch) -> No
     from modules.gesture_control.cursor_controller import CursorController
 
     c = CursorController()
-    c.move_cursor(900, 500)                 # commanded far; position() still (0,0)
-    pos["xy"] = (900, 500)                  # OS pointer catches up next tick
-    assert c.physical_mouse_moved(18) is False  # our own move landing, not the mouse
-    pos["xy"] = (200, 700)                  # now something else yanked it away
+    c.move_cursor(900, 500)
+    pos["xy"] = (900, 500)
+    assert c.physical_mouse_moved(18) is False
+    pos["xy"] = (200, 700)
     assert c.physical_mouse_moved(18) is True
 
 
@@ -95,7 +95,6 @@ def test_points_outside_bounds_clamp_to_the_edge() -> None:
 
 
 def test_asymmetric_bounds_from_corner_calibration() -> None:
-    # A rectangle that isn't centred — the corner phase can produce this.
     bounds = (0.15, 0.9, 0.3, 0.75)
     x0, _ = map_hand_to_screen((0.15, 0.3), SCREEN, bounds)
     x1, _ = map_hand_to_screen((0.9, 0.3), SCREEN, bounds)

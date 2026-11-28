@@ -86,7 +86,7 @@ def test_stop_phrase_sets_interrupted_and_stop_event(monkeypatch) -> None:
 
     assert interrupted.is_set()
     assert stop_event.is_set()
-    assert buffer.stopped  # mic released regardless of how the loop ends
+    assert buffer.stopped
 
 
 def test_fuzzy_stop_phrase_variant_is_still_recognized(monkeypatch) -> None:
@@ -122,10 +122,6 @@ def test_ordinary_speech_does_not_trigger_a_false_interrupt(monkeypatch) -> None
     stop_event = threading.Event()
     interrupted = threading.Event()
 
-    # Nothing in this fake buffer ever matches a stop phrase, so the loop
-    # would spin forever reading empty windows once the fixed sequence is
-    # exhausted — stop it externally after giving it a moment to run, the
-    # same way playback finishing normally does in the real flow.
     def stop_soon() -> None:
         stop_event.set()
 
@@ -137,7 +133,7 @@ def test_ordinary_speech_does_not_trigger_a_false_interrupt(monkeypatch) -> None
         timer.cancel()
 
     assert not interrupted.is_set()
-    assert stop_event.is_set()  # set externally, not by the monitor itself
+    assert stop_event.is_set()
 
 
 def test_transcription_failure_is_swallowed_and_does_not_crash(monkeypatch) -> None:
@@ -156,9 +152,9 @@ def test_transcription_failure_is_swallowed_and_does_not_crash(monkeypatch) -> N
 
     stop_event = threading.Event()
     interrupted = threading.Event()
-    monitor.run("ru", stop_event, interrupted)  # must not raise
+    monitor.run("ru", stop_event, interrupted)
 
-    assert interrupted.is_set()  # recovered and caught the stop phrase on the next window
+    assert interrupted.is_set()
 
 
 def test_no_configured_stop_word_means_nothing_can_interrupt(monkeypatch) -> None:
@@ -195,10 +191,6 @@ def test_no_configured_stop_word_means_nothing_can_interrupt(monkeypatch) -> Non
 
 
 def test_context_defaults_to_speaking_but_forwards_a_custom_one(monkeypatch) -> None:
-    # BargeInMonitor is reused to bracket the user's own command recording
-    # too (context="recording" — see core/voice/pipeline.py's
-    # _record_command_audio), not just TTS playback ("speaking", the
-    # default). special_phrases.check must see whichever one was passed.
     buffer = _FakeBuffer([_non_empty_window()])
     monitor = _monitor(
         monkeypatch,
@@ -247,10 +239,10 @@ def test_mic_unavailable_degrades_to_no_interruption_instead_of_raising(monkeypa
 
     stop_event = threading.Event()
     interrupted = threading.Event()
-    monitor.run("ru", stop_event, interrupted)  # must not raise
+    monitor.run("ru", stop_event, interrupted)
 
     assert not interrupted.is_set()
-    assert not stop_event.is_set()  # the caller's own stop_event is untouched, not force-set
+    assert not stop_event.is_set()
 
 
 def test_stop_event_already_set_before_start_exits_immediately(monkeypatch) -> None:

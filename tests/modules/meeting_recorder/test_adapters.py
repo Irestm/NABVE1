@@ -21,7 +21,7 @@ def test_transcribe_skips_a_failing_chunk_instead_of_losing_the_whole_transcript
     failure. One bad window should degrade to "missing that bit of text",
     not "no transcript at all"."""
     transcriber = LocalWhisperMeetingTranscriber(chunk_seconds=1)
-    chunk_samples = adapters_module.voice_settings.sample_rate  # 1s of audio per chunk
+    chunk_samples = adapters_module.voice_settings.sample_rate
     monkeypatch.setattr(
         adapters_module.crm_transcriber,
         "decode_audio_file",
@@ -41,7 +41,6 @@ def test_transcribe_skips_a_failing_chunk_instead_of_losing_the_whole_transcript
     progress: list[float] = []
     text = transcriber.transcribe(Path("/tmp/does-not-matter.ogg"), on_progress=progress.append)
 
-    # Chunk 2's failure is skipped, not fatal — chunks 1 and 3 still land.
     assert text == "piece-1 piece-3"
     assert len(calls) == 3
     assert progress == [1 / 3, 2 / 3, 1.0]

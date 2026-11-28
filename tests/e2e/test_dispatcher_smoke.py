@@ -60,7 +60,5 @@ async def test_dangerous_command_requires_confirmation(composed) -> None:
     assert response.status == CommandStatus.CONFIRMATION_REQUIRED
     assert response.token
 
-    # Cancel rather than actually approve — this is a smoke test, not a
-    # request to power off the machine running the suite.
     response = await composed.dispatcher.confirm(response.token, approved=False)
     assert response.status == CommandStatus.CANCELLED

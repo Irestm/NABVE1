@@ -18,14 +18,10 @@ def _make_tts(monkeypatch) -> TextToSpeech:
     monkeypatch.setattr(tts_module, "get_current_style", lambda: _NeutralStyle())
     monkeypatch.setattr(tts_module, "resolve_voice_prosody_rate", lambda speaker: 1.0)
     monkeypatch.setattr(tts_module, "resolve_voice_pitch_shift", lambda speaker: 1.0)
-    return TextToSpeech(settings=object())  # unused once _synthesize_raw is replaced below
+    return TextToSpeech(settings=object())
 
 
 def test_synthesize_spells_out_numbers_before_calling_the_engine(monkeypatch) -> None:
-    # Regression, found live: Silero's own text normalizer silently drops
-    # (or, for a bare number, crashes on) plain digits - see
-    # core/voice/number_speech.py's own docstring. synthesize() must never
-    # hand raw digits to _synthesize_raw.
     tts = _make_tts(monkeypatch)
     seen: list[str] = []
     monkeypatch.setattr(

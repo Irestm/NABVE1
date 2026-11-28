@@ -91,9 +91,6 @@ def test_list_installed_apps_skips_missing_steam_root(tmp_path: Path) -> None:
     apps_dir.mkdir()
     _write_desktop_entry(apps_dir / "app.desktop", name="Some App", exec_line="some-app")
 
-    # appimage_dirs/path_directories explicitly emptied - otherwise this
-    # would pick up whatever AppImages/PATH executables happen to exist on
-    # the machine actually running the test.
     apps = list_installed_apps(
         desktop_dirs=[apps_dir],
         steam_roots=[tmp_path / "no-steam-here"],
@@ -103,9 +100,6 @@ def test_list_installed_apps_skips_missing_steam_root(tmp_path: Path) -> None:
 
     assert len(apps) == 1
     assert apps[0].display_name == "Some App"
-
-
-# --- _resolve_flatpak_launch ------------------------------------------------
 
 
 def test_resolve_flatpak_launch_finds_the_app_id() -> None:
@@ -141,9 +135,6 @@ def test_desktop_entry_with_flatpak_exec_resolves_to_flatpak_run(tmp_path: Path)
     assert app.launch_argv == ("flatpak", "run", "org.telegram.desktop")
 
 
-# --- list_appimage_apps ------------------------------------------------------
-
-
 def test_list_appimage_apps_finds_executable_appimages(tmp_path: Path) -> None:
     appimage = tmp_path / "MyTool-1.2.3.AppImage"
     appimage.write_text("fake binary", encoding="utf-8")
@@ -167,9 +158,6 @@ def test_list_appimage_apps_skips_non_executable_files(tmp_path: Path) -> None:
 
 def test_list_appimage_apps_ignores_nonexistent_dirs(tmp_path: Path) -> None:
     assert list_appimage_apps([tmp_path / "does-not-exist"]) == []
-
-
-# --- list_path_executables ---------------------------------------------------
 
 
 def test_list_path_executables_finds_executables_in_given_dirs(tmp_path: Path) -> None:

@@ -4,13 +4,6 @@ import threading
 
 from modules.user_profile.onboarding import _MANUAL_SETUP_NOTE, _mention_manual_setup
 
-# Onboarding used to also ask for the assistant's own name, preview every
-# Silero voice out loud, and ask for a stop word - dropped in favor of
-# _mention_manual_setup, a single line pointing at Настройки/Профиль
-# instead. Regression coverage: onboarding must not try to record or
-# match an answer for any of that anymore, just speak the note (or stay
-# silent once already stopped, like every other onboarding step).
-
 
 class _FakeTTS:
     def __init__(self) -> None:

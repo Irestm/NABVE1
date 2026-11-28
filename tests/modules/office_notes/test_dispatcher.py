@@ -9,9 +9,6 @@ from modules.office_writer.bridge_client import OfficeWriterUnavailableError
 
 
 def test_notebook_path_sanitizes_unsafe_characters() -> None:
-    # The real safety property: no path separator survives, so the result
-    # is always a single filename component directly under NOTES_DIR — it
-    # can't escape upward regardless of how many ".."/"/" the input has.
     path = dispatcher._notebook_path("../../etc/passwd")
     assert path.parent == NOTES_DIR
     assert "/" not in path.name

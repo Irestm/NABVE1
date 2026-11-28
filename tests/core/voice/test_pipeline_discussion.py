@@ -19,7 +19,7 @@ class _FakeSTT:
         try:
             text = next(self._texts)
         except StopIteration:
-            text = "выйди из режима дискуссии"  # safety net so a loop can't spin
+            text = "выйди из режима дискуссии"
         return TranscriptionResult(text=text, detected_language="ru", language_probability=0.99)
 
 
@@ -86,7 +86,7 @@ def test_discussion_mode_buffers_speech_and_gives_an_opinion_on_the_code_phrase(
     result = loop._handle_command(stt, _FakeTTS())
 
     assert result is False
-    assert dispatched == []  # nothing was ever classified as a command
+    assert dispatched == []
     assert len(seen_transcripts) == 1
     assert "ипотеку" in seen_transcripts[0] and "копить" in seen_transcripts[0]
     assert any("Я склоняюсь к ипотеке." in line for line in spoken)
@@ -112,8 +112,6 @@ def test_discussion_mode_ignores_normal_commands_until_exit(monkeypatch) -> None
 
     loop._handle_command(stt, _FakeTTS())
 
-    # "выключи звук" / "поставь музыку" were spoken *inside* discussion mode
-    # and must not have been dispatched.
     assert executed == []
     assert discussion_session.is_active() is False
 
@@ -129,8 +127,6 @@ def test_discussion_mode_exits_on_the_stop_word(monkeypatch) -> None:
 
 
 def test_discussion_mode_exits_on_the_end_button(monkeypatch) -> None:
-    # request_end_discussion() sets _end_discussion; the sub-loop must leave
-    # the mode without any spoken exit phrase.
     dispatcher = CommandDispatcher()
     loop, spoken, stt = _loop(
         monkeypatch, dispatcher, ["давай подискутируем", "первый говорит", "второй отвечает"]
@@ -140,7 +136,7 @@ def test_discussion_mode_exits_on_the_end_button(monkeypatch) -> None:
 
     def _rec(settings, stop_event, **kwargs):
         calls["n"] += 1
-        if calls["n"] >= 3:  # command turn + one discussion line, then the button
+        if calls["n"] >= 3:
             loop._end_discussion.set()
         return np.ones(1600, dtype=np.float32)
 
@@ -168,9 +164,6 @@ def test_request_end_discussion_only_when_active(monkeypatch) -> None:
 
 
 def test_pending_discussion_flag_enters_mode_without_recording_a_command(monkeypatch) -> None:
-    # The "Режим дискуссии" button path: request_discussion_mode() sets the
-    # flag, and _handle_command must go straight into discussion mode — no
-    # command utterance recorded first.
     dispatcher = CommandDispatcher()
     loop, spoken, stt = _loop(
         monkeypatch, dispatcher, ["первый спорит", "выйди из режима дискуссии"]
@@ -181,7 +174,7 @@ def test_pending_discussion_flag_enters_mode_without_recording_a_command(monkeyp
     loop._pending_discussion = True
     result = loop._handle_command(stt, _FakeTTS())
 
-    assert recorded == []  # never fell through to normal command recording
+    assert recorded == []
     assert result is False
     assert loop._pending_discussion is False
     assert discussion_session.is_active() is False

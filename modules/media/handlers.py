@@ -8,10 +8,6 @@ from core.os_adapter import get_os_adapter
 
 
 async def _handle_open_media(params: dict[str, Any]) -> dict[str, Any]:
-    # `target` is always a fully-resolved URL by the time this handler runs
-    # — core/voice/pipeline.py's _resolve_media_target (and the web thin
-    # client's equivalent) fill it in from a mood-based recommendation
-    # before dispatch, same shape as open_app's target-resolution step.
     target = params.get("target")
     if not target:
         raise ValueError("Не указана цель для открытия.")

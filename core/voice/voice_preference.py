@@ -10,10 +10,6 @@ from core.voice.silero_tts import VOICE_SPEAKER_IDS
 
 logger = get_logger(__name__)
 
-# A single local user's TTS voice choice; small enough (one field) that a
-# JSON file is simpler than a sqlite-backed repository, and it's read on
-# every synthesize() call so a change from the UI takes effect immediately
-# without restarting the backend.
 _PREFERENCE_PATH: Path = DATA_DIR / "voice_preference.json"
 
 

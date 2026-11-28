@@ -12,14 +12,8 @@ from modules.board_games.domain import Difficulty, EngineMove, MoveJudgement
 logger = get_logger(__name__)
 
 _ENGINE_DEPTH = 6
-# SimpleEngine's own evaluation scale (roughly "material advantage in
-# pieces"), not centipawns — not directly comparable to chess_adapter's
-# threshold, this one was picked empirically against the same engine.
 _MISTAKE_THRESHOLD = 1.0
 
-# Russian draughts has no standard ELO-rated engine scale the way chess
-# does — search depth is the actual knob, so difficulty maps to that
-# instead. HARD (6) matches the pre-difficulty-selector default exactly.
 _DIFFICULTY_DEPTH: dict[Difficulty, int] = {
     Difficulty.VERY_EASY: 1,
     Difficulty.EASY: 2,

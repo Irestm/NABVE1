@@ -11,10 +11,6 @@ from core.voice.pipeline import VoiceAssistantLoop
 from modules.board_games import service_layer, ui_session
 from modules.board_games.domain import GameKind
 
-# Checkers (not chess) throughout — pure Python (modules.board_games.checkers_adapter
-# wraps the draughts library directly), so these tests never need a system
-# Stockfish binary, same reasoning as tests/modules/board_games/test_ui_session.py.
-
 
 @pytest.fixture(autouse=True)
 def _reset_current_session() -> None:
@@ -30,8 +26,6 @@ def _make_loop() -> VoiceAssistantLoop:
 
 
 def _run_coro_directly(coro, barge_in, language):
-    # Stands in for core.voice.interruption.run_cancellable in tests — see
-    # tests/core/voice/test_pipeline_task_plan.py's identical helper.
     return asyncio.run(coro)
 
 
@@ -121,8 +115,8 @@ def test_resolve_board_game_move_applies_the_move_and_lets_the_engine_reply(
     interrupted = loop._resolve_board_game_move(command, tts=None, response_language="ru")
 
     assert interrupted is False
-    assert ui_session.current() is session  # still the same, ongoing game
-    assert len(pushed) == 2  # after the player's move, and after the engine's reply
+    assert ui_session.current() is session
+    assert len(pushed) == 2
     assert spoken[0].startswith(f"Вы сыграли {legal[0]}.")
     assert "Хожу:" in spoken[0]
 
@@ -135,9 +129,6 @@ def test_resolve_board_game_move_finishes_the_game_when_the_players_move_ends_it
     loop = _make_loop()
     monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: False)
 
-    # Force the "player's move ends the game" branch without playing out a
-    # full real game — same technique as
-    # tests/modules/board_games/test_checkers_adapter.py's _FakeBoard.
     monkeypatch.setattr(pipeline_module.board_games_service_layer, "apply_player_move", lambda _s, _n: None)
     monkeypatch.setattr(pipeline_module.board_games_service_layer, "is_over", lambda _s: True)
 
@@ -145,8 +136,8 @@ def test_resolve_board_game_move_finishes_the_game_when_the_players_move_ends_it
     interrupted = loop._resolve_board_game_move(command, tts=None, response_language="ru")
 
     assert interrupted is False
-    assert ui_session.current() is None  # ui_session.finish() cleared it
-    assert len(pushed) == 2  # once for the player's move, once for the final summary board
+    assert ui_session.current() is None
+    assert len(pushed) == 2
 
 
 def test_finish_board_game_resigned_speaks_the_stopped_text_first() -> None:

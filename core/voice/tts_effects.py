@@ -2,9 +2,6 @@ from __future__ import annotations
 
 import numpy as np
 
-# Clamped range for the "Затяжка в ответе" delay — see
-# modules.user_profile.domain.DELAY_SECONDS_KEY and PersonalityPanel.tsx's
-# number input (same bounds enforced there).
 MIN_DELAY_SECONDS = 0.3
 MAX_DELAY_SECONDS = 3.0
 

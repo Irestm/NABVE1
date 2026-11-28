@@ -28,9 +28,6 @@ def _no_stored_key(monkeypatch):
     monkeypatch.setattr(main_module, "get_secret", lambda name: None)
 
 
-# --- Gemini ------------------------------------------------------------------
-
-
 def test_get_gemini_status_reports_no_key_by_default() -> None:
     response = client.get("/api/ai_bridge/gemini_api_key", headers=AUTH)
 
@@ -91,9 +88,6 @@ def test_gemini_status_without_auth_is_rejected() -> None:
     response = client.get("/api/ai_bridge/gemini_api_key")
 
     assert response.status_code == 401
-
-
-# --- Claude --------------------------------------------------------------
 
 
 def test_get_claude_status_reports_no_key_by_default() -> None:

@@ -2,11 +2,6 @@ from __future__ import annotations
 
 import re
 
-# Minimal recursive-descent parser for Valve's KeyValues ("VDF") text format,
-# just enough for the two file kinds Steam actually gives us here —
-# libraryfolders.vdf and appmanifest_*.acf: quoted string keys/values and
-# nested {} blocks. Not the full VDF spec (no #include, no conditionals,
-# no unquoted tokens) — those don't appear in either file kind.
 _TOKEN_RE = re.compile(r'"(?:[^"\\]|\\.)*"|[{}]')
 
 
@@ -28,16 +23,6 @@ def parse_vdf(text: str) -> dict[str, object]:
     pos = 0
 
     def parse_block(require_closing_brace: bool) -> dict[str, object]:
-        # `require_closing_brace` distinguishes a block actually opened by a
-        # "{" (nested, or the outer root-key wrap below) — which must see a
-        # matching "}" or the input was truncated — from the bare top-level
-        # document (no enclosing braces at all), where running out of
-        # tokens is just the normal end of input. Without this distinction,
-        # a genuinely truncated nested block (e.g. a Steam file cut off
-        # mid-write) silently returned whatever had been parsed so far
-        # instead of raising, contradicting this function's own contract —
-        # worse, tokens after the truncation point could get folded into
-        # the wrong (still-"open") dict instead of being rejected.
         nonlocal pos
         result: dict[str, object] = {}
         while True:
@@ -67,9 +52,6 @@ def parse_vdf(text: str) -> dict[str, object]:
     if not tokens:
         return {}
 
-    # Both file kinds are shaped as one root key wrapping a single {} block
-    # ("libraryfolders" { ... } / "AppState" { ... }) rather than a bare
-    # block — unwrap it so callers don't need to know the root key's name.
     if tokens[0] not in ("{", "}") and len(tokens) > 1 and tokens[1] == "{":
         root_key = _unquote(tokens[0])
         pos = 2

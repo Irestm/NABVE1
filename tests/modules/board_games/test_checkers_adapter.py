@@ -12,7 +12,7 @@ class _FakeMove:
     def __init__(self, label: str) -> None:
         self._label = label
 
-    def __str__(self) -> str:  # noqa: D105 - trivial
+    def __str__(self) -> str:  # noqa: D105
         return self._label
 
 
@@ -46,12 +46,9 @@ def _real_session() -> CheckersSession:
     return CheckersSession(board=draughts.RussianBoard(), engine=draughts.SimpleEngine(depth_limit=4))
 
 
-# --- real py-draughts integration (pure Python, no system binary needed) ---
-
-
 def test_legal_move_labels_lists_opening_moves() -> None:
     labels = checkers_adapter.legal_move_labels(_real_session())
-    assert len(labels) == 7  # standard Russian draughts opening: 7 legal first moves
+    assert len(labels) == 7
     assert "24-19" in labels
 
 
@@ -82,10 +79,7 @@ def test_apply_engine_move_plays_a_legal_move_and_advances_the_board() -> None:
     engine_move = checkers_adapter.apply_engine_move(session)
     assert engine_move.notation in before
     assert engine_move.from_square and engine_move.to_square
-    assert not checkers_adapter.is_over(session)  # one move never ends the opening
-
-
-# --- apply_player_move mistake-detection arithmetic (fake engine, real board) --
+    assert not checkers_adapter.is_over(session)
 
 
 def test_apply_player_move_flags_a_real_mistake() -> None:
@@ -95,9 +89,6 @@ def test_apply_player_move_flags_a_real_mistake() -> None:
 
     judgement = checkers_adapter.apply_player_move(session, played)
 
-    # eval_before=2.0; eval_after = -2.0 (negated after-move reading);
-    # delta = 2.0 - (-2.0) = 4.0 > threshold, and the engine's pick ("99-99")
-    # differs from what was actually played.
     assert judgement.was_mistake is True
     assert judgement.better_move == "99-99"
     assert judgement.eval_delta == pytest.approx(4.0)
@@ -118,7 +109,6 @@ def test_apply_player_move_not_a_mistake_when_delta_is_small() -> None:
 def test_apply_player_move_not_a_mistake_when_engine_agrees() -> None:
     board = draughts.RussianBoard()
     played = str(next(iter(board.legal_moves)))
-    # Engine's own top pick is exactly what was played, despite a big delta.
     session = CheckersSession(board=board, engine=_QueueEngine([(played, 5.0), ("11-11", 5.0)]))
 
     judgement = checkers_adapter.apply_player_move(session, played)
@@ -133,7 +123,7 @@ def test_apply_player_move_short_circuits_when_game_ends() -> None:
 
     assert judgement.notation == "31-27"
     assert judgement.was_mistake is False
-    assert session.board.pushed == ["31-27"]  # the move itself was still applied
+    assert session.board.pushed == ["31-27"]
 
 
 def test_start_without_difficulty_uses_the_original_default_depth() -> None:
@@ -148,5 +138,5 @@ def test_start_with_a_difficulty_uses_the_mapped_depth() -> None:
 
 def test_difficulty_depth_map_covers_every_tier_and_increases_with_difficulty() -> None:
     depths = [checkers_adapter._DIFFICULTY_DEPTH[tier] for tier in Difficulty]
-    assert depths == sorted(depths)  # strictly non-decreasing from easiest to hardest
+    assert depths == sorted(depths)
     assert len(depths) == len(list(Difficulty))

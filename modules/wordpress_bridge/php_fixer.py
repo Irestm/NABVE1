@@ -28,8 +28,6 @@ def _extract_php_code(response_text: str) -> str:
     match = _CODE_BLOCK_RE.search(response_text)
     if match:
         return match.group(1).strip()
-    # No fenced block — assume the whole response is the code (Claude
-    # sometimes replies with bare PHP when asked for "only the code").
     return response_text.strip()
 
 

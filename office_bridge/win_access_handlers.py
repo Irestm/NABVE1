@@ -31,11 +31,6 @@ from typing import Any, Callable
 
 from win_session import OfficeCommandError, WinOfficeSession
 
-# Access/DAO column types, keyed by the same small vocabulary
-# modules/office_access/command_parser.py already maps Russian words onto
-# (see access_handlers.py's own _COLUMN_TYPE_SQL for the Linux/HSQLDB
-# equivalent) — Access SQL's own DDL type names, close enough to ANSI SQL
-# that these differ from HSQLDB's mostly just in spelling.
 _COLUMN_TYPE_SQL: dict[str, str] = {
     "text": "TEXT(255)",
     "number": "INTEGER",
@@ -57,7 +52,6 @@ def _abs_path(path: str) -> str:
 
 
 def _quote_identifier(name: str) -> str:
-    # Access SQL bracket-quotes identifiers rather than double-quoting them.
     if "]" in name:
         raise OfficeCommandError(f"Недопустимое имя: {name}")
     return f"[{name}]"
@@ -69,11 +63,6 @@ def _open_database(session: WinOfficeSession, params: dict[str, Any]) -> dict[st
     if os.path.exists(abs_path):
         session.access_app.OpenCurrentDatabase(abs_path)
     else:
-        # NewCurrentDatabase creates a brand-new empty .accdb at this exact
-        # path and opens it — unlike Documents.Open/Workbooks.Open on the
-        # other three apps, there's no "don't call Open on a path that
-        # doesn't exist yet" workaround needed here, since this IS the
-        # correct call for the "doesn't exist yet" case.
         session.access_app.NewCurrentDatabase(abs_path)
     session.access_connection = session.access_app.CurrentDb()
     return {"opened": path}
@@ -81,9 +70,6 @@ def _open_database(session: WinOfficeSession, params: dict[str, Any]) -> dict[st
 
 def _save_database(session: WinOfficeSession, params: dict[str, Any]) -> dict[str, Any]:
     session.require_access_connection()
-    # Access auto-persists DDL/DML as each statement runs (no separate
-    # "unsaved changes" document state the way Word/Excel/PowerPoint have) —
-    # nothing to explicitly flush here beyond confirming a database is open.
     return {}
 
 
@@ -126,9 +112,6 @@ def _delete_table(session: WinOfficeSession, params: dict[str, Any]) -> dict[str
 
 def _list_tables(session: WinOfficeSession, params: dict[str, Any]) -> dict[str, Any]:
     database = session.require_access_connection()
-    # MSysObjects Type=1 is a plain user table, Flags=0 excludes system
-    # tables that also carry Type=1 — the standard DAO way to enumerate
-    # user-created tables only.
     names = []
     for table_def in database.TableDefs:
         if not table_def.Name.startswith("MSys") and not table_def.Name.startswith("~"):

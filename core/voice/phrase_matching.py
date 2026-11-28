@@ -3,11 +3,6 @@ from __future__ import annotations
 import re
 from difflib import SequenceMatcher
 
-# Shared by core/voice/wake_word.py (wake word + stop word) and
-# core/voice/intent.py (yes/no confirmation, shutdown/restart triggers) —
-# three independent "does this short phrase appear in what was said"
-# problems that all had the same sliding-window fuzzy-match logic
-# duplicated across files before this was pulled out.
 PHRASE_SIMILARITY_THRESHOLD = 0.75
 
 
@@ -24,10 +19,6 @@ def _fold_yo(word: str) -> str:
     return word.replace("ё", "е")
 
 
-# Phonetic Cyrillic -> Latin transliteration, used only to give short words
-# a second chance at matching (see _transliterate below) - not meant to be a
-# complete/correct transliteration standard, just close enough for
-# SequenceMatcher on words a few letters long.
 _CYRILLIC_TO_LATIN = {
     "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "e",
     "ж": "zh", "з": "z", "и": "i", "й": "y", "к": "k", "л": "l", "м": "m",

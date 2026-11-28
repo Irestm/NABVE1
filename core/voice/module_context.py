@@ -3,15 +3,6 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass
 
-# Generic "which module is the current voice utterance's first stop"
-# primitive — introduced for modules.fitness_tracker.context_state but
-# deliberately not fitness-specific, as a deposit for any future module that
-# wants the same "давай про X" focused-listening behavior. Richer than
-# modules.os_agent.session's bare bool (it needs a *name*, since more than
-# one module can use this over time) but simpler than
-# modules.board_games.ui_session (which stores a whole domain session
-# object) — os_agent and board_games are NOT migrated onto this, they keep
-# their own module-level singletons; see the fitness_tracker plan for why.
 DEFAULT_TIMEOUT_SECONDS = 420
 
 

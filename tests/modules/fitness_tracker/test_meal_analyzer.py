@@ -24,9 +24,6 @@ _VALID_JSON_REPLY = (
 )
 
 
-# --- estimate_from_photo -----------------------------------------------------
-
-
 async def test_estimate_from_photo_raises_for_a_missing_file(tmp_path) -> None:
     with pytest.raises(meal_analyzer.MealAnalysisError):
         await meal_analyzer.estimate_from_photo(tmp_path / "does-not-exist.jpg")
@@ -99,9 +96,6 @@ def test_normalize_confidence_falls_back_to_medium_for_invalid_values() -> None:
 def test_normalize_macros_ignores_non_numeric_and_unknown_fields() -> None:
     macros = meal_analyzer._normalize_macros({"protein_g": 10, "fat_g": "a lot", "unrelated": 5})
     assert macros == {"protein_g": 10.0}
-
-
-# --- estimate_from_text -------------------------------------------------------
 
 
 async def test_estimate_from_text_returns_the_first_adapters_reply(monkeypatch: pytest.MonkeyPatch) -> None:

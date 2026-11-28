@@ -45,10 +45,6 @@ def _make_dispatched_loop(monkeypatch, *, command: Command) -> VoiceAssistantLoo
 
 
 def test_handle_command_records_last_exchange_for_a_rule_based_command(monkeypatch) -> None:
-    # Regression: an elliptical follow-up ("а сегодня какая была?") has to
-    # resolve against whatever the PREVIOUS turn was about, no matter which
-    # tier resolved that previous turn — interpret()'s pure regex match
-    # here is the most common case (weather_get itself is rule-based).
     command = Command(name="weather_get", params={"city": "Киев", "when": "tomorrow"})
     loop = _make_dispatched_loop(monkeypatch, command=command)
 
@@ -116,10 +112,6 @@ def test_run_resets_last_exchange_on_each_fresh_activation(monkeypatch) -> None:
 
     def fake_handle(command_stt, tts):
         seen_at_handle_command.append(loop._last_exchange)
-        # End this one conversation cleanly after a single command, so the
-        # inner continuous-conversation loop exits and _run() goes back to
-        # _wait_for_wake_or_pause (the second, stopping call above) instead
-        # of calling fake_handle forever.
         loop._paused_event.set()
         return False
 
@@ -128,4 +120,4 @@ def test_run_resets_last_exchange_on_each_fresh_activation(monkeypatch) -> None:
 
     loop._run()
 
-    assert seen_at_handle_command == [None]  # reset before the first _handle_command of this activation
+    assert seen_at_handle_command == [None]

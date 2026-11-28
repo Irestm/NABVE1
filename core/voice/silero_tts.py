@@ -7,10 +7,6 @@ import numpy as np
 
 from core.gpu_worker.client import GpuWorkerClient, get_gpu_worker_client
 
-# Weights: Silero's own model.silero.ai host isn't reachable from every
-# network; a working mirror of the multi-speaker v3_1_ru checkpoint is at
-# https://huggingface.co/imperialwool/silero-model-v3-ru/resolve/main/model.pt
-# — download it to data/voices/silero_ru_v3.pt (see VoiceSettings.silero_ru_model_path).
 DEFAULT_SPEAKER = "eugene"
 SAMPLE_RATE = 48000
 _SYNTHESIS_TIMEOUT_SECONDS = 180.0
@@ -18,41 +14,14 @@ _SYNTHESIS_TIMEOUT_SECONDS = 180.0
 
 @dataclass(frozen=True)
 class VoiceOption:
-    # `speaker` is the public, selectable/persisted identity (what's stored
-    # in voice_preference.json and shown in the UI) — not necessarily a real
-    # Silero speaker name; see `silero_speaker`.
     speaker: str
     label: str
     gender: str
-    # The actual Silero speaker to pass to apply_tts(). Defaults to
-    # `speaker` when empty — only differs for the pitch/tempo *variants*
-    # below, which reuse a real speaker's voice but aren't a distinct
-    # identity Silero itself knows about. Resolve via resolve_silero_speaker().
     silero_speaker: str = ""
-    # Intrinsic, pitch-preserving tempo multiplier for this voice entry (see
-    # core/voice/tts.py:_apply_prosody_rate), combined with the current
-    # communication style's own tempo. 1.0 for most voices.
     prosody_rate: float = 1.0
-    # Intrinsic pitch multiplier for this voice entry, duration-preserving
-    # (see core/voice/tts.py:_apply_pitch_shift): <1.0 deeper, >1.0
-    # brighter, 1.0 unchanged. This is what gives the character variants
-    # below a distinct timbre — tempo and pitch are separate knobs now, not
-    # one coupled resample.
     pitch_shift: float = 1.0
 
 
-# The five named speakers shipped in the v3_1_ru multi-speaker checkpoint,
-# "random" as an explicit option (the model answers to it too, but it isn't
-# a stable identity — every synthesize() call gets a different voice; the
-# instability is spelled out in the label), plus three character *variants*
-# built on the three most distinct real speakers. Those three aren't new
-# Silero identities — there are only ever five real ones in this checkpoint
-# (resolve_silero_speaker maps them back) — they're the same underlying
-# voice given a deliberate timbre/tempo of its own via core/voice/tts.py:
-# "Василич" is aidar dropped into a low register at normal tempo, "Артём"
-# is eugene a touch brighter, "Алиса" is baya a little softer and slower.
-# Every entry has a unique standalone name so the selection panel and any
-# voiced pick never collide.
 VOICE_OPTIONS: tuple[VoiceOption, ...] = (
     VoiceOption(speaker="aidar", label="Айдар", gender="male"),
     VoiceOption(

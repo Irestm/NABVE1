@@ -20,9 +20,6 @@ from core.logger import get_logger
 
 logger = get_logger(__name__)
 
-# Kept in sync with office_bridge/calc_handlers.py's ACTIONS dispatch
-# table — the two sides run in separate Python processes (system python3
-# with pyuno vs. this backend's own venv) and can't share a literal import.
 KNOWN_ACTIONS: frozenset[str] = frozenset(
     {
         "open_spreadsheet",
@@ -46,11 +43,6 @@ KNOWN_ACTIONS: frozenset[str] = frozenset(
 
 _JSON_OBJECT_PATTERN = re.compile(r"\{.*\}", re.DOTALL)
 
-# Same "match by stem, not full declined form" reasoning as
-# modules/figma_control/command_parser.py's _COLOR_STEMS_RU / this app's
-# other command_parser.py modules — kept as its own small copy per module
-# rather than shared, matching this codebase's "one module per feature"
-# convention over cross-module reuse for a short lookup table.
 _COLOR_STEMS_RU: dict[str, str] = {
     "красн": "FF0000",
     "зелен": "00FF00",
@@ -79,11 +71,6 @@ _ALIGN_PHRASES_RU: dict[str, str] = {
 _CELL_REF = r"[A-Za-zА-Яа-яЁё]{1,3}\d{1,7}"
 _RANGE_REF = rf"{_CELL_REF}(?::{_CELL_REF})?"
 
-# Voice STT is likely to transliterate Latin column letters into Cyrillic
-# look-alikes ("а1" instead of "a1") — normalize the handful that are
-# visually identical in both alphabets before a cell/range reference is
-# sent to the bridge, since LibreOffice only understands Latin column
-# letters.
 _CYRILLIC_TO_LATIN_LOOKALIKES = str.maketrans("АВЕКМНОРСТХаекморстух", "ABEKMHOPCTXaekmopctux")
 
 
@@ -147,7 +134,7 @@ def _parse_set_cell_format(text: str, range_ref: str) -> ParsedExcelCommand | No
         if color:
             params["color"] = color
 
-    if len(params) == 1:  # only "range" got set, no actual format cue matched
+    if len(params) == 1:
         return None
     return ParsedExcelCommand(action="set_cell_format", params=params)
 
@@ -236,9 +223,6 @@ def _parse_with_patterns(text: str) -> ParsedExcelCommand | None:
     if match:
         return ParsedExcelCommand(action="sheet_switch", params={"name": match.group(1).strip()})
 
-    # Two phrasings for the same intent: "сделай А1 жирным" (cell ref right
-    # after the verb) and "сделай ячейку А1:Б5 жирной" (explicit "ячейку"
-    # word, needed when the range comes later in a longer sentence).
     direct_match = re.match(rf"^сделай\s+({_RANGE_REF})\s+(.+)$", normalized, re.IGNORECASE)
     if direct_match:
         format_command = _parse_set_cell_format(normalized, direct_match.group(1))

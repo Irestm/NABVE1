@@ -18,16 +18,9 @@ class _ActiveTimer:
     ends_at: datetime
 
 
-# Module-level, matching the same "singleton dict of running background
-# work" shape as modules.messaging's watched-contact snooze checker — a
-# personal assistant has at most a handful of concurrent timers, never
-# persisted across a restart (an in-flight countdown restarting from zero
-# after a crash/update would be actively wrong, not just inconvenient).
 _active_timers: dict[int, _ActiveTimer] = {}
 _next_timer_id = 1
 
-# One stopwatch at a time, same "simplest correct model for a single-user
-# local app" reasoning as modules.board_games.ui_session's one active game.
 _stopwatch_started_at: datetime | None = None
 
 

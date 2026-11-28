@@ -60,9 +60,6 @@ def test_actions_requiring_a_database_raise_without_one() -> None:
         handlers.ACTIONS["list_tables"](session, {})
 
 
-# --- create_table / delete_table / list_tables ------------------------
-
-
 def test_create_table_rejects_empty_columns() -> None:
     session, _, _ = _session_with_database()
     with pytest.raises(OfficeCommandError, match="колонок"):
@@ -103,9 +100,6 @@ def test_list_tables_excludes_system_and_hidden_tables() -> None:
     result = handlers.ACTIONS["list_tables"](session, {})
 
     assert result == {"tables": ["Люди"]}
-
-
-# --- insert_row / update_rows / delete_rows — real DAO parameter binding ---
 
 
 def _indexed_parameters(query_def: MagicMock) -> dict[int, MagicMock]:
@@ -172,9 +166,6 @@ def test_delete_rows_single_equality_where() -> None:
 
     sql = database.CreateQueryDef.call_args[0][1]
     assert sql == "DELETE FROM [t] WHERE [id] = ?"
-
-
-# --- list_rows ------------------------------------------------------------
 
 
 def test_list_rows_uses_top_n_and_stringifies_values() -> None:

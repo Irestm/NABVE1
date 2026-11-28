@@ -34,9 +34,6 @@ class _FailingAdapter:
         raise RuntimeError("boom")
 
 
-# --- _parse_resolution -------------------------------------------------
-
-
 def test_parse_resolution_valid_json() -> None:
     apps = _apps()
     resolved = _parse_resolution('{"index": 0, "confidence": 87}', apps)
@@ -72,9 +69,6 @@ def test_resolved_app_is_confident_threshold() -> None:
     app = _apps()[0]
     assert ResolvedApp(app=app, confidence=60).is_confident
     assert not ResolvedApp(app=app, confidence=59).is_confident
-
-
-# --- resolve() -----------------------------------------------------------
 
 
 def test_resolve_returns_none_when_no_candidates(monkeypatch: pytest.MonkeyPatch) -> None:

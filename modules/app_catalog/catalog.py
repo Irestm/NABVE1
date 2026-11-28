@@ -9,12 +9,6 @@ from modules.app_catalog.domain import InstalledApp
 
 logger = get_logger(__name__)
 
-# Scanning .desktop files / Start Menu shortcuts / Steam manifests touches
-# disk (a handful of directory listings plus small text files) — cheap, but
-# not free enough to redo on every single "open X" request. Not persisted
-# across restarts: a newly installed app just waits out one cache period,
-# an acceptable trade-off for a query that only exists to resolve a spoken
-# app/game name.
 _CACHE_TTL_SECONDS = 300.0
 
 _lock = threading.Lock()
@@ -37,9 +31,6 @@ def _scan() -> list[InstalledApp]:
     try:
         return scan()
     except Exception:
-        # Never let a scanning bug take down whatever's asking for the
-        # catalog — same fallback philosophy as
-        # modules.hardware_adaptive.hardware_detector's detection failures.
         logger.warning("Failed to scan installed applications", exc_info=True)
         return []
 

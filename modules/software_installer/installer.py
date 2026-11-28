@@ -16,9 +16,6 @@ logger = get_logger(__name__)
 
 _INSTALL_TIMEOUT_SECONDS = 900
 
-# Native package managers are tried in this order (whichever is on PATH),
-# then the two universal fallbacks. A native package is preferred when the
-# map has an id for it — faster, and no extra runtime like Flatpak's.
 _LINUX_NATIVE_BACKENDS = ("apt", "dnf", "pacman")
 _LINUX_UNIVERSAL_BACKENDS = ("flatpak", "snap")
 
@@ -44,7 +41,6 @@ def _install_argv(backend: str, package_id: str) -> tuple[list[str], bool]:
     if backend == "snap":
         return ["snap", "install", package_id], True
     if backend == "winget":
-        # winget raises its own UAC prompt when a package needs it.
         return [
             "winget", "install", "--exact", "--id", package_id,
             "--accept-package-agreements", "--accept-source-agreements",

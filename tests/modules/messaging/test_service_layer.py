@@ -58,7 +58,7 @@ def test_record_incoming_message_bumps_snoozed_back_to_pending(tmp_path) -> None
     service_layer.add_watched_contact(uow, "telegram", "@ira")
     first = service_layer.record_incoming_message(uow, "telegram", "@ira", "Ира", "привет")
     assert service_layer.snooze(uow, first.id, 30) is True
-    assert service_layer.list_pending(uow) == []  # snoozed, not pending
+    assert service_layer.list_pending(uow) == []
 
     second = service_layer.record_incoming_message(uow, "telegram", "@ira", "Ира", "ты тут?")
 

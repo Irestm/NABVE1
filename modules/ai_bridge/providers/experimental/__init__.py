@@ -6,7 +6,6 @@ from modules.ai_bridge.providers.experimental.deepseek import DeepSeekAdapter
 from modules.ai_bridge.providers.experimental.gemini import GeminiAdapter
 from modules.ai_bridge.providers.experimental.grok import GrokAdapter
 
-# Fixed fallback order: Gemini -> ChatGPT -> DeepSeek -> Grok.
 PROVIDER_CLASSES: dict[str, type[BrowserProviderAdapter]] = {
     "gemini": GeminiAdapter,
     "chatgpt": ChatGPTAdapter,

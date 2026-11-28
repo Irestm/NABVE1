@@ -4,12 +4,6 @@ from core.dispatcher import CommandDispatcher
 from modules.task_orchestrator import planner
 from modules.task_orchestrator.domain import TaskPlan
 
-# The orchestrator's own command must never be offered to the planner as a
-# candidate step — a composite instruction "planning" a step that re-runs
-# run_task_plan would be unbounded recursion through the dispatcher, which
-# modules.task_orchestrator.handlers never meant to allow. Kept here (not
-# just in handlers.py) since this is also the name build_plan below filters
-# out of the candidate list.
 ORCHESTRATOR_COMMAND_NAME = "run_task_plan"
 
 

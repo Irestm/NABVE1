@@ -55,9 +55,6 @@ def test_close_presentation_saves_first_when_requested() -> None:
     assert session.powerpoint_presentation is None
 
 
-# --- slide addressing --------------------------------------------------
-
-
 def test_slide_by_index_out_of_range_raises() -> None:
     session, _, presentation = _session_with_presentation()
     presentation.Slides.Count = 2
@@ -129,9 +126,6 @@ def test_go_to_slide_uses_view_goto_slide() -> None:
     handlers.ACTIONS["go_to_slide"](session, {"index": 2})
 
     presentation.Application.ActiveWindow.View.GotoSlide.assert_called_once_with(2)
-
-
-# --- title/body/layout/format -------------------------------------------
 
 
 def test_set_slide_title_requires_has_title() -> None:
@@ -206,7 +200,7 @@ def test_set_slide_text_format_uses_mso_tristate_not_bare_bool() -> None:
     handlers.ACTIONS["set_slide_text_format"](session, {"target": "title", "bold": True, "index": 1})
 
     font = slide.Shapes.Title.TextFrame.TextRange.Font
-    assert font.Bold == -1  # msoTrue, not Python True/1
+    assert font.Bold == -1
 
 
 def test_set_slide_text_format_color_uses_font_color_rgb() -> None:
@@ -219,7 +213,7 @@ def test_set_slide_text_format_color_uses_font_color_rgb() -> None:
     handlers.ACTIONS["set_slide_text_format"](session, {"target": "title", "color": "#FF0000", "index": 1})
 
     font = slide.Shapes.Title.TextFrame.TextRange.Font
-    assert font.Color.RGB == 0x0000FF  # red -> BGR
+    assert font.Color.RGB == 0x0000FF
 
 
 def test_set_slide_text_format_rejects_unknown_target() -> None:
