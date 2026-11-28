@@ -5,6 +5,8 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 from types import TracebackType
 
+from core.sqlite_connection import open_connection
+
 
 class AbstractUnitOfWork(ABC):
     """A unit of work groups the repository access(es) needed for one use
@@ -43,7 +45,7 @@ class SqliteUnitOfWork(AbstractUnitOfWork):
         self.connection: sqlite3.Connection
 
     def __enter__(self) -> "SqliteUnitOfWork":
-        self.connection = sqlite3.connect(self._db_path)
+        self.connection = open_connection(self._db_path)
         self.connection.row_factory = sqlite3.Row
         return super().__enter__()  # type: ignore[return-value]
 

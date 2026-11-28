@@ -5,6 +5,7 @@ import threading
 from pathlib import Path
 
 from core.config import DATA_DIR
+from core.sqlite_connection import open_connection
 
 STATE_DB_PATH: Path = DATA_DIR / "ai_bridge" / "state.db"
 
@@ -28,7 +29,7 @@ class StateStore:
             conn.close()
 
     def _connect(self) -> sqlite3.Connection:
-        return sqlite3.connect(self._db_path)
+        return open_connection(self._db_path)
 
     def get(self, key: str) -> str | None:
         with self._lock:
