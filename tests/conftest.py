@@ -4,8 +4,8 @@ import atexit
 import os
 import shutil
 import tempfile
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Iterator, Optional
 
 import pytest
 
@@ -22,7 +22,7 @@ class _InMemoryKeyring:
     def __init__(self) -> None:
         self._store: dict[tuple[str, str], str] = {}
 
-    def get_password(self, service: str, username: str) -> Optional[str]:
+    def get_password(self, service: str, username: str) -> str | None:
         return self._store.get((service, username))
 
     def set_password(self, service: str, username: str, password: str) -> None:

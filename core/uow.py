@@ -14,7 +14,7 @@ class AbstractUnitOfWork(ABC):
     never talk to sqlite (or any other storage) directly. See
     https://www.cosmicpython.com/book/chapter_06_uow.html."""
 
-    def __enter__(self) -> "AbstractUnitOfWork":
+    def __enter__(self) -> AbstractUnitOfWork:
         return self
 
     def __exit__(
@@ -44,7 +44,7 @@ class SqliteUnitOfWork(AbstractUnitOfWork):
         self._db_path = db_path
         self.connection: sqlite3.Connection
 
-    def __enter__(self) -> "SqliteUnitOfWork":
+    def __enter__(self) -> SqliteUnitOfWork:
         self.connection = open_connection(self._db_path)
         self.connection.row_factory = sqlite3.Row
         return super().__enter__()  # type: ignore[return-value]

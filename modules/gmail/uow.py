@@ -13,7 +13,7 @@ class GmailUnitOfWork(SqliteUnitOfWork):
     def __init__(self, db_path: Path = settings.db_path) -> None:
         super().__init__(db_path)
 
-    def __enter__(self) -> "GmailUnitOfWork":
+    def __enter__(self) -> GmailUnitOfWork:
         super().__enter__()
         self.sync_state = GmailSyncRepository(self.connection)
         return self

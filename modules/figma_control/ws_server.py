@@ -28,7 +28,7 @@ class FigmaPluginUnavailableError(Exception):
 
 @dataclass
 class _PendingRequest:
-    future: "asyncio.Future[dict[str, Any]]"
+    future: asyncio.Future[dict[str, Any]]
 
 
 class FigmaWebSocketServer:
@@ -127,7 +127,7 @@ class FigmaWebSocketServer:
                 raise FigmaPluginUnavailableError("Figma plugin is not connected")
 
             request_id = uuid.uuid4().hex
-            future: "asyncio.Future[dict[str, Any]]" = asyncio.get_running_loop().create_future()
+            future: asyncio.Future[dict[str, Any]] = asyncio.get_running_loop().create_future()
             self._pending[request_id] = _PendingRequest(future=future)
 
             message = {"request_id": request_id, "action": action, "params": params}
@@ -139,7 +139,7 @@ class FigmaWebSocketServer:
 
         try:
             return await asyncio.wait_for(future, timeout=self._timeout_seconds)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             self._pending.pop(request_id, None)
             raise FigmaPluginUnavailableError(
                 f"Figma plugin did not respond to '{action}' within {self._timeout_seconds}s"

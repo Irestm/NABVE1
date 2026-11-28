@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import threading
-from typing import Callable
+from collections.abc import Callable
 
 from core.dispatcher import CommandDispatcher
 from core.logger import get_logger

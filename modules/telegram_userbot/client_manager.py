@@ -25,7 +25,7 @@ def connected_account_ids() -> list[int]:
     return list(_clients.keys())
 
 
-async def _forward_incoming(account: TelegramAccount, event: "events.NewMessage.Event") -> None:
+async def _forward_incoming(account: TelegramAccount, event: events.NewMessage.Event) -> None:
     sender = await event.get_sender()
     if sender is None or getattr(sender, "bot", False):
         return

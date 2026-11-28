@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from core.message_bus import MessageBus
@@ -51,7 +51,7 @@ class FakePluginAgentUnitOfWork:
     def __init__(self) -> None:
         self.candidates = FakeGapCandidateRepository()
 
-    def __enter__(self) -> "FakePluginAgentUnitOfWork":
+    def __enter__(self) -> FakePluginAgentUnitOfWork:
         return self
 
     def __exit__(self, *_args: object) -> None:
@@ -100,8 +100,8 @@ def test_reject_marks_candidate_dismissed_and_removes_generated_file(tmp_path) -
     candidate = GapCandidate(
         representative_text="x",
         status=GapCandidateStatus.PENDING_REVIEW,
-        created_at=datetime.now(timezone.utc),
-        last_seen=datetime.now(timezone.utc),
+        created_at=datetime.now(UTC),
+        last_seen=datetime.now(UTC),
     )
     generated = tmp_path / "generated.py"
     generated.write_text("plugin = None")
@@ -118,8 +118,8 @@ def _ready_candidate(uow: FakePluginAgentUnitOfWork) -> int:
     candidate = GapCandidate(
         representative_text="открой калькулятор",
         status=GapCandidateStatus.READY_FOR_GENERATION,
-        created_at=datetime.now(timezone.utc),
-        last_seen=datetime.now(timezone.utc),
+        created_at=datetime.now(UTC),
+        last_seen=datetime.now(UTC),
     )
     return uow.candidates.add(candidate)
 

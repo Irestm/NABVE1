@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
-import core.main as main_module
 from core.config import settings
 from core.main import app
 from modules.image_generation import service_layer

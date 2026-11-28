@@ -2,18 +2,17 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from typing import Union
 
 from core.ai_adapter_chain import candidate_chain
 from core.logger import get_logger
-from modules.board_games import chess_adapter, checkers_adapter
+from modules.board_games import checkers_adapter, chess_adapter
 from modules.board_games.domain import Difficulty, EngineMove, GameKind, GameSummary, MoveJudgement
 
 logger = get_logger(__name__)
 
 GAME_LABEL: dict[GameKind, str] = {GameKind.CHESS: "шахматы", GameKind.CHECKERS: "шашки"}
 
-_InnerSession = Union[chess_adapter.ChessSession, checkers_adapter.CheckersSession]
+_InnerSession = chess_adapter.ChessSession | checkers_adapter.CheckersSession
 
 
 @dataclass

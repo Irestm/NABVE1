@@ -4,9 +4,8 @@ import asyncio
 
 import pytest
 
-import core.ai_adapter_chain as ai_adapter_chain
-from tests.ai_chain_fakes import use_ai_chain
 from modules.media.query_correction import correct_query
+from tests.ai_chain_fakes import use_ai_chain
 
 
 class _FakeAdapter:

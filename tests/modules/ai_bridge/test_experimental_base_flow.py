@@ -34,7 +34,7 @@ class _Adapter(BrowserProviderAdapter):
 
 
 class _ResponseLocator:
-    def __init__(self, page: "_Page") -> None:
+    def __init__(self, page: _Page) -> None:
         self._page = page
         self.last = self
 
@@ -56,7 +56,7 @@ class _EmptyLocator:
 
 
 class _BodyLocator:
-    def __init__(self, page: "_Page") -> None:
+    def __init__(self, page: _Page) -> None:
         self._page = page
 
     async def inner_text(self) -> str:
@@ -66,7 +66,7 @@ class _BodyLocator:
 
 
 class _PromptBox:
-    def __init__(self, page: "_Page") -> None:
+    def __init__(self, page: _Page) -> None:
         self._page = page
 
     async def click(self) -> None:
@@ -81,12 +81,12 @@ class _PromptBox:
 
 
 class _PromptLocator:
-    def __init__(self, page: "_Page") -> None:
+    def __init__(self, page: _Page) -> None:
         self.first = _PromptBox(page)
 
 
 class _SendButtonHandle:
-    def __init__(self, page: "_Page") -> None:
+    def __init__(self, page: _Page) -> None:
         self._page = page
 
     async def is_enabled(self) -> bool:
@@ -98,7 +98,7 @@ class _SendButtonHandle:
 
 
 class _SendButton:
-    def __init__(self, page: "_Page") -> None:
+    def __init__(self, page: _Page) -> None:
         self._page = page
         self.first = _SendButtonHandle(page)
 
@@ -107,7 +107,7 @@ class _SendButton:
 
 
 class _Cdp:
-    def __init__(self, page: "_Page") -> None:
+    def __init__(self, page: _Page) -> None:
         self._page = page
 
     async def send(self, method: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -232,8 +232,8 @@ class _Env:
         monkeypatch.delenv("ASSISTANT_AI_BRIDGE_TRY_HEADLESS", raising=False)
         package = types.ModuleType("playwright")
         async_api = types.ModuleType("playwright.async_api")
-        setattr(async_api, "async_playwright", lambda: self)
-        setattr(package, "async_api", async_api)
+        async_api.async_playwright = lambda: self
+        package.async_api = async_api
         monkeypatch.setitem(sys.modules, "playwright", package)
         monkeypatch.setitem(sys.modules, "playwright.async_api", async_api)
 

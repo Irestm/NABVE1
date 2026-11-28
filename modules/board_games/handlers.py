@@ -7,7 +7,6 @@ from core.dispatcher import CommandDispatcher
 from modules.board_games import ui_session
 from modules.board_games.domain import GameKind
 
-
 _GAME_LABELS: dict[GameKind, str] = {
     GameKind.CHESS: "Шахматы",
     GameKind.CHECKERS: "Шашки",

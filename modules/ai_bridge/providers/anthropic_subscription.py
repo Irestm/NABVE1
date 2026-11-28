@@ -62,7 +62,7 @@ async def run_cli(command: list[str], stdin: bytes, env: dict[str, str], cwd: Pa
     )
     try:
         stdout, stderr = await asyncio.wait_for(process.communicate(stdin), timeout=timeout)
-    except asyncio.TimeoutError:
+    except TimeoutError:
         process.kill()
         await process.wait()
         raise
@@ -149,7 +149,7 @@ class AnthropicSubscriptionProvider:
                 WORKDIR,
                 TIMEOUT_SECONDS,
             )
-        except asyncio.TimeoutError as exc:
+        except TimeoutError as exc:
             raise ProviderUnavailable(self.name, f"Claude CLI не ответил за {TIMEOUT_SECONDS:.0f} с") from exc
         except OSError as exc:
             raise ProviderUnavailable(self.name, f"не удалось запустить Claude CLI: {exc}") from exc

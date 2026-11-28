@@ -13,7 +13,7 @@ from modules.wordpress_bridge.wp_draft_publisher import WordPressSession
 
 
 class _FakeLocatorHandle:
-    def __init__(self, page: "_FakePage", selector: str) -> None:
+    def __init__(self, page: _FakePage, selector: str) -> None:
         self._page = page
         self._selector = selector
 
@@ -28,7 +28,7 @@ class _FakeLocatorHandle:
 
 
 class _FakeLocator:
-    def __init__(self, page: "_FakePage", selector: str) -> None:
+    def __init__(self, page: _FakePage, selector: str) -> None:
         self.first = _FakeLocatorHandle(page, selector)
 
 
@@ -113,8 +113,8 @@ def _install_fake_playwright(monkeypatch: pytest.MonkeyPatch, playwright: _FakeP
     starter = _FakeStarter(playwright)
     package = types.ModuleType("playwright")
     async_api = types.ModuleType("playwright.async_api")
-    setattr(async_api, "async_playwright", lambda: starter)
-    setattr(package, "async_api", async_api)
+    async_api.async_playwright = lambda: starter
+    package.async_api = async_api
     monkeypatch.setitem(sys.modules, "playwright", package)
     monkeypatch.setitem(sys.modules, "playwright.async_api", async_api)
     return starter
@@ -276,7 +276,7 @@ def _install_fake_pypdf(monkeypatch: pytest.MonkeyPatch, texts: list[str | None]
         def __init__(self, path: str) -> None:
             self.pages = [_FakePdfPage(text) for text in texts]
 
-    setattr(module, "PdfReader", _Reader)
+    module.PdfReader = _Reader
     monkeypatch.setitem(sys.modules, "pypdf", module)
 
 

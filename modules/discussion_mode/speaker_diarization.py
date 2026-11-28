@@ -4,7 +4,6 @@ import numpy as np
 
 from modules.discussion_mode.config import SPEAKER_PITCH_GAP_HZ
 
-
 _F0_MIN_HZ = 70.0
 _F0_MAX_HZ = 400.0
 _CENTROID_EMA = 0.3

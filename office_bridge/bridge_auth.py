@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hmac
 import os
-from typing import Optional, Protocol
+from typing import Protocol
 
 TOKEN_HEADER: str = "X-Bridge-Token"
 TOKEN_ENV_VAR: str = "NABVE_BRIDGE_TOKEN"
@@ -11,7 +11,7 @@ _WILDCARD_HOSTS: frozenset[str] = frozenset({"", "0.0.0.0", "::"})
 
 
 class HeaderSource(Protocol):
-    def get(self, name: str, default: Optional[str] = None) -> Optional[str]: ...
+    def get(self, name: str, default: str | None = None) -> str | None: ...
 
 
 class BridgeRejection:
@@ -31,34 +31,34 @@ def allowed_hosts(bind_host: str, port: int) -> frozenset[str]:
     return frozenset(f"{name}:{port}".lower() for name in names)
 
 
-def check_host(headers: HeaderSource, *, bind_host: str, port: int) -> Optional[BridgeRejection]:
+def check_host(headers: HeaderSource, *, bind_host: str, port: int) -> BridgeRejection | None:
     host: str = (headers.get("Host") or "").strip().lower()
     if host not in allowed_hosts(bind_host, port):
         return BridgeRejection(403, "Forbidden host")
     return None
 
 
-def check_token(headers: HeaderSource, *, expected_token: str) -> Optional[BridgeRejection]:
+def check_token(headers: HeaderSource, *, expected_token: str) -> BridgeRejection | None:
     presented: str = headers.get(TOKEN_HEADER) or ""
     if not expected_token or not hmac.compare_digest(presented.encode("utf-8"), expected_token.encode("utf-8")):
         return BridgeRejection(403, "Invalid or missing bridge token")
     return None
 
 
-def check_json_content_type(headers: HeaderSource) -> Optional[BridgeRejection]:
+def check_json_content_type(headers: HeaderSource) -> BridgeRejection | None:
     content_type: str = (headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
     if content_type != "application/json":
         return BridgeRejection(415, "Content-Type must be application/json")
     return None
 
 
-def check_get_request(headers: HeaderSource, *, bind_host: str, port: int) -> Optional[BridgeRejection]:
+def check_get_request(headers: HeaderSource, *, bind_host: str, port: int) -> BridgeRejection | None:
     return check_host(headers, bind_host=bind_host, port=port)
 
 
 def check_post_request(
     headers: HeaderSource, *, expected_token: str, bind_host: str, port: int
-) -> Optional[BridgeRejection]:
+) -> BridgeRejection | None:
     return (
         check_host(headers, bind_host=bind_host, port=port)
         or check_token(headers, expected_token=expected_token)

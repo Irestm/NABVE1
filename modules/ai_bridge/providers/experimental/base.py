@@ -128,7 +128,7 @@ class BrowserProviderAdapter(ABC):
                 self._ensure_page_uncapped(async_playwright, force_headed=force_headed),
                 timeout=PAGE_READY_TIMEOUT_SECONDS,
             )
-        except asyncio.TimeoutError as exc:
+        except TimeoutError as exc:
             await self._cleanup_after_timeout()
             raise RuntimeError(
                 f"Timed out preparing the {self.name} browser page after "

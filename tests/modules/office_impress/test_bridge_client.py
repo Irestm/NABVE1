@@ -7,13 +7,12 @@ import httpx
 import pytest
 
 from core import bridge_auth as bridge_auth_module
-
 from modules.office_impress import bridge_client as bridge_client_module
 from modules.office_impress.bridge_client import (
     DEFAULT_COMMAND_TIMEOUT_SECONDS,
+    OPEN_PRESENTATION_TIMEOUT_SECONDS,
     OfficeImpressBridgeClient,
     OfficeImpressUnavailableError,
-    OPEN_PRESENTATION_TIMEOUT_SECONDS,
 )
 
 
@@ -40,7 +39,7 @@ class _FakeAsyncClient:
     def __init__(self, *, timeout: float) -> None:
         type(self).last_timeout = timeout
 
-    async def __aenter__(self) -> "_FakeAsyncClient":
+    async def __aenter__(self) -> _FakeAsyncClient:
         return self
 
     async def __aexit__(self, *_args: object) -> None:

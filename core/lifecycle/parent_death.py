@@ -6,7 +6,7 @@ import os
 import signal
 import sys
 import threading
-from typing import Callable
+from collections.abc import Callable
 
 from core.logger import get_logger
 

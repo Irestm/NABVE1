@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from core.logger import get_logger
 from core.voice.fact_extraction import extract_facts
@@ -139,7 +139,7 @@ def format_context_summary(facts: list[ProfileFact]) -> str | None:
 def evict_stale_facts(uow: ProfileUnitOfWork) -> int:
     """Deletes expired episodic facts, then trims anything still over the
     cap by lowest retention_score. Returns the number of facts removed."""
-    cutoff = datetime.now(timezone.utc) - timedelta(days=EPISODIC_TTL_DAYS)
+    cutoff = datetime.now(UTC) - timedelta(days=EPISODIC_TTL_DAYS)
     removed = 0
     with uow:
         episodic_facts = uow.facts.list_by_category(FactCategory.EPISODIC)

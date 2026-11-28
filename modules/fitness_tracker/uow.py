@@ -23,7 +23,7 @@ class FitnessUnitOfWork(SqliteUnitOfWork):
     def __init__(self, db_path: Path = settings.db_path) -> None:
         super().__init__(db_path)
 
-    def __enter__(self) -> "FitnessUnitOfWork":
+    def __enter__(self) -> FitnessUnitOfWork:
         super().__enter__()
         self.bio_history = BioProfileHistoryRepository(self.connection)
         self.measurements = BodyMeasurementRepository(self.connection)

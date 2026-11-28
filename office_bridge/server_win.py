@@ -40,13 +40,13 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections.abc import Callable
 from http.server import BaseHTTPRequestHandler, HTTPServer
-from typing import Any, Callable
-
-import pythoncom
-import win32com.client
+from typing import Any
 
 import bridge_auth
+import pythoncom
+import win32com.client
 import win_access_handlers
 import win_calc_handlers
 import win_impress_handlers
@@ -111,7 +111,7 @@ def _ensure_app(kind: str) -> None:
 
 
 class _RequestHandler(BaseHTTPRequestHandler):
-    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+    def log_message(self, format: str, *args: Any) -> None:
         _log(format % args)
 
     def do_GET(self) -> None:

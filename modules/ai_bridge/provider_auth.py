@@ -5,8 +5,8 @@ import shutil
 
 from core.browser_cookie_import import ImportResult, import_session_cookies
 from core.logger import get_logger
-from modules.ai_bridge.providers.experimental.provider_manager import get_provider_manager
 from modules.ai_bridge.providers.experimental import PROVIDER_ORDER
+from modules.ai_bridge.providers.experimental.provider_manager import get_provider_manager
 
 logger = get_logger(__name__)
 

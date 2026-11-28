@@ -15,6 +15,15 @@ from core.dispatcher import CommandDispatcher
 from core.logger import get_logger
 from core.models import CommandStatus
 from core.voice import ai_router, voice_preference
+from core.voice.config import voice_settings
+from core.voice.intent import Command, interpret, is_affirmative
+from core.voice.language import resolve_language, resolve_response_language
+from core.voice.plugin_match import match_plugin_command
+from core.voice.responses import localize_response, not_understood
+from core.voice.silero_tts import VOICE_OPTIONS
+from core.voice.stt import SpeechToText
+from core.voice.tts import TextToSpeech
+from core.voice.whisper_engine import import_faster_whisper
 from modules import multi_command_parser
 from modules.app_catalog import resolver as app_resolver
 from modules.calendar import extraction as calendar_extraction
@@ -32,15 +41,6 @@ from modules.task_orchestrator import announce as task_orchestrator_announce
 from modules.task_orchestrator import service_layer as task_orchestrator_service_layer
 from modules.ui_automation import announce as ui_announce
 from modules.ui_automation import service_layer as ui_service_layer
-from core.voice.config import voice_settings
-from core.voice.intent import Command, interpret, is_affirmative
-from core.voice.language import resolve_language, resolve_response_language
-from core.voice.plugin_match import match_plugin_command
-from core.voice.responses import localize_response, not_understood
-from core.voice.silero_tts import VOICE_OPTIONS
-from core.voice.stt import SpeechToText
-from core.voice.tts import TextToSpeech
-from core.voice.whisper_engine import import_faster_whisper
 
 logger = get_logger(__name__)
 

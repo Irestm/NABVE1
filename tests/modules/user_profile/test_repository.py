@@ -1,14 +1,14 @@
 from __future__ import annotations
 
 import sqlite3
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import keyring
 import pytest
 from cryptography.fernet import Fernet
 
 from modules.user_profile.domain import FactCategory, ProfileFact
-from modules.user_profile.repository import ProfileFactRepository, ensure_schema
+from modules.user_profile.repository import ensure_schema
 from modules.user_profile.uow import ProfileUnitOfWork
 
 
@@ -27,7 +27,7 @@ def _uow(tmp_path) -> ProfileUnitOfWork:
 
 
 def _fact(key: str, value: str, category: FactCategory = FactCategory.CORE) -> ProfileFact:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     return ProfileFact(key=key, value=value, category=category, importance=1.0, learned_at=now, last_used_at=now)
 
 
@@ -66,7 +66,7 @@ def test_get_returns_none_for_unknown_key(tmp_path) -> None:
 
 def test_add_upserts_existing_key_but_preserves_learned_at(tmp_path) -> None:
     uow = _uow(tmp_path)
-    original_learned_at = datetime.now(timezone.utc) - timedelta(days=5)
+    original_learned_at = datetime.now(UTC) - timedelta(days=5)
     with uow:
         first = _fact("wake_phrase", "привет")
         first.learned_at = original_learned_at
@@ -121,7 +121,7 @@ def test_list_by_category_filters(tmp_path) -> None:
 
 def test_touch_updates_last_used_at(tmp_path) -> None:
     uow = _uow(tmp_path)
-    old_time = datetime.now(timezone.utc) - timedelta(days=1)
+    old_time = datetime.now(UTC) - timedelta(days=1)
     with uow:
         fact = _fact("wake_phrase", "привет")
         fact.last_used_at = old_time
@@ -143,7 +143,7 @@ def test_ensure_schema_migrates_a_pre_migration_table(tmp_path) -> None:
             "CREATE TABLE user_profile (key TEXT PRIMARY KEY, value_encrypted BLOB NOT NULL, updated_at TEXT NOT NULL)"
         )
         fernet = Fernet(Fernet.generate_key())
-        updated_at = datetime(2020, 1, 1, tzinfo=timezone.utc).isoformat()
+        updated_at = datetime(2020, 1, 1, tzinfo=UTC).isoformat()
         conn.execute(
             "INSERT INTO user_profile (key, value_encrypted, updated_at) VALUES (?, ?, ?)",
             ("legacy_key", fernet.encrypt(b"legacy"), updated_at),

@@ -20,7 +20,8 @@ environment) — see office_bridge/server_win.py's module docstring.
 from __future__ import annotations
 
 import os
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from win_session import OfficeCommandError, WinOfficeSession, bgr_color
 

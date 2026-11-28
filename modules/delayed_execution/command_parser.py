@@ -4,7 +4,6 @@ import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-
 _UNIT_SECONDS: tuple[tuple[str, int], ...] = (
     ("сек", 1), ("second", 1),
     ("мин", 60), ("хвилин", 60), ("minute", 60),

@@ -49,7 +49,7 @@ class FakeCalendarUnitOfWork:
     def __init__(self) -> None:
         self.events = FakeCalendarEventRepository()
 
-    def __enter__(self) -> "FakeCalendarUnitOfWork":
+    def __enter__(self) -> FakeCalendarUnitOfWork:
         return self
 
     def __exit__(self, *_args: object) -> None:
@@ -139,7 +139,8 @@ def test_domain_is_due_false_once_notified() -> None:
 
 async def test_real_sqlite_repository_reminder_flow(tmp_db_path: Path) -> None:
     """Integration test against the real repository/uow (sqlite), not the fake."""
-    uow_factory = lambda: CalendarUnitOfWork(db_path=tmp_db_path)
+    def uow_factory():
+        return CalendarUnitOfWork(db_path=tmp_db_path)
     now = datetime.now()
     event_id = service_layer.create_event(uow_factory(), "Due", now - timedelta(minutes=1))
 

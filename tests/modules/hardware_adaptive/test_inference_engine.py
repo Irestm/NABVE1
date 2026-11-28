@@ -48,7 +48,7 @@ class _FakeClient:
         self._stream_response = stream_response
         self.stream_calls: list[tuple[str, str, dict]] = []
 
-    def __enter__(self) -> "_FakeClient":
+    def __enter__(self) -> _FakeClient:
         return self
 
     def __exit__(self, *args: object) -> None:

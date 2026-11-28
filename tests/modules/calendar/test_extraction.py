@@ -5,10 +5,9 @@ from datetime import datetime
 
 import pytest
 
-import core.ai_adapter_chain as ai_adapter_chain
-from tests.ai_chain_fakes import use_ai_chain
 from modules.calendar.domain import RecurrenceRule
 from modules.calendar.extraction import ExtractedEvent, _parse_extraction, extract_event
+from tests.ai_chain_fakes import use_ai_chain
 
 
 class _FakeAdapter:

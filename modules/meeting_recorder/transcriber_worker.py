@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import threading
-from typing import Callable
+from collections.abc import Callable
 
 from core.logger import get_logger
 from modules.meeting_recorder import service_layer

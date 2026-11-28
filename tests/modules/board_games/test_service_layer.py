@@ -7,8 +7,8 @@ import draughts
 import pytest
 
 from modules.board_games import chess_adapter, service_layer
-from modules.board_games.chess_adapter import ChessSession
 from modules.board_games.checkers_adapter import CheckersSession
+from modules.board_games.chess_adapter import ChessSession
 from modules.board_games.domain import GameKind, MoveJudgement
 from modules.board_games.service_layer import GameSession
 

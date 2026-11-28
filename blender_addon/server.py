@@ -38,7 +38,7 @@ _MAIN_THREAD_TIMEOUT_SECONDS = 30.0
 
 
 class _RequestHandler(BaseHTTPRequestHandler):
-    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+    def log_message(self, format: str, *args: Any) -> None:
         print("[jarvis-blender-addon] " + (format % args))
 
     def do_GET(self) -> None:
@@ -77,7 +77,7 @@ class _RequestHandler(BaseHTTPRequestHandler):
         self._send_json(200, {"status": status, "message": message, "data": data})
 
     def _run_on_main_thread(self, action: str, params: dict[str, Any]) -> tuple[str, str, Any]:
-        result_queue: "queue.Queue[tuple[bool, Any]]" = queue.Queue(maxsize=1)
+        result_queue: queue.Queue[tuple[bool, Any]] = queue.Queue(maxsize=1)
         gave_up_waiting = threading.Event()
 
         def run_once() -> None:

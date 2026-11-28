@@ -12,7 +12,7 @@ class WhitelistedCommand:
     argv: list[str]
 
     @classmethod
-    def resolve(cls, name: str) -> "WhitelistedCommand":
+    def resolve(cls, name: str) -> WhitelistedCommand:
         if name not in WHITELIST:
             raise ValueError(f"Команда «{name}» не входит в белый список.")
         entry = WHITELIST[name]

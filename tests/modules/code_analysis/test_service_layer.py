@@ -48,7 +48,7 @@ class _FakeAsyncClient:
         self.last_url: str | None = None
         self.last_headers: dict | None = None
 
-    async def __aenter__(self) -> "_FakeAsyncClient":
+    async def __aenter__(self) -> _FakeAsyncClient:
         return self
 
     async def __aexit__(self, *args: object) -> None:

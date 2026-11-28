@@ -66,7 +66,7 @@ def test_bad_or_missing_token_is_rejected_before_accept(server: FigmaWebSocketSe
 
 def test_rejected_handshake_does_not_replace_live_connection(server: FigmaWebSocketServer) -> None:
     async def _scenario() -> tuple[bool, int | None]:
-        live_queue: "asyncio.Queue[str]" = asyncio.Queue()
+        live_queue: asyncio.Queue[str] = asyncio.Queue()
 
         class _LiveSocket(_HandshakeSocket):
             async def receive_text(self) -> str:

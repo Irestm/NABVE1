@@ -31,7 +31,8 @@ router = APIRouter(tags=["english-assistant"])
 
 UI_KEY_PATTERN = r"^[a-z][a-z0-9_]{0,39}$"
 uow_factory: Callable[[], EnglishUnitOfWork] = EnglishUnitOfWork
-assistant_factory: Callable[[], EnglishAssistant] = lambda: EnglishAssistant(uow_factory)
+def assistant_factory() -> EnglishAssistant:
+    return EnglishAssistant(uow_factory)
 
 
 class UiSettingModel(BaseModel):

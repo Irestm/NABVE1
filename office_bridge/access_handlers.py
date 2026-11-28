@@ -22,11 +22,12 @@ blank/unsaved session.
 from __future__ import annotations
 
 import os
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 import uno
-
-from office_session import OfficeCommandError, OfficeSession, prop as _prop
+from office_session import OfficeCommandError, OfficeSession
+from office_session import prop as _prop
 
 _COLUMN_TYPE_SQL: dict[str, str] = {
     "text": "VARCHAR(255)",

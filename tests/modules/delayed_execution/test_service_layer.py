@@ -3,8 +3,6 @@ from __future__ import annotations
 import asyncio
 from datetime import datetime, timedelta
 
-import pytest
-
 from core.dispatcher import CommandDispatcher
 from core.voice.intent import Command
 from modules.delayed_execution import service_layer

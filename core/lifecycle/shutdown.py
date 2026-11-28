@@ -4,7 +4,7 @@ import os
 import signal
 import threading
 import time
-from typing import Callable, Sequence
+from collections.abc import Callable, Sequence
 
 from core.lifecycle.parent_death import ParentWatcher, set_parent_death_signal, terminate_self
 from core.logger import get_logger

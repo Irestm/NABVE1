@@ -16,7 +16,7 @@ class _FakeLocator:
         self.clicked = False
 
     @property
-    def first(self) -> "_FakeLocator":
+    def first(self) -> _FakeLocator:
         return self
 
     async def wait_for(self, timeout: int | None = None) -> None:

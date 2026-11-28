@@ -4,10 +4,11 @@ import asyncio
 import hmac
 import html
 import os
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import date
 from pathlib import Path
-from typing import Any, AsyncIterator
+from typing import Any
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
@@ -18,6 +19,9 @@ from core.bootstrap import compose
 from core.command_ui_metadata import COMMAND_UI_METADATA
 from core.config import BASE_DIR, DATA_DIR, detect_lan_ip, settings
 from core.dispatcher import UnknownCommandError
+from core.gpu_worker.client import get_gpu_worker_client
+from core.lifecycle import http_api as lifecycle_http_api
+from core.lifecycle.shutdown import install_supervised_child_guard, run_bounded
 from core.logger import get_logger
 from core.message_bus import message_bus
 from core.models import (
@@ -105,22 +109,12 @@ from core.secret_store import SecretStoreUnavailableError, delete_secret, get_se
 from core.state import state_manager
 from core.voice import module_context as voice_module_context
 from core.voice import web_pipeline
+from core.voice.audio_io import stop_all_audio
 from modules.ai_bridge import provider_auth, virtual_display
 from modules.ai_bridge.providers import http_api as providers_http_api
-from modules.english_learning import http_api as english_http_api
-from core.lifecycle import http_api as lifecycle_http_api
-from core.lifecycle.shutdown import install_supervised_child_guard, run_bounded
-from core.voice.audio_io import stop_all_audio
-from modules.youtube_control import browser_control as youtube_browser_control
-from modules.network_access import http_api as network_http_api
-from modules.power_management import http_api as power_http_api
-from core.gpu_worker.client import get_gpu_worker_client
 from modules.ai_bridge.providers import keys as provider_keys
-from modules.ai_bridge.providers.gemini_api import GEMINI_RPD_LIMIT, GeminiApiProvider
-from modules.spotify_control import oauth as spotify_oauth
-from modules.spotify_control import token_store as spotify_token_store
-from modules.youtube_control import service_layer as youtube_service_layer
 from modules.ai_bridge.providers.experimental.provider_manager import get_provider_manager
+from modules.ai_bridge.providers.gemini_api import GEMINI_RPD_LIMIT, GeminiApiProvider
 from modules.ai_bridge.quota_tracker import quota_tracker
 from modules.board_games import announce as board_games_announce
 from modules.board_games import service_layer as board_games_service_layer
@@ -129,15 +123,13 @@ from modules.board_games.domain import Difficulty as BoardGameDifficulty
 from modules.board_games.domain import GameKind
 from modules.code_analysis import service_layer as code_analysis_service_layer
 from modules.conversation_log import conversation_log
-from modules.delayed_execution import service_layer as delayed_execution_service_layer
-from modules.delayed_execution.uow import DelayedExecutionUnitOfWork
-from modules.gesture_control import gesture_controller
-from modules.gesture_control.cursor_zoom import cursor_zoom as gesture_cursor_zoom
-from modules.gesture_control.overlay_state import overlay_state as gesture_overlay_state
 from modules.custom_commands import dispatcher as custom_commands_registry
 from modules.custom_commands import service_layer as custom_commands_service_layer
 from modules.custom_commands.domain import ActionType
 from modules.custom_commands.uow import CustomCommandsUnitOfWork
+from modules.delayed_execution import service_layer as delayed_execution_service_layer
+from modules.delayed_execution.uow import DelayedExecutionUnitOfWork
+from modules.english_learning import http_api as english_http_api
 from modules.figma_control.ws_server import WEBSOCKET_PATH as FIGMA_WEBSOCKET_PATH
 from modules.figma_control.ws_server import figma_ws_server
 from modules.fitness_tracker import calculations as fitness_calculations
@@ -150,6 +142,9 @@ from modules.fitness_tracker.domain import BodyMeasurement as FitnessBodyMeasure
 from modules.fitness_tracker.domain import Goal as FitnessGoal
 from modules.fitness_tracker.domain import GoalType as FitnessGoalType
 from modules.fitness_tracker.domain import MealLogEntry as FitnessMealLogEntry
+from modules.gesture_control import gesture_controller
+from modules.gesture_control.cursor_zoom import cursor_zoom as gesture_cursor_zoom
+from modules.gesture_control.overlay_state import overlay_state as gesture_overlay_state
 from modules.image_generation import service_layer as image_generation_service_layer
 from modules.image_generation.domain import GeneratedImage
 from modules.integrations import packager as integrations_packager
@@ -161,13 +156,20 @@ from modules.meeting_recorder.domain import TranscriptStatus as MeetingTranscrip
 from modules.meeting_recorder.uow import MeetingRecordingUnitOfWork
 from modules.messaging import service_layer as messaging_service_layer
 from modules.messaging.uow import MessagingUnitOfWork
+from modules.network_access import http_api as network_http_api
+from modules.power_management import http_api as power_http_api
+from modules.spotify_control import oauth as spotify_oauth
+from modules.spotify_control import token_store as spotify_token_store
 from modules.telegram_userbot import client_manager as telegram_client_manager
 from modules.telegram_userbot import login as telegram_login
 from modules.telegram_userbot import outbound_poller as telegram_outbound_poller
 from modules.telegram_userbot import service_layer as telegram_service_layer
 from modules.wordpress_bridge import service_layer as wordpress_service_layer
+from modules.youtube_control import browser_control as youtube_browser_control
+from modules.youtube_control import service_layer as youtube_service_layer
 
 logger = get_logger(__name__)
+_background_tasks: set[asyncio.Task[None]] = set()
 
 _composed = compose()
 dispatcher = _composed.dispatcher
@@ -237,7 +239,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
             ),
             _SHUTDOWN_BROWSERS_TIMEOUT_SECONDS,
         )
-    except asyncio.TimeoutError:
+    except TimeoutError:
         logger.warning("Browser sessions did not close within %.1fs", _SHUTDOWN_BROWSERS_TIMEOUT_SECONDS)
     virtual_display.stop()
     stop_all_audio()
@@ -594,7 +596,11 @@ async def wordpress_upload(
         destination.write_bytes(data)
         saved_paths.append(str(destination))
 
-    asyncio.create_task(wordpress_service_layer.run_upload_job(job.job_id, saved_paths, rewrite_with_ai=rewrite_with_ai))
+    task = asyncio.create_task(
+        wordpress_service_layer.run_upload_job(job.job_id, saved_paths, rewrite_with_ai=rewrite_with_ai)
+    )
+    _background_tasks.add(task)
+    task.add_done_callback(_background_tasks.discard)
     return WordPressUploadResponse(job_id=job.job_id)
 
 
@@ -605,14 +611,6 @@ async def wordpress_upload_status(job_id: str) -> WordPressJobStatusResponse:
         raise HTTPException(status_code=404, detail=f"Unknown job: {job_id}")
     return WordPressJobStatusResponse(
         job_id=job.job_id, status=job.status.value, message=job.message, edit_url=job.edit_url
-    )
-    return VoiceQueryResponse(
-        transcribed_text=result.transcribed_text,
-        reply_text=result.reply_text,
-        language=result.language,
-        audio_wav_base64=result.audio_wav_base64,
-        status=result.status,
-        token=result.token,
     )
 
 
@@ -1190,7 +1188,7 @@ async def delete_github_pat() -> GithubStatusResponse:
     return _github_status_response()
 
 
-def _telegram_account_response(account) -> TelegramAccountResponse:  # noqa: ANN001
+def _telegram_account_response(account) -> TelegramAccountResponse:
     assert account.id is not None
     return TelegramAccountResponse(
         id=account.id,
@@ -1614,7 +1612,7 @@ async def add_fitness_goal(request: FitnessGoalCreateRequest) -> FitnessGoalResp
     try:
         goal_type = FitnessGoalType(request.goal_type)
     except ValueError:
-        raise HTTPException(status_code=400, detail=f"Unknown goal_type: {request.goal_type}")
+        raise HTTPException(status_code=400, detail=f"Unknown goal_type: {request.goal_type}") from None
     deadline = date.fromisoformat(request.deadline) if request.deadline else None
     goal = await asyncio.to_thread(
         fitness_service_layer.add_goal, goal_type, request.description, request.target_value, request.unit, deadline
@@ -1752,7 +1750,7 @@ async def fitness_chat_message(request: FitnessChatRequest) -> FitnessChatRespon
     try:
         reply = await fitness_chat.answer_question(request.text)
     except fitness_chat.FitnessChatError as exc:
-        raise HTTPException(status_code=503, detail=str(exc))
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     return FitnessChatResponse(reply=reply)
 
 

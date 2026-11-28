@@ -7,13 +7,12 @@ import httpx
 import pytest
 
 from core import bridge_auth as bridge_auth_module
-
 from modules.blender_control import ws_client as ws_client_module
 from modules.blender_control.ws_client import (
-    BlenderUnavailableError,
-    BlenderWsClient,
     DEFAULT_COMMAND_TIMEOUT_SECONDS,
     RENDER_START_TIMEOUT_SECONDS,
+    BlenderUnavailableError,
+    BlenderWsClient,
 )
 
 
@@ -40,7 +39,7 @@ class _FakeAsyncClient:
     def __init__(self, *, timeout: float) -> None:
         type(self).last_timeout = timeout
 
-    async def __aenter__(self) -> "_FakeAsyncClient":
+    async def __aenter__(self) -> _FakeAsyncClient:
         return self
 
     async def __aexit__(self, *_args: object) -> None:

@@ -1,15 +1,14 @@
 from __future__ import annotations
 
 import asyncio
-
 from typing import Literal
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
 from core.secret_store import SecretStoreUnavailableError
-from modules.english_learning import assistant_http, credentials, learn, link_import, listening, pipeline, service_layer
 from modules.ai_bridge.providers.base import AllProvidersFailed
+from modules.english_learning import assistant_http, credentials, learn, link_import, listening, pipeline, service_layer
 from modules.english_learning.cefr import CEFRJ_ATTRIBUTION, CefrUnavailableError
 from modules.english_learning.domain import Card, Episode, EpisodeWord, FilterSettings, Title
 from modules.english_learning.jobs import CardJob, card_jobs

@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import asyncio
 import threading
-from typing import Coroutine, TypeVar
+from collections.abc import Coroutine
+from typing import TypeVar
 
 from core.voice.barge_in import BargeInMonitor
 
@@ -17,7 +18,7 @@ class TurnCancelled(Exception):
     sequence rather than one at every call site."""
 
 
-async def _race(coro: "Coroutine[object, object, T]", stop_event: threading.Event) -> T:
+async def _race(coro: Coroutine[object, object, T], stop_event: threading.Event) -> T:
     task = asyncio.create_task(coro)
     stop_waiter = asyncio.create_task(asyncio.to_thread(stop_event.wait))
     done, _pending = await asyncio.wait({task, stop_waiter}, return_when=asyncio.FIRST_COMPLETED)
@@ -33,12 +34,12 @@ async def _race(coro: "Coroutine[object, object, T]", stop_event: threading.Even
     task.cancel()
     try:
         await task
-    except BaseException:  # noqa: BLE001
+    except BaseException:
         pass
     raise TurnCancelled
 
 
-def run_cancellable(coro: "Coroutine[object, object, T]", barge_in: BargeInMonitor, language: str) -> T:
+def run_cancellable(coro: Coroutine[object, object, T], barge_in: BargeInMonitor, language: str) -> T:
     """Runs `coro` to completion — a drop-in replacement for a bare
     `asyncio.run(coro)` — except a BargeInMonitor listens on the mic for
     the whole duration, and hearing a stop phrase cancels `coro` and raises

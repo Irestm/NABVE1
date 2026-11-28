@@ -135,7 +135,7 @@ def test_empty_reply_is_bad_response() -> None:
 def test_timeout_and_missing_binary_are_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
     with pytest.raises(ProviderUnavailable):
         asyncio.run(
-            AnthropicSubscriptionProvider(runner=_Runner(error=asyncio.TimeoutError())).complete(_MESSAGES, max_tokens=10)
+            AnthropicSubscriptionProvider(runner=_Runner(error=TimeoutError())).complete(_MESSAGES, max_tokens=10)
         )
     monkeypatch.setattr(module, "find_cli", lambda: None)
     provider = AnthropicSubscriptionProvider(runner=_Runner(_ok("x")))

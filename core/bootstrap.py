@@ -1,7 +1,7 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable
 
 from core.config import settings
 from core.dispatcher import CommandDispatcher, build_dispatcher
@@ -15,7 +15,8 @@ from core.voice.proactive_announcer import ProactiveAnnouncer
 from modules.ai_bridge import register_commands as register_ai_bridge_commands
 from modules.blender_control import register_commands as register_blender_control_commands
 from modules.board_games import register_commands as register_board_games_commands
-from modules.calendar import reminder_checker, register_commands as register_calendar_commands
+from modules.calendar import register_commands as register_calendar_commands
+from modules.calendar import reminder_checker
 from modules.calendar.events import ReminderDue
 from modules.calendar.notifier import ReminderChecker
 from modules.cmd_executor import register_commands as register_cmd_executor_commands
@@ -25,13 +26,15 @@ from modules.custom_commands import register_commands as register_custom_command
 from modules.delayed_execution import register_commands as register_delayed_execution_commands
 from modules.delayed_execution.scheduler import DelayedCommandRunner
 from modules.discussion_mode import register_commands as register_discussion_commands
-from modules.gesture_control import register_commands as register_gesture_control_commands
-from modules.gesture_control.events import GestureAnnouncement
 from modules.figma_control import register_commands as register_figma_control_commands
 from modules.files import register_commands as register_files_commands
-from modules.gmail import gmail_poller, register_commands as register_gmail_commands
+from modules.gesture_control import register_commands as register_gesture_control_commands
+from modules.gesture_control.events import GestureAnnouncement
+from modules.gmail import gmail_poller
+from modules.gmail import register_commands as register_gmail_commands
 from modules.gmail.poller import GmailPoller
-from modules.hardware_adaptive import command_classifier, hardware_monitor, register_commands as register_hardware_adaptive_commands
+from modules.hardware_adaptive import command_classifier, hardware_monitor
+from modules.hardware_adaptive import register_commands as register_hardware_adaptive_commands
 from modules.hardware_adaptive.events import HardwareAlertRaised
 from modules.hardware_adaptive.system_monitor import HardwareMonitor
 from modules.image_generation import register_commands as register_image_generation_commands
@@ -49,11 +52,11 @@ from modules.office_impress import register_commands as register_office_impress_
 from modules.office_notes import register_commands as register_office_notes_commands
 from modules.office_writer import register_commands as register_office_writer_commands
 from modules.password_manager import register_commands as register_password_manager_commands
-from modules.power_management.gpu_worker_link import link_gpu_worker
-from modules.power_management.service import get_power_service
 from modules.plugin_agent import register_commands as register_plugin_agent_commands
 from modules.plugin_agent import shutdown as shutdown_plugin_agent
 from modules.plugin_agent.events import PluginCandidateReadyForReview
+from modules.power_management.gpu_worker_link import link_gpu_worker
+from modules.power_management.service import get_power_service
 from modules.search import register_commands as register_search_commands
 from modules.software_installer import register_commands as register_software_installer_commands
 from modules.software_installer.events import SoftwareInstallFinished

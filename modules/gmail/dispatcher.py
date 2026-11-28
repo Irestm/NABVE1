@@ -21,7 +21,7 @@ from core.dispatcher import CommandDispatcher
 from core.logger import get_logger
 from modules.gmail import client as gmail_client
 from modules.gmail import command_parser
-from modules.gmail.command_parser import DEFAULT_COUNT, ParsedGmailCommand
+from modules.gmail.command_parser import DEFAULT_COUNT
 
 logger = get_logger(__name__)
 

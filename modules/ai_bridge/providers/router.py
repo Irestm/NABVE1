@@ -185,7 +185,7 @@ class ProviderRouter:
             return ProviderHealth(name, "disabled", None, experimental=provider.experimental)
         try:
             health = await asyncio.wait_for(provider.health(), timeout=_HEALTH_TIMEOUT_SECONDS)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             return ProviderHealth(
                 name, "unavailable", "проверка не уложилась в таймаут", experimental=provider.experimental
             )

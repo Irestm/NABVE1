@@ -18,7 +18,7 @@ class FakeWebSocket:
         self.sent: list[str] = []
         self.accepted = False
         self.closed_code: int | None = None
-        self._incoming: "asyncio.Queue[str | None]" = asyncio.Queue()
+        self._incoming: asyncio.Queue[str | None] = asyncio.Queue()
 
     async def accept(self) -> None:
         self.accepted = True

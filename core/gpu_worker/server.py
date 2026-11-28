@@ -6,9 +6,10 @@ import os
 import signal
 import sys
 import threading
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from types import ModuleType
-from typing import Any, BinaryIO, Callable
+from typing import Any, BinaryIO
 
 from core.gpu_worker.context import WorkerContext
 from core.gpu_worker.protocol import (

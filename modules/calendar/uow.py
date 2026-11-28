@@ -13,7 +13,7 @@ class CalendarUnitOfWork(SqliteUnitOfWork):
     def __init__(self, db_path: Path = settings.db_path) -> None:
         super().__init__(db_path)
 
-    def __enter__(self) -> "CalendarUnitOfWork":
+    def __enter__(self) -> CalendarUnitOfWork:
         super().__enter__()
         self.events = CalendarEventRepository(self.connection)
         return self

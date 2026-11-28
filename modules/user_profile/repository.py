@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import sqlite3
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from core.ports import AbstractRepository
 from modules.user_profile.crypto import get_fernet
@@ -110,5 +110,5 @@ class ProfileFactRepository(AbstractRepository[ProfileFact, str]):
     def touch(self, key: str) -> None:
         self._conn.execute(
             f"UPDATE {_TABLE} SET last_used_at = ? WHERE key = ?",
-            (datetime.now(timezone.utc).isoformat(), key),
+            (datetime.now(UTC).isoformat(), key),
         )

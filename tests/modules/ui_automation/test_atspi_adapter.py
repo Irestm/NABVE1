@@ -44,7 +44,7 @@ class _FakeNode:
         self,
         role: str = "panel",
         name: str = "",
-        children: list["_FakeNode"] | None = None,
+        children: list[_FakeNode] | None = None,
         bbox: tuple[int, int, int, int] | None = None,
         role_raises: bool = False,
         children_raise: bool = False,
@@ -75,7 +75,7 @@ class _FakeNode:
             raise RuntimeError("cannot enumerate children")
         return len(self.children)
 
-    def get_child_at_index(self, index: int) -> "_FakeNode":
+    def get_child_at_index(self, index: int) -> _FakeNode:
         return self.children[index]
 
 

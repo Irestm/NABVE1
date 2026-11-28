@@ -4,11 +4,10 @@ import asyncio
 
 import pytest
 
-import core.ai_adapter_chain as ai_adapter_chain
-from tests.ai_chain_fakes import use_ai_chain
 import modules.app_catalog.resolver as resolver
 from modules.app_catalog.domain import InstalledApp
 from modules.app_catalog.resolver import ResolvedApp, _parse_resolution
+from tests.ai_chain_fakes import use_ai_chain
 
 
 def _apps() -> list[InstalledApp]:

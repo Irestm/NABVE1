@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 
+
 class GapCandidateStatus(str, Enum):
     COLLECTING = "collecting"
     READY_FOR_GENERATION = "ready_for_generation"

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import threading
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from core.config import DATA_DIR
@@ -31,7 +31,7 @@ class ConversationLog:
 
     def append(self, role: Role, text: str, source: Source) -> ConversationTurn:
         turn = ConversationTurn(
-            timestamp=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            timestamp=datetime.now(UTC).isoformat(timespec="seconds"),
             role=role,
             text=text.strip(),
             source=source,

@@ -4,9 +4,10 @@ import importlib
 import io
 import json
 import sys
+from collections.abc import Iterator
 from email.message import Message
 from types import ModuleType
-from typing import Any, Iterator
+from typing import Any
 from unittest.mock import MagicMock
 
 import pytest

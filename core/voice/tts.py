@@ -5,8 +5,7 @@ from typing import Any
 import numpy as np
 
 from core.logger import get_logger
-from core.voice import audio_io
-from core.voice import voice_preference
+from core.voice import audio_io, voice_preference
 from core.voice.config import VoiceSettings
 from core.voice.number_speech import spell_out_numbers
 from core.voice.silero_tts import SAMPLE_RATE as SILERO_SAMPLE_RATE

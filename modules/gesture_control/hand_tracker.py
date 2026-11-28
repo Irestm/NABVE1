@@ -38,8 +38,8 @@ from modules.gesture_control.config import (
     HAND_MIN_SCALE,
     HAND_NUM_HANDS,
     HAND_PRESENCE_CONFIDENCE,
-    LANDMARK_BOUND,
     HAND_TRACKING_CONFIDENCE,
+    LANDMARK_BOUND,
     MODEL_DOWNLOAD_TIMEOUT_S,
     MODEL_MIN_BYTES,
     MODELS_DIR,
@@ -308,7 +308,7 @@ def ensure_model() -> None:
     logger.info("Downloading MediaPipe HandLandmarker model to %s", HAND_LANDMARKER_TASK_PATH)
     tmp = HAND_LANDMARKER_TASK_PATH.with_suffix(".task.part")
     try:
-        with urllib.request.urlopen(  # noqa: S310
+        with urllib.request.urlopen(
             HAND_LANDMARKER_TASK_URL, timeout=MODEL_DOWNLOAD_TIMEOUT_S
         ) as response:
             data = response.read()

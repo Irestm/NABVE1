@@ -12,7 +12,7 @@ import pytest
 
 from modules.ai_bridge.providers.base import AIResult
 from modules.english_learning import listening
-from modules.english_learning.domain import Episode, Title, SubtitleCue
+from modules.english_learning.domain import Episode, SubtitleCue, Title
 from modules.english_learning.srt_parser import cues_to_srt
 from modules.english_learning.uow import EnglishUnitOfWork
 

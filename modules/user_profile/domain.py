@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 
 ONBOARDING_COMPLETE_KEY = "__onboarding_complete__"
@@ -40,14 +40,14 @@ class ProfileFact:
     last_used_at: datetime = None  # type: ignore[assignment]
 
     def __post_init__(self) -> None:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         if self.learned_at is None:
             self.learned_at = now
         if self.last_used_at is None:
             self.last_used_at = self.learned_at
 
     def touch(self) -> None:
-        self.last_used_at = datetime.now(timezone.utc)
+        self.last_used_at = datetime.now(UTC)
 
     def retention_score(self) -> float:
         """Lower means "forget me sooner". Combines how important the fact
@@ -55,7 +55,7 @@ class ProfileFact:
         frequently-referenced low-importance fact can outlive a
         never-reused higher-importance one, and vice versa."""
         age_hours = max(
-            (datetime.now(timezone.utc) - self.last_used_at).total_seconds() / 3600.0, 0.0
+            (datetime.now(UTC) - self.last_used_at).total_seconds() / 3600.0, 0.0
         )
         recency_weight = 1.0 / (1.0 + age_hours / 24.0)
         return self.importance * recency_weight

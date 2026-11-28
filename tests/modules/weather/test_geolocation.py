@@ -20,7 +20,7 @@ class _FakeAsyncClient:
     def __init__(self, response: _FakeResponse | Exception) -> None:
         self._response = response
 
-    async def __aenter__(self) -> "_FakeAsyncClient":
+    async def __aenter__(self) -> _FakeAsyncClient:
         return self
 
     async def __aexit__(self, *args: object) -> None:

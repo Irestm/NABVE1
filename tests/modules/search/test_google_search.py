@@ -144,8 +144,8 @@ class _Starter:
 def _install(monkeypatch: pytest.MonkeyPatch, state: _State) -> None:
     package = types.ModuleType("playwright")
     async_api = types.ModuleType("playwright.async_api")
-    setattr(async_api, "async_playwright", lambda: _Starter(state))
-    setattr(package, "async_api", async_api)
+    async_api.async_playwright = lambda: _Starter(state)
+    package.async_api = async_api
     monkeypatch.setitem(sys.modules, "playwright", package)
     monkeypatch.setitem(sys.modules, "playwright.async_api", async_api)
 

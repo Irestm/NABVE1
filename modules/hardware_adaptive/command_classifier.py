@@ -7,8 +7,8 @@ from dataclasses import dataclass
 
 from core.logger import get_logger
 from core.voice.intent import Command
-from modules.ai_bridge.semantic_matcher import SemanticMatcher
 from modules.ai_bridge import semantic_matcher
+from modules.ai_bridge.semantic_matcher import SemanticMatcher
 
 logger = get_logger(__name__)
 

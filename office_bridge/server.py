@@ -37,15 +37,15 @@ import subprocess
 import sys
 import threading
 import time
+from collections.abc import Callable
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any, Callable
+from typing import Any
 
-import uno
-
-import bridge_auth
 import access_handlers
+import bridge_auth
 import calc_handlers
 import impress_handlers
+import uno
 import writer_handlers
 from office_session import OfficeCommandError, OfficeSession
 
@@ -151,7 +151,7 @@ def _ensure_desktop() -> Any:
 
 
 class _RequestHandler(BaseHTTPRequestHandler):
-    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+    def log_message(self, format: str, *args: Any) -> None:
         _log(format % args)
 
     def do_GET(self) -> None:

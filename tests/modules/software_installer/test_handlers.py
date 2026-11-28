@@ -5,7 +5,7 @@ import asyncio
 import pytest
 
 from core.dispatcher import CommandDispatcher
-from modules.software_installer import handlers, installer
+from modules.software_installer import handlers
 from modules.software_installer.installer import InstallPlan
 
 

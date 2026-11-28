@@ -4,7 +4,6 @@ from core.voice.intent import Command, interpret
 from core.voice.plugin_match import match_plugin_command
 from modules.hardware_adaptive import command_classifier
 
-
 _UNSCHEDULABLE = frozenset(
     {
         "start_board_game",

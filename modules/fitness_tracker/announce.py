@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-
 _CONTEXT_ACTIVATED = {
     "ru": "Хорошо, перешёл в модуль фитнеса, слушаю.",
     "uk": "Добре, перейшов у модуль фітнесу, слухаю.",

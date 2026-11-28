@@ -8,8 +8,8 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 
 import modules.ai_bridge.providers.experimental.provider_manager as provider_manager_module
-from modules.ai_bridge.providers.experimental.provider_manager import AllProvidersExhaustedError, ProviderManager
 from modules.ai_bridge.providers.experimental import PROVIDER_ORDER
+from modules.ai_bridge.providers.experimental.provider_manager import AllProvidersExhaustedError, ProviderManager
 from modules.ai_bridge.state_store import StateStore
 
 
@@ -81,7 +81,7 @@ async def test_send_prompt_fails_fast_on_non_limit_exception(tmp_path: Path) -> 
 async def test_send_prompt_closes_and_fails_fast_when_provider_times_out(tmp_path: Path) -> None:
     manager = _manager(tmp_path)
     first = manager.active_name
-    manager._adapters[first].send_prompt = AsyncMock(side_effect=asyncio.TimeoutError())
+    manager._adapters[first].send_prompt = AsyncMock(side_effect=TimeoutError())
 
     with pytest.raises(asyncio.TimeoutError):
         await manager.send_prompt("hello")

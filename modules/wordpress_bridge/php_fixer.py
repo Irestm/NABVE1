@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import re
 import tempfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from core.logger import get_logger
@@ -83,7 +83,7 @@ def generate_fix(problem_description: str, context_snippet: str | None = None) -
         slug=_slugify(problem_description),
         problem_description=problem_description,
         php_code=php_code,
-        created_at=datetime.now(timezone.utc),
+        created_at=datetime.now(UTC),
     )
     _save_fix(fix)
     return fix

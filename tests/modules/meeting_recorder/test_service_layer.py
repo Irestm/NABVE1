@@ -1,8 +1,8 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
-from typing import Callable
 
 import pytest
 
@@ -67,7 +67,7 @@ class FakeMeetingRecordingUnitOfWork:
     def __init__(self, repo: FakeMeetingRecordingRepository) -> None:
         self.recordings = repo
 
-    def __enter__(self) -> "FakeMeetingRecordingUnitOfWork":
+    def __enter__(self) -> FakeMeetingRecordingUnitOfWork:
         return self
 
     def __exit__(self, *_args: object) -> None:

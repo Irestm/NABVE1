@@ -12,7 +12,7 @@ class _FakeMove:
     def __init__(self, label: str) -> None:
         self._label = label
 
-    def __str__(self) -> str:  # noqa: D105
+    def __str__(self) -> str:
         return self._label
 
 

@@ -95,11 +95,11 @@ def list_apps(atspi: Any) -> None:
             continue
         try:
             pid = app.get_process_id()
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             pid = f"<error: {exc}>"
         try:
             name = app.get_name()
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             name = f"<error: {exc}>"
         print(f"  pid={pid!s:>10}  name={name!r}")
 

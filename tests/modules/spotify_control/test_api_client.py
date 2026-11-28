@@ -25,7 +25,7 @@ class _FakeAsyncClient:
         self._response = response
         self.last_call: dict = {}
 
-    async def __aenter__(self) -> "_FakeAsyncClient":
+    async def __aenter__(self) -> _FakeAsyncClient:
         return self
 
     async def __aexit__(self, *args: object) -> None:

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from urllib.parse import parse_qs, urlparse
 
-import httpx
 import pytest
 
 from modules.spotify_control import oauth
@@ -23,7 +22,7 @@ class _FakeAsyncClient:
         self._response = response
         self.last_data: dict | None = None
 
-    async def __aenter__(self) -> "_FakeAsyncClient":
+    async def __aenter__(self) -> _FakeAsyncClient:
         return self
 
     async def __aexit__(self, *args: object) -> None:

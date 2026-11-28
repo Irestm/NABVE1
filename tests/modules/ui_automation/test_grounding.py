@@ -4,10 +4,9 @@ import asyncio
 
 import pytest
 
-import core.ai_adapter_chain as ai_adapter_chain
-from tests.ai_chain_fakes import use_ai_chain
 from modules.ui_automation.domain import UIElement, UIStep
 from modules.ui_automation.grounding import _parse_grounding, ground
+from tests.ai_chain_fakes import use_ai_chain
 
 
 def _elements() -> list[UIElement]:

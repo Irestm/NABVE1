@@ -94,7 +94,7 @@ def test_is_open_palm_true_for_a_spread_hand() -> None:
 
 def test_is_open_palm_false_for_a_pointing_hand() -> None:
     hand = _open_hand()
-    for tip, pip in ((12, 10), (16, 14), (20, 18)):
+    for tip, _pip in ((12, 10), (16, 14), (20, 18)):
         hand[tip] = (0.5, 0.62)
     assert gr.is_open_palm(hand) is False
 

@@ -27,7 +27,7 @@ class _FakeStream:
     def __init__(self, chunks: list[np.ndarray]) -> None:
         self._chunks = list(chunks)
 
-    def __enter__(self) -> "_FakeStream":
+    def __enter__(self) -> _FakeStream:
         return self
 
     def __exit__(self, *_args: object) -> None:

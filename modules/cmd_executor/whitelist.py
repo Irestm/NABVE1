@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-
 WHITELIST: dict[str, list[str] | dict[str, list[str]]] = {
     "list_home_dir": ["ls", "-la"],
     "uptime": ["uptime"],

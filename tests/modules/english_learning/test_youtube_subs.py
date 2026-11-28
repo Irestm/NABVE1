@@ -25,14 +25,14 @@ class _DownloadError(Exception):
     pass
 
 
-def _install_yt_dlp(monkeypatch: pytest.MonkeyPatch, info: dict[str, Any] | None | Exception) -> list[Any]:
+def _install_yt_dlp(monkeypatch: pytest.MonkeyPatch, info: dict[str, Any] | Exception | None) -> list[Any]:
     calls: list[Any] = []
 
     class _YoutubeDL:
         def __init__(self, options: dict[str, Any]) -> None:
             calls.append(options)
 
-        def __enter__(self) -> "_YoutubeDL":
+        def __enter__(self) -> _YoutubeDL:
             return self
 
         def __exit__(self, *args: object) -> None:
@@ -46,9 +46,9 @@ def _install_yt_dlp(monkeypatch: pytest.MonkeyPatch, info: dict[str, Any] | None
 
     module = types.ModuleType("yt_dlp")
     utils = types.ModuleType("yt_dlp.utils")
-    setattr(utils, "DownloadError", _DownloadError)
-    setattr(module, "YoutubeDL", _YoutubeDL)
-    setattr(module, "utils", utils)
+    utils.DownloadError = _DownloadError
+    module.YoutubeDL = _YoutubeDL
+    module.utils = utils
     monkeypatch.setitem(sys.modules, "yt_dlp", module)
     monkeypatch.setitem(sys.modules, "yt_dlp.utils", utils)
     return calls

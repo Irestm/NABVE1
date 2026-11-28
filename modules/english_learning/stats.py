@@ -26,7 +26,7 @@ def compute_stats(
     analyzed: Sequence[Sequence[AnalyzedToken]],
     languages: Sequence[CueLanguage],
     cefr: CefrLevelSource,
-    hits: Sequence["ExpressionHit"] = (),
+    hits: Sequence[ExpressionHit] = (),
 ) -> EpisodeStats:
     tokens_by_level: Counter[str] = Counter()
     lemma_counts: Counter[str] = Counter()

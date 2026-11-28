@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import asyncio
 import threading
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 import pytest
 
@@ -114,7 +115,7 @@ def test_extract_delay_uses_wall_clock_when_now_omitted(monkeypatch: pytest.Monk
 
     class _FrozenDatetime(datetime):
         @classmethod
-        def now(cls, tz: Any = None) -> "_FrozenDatetime":
+        def now(cls, tz: Any = None) -> _FrozenDatetime:
             return cls(2026, 1, 1, 8, 0, 0)
 
     monkeypatch.setattr(parser_module, "datetime", _FrozenDatetime)

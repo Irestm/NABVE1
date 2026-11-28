@@ -221,7 +221,7 @@ class EpisodeStats:
         }
 
     @staticmethod
-    def from_dict(data: dict[str, Any]) -> "EpisodeStats":
+    def from_dict(data: dict[str, Any]) -> EpisodeStats:
         return EpisodeStats(
             token_count=int(data.get("token_count", 0)),
             lemma_count=int(data.get("lemma_count", 0)),

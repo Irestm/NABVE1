@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from modules.user_profile import service_layer
@@ -42,7 +42,7 @@ class FakeProfileFactRepository:
     def touch(self, key: str) -> None:
         fact = self._facts.get(key)
         if fact is not None:
-            fact.last_used_at = datetime.now(timezone.utc)
+            fact.last_used_at = datetime.now(UTC)
 
 
 class FakeProfileUnitOfWork:
@@ -50,7 +50,7 @@ class FakeProfileUnitOfWork:
         self.facts = FakeProfileFactRepository()
         self.committed = False
 
-    def __enter__(self) -> "FakeProfileUnitOfWork":
+    def __enter__(self) -> FakeProfileUnitOfWork:
         return self
 
     def __exit__(self, *_args: object) -> None:
@@ -128,7 +128,7 @@ def test_expired_episodic_facts_are_evicted_regardless_of_count() -> None:
         key="stale",
         value="old",
         category=FactCategory.EPISODIC,
-        last_used_at=datetime.now(timezone.utc) - timedelta(days=EPISODIC_TTL_DAYS + 1),
+        last_used_at=datetime.now(UTC) - timedelta(days=EPISODIC_TTL_DAYS + 1),
     )
     uow.facts.add(stale)
 
@@ -144,7 +144,7 @@ def test_core_facts_are_never_evicted() -> None:
         key="ancient_core_fact",
         value="still here",
         category=FactCategory.CORE,
-        last_used_at=datetime.now(timezone.utc) - timedelta(days=EPISODIC_TTL_DAYS * 10),
+        last_used_at=datetime.now(UTC) - timedelta(days=EPISODIC_TTL_DAYS * 10),
     )
     uow.facts.add(old_core)
 
@@ -196,7 +196,8 @@ def test_real_sqlite_repository_roundtrip_and_schema_migration(tmp_db_path: Path
     """Integration test against the real repository/uow (sqlite + keyring),
     not the fake — confirms the additive schema migration in
     repository.ensure_schema actually works end to end."""
-    uow_factory = lambda: ProfileUnitOfWork(db_path=tmp_db_path)
+    def uow_factory():
+        return ProfileUnitOfWork(db_path=tmp_db_path)
 
     service_layer.set_fact(uow_factory(), "name", "Даниил")
     assert service_layer.get_fact(uow_factory(), "name") == "Даниил"

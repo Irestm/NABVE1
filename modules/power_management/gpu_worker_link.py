@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Callable
+from collections.abc import Callable
 
 from core.gpu_worker.client import GpuWorkerClient
 from core.gpu_worker.policy import WorkerPolicy

@@ -69,7 +69,7 @@ async def run_in_sandbox(plugin_path: Path, params: dict[str, Any]) -> dict[str,
             stdout, stderr = await asyncio.wait_for(
                 process.communicate(json.dumps(params).encode("utf-8")), timeout=_TIMEOUT_SECONDS
             )
-        except asyncio.TimeoutError as exc:
+        except TimeoutError as exc:
             process.kill()
             await process.wait()
             raise PluginSandboxError(
@@ -135,7 +135,7 @@ def _main() -> None:
             result = instance.execute(params)
         payload: str = json.dumps({"ok": True, "result": result})
         result_stream.write(payload)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         result_stream.write(json.dumps({"ok": False, "error": str(exc)}))
         sys.exit(1)
 

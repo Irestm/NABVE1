@@ -7,13 +7,13 @@ from core.dispatcher import CommandDispatcher
 from core.logger import get_logger
 from modules.plugin_agent import git_safety, service_layer
 from modules.plugin_agent.domain import GapCandidate, GapCandidateStatus
+from modules.plugin_agent.plugin_generator import get_claude_auth_status, start_claude_login
 from modules.plugin_agent.plugin_loader import (
     PLUGINS_DIR,
     get_registry,
     init_plugin_loader,
     start_hot_reload,
 )
-from modules.plugin_agent.plugin_generator import get_claude_auth_status, start_claude_login
 from modules.plugin_agent.promotion_worker import GapPromotionWorker
 from modules.plugin_agent.uow import PluginAgentUnitOfWork
 

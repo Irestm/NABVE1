@@ -2,9 +2,8 @@ from __future__ import annotations
 
 from email.message import Message
 
-import pytest
-
 import bridge_auth
+import pytest
 
 _PORT: int = 8767
 _TOKEN: str = "secret-token"

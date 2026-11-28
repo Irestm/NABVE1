@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from modules.ui_automation.domain import UIStep
 
-
 _ROLE_WORDS: dict[str, dict[str, str]] = {
     "ru": {
         "push button": "кнопку",

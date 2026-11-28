@@ -7,7 +7,7 @@ from pathlib import Path
 from core.config import DATA_DIR
 from core.logger import get_logger
 from core.safe_paths import safe_child_path
-from modules.custom_commands.domain import ActionType, CustomCommand, LOGGED_ACTION_TYPES, validate_link_url
+from modules.custom_commands.domain import LOGGED_ACTION_TYPES, ActionType, CustomCommand, validate_link_url
 from modules.custom_commands.uow import CustomCommandsUnitOfWork
 
 logger = get_logger(__name__)

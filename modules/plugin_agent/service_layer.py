@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import shutil
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -42,7 +42,7 @@ def record_question(uow: PluginAgentUnitOfWork, raw_text: str) -> RecordResult |
     if not normalized or len(normalized) < 4:
         return None
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     with uow:
         open_candidates = uow.candidates.list_open()
         best_candidate: GapCandidate | None = None

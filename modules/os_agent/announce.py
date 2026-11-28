@@ -3,7 +3,6 @@ from __future__ import annotations
 from modules.ui_automation.announce import describe_step
 from modules.ui_automation.domain import UIStep
 
-
 _MODE_STARTED = {
     "ru": "Режим агента включён. Какую задачу выполнить?",
     "uk": "Режим агента увімкнено. Яке завдання виконати?",

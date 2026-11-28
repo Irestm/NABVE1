@@ -4,7 +4,7 @@ import json
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from core.config import LOGS_DIR
@@ -24,7 +24,7 @@ def log_privileged_action(
     admin-elevated delete, system locale change, ...). Append-only, never
     truncated or rotated — this is a durable audit trail, not a debug log."""
     entry = {
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
         "action": action,
         "path": path,
         "elevation_mechanism": elevation,

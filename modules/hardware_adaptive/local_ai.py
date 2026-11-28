@@ -92,7 +92,7 @@ class LocalEngineAdapter:
                     self._ensure_loaded()
                     for delta in self._engine.generate_stream(text):
                         loop.call_soon_threadsafe(queue.put_nowait, delta)
-            except BaseException as exc:  # noqa: BLE001
+            except BaseException as exc:
                 loop.call_soon_threadsafe(queue.put_nowait, exc)
             finally:
                 loop.call_soon_threadsafe(queue.put_nowait, None)
@@ -147,7 +147,7 @@ class LocalEngineAdapter:
             try:
                 for delta in _deltas():
                     loop.call_soon_threadsafe(queue.put_nowait, delta)
-            except BaseException as exc:  # noqa: BLE001
+            except BaseException as exc:
                 loop.call_soon_threadsafe(queue.put_nowait, exc)
             finally:
                 loop.call_soon_threadsafe(queue.put_nowait, None)

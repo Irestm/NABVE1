@@ -3,7 +3,7 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
-from modules.english_learning.migrations import MIGRATIONS, _VERSION_TABLE, migrate
+from modules.english_learning.migrations import _VERSION_TABLE, MIGRATIONS, migrate
 from modules.english_learning.uow import EnglishUnitOfWork
 
 

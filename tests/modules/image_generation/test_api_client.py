@@ -22,7 +22,7 @@ class _FakeAsyncClient:
         self._response = response
         self.last_params: dict | None = None
 
-    async def __aenter__(self) -> "_FakeAsyncClient":
+    async def __aenter__(self) -> _FakeAsyncClient:
         return self
 
     async def __aexit__(self, *args: object) -> None:

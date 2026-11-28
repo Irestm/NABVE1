@@ -45,7 +45,7 @@ class _FakeAsyncClient:
         self._forecast_response = _FakeResponse(forecast_payload)
         self.requested_urls: list[str] = []
 
-    async def __aenter__(self) -> "_FakeAsyncClient":
+    async def __aenter__(self) -> _FakeAsyncClient:
         return self
 
     async def __aexit__(self, *args: object) -> None:
@@ -127,7 +127,7 @@ class _FakeGeocodingByNameClient:
         self._forecast_response = _FakeResponse(forecast_payload)
         self.requested_names: list[str] = []
 
-    async def __aenter__(self) -> "_FakeGeocodingByNameClient":
+    async def __aenter__(self) -> _FakeGeocodingByNameClient:
         return self
 
     async def __aexit__(self, *args: object) -> None:

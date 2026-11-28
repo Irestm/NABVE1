@@ -5,4 +5,4 @@ from modules.hardware_adaptive.system_monitor import HardwareMonitor
 
 hardware_monitor = HardwareMonitor()
 
-__all__ = ["register_commands", "hardware_monitor"]
+__all__ = ["hardware_monitor", "register_commands"]

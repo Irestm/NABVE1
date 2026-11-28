@@ -13,7 +13,7 @@ class ImageGenerationUnitOfWork(SqliteUnitOfWork):
     def __init__(self, db_path: Path = settings.db_path) -> None:
         super().__init__(db_path)
 
-    def __enter__(self) -> "ImageGenerationUnitOfWork":
+    def __enter__(self) -> ImageGenerationUnitOfWork:
         super().__enter__()
         self.images = GeneratedImageRepository(self.connection)
         return self

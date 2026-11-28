@@ -1,7 +1,7 @@
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Mapping
 
 from core.gpu_worker.protocol import CUDA_VISIBLE_DEVICES_ENV, GPU_ALLOWED_ENV, PARENT_PID_ENV
 

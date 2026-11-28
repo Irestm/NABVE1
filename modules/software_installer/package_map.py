@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import re
 
-
 _PackageIds = dict[str, str | None]
 
 PACKAGE_MAP: dict[str, _PackageIds] = {

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 
 import keyring
 import pytest
@@ -210,7 +211,7 @@ def test_get_oauth_client_credentials_returns_env_values(monkeypatch) -> None:
 def test_load_stored_credentials_missing_blob_raises_actionable_error(monkeypatch) -> None:
     monkeypatch.setattr(keyring, "get_password", lambda service, username: None)
 
-    with pytest.raises(RuntimeError, match="python -m modules.gmail.login"):
+    with pytest.raises(RuntimeError, match=re.escape("python -m modules.gmail.login")):
         gmail_client._load_stored_credentials()
 
 

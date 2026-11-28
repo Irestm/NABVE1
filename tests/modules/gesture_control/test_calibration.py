@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import pytest
-
 from modules.gesture_control import calibration
 from modules.gesture_control.calibration import CalibrationFrame
 from modules.gesture_control.config import (

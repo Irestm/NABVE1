@@ -45,7 +45,7 @@ class EnglishUnitOfWork(SqliteUnitOfWork):
     def __init__(self, db_path: Path | None = None) -> None:
         super().__init__(db_path or ENGLISH_DB_PATH)
 
-    def __enter__(self) -> "EnglishUnitOfWork":
+    def __enter__(self) -> EnglishUnitOfWork:
         super().__enter__()
         self.connection.execute("PRAGMA foreign_keys = ON")
         migrate(self.connection)

@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from modules.crm_transcribe import transcriber
 from core.voice.stt import TranscriptionResult
+from modules.crm_transcribe import transcriber
 
 
 class _FakeSTT:

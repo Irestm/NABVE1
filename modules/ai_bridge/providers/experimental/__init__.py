@@ -15,12 +15,12 @@ PROVIDER_CLASSES: dict[str, type[BrowserProviderAdapter]] = {
 PROVIDER_ORDER: tuple[str, ...] = ("gemini", "chatgpt", "deepseek", "grok")
 
 __all__ = [
-    "AIProviderAdapter",
-    "BrowserProviderAdapter",
-    "GeminiAdapter",
-    "ChatGPTAdapter",
-    "DeepSeekAdapter",
-    "GrokAdapter",
     "PROVIDER_CLASSES",
     "PROVIDER_ORDER",
+    "AIProviderAdapter",
+    "BrowserProviderAdapter",
+    "ChatGPTAdapter",
+    "DeepSeekAdapter",
+    "GeminiAdapter",
+    "GrokAdapter",
 ]

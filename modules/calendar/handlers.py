@@ -9,6 +9,7 @@ from modules.calendar import service_layer
 from modules.calendar.domain import RecurrenceRule
 from modules.calendar.uow import CalendarUnitOfWork
 
+
 def _parse_bool(value: Any) -> bool:
     if isinstance(value, bool):
         return value

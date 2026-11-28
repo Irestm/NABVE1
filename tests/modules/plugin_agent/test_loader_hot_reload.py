@@ -3,9 +3,10 @@ from __future__ import annotations
 import logging
 import os
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, Iterator
+from typing import Any
 
 import pytest
 
@@ -200,7 +201,7 @@ def test_unregister_by_path_removes_plugin(plugins_dir: Path, registry: PluginRe
 
 
 class _FakeObserver:
-    instances: list["_FakeObserver"] = []
+    instances: list[_FakeObserver] = []
 
     def __init__(self) -> None:
         self.handler: Any = None

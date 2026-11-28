@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import sys
-from datetime import datetime, timedelta, timezone
+from collections.abc import Iterator
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 import pytest
 
@@ -65,7 +66,7 @@ def _add(
     plugin_path: Path | None,
     last_seen: datetime | None = None,
 ) -> int:
-    now = last_seen or datetime.now(timezone.utc)
+    now = last_seen or datetime.now(UTC)
     candidate = GapCandidate(
         representative_text="покажи аптайм",
         status=status,
@@ -178,7 +179,7 @@ async def test_generator_crash_marks_candidate_failed(world: dict[str, Any], mon
 async def test_only_oldest_ready_candidate_is_processed_per_tick(
     world: dict[str, Any], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     first = _add(world, GapCandidateStatus.READY_FOR_GENERATION, None, now - timedelta(hours=1))
     second = _add(world, GapCandidateStatus.READY_FOR_GENERATION, None, now)
     payloads = _stub_generator(monkeypatch, GenerationResult(success=False, error="нет"))
@@ -253,7 +254,7 @@ def test_reject_then_approve_is_refused(world: dict[str, Any]) -> None:
 
 def test_old_occurrences_outside_lookback_do_not_promote(world: dict[str, Any]) -> None:
     first = service_layer.record_question(_uow(world), "включи режим фокуса")
-    old = datetime.now(timezone.utc) - timedelta(days=30)
+    old = datetime.now(UTC) - timedelta(days=30)
     with _uow(world) as uow:
         for _ in range(OCCURRENCE_THRESHOLD):
             uow.candidates.record_event(first.candidate_id, "включи режим фокуса", old)

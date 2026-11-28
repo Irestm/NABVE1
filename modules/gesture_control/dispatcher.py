@@ -11,9 +11,10 @@ from core.dispatcher import CommandDispatcher
 from core.logger import get_logger
 from core.message_bus import MessageBus, message_bus
 from modules.gesture_control import calibration
+from modules.gesture_control.bone_fit import BoneModel
 from modules.gesture_control.config import (
+    ABS_FOLLOW_RATE,
     BONE_FIT_ENABLED,
-    BONE_SCAN_FRAMES,
     CLICK_ENGAGE_FRAMES,
     CLICK_FREEZE_FRAMES,
     CLICK_GAP_MAX,
@@ -23,10 +24,10 @@ from modules.gesture_control.config import (
     CLICK_REPEAT_LOCKOUT_S,
     CLICK_TAP_SECONDS,
     CLICK_USE_HULL,
+    CLUTCH_DECAY,
     DEFAULT_TRACKING_ZONE,
     FIST_FALLBACK_RATIO,
     FIST_LOST_GRACE_FRAMES,
-    FIST_RELEASE_GAP,
     FIST_SCORE_MAX,
     FIST_SCORE_MIN,
     GESTURE_DIAG,
@@ -37,11 +38,8 @@ from modules.gesture_control.config import (
     HULL_ENGAGE,
     HULL_RELEASE,
     HULL_SCORE_MAX,
-    ABS_FOLLOW_RATE,
-    CLUTCH_DECAY,
     MAX_CURSOR_STEP_FRAC,
     MAX_CURSOR_STEP_PX,
-    MIDDLE_DOWN_MAX,
     MOVE_FINGER_RATIO,
     OPEN_PALM_FRAMES,
     OPEN_PALM_THUMB_MIN,
@@ -73,7 +71,6 @@ from modules.gesture_control.cursor_controller import (
 )
 from modules.gesture_control.cursor_zoom import cursor_zoom
 from modules.gesture_control.events import GestureAnnouncement
-from modules.gesture_control.bone_fit import BoneModel
 from modules.gesture_control.gesture_recognizer import (
     finger_straightness,
     hand_centre,
@@ -317,8 +314,6 @@ class GestureController:
         open_palm_prev = False
         clutch_offset = [0.0, 0.0]
         reanchor = False
-        prev_filtered: tuple[float, float] | None = None
-        prev_t = 0.0
         prev_primary: tuple[float, float] | None = None
 
         diag_since = time.monotonic()
@@ -330,15 +325,10 @@ class GestureController:
         diag_mid: list[float] = []
         diag_ring: list[float] = []
         diag_pnk: list[float] = []
-        diag_speed: list[float] = []
-        diag_dhx: list[float] = []
-        diag_dhy: list[float] = []
         diag_hx: list[float] = []
         diag_hy: list[float] = []
         diag_step_raw: list[float] = []
         diag_step_out: list[float] = []
-        diag_gain: list[float] = []
-        diag_clutch_margin = 0.0
         diag_clamped = 0
         diag_phys = 0
         diag_n_clutch = 0
@@ -369,14 +359,13 @@ class GestureController:
             `hard` (hand lost past the coast window) also steps the warmup
             streak back; `hard=False` is the physical-mouse yield.
             """
-            nonlocal prev_filtered, prev_primary, click_freeze, preclick_freeze
+            nonlocal prev_primary, click_freeze, preclick_freeze
             nonlocal hull_prev, pinch_prev, fist_prev, seen
             nonlocal scroll_on, scroll_enter_streak, scroll_exit_streak
             nonlocal scroll_anchor_y, scroll_accum, mid_buf, thumb_buf, open_palm_streak
             nonlocal clutch_offset, reanchor
             _release_click()
             euro.reset()
-            prev_filtered = None
             prev_primary = None
             click_freeze = 0
             preclick_freeze = 0
@@ -482,15 +471,10 @@ class GestureController:
                     diag_mid = []
                     diag_ring = []
                     diag_pnk = []
-                    diag_speed = []
-                    diag_dhx = []
-                    diag_dhy = []
                     diag_hx = []
                     diag_hy = []
                     diag_step_raw = []
                     diag_step_out = []
-                    diag_gain = []
-                    diag_clutch_margin = 0.0
                     diag_clamped = 0
                     diag_phys = 0
                     diag_n_clutch = 0
@@ -548,7 +532,6 @@ class GestureController:
                     hand_lost += 1
                     cursor.sync_last_set()
                     cursor_px, cursor_py = (float(v) for v in cursor.current_pos())
-                    prev_filtered = None
                     coast_limit = (
                         FIST_LOST_GRACE_FRAMES if cursor.is_holding else HAND_LOST_COAST_FRAMES
                     )
@@ -596,7 +579,6 @@ class GestureController:
                 idx_s, mid_s, ring_s, pinky_s = finger_straightness(primary)
                 thumb_g = thumb_gap(primary)
                 index_up = idx_s > MOVE_FINGER_RATIO
-                middle_up = mid_s > MOVE_FINGER_RATIO
                 thumb_buf.append(thumb_g)
                 if len(thumb_buf) > OPEN_PALM_WINDOW:
                     thumb_buf.pop(0)
@@ -633,7 +615,6 @@ class GestureController:
                         scroll_anchor_y = None
                 scrolling_now = scroll_on and still_two
                 move_pose = index_up and not scrolling_now and not open_palm
-                click_arm = index_up and middle_up
                 pointing = index_up
                 _s_sorted = sorted((idx_s, mid_s, ring_s, pinky_s))
                 fist_s = min(
@@ -686,7 +667,6 @@ class GestureController:
                 if seen < HAND_WARMUP_FRAMES:
                     cursor.sync_last_set()
                     cursor_px, cursor_py = (float(v) for v in cursor.current_pos())
-                    prev_filtered = None
                     self._pace(loop_start, frame_interval)
                     continue
                 if not announced:
@@ -716,12 +696,6 @@ class GestureController:
                     preclick_freeze = PRECLICK_FREEZE_FRAMES
 
                 filtered = euro.update(tracked_pt, result.capture_t)
-                now_t = result.capture_t
-                if prev_filtered is not None and now_t > prev_t:
-                    d_hand = (filtered[0] - prev_filtered[0], filtered[1] - prev_filtered[1])
-                else:
-                    d_hand = (0.0, 0.0)
-                prev_filtered, prev_t = filtered, now_t
 
                 if scrolling_now:
                     if scroll_anchor_y is None:

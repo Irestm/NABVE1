@@ -17,11 +17,12 @@ non-blank layout is set, index 1 the content/outline placeholder below it.
 from __future__ import annotations
 
 import os
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 import uno
-
-from office_session import OfficeCommandError, OfficeSession, prop as _prop
+from office_session import OfficeCommandError, OfficeSession
+from office_session import prop as _prop
 
 _FILTER_BY_EXTENSION: dict[str, str] = {
     ".pptx": "Impress MS PowerPoint 2007 XML",

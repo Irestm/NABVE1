@@ -29,13 +29,13 @@ class _FakeAsyncClient:
     manager exactly like the real httpx.AsyncClient is in
     core/telegram_notifier.py::TelegramNotifier._send."""
 
-    instances: list["_FakeAsyncClient"] = []
+    instances: list[_FakeAsyncClient] = []
 
     def __init__(self, **kwargs: object) -> None:
         self.requests: list[dict] = []
         _FakeAsyncClient.instances.append(self)
 
-    async def __aenter__(self) -> "_FakeAsyncClient":
+    async def __aenter__(self) -> _FakeAsyncClient:
         return self
 
     async def __aexit__(self, *args: object) -> None:

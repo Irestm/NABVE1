@@ -4,8 +4,8 @@ import numpy as np
 
 import core.voice.pipeline as pipeline_module
 from core.dispatcher import CommandDispatcher
-from core.voice.interruption import TurnCancelled
 from core.voice.intent import Command
+from core.voice.interruption import TurnCancelled
 from core.voice.pipeline import VoiceAssistantLoop
 from core.voice.stt import TranscriptionResult
 

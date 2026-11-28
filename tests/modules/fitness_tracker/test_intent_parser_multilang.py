@@ -6,6 +6,7 @@ import pytest
 
 from modules.fitness_tracker import intent_parser as ip
 
+
 @pytest.fixture
 def force_category(monkeypatch: pytest.MonkeyPatch) -> Any:
     def _apply(label: str, score: float = 0.9) -> list[str]:

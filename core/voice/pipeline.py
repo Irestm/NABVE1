@@ -13,6 +13,7 @@ from core.state import state_manager
 from core.voice import ai_router, audio_io, confirmation_phrase, special_phrases, wake_word
 from core.voice.barge_in import BargeInMonitor
 from core.voice.config import VoiceSettings, voice_settings
+from core.voice.fact_extraction import extract_facts
 from core.voice.intent import (
     Command,
     interpret,
@@ -25,7 +26,6 @@ from core.voice.interruption import TurnCancelled, run_cancellable
 from core.voice.language import LanguageDecision, resolve_language, resolve_response_language
 from core.voice.phrase_matching import fuzzy_contains_phrase, fuzzy_matches_any, with_transliterated_variant
 from core.voice.plugin_match import match_plugin_command
-from core.voice.fact_extraction import extract_facts
 from core.voice.responses import localize_response, not_understood, tray_hide_ack, tray_show_ack
 from core.voice.stt import SpeechToText
 from core.voice.tts import TextToSpeech
@@ -38,7 +38,7 @@ from modules.board_games.domain import GameKind
 from modules.calendar import extraction as calendar_extraction
 from modules.conversation_log import record_assistant, record_user
 from modules.custom_commands import dispatcher as custom_commands
-from modules.custom_commands.domain import ActionType, CustomCommand
+from modules.custom_commands.domain import ActionType
 from modules.delayed_execution import command_parser as delayed_command_parser
 from modules.delayed_execution import resolver as delayed_resolver
 from modules.delayed_execution import service_layer as delayed_service_layer

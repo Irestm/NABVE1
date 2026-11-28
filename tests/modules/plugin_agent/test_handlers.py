@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import sys
-from datetime import datetime, timedelta, timezone
+from collections.abc import Iterator
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 import pytest
 
@@ -54,7 +55,7 @@ def _add_candidate(
     flags: list[str] | None = None,
     last_seen: datetime | None = None,
 ) -> int:
-    now = last_seen or datetime.now(timezone.utc)
+    now = last_seen or datetime.now(UTC)
     candidate = GapCandidate(
         representative_text=text,
         status=status,
@@ -97,7 +98,7 @@ def _plugin_file(directory: Path, stem: str, triggers: list[str], prelude: str =
 
 async def test_list_suggestions_returns_reviewable_candidates_newest_first(env: dict[str, Any]) -> None:
     db_path = env["db_path"]
-    old = datetime.now(timezone.utc) - timedelta(hours=2)
+    old = datetime.now(UTC) - timedelta(hours=2)
     first = _add_candidate(db_path, "старое", GapCandidateStatus.PENDING_REVIEW, last_seen=old)
     second = _add_candidate(db_path, "новое", GapCandidateStatus.REQUIRES_REVIEW, flags=["Опасный вызов: eval"])
     _add_candidate(db_path, "собираем", GapCandidateStatus.COLLECTING)

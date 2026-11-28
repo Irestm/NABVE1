@@ -2,8 +2,6 @@ from __future__ import annotations
 
 import asyncio
 
-import pytest
-
 from core.dispatcher import CommandDispatcher
 from modules.discussion_mode import handlers
 

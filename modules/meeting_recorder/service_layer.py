@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import asyncio
 import shutil
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 from core.config import MEETING_RECORDINGS_DIR, settings
 from core.logger import get_logger

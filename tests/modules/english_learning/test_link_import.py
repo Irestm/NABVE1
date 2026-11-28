@@ -7,7 +7,7 @@ import pytest
 
 from modules.ai_bridge.providers.base import AllProvidersFailed
 from modules.english_learning import link_import, subtitle_store
-from modules.english_learning.domain import Episode, Title, SubtitleCue
+from modules.english_learning.domain import Episode, SubtitleCue, Title
 from modules.english_learning.link_import import LinkImportDeps, LinkImportRequest, NeedsInput
 from modules.english_learning.link_parser import LinkGuess
 from modules.english_learning.opensubtitles import OpenSubtitlesQuotaError

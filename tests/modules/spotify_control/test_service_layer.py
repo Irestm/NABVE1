@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import pytest
-
 from modules.spotify_control import api_client, service_layer
 from modules.spotify_control.domain import PlaybackState, TrackResult
 
