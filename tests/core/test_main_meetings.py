@@ -18,12 +18,6 @@ client: TestClient = TestClient(app)
 AUTH: dict[str, str] = {"X-Assistant-Token": settings.api_token}
 BASE: str = "/api/meetings/recordings"
 OCTET: dict[str, str] = {**AUTH, "Content-Type": "application/octet-stream"}
-DIR_PATH_BUG: str = (
-    "BUG: modules/meeting_recorder/repository.py update() never persists dir_path, so "
-    "service_layer.create_recording stores dir_path='' and every recording reads/writes raw.webm, "
-    "audio.ogg, transcript.txt, summary.txt in the backend's CWD, shared across recordings; "
-    "delete/size-limit rmtree('') removes nothing"
-)
 
 
 @pytest.fixture
@@ -72,7 +66,6 @@ def test_create_allocates_directory_and_returns_id(uow_factory: Callable[[], Mee
     assert body["size_bytes"] == 0
 
 
-@pytest.mark.xfail(reason=DIR_PATH_BUG, strict=True)
 def test_append_chunks_are_written_to_raw_file_in_order(
     uow_factory: Callable[[], MeetingRecordingUnitOfWork], tmp_path: Path
 ) -> None:
@@ -88,7 +81,6 @@ def test_append_chunks_are_written_to_raw_file_in_order(
     assert raw.read_bytes() == b"abcdefg"
 
 
-@pytest.mark.xfail(reason=DIR_PATH_BUG, strict=True)
 def test_chunks_of_two_recordings_are_kept_separate(uow_factory: Callable[[], MeetingRecordingUnitOfWork]) -> None:
     first: int = _create()
     second: int = _create()
@@ -145,7 +137,6 @@ def test_append_chunk_over_request_ceiling_is_413(
     assert not (tmp_path / "meeting_recordings" / str(recording_id) / "raw.webm").exists()
 
 
-@pytest.mark.xfail(reason=DIR_PATH_BUG, strict=True)
 def test_append_chunk_over_cumulative_limit_is_413_and_marks_error(
     uow_factory: Callable[[], MeetingRecordingUnitOfWork], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -268,7 +259,6 @@ def test_audio_served_only_when_ready(uow_factory: Callable[[], MeetingRecording
     assert response.headers["content-type"] == "audio/ogg"
 
 
-@pytest.mark.xfail(reason=DIR_PATH_BUG, strict=True)
 def test_delete_idle_recording_removes_row_and_directory(
     uow_factory: Callable[[], MeetingRecordingUnitOfWork], tmp_path: Path
 ) -> None:

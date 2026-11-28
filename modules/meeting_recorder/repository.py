@@ -150,7 +150,7 @@ class MeetingRecordingRepository(AbstractRepository[Recording, int]):
                 status = ?, error = ?, duration_seconds = ?, size_bytes = ?,
                 mic_only = ?, context_label = ?, transcript_status = ?,
                 transcript_progress = ?, transcript_error = ?, summary_status = ?,
-                summary_error = ?, delete_requested = ?
+                summary_error = ?, delete_requested = ?, dir_path = ?
             WHERE id = ?
             """,
             (
@@ -166,6 +166,7 @@ class MeetingRecordingRepository(AbstractRepository[Recording, int]):
                 item.summary_status.value,
                 item.summary_error,
                 int(item.delete_requested),
+                item.dir_path,
                 item.id,
             ),
         )
