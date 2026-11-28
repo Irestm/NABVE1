@@ -140,3 +140,27 @@ def test_callback_reports_a_failed_exchange(monkeypatch) -> None:
 
     assert response.status_code == 200
     assert "не удалось" in response.text.lower()
+
+
+def test_callback_escapes_the_error_param() -> None:
+    response = client.get("/api/spotify/callback", params={"error": "<script>alert(1)</script>"})
+
+    assert response.status_code == 200
+    assert "<script>" not in response.text
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in response.text
+
+
+def test_callback_escapes_the_exchange_error(monkeypatch) -> None:
+    client.post("/api/spotify/client_id", json={"client_id": "my-client-id"}, headers=AUTH)
+    login_response = client.post("/api/spotify/login", headers=AUTH)
+    state = parse_qs(urlparse(login_response.json()["authorize_url"]).query)["state"][0]
+
+    async def fake_exchange_code(code: str, code_verifier: str, client_id: str) -> dict:
+        raise spotify_oauth.SpotifyOAuthError('<img src=x onerror="alert(1)">')
+
+    monkeypatch.setattr(main_module.spotify_oauth, "exchange_code", fake_exchange_code)
+
+    response = client.get("/api/spotify/callback", params={"code": "auth-code", "state": state})
+
+    assert "<img" not in response.text
+    assert "&lt;img src=x onerror=&quot;alert(1)&quot;&gt;" in response.text

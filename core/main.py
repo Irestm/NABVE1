@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import html
 from contextlib import asynccontextmanager
 from datetime import date
 from pathlib import Path
@@ -97,6 +98,7 @@ from core.models import (
     YouTubeApiKeyRequest,
     YouTubeStatusResponse,
 )
+from core.safe_paths import safe_child_path
 from core.secret_store import SecretStoreUnavailableError, delete_secret, get_secret, store_secret
 from core.state import state_manager
 from core.voice import module_context as voice_module_context
@@ -580,11 +582,14 @@ async def wordpress_upload(
     GET /api/wordpress/upload/{job_id} for the result."""
     job = wordpress_service_layer.create_job(site_url)
     job_dir = _WORDPRESS_UPLOAD_DIR / job.job_id
+    try:
+        destinations: list[Path] = [safe_child_path(job_dir, upload.filename, "upload") for upload in files]
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     job_dir.mkdir(parents=True, exist_ok=True)
 
     saved_paths: list[str] = []
-    for upload in files:
-        destination = job_dir / (upload.filename or "upload")
+    for upload, destination in zip(files, destinations):
         data = await upload.read()
         destination.write_bytes(data)
         saved_paths.append(str(destination))
@@ -686,16 +691,19 @@ async def create_or_update_custom_command(
         attachment = (file.filename or "attachment", await file.read())
 
     uow = CustomCommandsUnitOfWork()
-    if command_id:
-        command = custom_commands_service_layer.update_command(
-            uow, command_id, trigger_phrase, parsed_type, payload, attachment=attachment
-        )
-        if command is None:
-            raise HTTPException(status_code=404, detail=f"Unknown custom command: {command_id}")
-    else:
-        command = custom_commands_service_layer.create_command(
-            uow, trigger_phrase, parsed_type, payload, attachment=attachment
-        )
+    try:
+        if command_id:
+            command = custom_commands_service_layer.update_command(
+                uow, command_id, trigger_phrase, parsed_type, payload, attachment=attachment
+            )
+        else:
+            command = custom_commands_service_layer.create_command(
+                uow, trigger_phrase, parsed_type, payload, attachment=attachment
+            )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if command is None:
+        raise HTTPException(status_code=404, detail=f"Unknown custom command: {command_id}")
 
     custom_commands_registry.refresh()
     return _custom_command_to_response(command)
@@ -1099,7 +1107,7 @@ async def disconnect_spotify() -> SpotifyStatusResponse:
 async def spotify_oauth_callback(request: Request) -> HTMLResponse:
     error = request.query_params.get("error")
     if error:
-        return HTMLResponse(f"<p>Spotify отказал в авторизации: {error}. Можно закрыть эту вкладку.</p>")
+        return HTMLResponse(f"<p>Spotify отказал в авторизации: {html.escape(error)}. Можно закрыть эту вкладку.</p>")
 
     code = request.query_params.get("code")
     state = request.query_params.get("state")
@@ -1122,7 +1130,9 @@ async def spotify_oauth_callback(request: Request) -> HTMLResponse:
         payload = await spotify_oauth.exchange_code(code, code_verifier, client_id)
     except spotify_oauth.SpotifyOAuthError as exc:
         logger.exception("Spotify OAuth code exchange failed")
-        return HTMLResponse(f"<p>Не удалось завершить авторизацию: {exc}. Можно закрыть эту вкладку.</p>")
+        return HTMLResponse(
+            f"<p>Не удалось завершить авторизацию: {html.escape(str(exc))}. Можно закрыть эту вкладку.</p>"
+        )
 
     spotify_token_store.store_refresh_token(payload["refresh_token"])
     return HTMLResponse("<p>Spotify подключён. Можно закрыть эту вкладку и вернуться в NABVE.</p>")

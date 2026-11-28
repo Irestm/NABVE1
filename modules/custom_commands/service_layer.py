@@ -6,6 +6,7 @@ from pathlib import Path
 
 from core.config import DATA_DIR
 from core.logger import get_logger
+from core.safe_paths import safe_child_path
 from modules.custom_commands.domain import ActionType, CustomCommand, LOGGED_ACTION_TYPES
 from modules.custom_commands.uow import CustomCommandsUnitOfWork
 
@@ -19,16 +20,28 @@ logger = get_logger(__name__)
 ATTACHMENTS_DIR: Path = DATA_DIR / "custom_commands" / "attachments"
 
 
+def _command_attachments_dir(command_id: str) -> Path:
+    dest_dir: Path = safe_child_path(ATTACHMENTS_DIR, command_id, "")
+    if dest_dir.name != command_id:
+        raise ValueError(f"Unsafe command id: {command_id!r}")
+    return dest_dir
+
+
 def save_attachment(command_id: str, filename: str, data: bytes) -> Path:
-    dest_dir = ATTACHMENTS_DIR / command_id
+    dest_dir: Path = _command_attachments_dir(command_id)
+    destination: Path = safe_child_path(dest_dir, filename, "attachment")
     dest_dir.mkdir(parents=True, exist_ok=True)
-    destination = dest_dir / (filename or "attachment")
     destination.write_bytes(data)
     return destination
 
 
 def _delete_attachments(command_id: str) -> None:
-    shutil.rmtree(ATTACHMENTS_DIR / command_id, ignore_errors=True)
+    try:
+        dest_dir: Path = _command_attachments_dir(command_id)
+    except ValueError:
+        logger.warning("Refusing to delete attachments for unsafe command id %r", command_id)
+        return
+    shutil.rmtree(dest_dir, ignore_errors=True)
 
 
 def _maybe_log_risky(action: str, command: CustomCommand) -> None:

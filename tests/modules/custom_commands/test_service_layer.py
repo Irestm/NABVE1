@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import pytest
+
 from modules.custom_commands import service_layer
 from modules.custom_commands.domain import ActionType
 from modules.custom_commands.uow import CustomCommandsUnitOfWork
@@ -98,3 +100,34 @@ def test_create_command_does_not_log_open_link_as_risky(tmp_path, caplog) -> Non
         service_layer.create_command(uow, "открой почту", ActionType.OPEN_LINK, {"url": "https://mail.example"})
 
     assert not any("Custom command created" in record.message for record in caplog.records)
+
+
+def test_save_attachment_keeps_traversal_filename_inside_command_dir(tmp_path, monkeypatch) -> None:
+    attachments_dir = tmp_path / "attachments"
+    monkeypatch.setattr(service_layer, "ATTACHMENTS_DIR", attachments_dir)
+
+    saved = service_layer.save_attachment("cmd-id", "../../evil.py", b"x")
+
+    assert saved == attachments_dir.resolve() / "cmd-id" / "evil.py"
+    assert saved.read_bytes() == b"x"
+    assert sorted(p for p in tmp_path.rglob("*") if p.is_file()) == [saved]
+
+
+def test_save_attachment_rejects_traversal_command_id(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(service_layer, "ATTACHMENTS_DIR", tmp_path / "attachments")
+
+    with pytest.raises(ValueError):
+        service_layer.save_attachment("..", "song.mp3", b"x")
+    with pytest.raises(ValueError):
+        service_layer.save_attachment("../../plugins", "song.mp3", b"x")
+    with pytest.raises(ValueError):
+        service_layer.save_attachment("", "song.mp3", b"x")
+
+    assert not any(tmp_path.rglob("*.mp3"))
+
+
+def test_save_attachment_rejects_dot_dot_filename(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(service_layer, "ATTACHMENTS_DIR", tmp_path / "attachments")
+
+    with pytest.raises(ValueError):
+        service_layer.save_attachment("cmd-id", "..", b"x")
