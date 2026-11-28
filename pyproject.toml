@@ -50,3 +50,14 @@ max-complexity = 30
 
 [tool.ruff.lint.isort]
 known-first-party = ["core", "modules", "office_bridge", "scripts", "tests"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["core", "modules", "office_bridge"]
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+strict_equality = true
+show_error_codes = true
