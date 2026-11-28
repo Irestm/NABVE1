@@ -174,7 +174,9 @@ async def process_next_ready_candidate(
     from modules.plugin_agent.plugin_generator import generate_plugin_for_candidate
 
     with uow:
-        ready = uow.candidates.list_by_status(GapCandidateStatus.READY_FOR_GENERATION)
+        ready = uow.candidates.list_by_status(
+            GapCandidateStatus.READY_FOR_GENERATION, oldest_first=True
+        )
     if not ready:
         return
 

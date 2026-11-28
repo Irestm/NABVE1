@@ -175,13 +175,6 @@ async def test_generator_crash_marks_candidate_failed(world: dict[str, Any], mon
     assert "crashed" in (candidate.error or "")
 
 
-@pytest.mark.xfail(
-    reason=(
-        "BUG: process_next_ready_candidate docstring promises the oldest ready candidate, but "
-        "list_by_status orders by last_seen DESC, so the most recently seen one is generated first"
-    ),
-    strict=True,
-)
 async def test_only_oldest_ready_candidate_is_processed_per_tick(
     world: dict[str, Any], monkeypatch: pytest.MonkeyPatch
 ) -> None:

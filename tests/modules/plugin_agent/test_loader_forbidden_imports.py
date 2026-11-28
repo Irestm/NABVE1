@@ -56,24 +56,10 @@ def test_unparseable_source_is_not_reported_as_forbidden() -> None:
     assert find_forbidden_import("def broken(:\n    import keyring\n") is None
 
 
-@pytest.mark.xfail(
-    reason=(
-        "BUG: find_forbidden_import only inspects ast.Import/ast.ImportFrom.module; "
-        "`from modules import password_manager` has module='modules' and passes"
-    ),
-    strict=True,
-)
 def test_from_parent_package_import_of_password_manager_is_detected() -> None:
     assert find_forbidden_import("from modules import password_manager\n") is not None
 
 
-@pytest.mark.xfail(
-    reason=(
-        "BUG: core.secret_store (the store holding all API keys) and secretstorage are not "
-        "in _FORBIDDEN_IMPORTS; a plugin can read every stored secret directly"
-    ),
-    strict=True,
-)
 @pytest.mark.parametrize(
     "source",
     [
@@ -87,10 +73,6 @@ def test_other_secret_stores_are_forbidden(source: str) -> None:
     assert find_forbidden_import(source) is not None
 
 
-@pytest.mark.xfail(
-    reason="BUG: dynamic imports are invisible to the AST import scan; forbidden module loads anyway",
-    strict=True,
-)
 @pytest.mark.parametrize(
     "source",
     [

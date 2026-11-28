@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import os
 import sys
 import tempfile
 from pathlib import Path
-from typing import Any
+from typing import Any, TextIO
 
 from core.config import BASE_DIR
 from core.logger import get_logger
@@ -126,6 +127,7 @@ def _main() -> None:
 
     plugin_path = Path(sys.argv[1])
     raw_params = sys.stdin.read()
+    result_stream: TextIO = sys.stdout
 
     try:
         params = json.loads(raw_params) if raw_params.strip() else {}
@@ -144,19 +146,22 @@ def _main() -> None:
         import importlib.util
 
         spec = importlib.util.spec_from_file_location("_sandboxed_plugin", plugin_path)
-        if spec is None or spec.loader is None:
+        if spec is None:
             raise ImportError(f"Could not build import spec for {plugin_path}")
         module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
 
-        instance = getattr(module, "plugin", None)
-        if instance is None:
-            raise AttributeError("Plugin file does not define a module-level 'plugin' instance")
+        with contextlib.redirect_stdout(sys.stderr):
+            exec(compile(source, str(plugin_path), "exec"), module.__dict__)
 
-        result = instance.execute(params)
-        sys.stdout.write(json.dumps({"ok": True, "result": result}))
+            instance = getattr(module, "plugin", None)
+            if instance is None:
+                raise AttributeError("Plugin file does not define a module-level 'plugin' instance")
+
+            result = instance.execute(params)
+        payload: str = json.dumps({"ok": True, "result": result})
+        result_stream.write(payload)
     except Exception as exc:  # noqa: BLE001 - reported to the parent process, not swallowed
-        sys.stdout.write(json.dumps({"ok": False, "error": str(exc)}))
+        result_stream.write(json.dumps({"ok": False, "error": str(exc)}))
         sys.exit(1)
 
 

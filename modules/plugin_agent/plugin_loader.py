@@ -46,11 +46,83 @@ _seed_bundled_plugins()
 # Plugins are never allowed direct access to secrets storage, no matter what
 # an AI-generated file claims to do. Enforced here (not just at review time)
 # so a plugin approved without careful reading still can't load.
-_FORBIDDEN_IMPORTS = ("keyring", "modules.password_manager")
+_FORBIDDEN_IMPORTS: tuple[str, ...] = (
+    "keyring",
+    "secretstorage",
+    "modules.password_manager",
+    "core.secret_store",
+    "core.bridge_auth",
+    "core.browser_cookie_import",
+    "modules.ai_bridge.providers.keys",
+    "modules.spotify_control.token_store",
+    "modules.english_learning.credentials",
+    "modules.user_profile.crypto",
+    "modules.gmail.login",
+    "modules.gmail.client",
+    "modules.telegram_userbot.login",
+    "modules.telegram_userbot.client_manager",
+    "importlib",
+    "builtins",
+)
+_FORBIDDEN_NAMES: frozenset[str] = frozenset(
+    {
+        "__import__",
+        "__builtins__",
+        "__loader__",
+        "__spec__",
+        "exec",
+        "eval",
+        "compile",
+        "globals",
+        "vars",
+    }
+)
+_FORBIDDEN_ATTRIBUTES: frozenset[str] = frozenset(
+    {
+        "__import__",
+        "__builtins__",
+        "__loader__",
+        "__spec__",
+        "__globals__",
+        "__subclasses__",
+        "__code__",
+    }
+)
 
 
 def _normalize(text: str) -> str:
     return re.sub(r"\s+", " ", text.strip().lower())
+
+
+def _forbidden_module(name: str) -> bool:
+    return any(name == forbidden or name.startswith(forbidden + ".") for forbidden in _FORBIDDEN_IMPORTS)
+
+
+def _forbidden_node(node: ast.AST) -> str | None:
+    if isinstance(node, ast.Import):
+        for alias in node.names:
+            if _forbidden_module(alias.name):
+                return alias.name
+    elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+        if _forbidden_module(node.module):
+            return node.module
+        if node.module == "sys" and any(alias.name == "modules" for alias in node.names):
+            return "sys.modules"
+        for alias in node.names:
+            qualified: str = f"{node.module}.{alias.name}"
+            if _forbidden_module(qualified):
+                return qualified
+    elif isinstance(node, ast.Name) and node.id in _FORBIDDEN_NAMES:
+        return node.id
+    elif isinstance(node, ast.Attribute):
+        if node.attr in _FORBIDDEN_ATTRIBUTES:
+            return node.attr
+        if node.attr == "modules" and isinstance(node.value, ast.Name) and node.value.id == "sys":
+            return "sys.modules"
+    elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+        if node.value in _FORBIDDEN_ATTRIBUTES:
+            return node.value
+    return None
 
 
 def find_forbidden_import(source: str) -> str | None:
@@ -64,15 +136,9 @@ def find_forbidden_import(source: str) -> str | None:
         logger.debug("Could not parse plugin source for import scan: %s", unparseable_source, exc_info=True)
         return None
     for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                for forbidden in _FORBIDDEN_IMPORTS:
-                    if alias.name == forbidden or alias.name.startswith(forbidden + "."):
-                        return alias.name
-        elif isinstance(node, ast.ImportFrom) and node.module:
-            for forbidden in _FORBIDDEN_IMPORTS:
-                if node.module == forbidden or node.module.startswith(forbidden + "."):
-                    return node.module
+        forbidden: str | None = _forbidden_node(node)
+        if forbidden:
+            return forbidden
     return None
 
 
@@ -141,7 +207,7 @@ class PluginRegistry:
         if forbidden:
             logger.error(
                 "Refusing to load plugin '%s': forbidden import '%s' (plugins may "
-                "never access password_manager/keyring directly)",
+                "never access secrets storage or load code dynamically)",
                 path.name,
                 forbidden,
             )
@@ -150,11 +216,11 @@ class PluginRegistry:
         module_name = f"modules.plugins._loaded.{path.stem}"
         try:
             spec = importlib.util.spec_from_file_location(module_name, path)
-            if spec is None or spec.loader is None:
+            if spec is None:
                 raise ImportError(f"Could not build import spec for {path}")
             module = importlib.util.module_from_spec(spec)
             sys.modules[module_name] = module
-            spec.loader.exec_module(module)
+            exec(compile(source, str(path), "exec"), module.__dict__)
         except Exception:
             logger.exception("Failed to import plugin '%s'", path.name)
             sys.modules.pop(module_name, None)

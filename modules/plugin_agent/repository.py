@@ -88,14 +88,17 @@ class GapCandidateRepository(AbstractRepository[GapCandidate, int]):
         ).fetchall()
         return [_row_to_candidate(row) for row in rows]
 
-    def list_by_status(self, status: GapCandidateStatus | None = None) -> list[GapCandidate]:
+    def list_by_status(
+        self, status: GapCandidateStatus | None = None, oldest_first: bool = False
+    ) -> list[GapCandidate]:
+        order: str = "ASC" if oldest_first else "DESC"
         if status is None:
             rows = self._conn.execute(
-                f"SELECT * FROM {_TABLE_CANDIDATES} ORDER BY last_seen DESC"
+                f"SELECT * FROM {_TABLE_CANDIDATES} ORDER BY last_seen {order}, id {order}"
             ).fetchall()
         else:
             rows = self._conn.execute(
-                f"SELECT * FROM {_TABLE_CANDIDATES} WHERE status = ? ORDER BY last_seen DESC",
+                f"SELECT * FROM {_TABLE_CANDIDATES} WHERE status = ? ORDER BY last_seen {order}, id {order}",
                 (status.value,),
             ).fetchall()
         return [_row_to_candidate(row) for row in rows]

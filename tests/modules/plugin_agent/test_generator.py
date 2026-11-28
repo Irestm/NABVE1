@@ -239,13 +239,6 @@ def test_safety_scan_flags_are_deduplicated_and_sorted(tmp_path: Path) -> None:
     assert flags.count("Опасный вызов: eval") == 1
 
 
-@pytest.mark.xfail(
-    reason=(
-        "BUG: analyze_plugin_safety matches calls by literal owner name only; aliased or "
-        "from-imported subprocess/os calls (and __import__/getattr indirection) produce no flag"
-    ),
-    strict=True,
-)
 @pytest.mark.parametrize(
     "source",
     [

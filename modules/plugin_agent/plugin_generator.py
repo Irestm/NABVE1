@@ -145,13 +145,57 @@ _DANGEROUS_CALLS = {"os.system", "os.popen", "eval", "exec"}
 _SUBPROCESS_CALLS = {"subprocess.run", "subprocess.popen", "subprocess.call", "subprocess.check_output"}
 
 
-def _qualified_call_name(node: ast.Call) -> str | None:
+def _import_aliases(tree: ast.AST) -> dict[str, str]:
+    aliases: dict[str, str] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.asname:
+                    aliases[alias.asname] = alias.name
+                else:
+                    root: str = alias.name.split(".")[0]
+                    aliases[root] = root
+        elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+            for alias in node.names:
+                aliases[alias.asname or alias.name] = f"{node.module}.{alias.name}"
+    return aliases
+
+
+def _dotted_name(node: ast.expr, aliases: dict[str, str]) -> str | None:
+    if isinstance(node, ast.Name):
+        return aliases.get(node.id, node.id)
+    if isinstance(node, ast.Attribute):
+        owner: str | None = _dotted_name(node.value, aliases)
+        return f"{owner}.{node.attr}" if owner else None
+    return None
+
+
+def _qualified_call_name(node: ast.Call, aliases: dict[str, str] | None = None) -> str | None:
     func = node.func
+    resolved: str | None = _dotted_name(func, aliases or {})
+    if resolved:
+        return resolved
     if isinstance(func, ast.Attribute):
-        owner = func.value.id if isinstance(func.value, ast.Name) else None
-        return f"{owner}.{func.attr}" if owner else func.attr
-    if isinstance(func, ast.Name):
-        return func.id
+        return func.attr
+    return None
+
+
+def _indirection_flag(node: ast.Call) -> str | None:
+    func = node.func
+    if isinstance(func, ast.Call) and isinstance(func.func, ast.Name) and func.func.id == "getattr":
+        return "Косвенный вызов через getattr"
+    if isinstance(func, ast.Attribute) and isinstance(func.value, ast.Call):
+        inner = func.value.func
+        if isinstance(inner, ast.Name) and inner.id == "__import__":
+            return f"Динамический импорт: __import__(...).{func.attr}"
+    if isinstance(func, ast.Name) and func.id == "__import__":
+        return "Динамический импорт: __import__"
+    if isinstance(func, ast.Name) and func.id == "getattr" and len(node.args) >= 2:
+        attr = node.args[1]
+        if not isinstance(attr, ast.Constant) or (
+            isinstance(attr.value, str) and attr.value.startswith("__")
+        ):
+            return "Косвенный доступ через getattr"
     return None
 
 
@@ -164,6 +208,7 @@ def analyze_plugin_safety(path: Path) -> SafetyReport:
     except SyntaxError as exc:
         return SafetyReport(flags=[f"Код не парсится (SyntaxError: {exc})"])
 
+    aliases: dict[str, str] = _import_aliases(tree)
     for node in ast.walk(tree):
         if isinstance(node, (ast.Import, ast.ImportFrom)):
             names = (
@@ -183,7 +228,10 @@ def analyze_plugin_safety(path: Path) -> SafetyReport:
                     flags.append(f"Сетевой модуль: {name}")
 
         if isinstance(node, ast.Call):
-            qualified = (_qualified_call_name(node) or "").lower()
+            indirection: str | None = _indirection_flag(node)
+            if indirection:
+                flags.append(indirection)
+            qualified = (_qualified_call_name(node, aliases) or "").lower()
             if qualified in _DANGEROUS_CALLS:
                 flags.append(f"Опасный вызов: {qualified}")
 

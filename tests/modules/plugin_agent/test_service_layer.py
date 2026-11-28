@@ -30,7 +30,9 @@ class FakeGapCandidateRepository:
 
         return [c for c in self._candidates.values() if c.status in OPEN_STATUSES]
 
-    def list_by_status(self, status: GapCandidateStatus | None = None) -> list[GapCandidate]:
+    def list_by_status(
+        self, status: GapCandidateStatus | None = None, oldest_first: bool = False
+    ) -> list[GapCandidate]:
         if status is None:
             return list(self._candidates.values())
         return [c for c in self._candidates.values() if c.status == status]

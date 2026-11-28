@@ -346,13 +346,6 @@ def test_plugin_top_level_code_does_not_run_in_main_process(
     assert not marker.exists()
 
 
-@pytest.mark.xfail(
-    reason=(
-        "BUG: load_file imports via SourceFileLoader, which trusts __pycache__ when source mtime "
-        "(whole seconds) and size match; a same-size edit within the same second hot-reloads stale code"
-    ),
-    strict=True,
-)
 def test_same_size_edit_within_same_second_is_reloaded(
     plugins_dir: Path, registry: PluginRegistry, hot_reload: Any
 ) -> None:

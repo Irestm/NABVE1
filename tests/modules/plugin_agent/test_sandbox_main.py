@@ -150,13 +150,6 @@ def test_main_reports_unserializable_result_as_error(tmp_path: Path, monkeypatch
     assert payload["ok"] is False
 
 
-@pytest.mark.xfail(
-    reason=(
-        "BUG: _main shares sys.stdout with the plugin; any print() inside execute() is prepended "
-        "to the JSON payload and run_in_sandbox then reports the plugin as crashed"
-    ),
-    strict=True,
-)
 def test_main_output_stays_valid_json_when_plugin_prints(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     path = _write(tmp_path, _plugin_with_execute("print('debug'); return {'a': 1}"))
 
