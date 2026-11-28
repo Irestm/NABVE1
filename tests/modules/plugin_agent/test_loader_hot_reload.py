@@ -70,7 +70,6 @@ def test_load_file_returns_loaded_plugin_for_valid_file(plugins_dir: Path, regis
     assert loaded.name == "hr_valid"
     assert loaded.trigger_patterns == ["скажи тест"]
     assert loaded.file_path == path
-    assert loaded.module_name == _LOADED_PREFIX + "hr_valid"
 
 
 @pytest.mark.parametrize(
@@ -327,13 +326,6 @@ def test_get_registry_before_init_raises(monkeypatch: pytest.MonkeyPatch) -> Non
     assert plugin_loader.match_command("что угодно") is None
 
 
-@pytest.mark.xfail(
-    reason=(
-        "BUG: PluginRegistry.load_file runs spec.loader.exec_module in the main backend process, "
-        "so a plugin's module-level code executes unsandboxed (full env, no timeout) at load time"
-    ),
-    strict=True,
-)
 def test_plugin_top_level_code_does_not_run_in_main_process(
     plugins_dir: Path, registry: PluginRegistry, tmp_path: Path
 ) -> None:

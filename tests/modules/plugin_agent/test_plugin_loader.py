@@ -38,8 +38,6 @@ def test_register_routes_execution_through_the_sandbox(monkeypatch) -> None:
         name=_StubInstance.name,
         description=_StubInstance.description,
         trigger_patterns=_StubInstance.trigger_patterns,
-        instance=_StubInstance(),
-        module_name="modules.plugins._loaded.stub",
         file_path=Path("/fake/stub_plugin.py"),
     )
     registry.register(loaded)

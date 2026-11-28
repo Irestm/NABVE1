@@ -220,7 +220,13 @@ async def test_run_in_sandbox_passes_params_and_minimal_env(monkeypatch: pytest.
     assert json.loads(process.received or b"") == {"q": "ж"}
     assert "ASSISTANT_API_TOKEN" not in env
     assert "GROQ_API_KEY" not in env
-    assert set(env) <= set(sandbox_runner._ENV_ALLOWLIST) | {"PYTHONPATH"}
+    assert set(env) <= set(sandbox_runner._ENV_ALLOWLIST) | {
+        "PYTHONPATH",
+        "HOME",
+        "ASSISTANT_DATA_DIR",
+        "ASSISTANT_LOGS_DIR",
+    }
+    assert env["HOME"] == captured["kwargs"]["cwd"]
     assert captured["kwargs"]["cwd"] != str(Path.cwd())
 
 

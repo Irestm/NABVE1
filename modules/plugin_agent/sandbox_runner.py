@@ -27,7 +27,7 @@ _TIMEOUT_SECONDS = 15.0
 # needed to run a plain Python interpreter and its stdlib is passed through
 # to the sandboxed process.
 _ENV_ALLOWLIST = (
-    "PATH", "HOME", "LANG", "LC_ALL", "TMPDIR", "TEMP", "TMP", "SYSTEMROOT", "PYTHONIOENCODING",
+    "PATH", "LANG", "LC_ALL", "TMPDIR", "TEMP", "TMP", "SYSTEMROOT", "PYTHONIOENCODING",
 )
 
 
@@ -35,8 +35,11 @@ class PluginSandboxError(RuntimeError):
     pass
 
 
-def _sandboxed_env() -> dict[str, str]:
+def _sandboxed_env(work_dir: Path) -> dict[str, str]:
     env = {key: os.environ[key] for key in _ENV_ALLOWLIST if key in os.environ}
+    env["HOME"] = str(work_dir)
+    env["ASSISTANT_DATA_DIR"] = str(work_dir / "data")
+    env["ASSISTANT_LOGS_DIR"] = str(work_dir / "logs")
     # Needed for `python -m modules.plugin_agent.sandbox_runner` to resolve
     # the `modules`/`core` packages at all: the subprocess runs with cwd set
     # to a throwaway temp directory (see run_in_sandbox), not the project
@@ -56,8 +59,8 @@ async def run_in_sandbox(plugin_path: Path, params: dict[str, Any]) -> dict[str,
     see modules/plugin_agent/handlers.py's approve/reject flow — but still
     arbitrary Python) can do once it actually runs. The plugin file is
     re-imported fresh inside the subprocess (see _main below, and its own
-    forbidden-import re-check) — the metadata-only import
-    PluginRegistry.load_file does in the main process is unaffected.
+    forbidden-import re-check); the main process never executes plugin
+    code, PluginRegistry.load_file only parses its metadata.
 
     Raises PluginSandboxError on timeout, a non-zero exit, unparseable
     output, or a reported execute() failure — the caller's own try/except
@@ -74,7 +77,7 @@ async def run_in_sandbox(plugin_path: Path, params: dict[str, Any]) -> dict[str,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
             cwd=work_dir,
-            env=_sandboxed_env(),
+            env=_sandboxed_env(Path(work_dir)),
         )
 
         try:

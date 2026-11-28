@@ -1,10 +1,8 @@
 from __future__ import annotations
 
 import ast
-import importlib.util
 import re
 import shutil
-import sys
 import threading
 import time
 from dataclasses import dataclass
@@ -14,7 +12,7 @@ from typing import Any
 from core.config import BASE_DIR, DATA_DIR
 from core.dispatcher import CommandDispatcher
 from core.logger import get_logger
-from modules.plugin_agent.plugin_interface import validate_plugin
+from modules.plugin_agent.plugin_metadata import PluginMetadata, PluginMetadataError, read_plugin_metadata
 
 logger = get_logger(__name__)
 
@@ -147,8 +145,6 @@ class LoadedPlugin:
     name: str
     description: str
     trigger_patterns: list[str]
-    instance: Any
-    module_name: str
     file_path: Path
 
 
@@ -213,39 +209,16 @@ class PluginRegistry:
             )
             return None
 
-        module_name = f"modules.plugins._loaded.{path.stem}"
         try:
-            spec = importlib.util.spec_from_file_location(module_name, path)
-            if spec is None:
-                raise ImportError(f"Could not build import spec for {path}")
-            module = importlib.util.module_from_spec(spec)
-            sys.modules[module_name] = module
-            exec(compile(source, str(path), "exec"), module.__dict__)
-        except Exception:
-            logger.exception("Failed to import plugin '%s'", path.name)
-            sys.modules.pop(module_name, None)
-            return None
-
-        instance = getattr(module, "plugin", None)
-        if instance is None:
-            logger.error(
-                "Plugin file '%s' does not define a module-level 'plugin' instance", path.name
-            )
-            sys.modules.pop(module_name, None)
-            return None
-
-        errors = validate_plugin(instance)
-        if errors:
-            logger.error("Plugin '%s' failed interface validation: %s", path.name, errors)
-            sys.modules.pop(module_name, None)
+            metadata: PluginMetadata = read_plugin_metadata(source)
+        except PluginMetadataError as exc:
+            logger.error("Refusing to load plugin '%s': %s", path.name, exc)
             return None
 
         return LoadedPlugin(
-            name=instance.name,
-            description=instance.description,
-            trigger_patterns=list(instance.trigger_patterns),
-            instance=instance,
-            module_name=module_name,
+            name=metadata.name,
+            description=metadata.description,
+            trigger_patterns=metadata.trigger_patterns,
             file_path=path,
         )
 
@@ -278,7 +251,6 @@ class PluginRegistry:
             for pattern in loaded.trigger_patterns:
                 if self._trigger_index.get(_normalize(pattern)) == name:
                     del self._trigger_index[_normalize(pattern)]
-            sys.modules.pop(loaded.module_name, None)
 
     def unregister(self, name: str) -> None:
         with self._lock:
