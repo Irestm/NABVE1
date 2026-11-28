@@ -110,12 +110,12 @@ def test_list_installed_apps_skips_missing_steam_root(tmp_path: Path) -> None:
 
 def test_resolve_flatpak_launch_finds_the_app_id() -> None:
     tokens = ["/usr/bin/flatpak", "run", "--branch=stable", "--arch=x86_64", "--command=telegram-desktop", "org.telegram.desktop"]
-    assert _resolve_flatpak_launch(tokens) == "flatpak run org.telegram.desktop"
+    assert _resolve_flatpak_launch(tokens) == ("flatpak", "run", "org.telegram.desktop")
 
 
 def test_resolve_flatpak_launch_ignores_field_code_tokens() -> None:
     tokens = ["flatpak", "run", "org.telegram.desktop", "@@u", "%u", "@@"]
-    assert _resolve_flatpak_launch(tokens) == "flatpak run org.telegram.desktop"
+    assert _resolve_flatpak_launch(tokens) == ("flatpak", "run", "org.telegram.desktop")
 
 
 def test_resolve_flatpak_launch_returns_none_for_non_flatpak_exec() -> None:
@@ -138,6 +138,7 @@ def test_desktop_entry_with_flatpak_exec_resolves_to_flatpak_run(tmp_path: Path)
 
     assert app is not None
     assert app.launch_target == "flatpak run org.telegram.desktop"
+    assert app.launch_argv == ("flatpak", "run", "org.telegram.desktop")
 
 
 # --- list_appimage_apps ------------------------------------------------------

@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import re
-import shlex
 import shutil
 import subprocess
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -128,33 +128,16 @@ def _require_xdotool() -> None:
 
 
 def _resolve_launch_argv(target: str) -> list[str]:
-    """The argv to actually exec for `target`: itself, if it's already a
-    valid single executable/path (covers the common case, including a path
-    that happens to contain a space — checked as one whole string, never
-    split); split into a real argv if it's a multi-word shell command whose
-    first word is itself a valid executable (currently only produced by
-    modules/app_catalog/linux.py for Flatpak apps — "flatpak run
-    org.telegram.desktop", since a Flatpak-exported .desktop's Exec line
-    can't be reduced to one bare token the way a normal app's can); or
-    handed to xdg-open as-is otherwise (a URL, a steam:// URI, or a target
-    with no better interpretation)."""
     if shutil.which(target):
         return [target]
-    if " " in target:
-        try:
-            tokens = shlex.split(target)
-        except ValueError as unbalanced_quoting:
-            logger.debug("Could not shlex-split target '%s': %s", target, unbalanced_quoting, exc_info=True)
-            tokens = []
-        if tokens and shutil.which(tokens[0]):
-            return tokens
     return ["xdg-open", target]
 
 
 class LinuxAdapter(OSAdapter):
-    def open_application(self, target: str) -> bool:
+    def open_application(self, target: str, argv: Sequence[str] | None = None) -> bool:
+        launch_argv = list(argv) if argv else _resolve_launch_argv(target)
         try:
-            process = subprocess.Popen(_resolve_launch_argv(target))
+            process = subprocess.Popen(launch_argv)
         except OSError as exc:
             logger.exception("Failed to open application '%s': %s", target, exc)
             return False

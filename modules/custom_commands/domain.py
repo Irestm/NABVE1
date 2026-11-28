@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
+from urllib.parse import urlsplit
 
 
 class ActionType(str, Enum):
@@ -24,6 +25,23 @@ class ActionType(str, Enum):
 # create/update (see service_layer.create_command/update_command) — see the
 # ТЗ's "логировать создание/редактирование launch_app и text_instruction".
 LOGGED_ACTION_TYPES = (ActionType.LAUNCH_APP, ActionType.TEXT_INSTRUCTION)
+
+ALLOWED_LINK_SCHEMES: frozenset[str] = frozenset({"http", "https"})
+
+
+def validate_link_url(url: object) -> str:
+    if not isinstance(url, str) or not url.strip():
+        raise ValueError("Ссылка не указана.")
+    candidate = url.strip()
+    if any(character.isspace() or ord(character) < 32 for character in candidate):
+        raise ValueError("Ссылка не должна содержать пробелы и управляющие символы.")
+    try:
+        parts = urlsplit(candidate)
+    except ValueError as exc:
+        raise ValueError(f"Некорректная ссылка: {candidate!r}.") from exc
+    if parts.scheme.lower() not in ALLOWED_LINK_SCHEMES or not parts.netloc or not parts.hostname:
+        raise ValueError("Ссылка должна начинаться с http:// или https:// и содержать адрес сайта.")
+    return candidate
 
 
 @dataclass

@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import ctypes
+import os
 import shutil
 import subprocess
 import time
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -38,17 +40,21 @@ _WU_SEARCH_SCRIPT = (
     "Write-Output $Result.Updates.Count"
 )
 
-# `start` exits almost immediately when it can't find a handler for
-# `target` — Popen() succeeding only means cmd.exe itself launched, not that
-# `start` actually opened anything. See core/os_adapter/linux.py's identical
-# reasoning for xdg-open.
 _OPEN_APPLICATION_GRACE_SECONDS = 0.6
 
 
 class WindowsAdapter(OSAdapter):
-    def open_application(self, target: str) -> bool:
+    def open_application(self, target: str, argv: Sequence[str] | None = None) -> bool:
+        if not argv:
+            try:
+                os.startfile(target)
+            except OSError as exc:
+                logger.exception("Failed to open application '%s': %s", target, exc)
+                return False
+            return True
+
         try:
-            process = subprocess.Popen(["cmd", "/c", "start", "", target], shell=False)
+            process = subprocess.Popen(list(argv), shell=False)
         except OSError as exc:
             logger.exception("Failed to open application '%s': %s", target, exc)
             return False

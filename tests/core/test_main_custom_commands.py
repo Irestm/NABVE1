@@ -88,6 +88,10 @@ def test_create_launch_app_and_text_instruction_store_their_payloads(
     [
         {"trigger_phrase": "x", "action_type": "teleport"},
         {"trigger_phrase": "x", "action_type": "open_link"},
+        {"trigger_phrase": "x", "action_type": "open_link", "url": "javascript:alert(1)"},
+        {"trigger_phrase": "x", "action_type": "open_link", "url": "file:///etc/passwd"},
+        {"trigger_phrase": "x", "action_type": "open_link", "url": "ftp://example.com"},
+        {"trigger_phrase": "x", "action_type": "open_link", "url": "example.com"},
         {"trigger_phrase": "x", "action_type": "launch_app"},
         {"trigger_phrase": "x", "action_type": "text_instruction"},
         {"trigger_phrase": "x", "action_type": "play_audio"},
@@ -164,6 +168,19 @@ def test_update_changes_action_type_and_payload(attachments_dir: Path, refresh: 
     assert response.status_code == 200
     assert response.json()["action_type"] == "launch_app"
     assert response.json()["action_payload"] == {"executable_path": "/usr/bin/firefox"}
+
+
+def test_update_with_unsafe_link_is_400_and_keeps_old_url(attachments_dir: Path, refresh: RefreshCounter) -> None:
+    created = _create({"trigger_phrase": "сайт", "action_type": "open_link", "url": "https://a.example"}).json()
+
+    response = _create(
+        {"trigger_phrase": "сайт", "action_type": "open_link", "url": "javascript:alert(1)", "command_id": created["id"]}
+    )
+
+    assert response.status_code == 400
+    assert refresh.calls == 1
+    listed = client.get(URL, headers=AUTH).json()["commands"]
+    assert listed[0]["action_payload"] == {"url": "https://a.example"}
 
 
 def test_update_unknown_command_is_404(attachments_dir: Path, refresh: RefreshCounter) -> None:

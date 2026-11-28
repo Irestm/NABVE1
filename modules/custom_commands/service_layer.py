@@ -7,7 +7,7 @@ from pathlib import Path
 from core.config import DATA_DIR
 from core.logger import get_logger
 from core.safe_paths import safe_child_path
-from modules.custom_commands.domain import ActionType, CustomCommand, LOGGED_ACTION_TYPES
+from modules.custom_commands.domain import ActionType, CustomCommand, LOGGED_ACTION_TYPES, validate_link_url
 from modules.custom_commands.uow import CustomCommandsUnitOfWork
 
 logger = get_logger(__name__)
@@ -60,6 +60,13 @@ def _maybe_log_risky(action: str, command: CustomCommand) -> None:
         )
 
 
+def _validated_payload(action_type: ActionType, action_payload: dict) -> dict:
+    payload = dict(action_payload)
+    if action_type is ActionType.OPEN_LINK:
+        payload["url"] = validate_link_url(payload.get("url"))
+    return payload
+
+
 def create_command(
     uow: CustomCommandsUnitOfWork,
     trigger_phrase: str,
@@ -68,7 +75,7 @@ def create_command(
     attachment: tuple[str, bytes] | None = None,
 ) -> CustomCommand:
     command_id = uuid.uuid4().hex
-    payload = dict(action_payload)
+    payload = _validated_payload(action_type, action_payload)
     if attachment is not None:
         filename, data = attachment
         payload["file_path"] = str(save_attachment(command_id, filename, data))
@@ -99,7 +106,7 @@ def update_command(
     action_payload: dict,
     attachment: tuple[str, bytes] | None = None,
 ) -> CustomCommand | None:
-    payload = dict(action_payload)
+    payload = _validated_payload(action_type, action_payload)
     if attachment is not None:
         filename, data = attachment
         payload["file_path"] = str(save_attachment(command_id, filename, data))

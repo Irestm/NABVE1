@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from abc import ABC, abstractmethod
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
@@ -62,7 +63,7 @@ class ActiveWindow:
 
 class OSAdapter(ABC):
     @abstractmethod
-    def open_application(self, target: str) -> bool:
+    def open_application(self, target: str, argv: Sequence[str] | None = None) -> bool:
         raise NotImplementedError
 
     @abstractmethod

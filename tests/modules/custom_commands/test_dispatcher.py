@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 from datetime import datetime
 
 import pytest
@@ -143,3 +144,35 @@ def test_requires_confirmation_reads_the_profile_fact(monkeypatch) -> None:
 
     monkeypatch.setattr(dispatcher_module, "get_fact", lambda uow, key: None)
     assert dispatcher_module.requires_confirmation() is False
+
+
+class _RecordingAdapter:
+    def __init__(self) -> None:
+        self.targets: list[str] = []
+
+    def open_application(self, target: str) -> bool:
+        self.targets.append(target)
+        return True
+
+
+@pytest.mark.parametrize("url", ["javascript:alert(1)", "file:///etc/passwd", "ftp://example.com", "example.com", ""])
+def test_execute_refuses_stored_unsafe_link(monkeypatch, url: str) -> None:
+    adapter = _RecordingAdapter()
+    monkeypatch.setattr(dispatcher_module, "get_os_adapter", lambda: adapter)
+    command = _command("old1", "старая ссылка", ActionType.OPEN_LINK, {"url": url})
+
+    with pytest.raises(ValueError, match="недопустимую ссылку"):
+        asyncio.run(dispatcher_module.execute_custom_command(command))
+
+    assert adapter.targets == []
+
+
+def test_execute_opens_valid_https_link(monkeypatch) -> None:
+    adapter = _RecordingAdapter()
+    monkeypatch.setattr(dispatcher_module, "get_os_adapter", lambda: adapter)
+    command = _command("ok1", "почта", ActionType.OPEN_LINK, {"url": "https://mail.example/?a=1&b=2"})
+
+    result = asyncio.run(dispatcher_module.execute_custom_command(command))
+
+    assert adapter.targets == ["https://mail.example/?a=1&b=2"]
+    assert result == {"message": "Выполняю: почта."}

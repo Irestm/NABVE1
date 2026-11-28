@@ -118,31 +118,81 @@ def _install_popen(monkeypatch: pytest.MonkeyPatch, process: MagicMock) -> list[
     return launched
 
 
-def test_open_application_uses_cmd_start_without_shell(monkeypatch: pytest.MonkeyPatch) -> None:
+def _install_startfile(monkeypatch: pytest.MonkeyPatch, error: OSError | None = None) -> list[str]:
+    opened: list[str] = []
+
+    def _startfile(target: str) -> None:
+        opened.append(target)
+        if error is not None:
+            raise error
+
+    monkeypatch.setattr(windows_module.os, "startfile", _startfile, raising=False)
+    return opened
+
+
+def _forbid_popen(monkeypatch: pytest.MonkeyPatch) -> None:
+    def _popen(*_args: Any, **_kwargs: Any) -> None:
+        raise AssertionError("Popen must not be used for a plain target")
+
+    monkeypatch.setattr(windows_module.subprocess, "Popen", _popen)
+
+
+def test_open_application_with_ampersand_never_goes_through_cmd(monkeypatch: pytest.MonkeyPatch) -> None:
+    _forbid_popen(monkeypatch)
+    opened = _install_startfile(monkeypatch)
+
+    assert WindowsAdapter().open_application("https://x/?a=1&calc") is True
+    assert WindowsAdapter().open_application("notepad & calc") is True
+    assert opened == ["https://x/?a=1&calc", "notepad & calc"]
+
+
+@pytest.mark.parametrize(
+    "target",
+    ["https://example.com", r"C:\ProgramData\Microsoft\Windows\Start Menu\Programs\App.lnk", "steam://rungameid/70"],
+)
+def test_open_application_opens_plain_targets_with_startfile(monkeypatch: pytest.MonkeyPatch, target: str) -> None:
+    _forbid_popen(monkeypatch)
+    opened = _install_startfile(monkeypatch)
+
+    assert WindowsAdapter().open_application(target) is True
+    assert opened == [target]
+
+
+def test_open_application_startfile_oserror_returns_false(monkeypatch: pytest.MonkeyPatch) -> None:
+    _forbid_popen(monkeypatch)
+    _install_startfile(monkeypatch, OSError("no association"))
+
+    assert WindowsAdapter().open_application("unknown://thing") is False
+
+
+def test_open_application_explicit_argv_uses_popen_without_shell(monkeypatch: pytest.MonkeyPatch) -> None:
+    _install_startfile(monkeypatch, OSError("must not be called"))
     process = MagicMock()
-    process.wait.side_effect = subprocess.TimeoutExpired(cmd="cmd", timeout=0.6)
+    process.wait.side_effect = subprocess.TimeoutExpired(cmd="app", timeout=0.6)
     launched = _install_popen(monkeypatch, process)
 
-    assert WindowsAdapter().open_application("notepad & calc") is True
-    assert launched == [(["cmd", "/c", "start", "", "notepad & calc"], {"shell": False})]
+    assert WindowsAdapter().open_application("App", ("C:/Apps/app.exe", "--flag")) is True
+    assert launched == [(["C:/Apps/app.exe", "--flag"], {"shell": False})]
 
 
 @pytest.mark.parametrize(("code", "expected"), [(0, True), (1, False)])
-def test_open_application_maps_quick_exit_code(monkeypatch: pytest.MonkeyPatch, code: int, expected: bool) -> None:
+def test_open_application_explicit_argv_maps_quick_exit_code(
+    monkeypatch: pytest.MonkeyPatch, code: int, expected: bool
+) -> None:
     process = MagicMock()
     process.wait.return_value = code
     _install_popen(monkeypatch, process)
 
-    assert WindowsAdapter().open_application("https://example.com") is expected
+    assert WindowsAdapter().open_application("App", ["C:/Apps/app.exe"]) is expected
 
 
-def test_open_application_popen_oserror_returns_false(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_open_application_explicit_argv_popen_oserror_returns_false(monkeypatch: pytest.MonkeyPatch) -> None:
     def _raise(*_args: Any, **_kwargs: Any) -> None:
-        raise OSError("no cmd")
+        raise OSError("no exe")
 
     monkeypatch.setattr(windows_module.subprocess, "Popen", _raise)
 
-    assert WindowsAdapter().open_application("x") is False
+    assert WindowsAdapter().open_application("x", ["C:/Apps/missing.exe"]) is False
 
 
 def test_close_application_closes_first_matching_window(monkeypatch: pytest.MonkeyPatch) -> None:

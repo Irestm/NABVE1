@@ -131,3 +131,44 @@ def test_save_attachment_rejects_dot_dot_filename(tmp_path, monkeypatch) -> None
 
     with pytest.raises(ValueError):
         service_layer.save_attachment("cmd-id", "..", b"x")
+
+
+_BAD_LINKS: list[str] = [
+    "javascript:alert(1)",
+    "file:///etc/passwd",
+    "ftp://example.com/file",
+    "example.com",
+    "https://",
+    "https://exa mple.com",
+    "",
+]
+
+
+@pytest.mark.parametrize("url", _BAD_LINKS)
+def test_create_command_rejects_non_http_links(tmp_path, url: str) -> None:
+    uow = _uow(tmp_path)
+
+    with pytest.raises(ValueError):
+        service_layer.create_command(uow, "открой", ActionType.OPEN_LINK, {"url": url})
+
+    assert service_layer.get_all_commands(uow) == []
+
+
+@pytest.mark.parametrize("url", _BAD_LINKS)
+def test_update_command_rejects_non_http_links(tmp_path, url: str) -> None:
+    uow = _uow(tmp_path)
+    command = service_layer.create_command(uow, "открой", ActionType.OPEN_LINK, {"url": "https://ok.example"})
+
+    with pytest.raises(ValueError):
+        service_layer.update_command(uow, command.id, "открой", ActionType.OPEN_LINK, {"url": url})
+
+    stored = service_layer.get_command(uow, command.id)
+    assert stored is not None
+    assert stored.action_payload == {"url": "https://ok.example"}
+
+
+@pytest.mark.parametrize("url", ["https://mail.example", "http://localhost:8080/path?a=1&b=2", "HTTPS://Example.com"])
+def test_create_command_accepts_http_and_https_links(tmp_path, url: str) -> None:
+    command = service_layer.create_command(_uow(tmp_path), "открой", ActionType.OPEN_LINK, {"url": url})
+
+    assert command.action_payload == {"url": url}

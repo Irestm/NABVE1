@@ -28,7 +28,7 @@ _START_MENU_DIRS: tuple[Path, ...] = _start_menu_dirs()
 def list_shortcut_apps(start_menu_dirs: Sequence[Path] = _START_MENU_DIRS) -> list[InstalledApp]:
     """Every Start Menu shortcut (common + current user), keyed by its
     display name. Deliberately doesn't resolve the shortcut's real target
-    path — `start` (see core/os_adapter/windows.py's open_application)
+    path — os.startfile (see core/os_adapter/windows.py's open_application)
     already follows a .lnk shortcut natively, so the shortcut file itself
     is a perfectly good launch target and no shortcut-parsing dependency
     (pywin32's WScript.Shell) is needed."""

@@ -49,7 +49,7 @@ _APPIMAGE_DIRS: tuple[Path, ...] = (
 )
 
 
-def _resolve_flatpak_launch(tokens: list[str]) -> str | None:
+def _resolve_flatpak_launch(tokens: list[str]) -> tuple[str, ...] | None:
     """Flatpak's exported .desktop Exec lines look like
     "/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=... org.telegram.desktop @@u %u @@"
     — naively taking tokens[0] would just run bare `flatpak` with no
@@ -62,7 +62,7 @@ def _resolve_flatpak_launch(tokens: list[str]) -> str | None:
         return None
     for token in tokens[1:]:
         if token.count(".") >= 2 and not token.startswith(("-", "@", "%")):
-            return f"flatpak run {token}"
+            return ("flatpak", "run", token)
     return None
 
 
@@ -119,8 +119,12 @@ def _parse_desktop_entry(path: Path) -> InstalledApp | None:
     # after being arguments/field codes (%f, %U, ...) open_application() has
     # no use for. Flatpak is the one common exception: its exported Exec
     # line's first token alone (bare `flatpak`) doesn't launch anything.
-    launch_target = _resolve_flatpak_launch(tokens) or tokens[0]
-    return InstalledApp(display_name=name, launch_target=launch_target, source="desktop")
+    flatpak_argv = _resolve_flatpak_launch(tokens)
+    if flatpak_argv is not None:
+        return InstalledApp(
+            display_name=name, launch_target=" ".join(flatpak_argv), source="desktop", launch_argv=flatpak_argv
+        )
+    return InstalledApp(display_name=name, launch_target=tokens[0], source="desktop")
 
 
 def list_desktop_apps(desktop_dirs: Sequence[Path] = _DESKTOP_DIRS) -> list[InstalledApp]:

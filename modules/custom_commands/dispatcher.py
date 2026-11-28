@@ -8,7 +8,7 @@ from typing import Any
 from core.dispatcher import CommandDispatcher
 from core.logger import get_logger
 from core.os_adapter import get_os_adapter
-from modules.custom_commands.domain import ActionType, CustomCommand
+from modules.custom_commands.domain import ActionType, CustomCommand, validate_link_url
 from modules.custom_commands.service_layer import get_all_commands
 from modules.custom_commands.uow import CustomCommandsUnitOfWork
 from modules.user_profile.domain import CUSTOM_COMMANDS_REQUIRE_CONFIRMATION_KEY
@@ -40,13 +40,17 @@ async def execute_custom_command(command: CustomCommand) -> dict[str, Any]:
     custom-command handling). All four reduce to the same
     open-with-OS-default-handler mechanism already used for the built-in
     "open_app" command (core/dispatcher.py::_handle_open_app ->
-    core/os_adapter's open_application: xdg-open on Linux, `cmd /c start`
+    core/os_adapter's open_application: xdg-open on Linux, os.startfile
     on Windows — both already open a URL, a media file, or an arbitrary
     executable path exactly as their OS-registered default handler would),
     so no dedicated audio-player/media-viewer code is needed here."""
     payload = command.action_payload
     if command.action_type is ActionType.OPEN_LINK:
-        target = payload["url"]
+        try:
+            target = validate_link_url(payload.get("url"))
+        except ValueError as exc:
+            logger.warning("Refusing to open custom command %s link: %s", command.id, exc)
+            raise ValueError(f"Своя команда «{command.trigger_phrase}» содержит недопустимую ссылку: {exc}") from exc
     elif command.action_type in (ActionType.PLAY_AUDIO, ActionType.OPEN_MEDIA):
         target = payload["file_path"]
     elif command.action_type is ActionType.LAUNCH_APP:

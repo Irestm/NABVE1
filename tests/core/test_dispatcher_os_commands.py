@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 import core.dispatcher as dispatcher_module
+import modules.app_catalog.catalog as catalog_module
 from core.models import GENERIC_FAILED_MESSAGE, CommandStatus
 
 
@@ -18,8 +20,11 @@ class _FakeAdapter:
         self.create_result: dict[str, Any] = {"path": "/tmp/x", "created": True}
         self.delete_error: Exception | None = None
 
-    def open_application(self, target: str) -> bool:
-        self.calls.append(("open_application", (target,)))
+    def open_application(self, target: str, argv: Sequence[str] | None = None) -> bool:
+        if argv is None:
+            self.calls.append(("open_application", (target,)))
+        else:
+            self.calls.append(("open_application", (target, tuple(argv))))
         return self.open_result
 
     def close_application(self, target: str) -> bool:
@@ -57,6 +62,7 @@ class _FakeAdapter:
 def adapter(monkeypatch: pytest.MonkeyPatch) -> _FakeAdapter:
     fake = _FakeAdapter()
     monkeypatch.setattr(dispatcher_module, "get_os_adapter", lambda: fake)
+    monkeypatch.setattr(catalog_module, "find_launch_argv", lambda target: None)
     return fake
 
 
@@ -190,6 +196,21 @@ def test_open_app_success_returns_target(adapter: _FakeAdapter) -> None:
 
     assert result == {"target": "firefox"}
     assert adapter.calls == [("open_application", ("firefox",))]
+
+
+def test_open_app_passes_catalog_argv_explicitly(adapter: _FakeAdapter, monkeypatch: pytest.MonkeyPatch) -> None:
+    argv = ("flatpak", "run", "org.telegram.desktop")
+    monkeypatch.setattr(
+        catalog_module, "find_launch_argv", lambda target: argv if target == "flatpak run org.telegram.desktop" else None
+    )
+
+    _run(dispatcher_module._handle_open_app({"target": "flatpak run org.telegram.desktop"}))
+    _run(dispatcher_module._handle_open_app({"target": "bash -c 'id'"}))
+
+    assert adapter.calls == [
+        ("open_application", ("flatpak run org.telegram.desktop", argv)),
+        ("open_application", ("bash -c 'id'",)),
+    ]
 
 
 def test_open_app_failure_raises_russian_runtime_error(adapter: _FakeAdapter) -> None:

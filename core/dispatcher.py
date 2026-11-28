@@ -180,8 +180,14 @@ async def _handle_open_app(params: dict[str, Any]) -> dict[str, Any]:
     target = params.get("target")
     if not target:
         raise ValueError("Не указано, что открыть.")
+    from modules.app_catalog.catalog import find_launch_argv
+
     adapter = get_os_adapter()
-    success = await asyncio.to_thread(adapter.open_application, target)
+    catalog_argv = await asyncio.to_thread(find_launch_argv, target)
+    if catalog_argv:
+        success = await asyncio.to_thread(adapter.open_application, target, catalog_argv)
+    else:
+        success = await asyncio.to_thread(adapter.open_application, target)
     if not success:
         raise RuntimeError(f"Не удалось открыть «{target}».")
     return {"target": target}

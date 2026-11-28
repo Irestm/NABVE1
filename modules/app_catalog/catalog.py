@@ -58,3 +58,10 @@ def list_installed_apps(*, force_refresh: bool = False) -> list[InstalledApp]:
         _cached_at = now
         logger.info("App catalog scan found %d installed application(s)", len(_cache))
         return _cache
+
+
+def find_launch_argv(launch_target: str) -> tuple[str, ...] | None:
+    for app in list_installed_apps():
+        if app.launch_target == launch_target and app.launch_argv:
+            return app.launch_argv
+    return None
