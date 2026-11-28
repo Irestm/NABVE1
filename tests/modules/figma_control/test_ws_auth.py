@@ -100,13 +100,6 @@ def test_valid_token_is_accepted(server: FigmaWebSocketServer) -> None:
     assert socket.closed_code is None
 
 
-@pytest.mark.xfail(
-    reason=(
-        "BUG: FigmaWebSocketServer.handle_connection never checks the Origin header; any web page "
-        "that learns the api_token can open the plugin socket (no defence in depth against CSWSH)"
-    ),
-    strict=True,
-)
 @pytest.mark.parametrize("origin", ["https://evil.example", "http://localhost:6666"])
 def test_foreign_origin_is_rejected_even_with_valid_token(server: FigmaWebSocketServer, origin: str) -> None:
     socket = _HandshakeSocket({"token": _TOKEN}, {"origin": origin})
@@ -114,6 +107,16 @@ def test_foreign_origin_is_rejected_even_with_valid_token(server: FigmaWebSocket
     asyncio.run(server.handle_connection(socket))
 
     assert socket.accepted is False
+    assert socket.closed_code == 4403
+
+
+@pytest.mark.parametrize("origin", ["https://www.figma.com", "https://figma.com", "null"])
+def test_figma_origins_are_accepted(server: FigmaWebSocketServer, origin: str) -> None:
+    socket = _HandshakeSocket({"token": _TOKEN}, {"origin": origin})
+
+    asyncio.run(server.handle_connection(socket))
+
+    assert socket.accepted is True
 
 
 @pytest.fixture

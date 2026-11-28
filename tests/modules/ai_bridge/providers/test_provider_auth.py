@@ -149,13 +149,6 @@ def test_invalid_key_payload_is_rejected(vault: _Vault, body: dict[str, Any]) ->
     assert vault.values == {}
 
 
-@pytest.mark.xfail(
-    reason=(
-        "BUG: ProviderKeyRequest validates min_length=1 before strip(); a whitespace-only api_key "
-        "passes, an empty secret is stored (silently replacing a valid key) and 200 is returned"
-    ),
-    strict=True,
-)
 def test_whitespace_only_key_is_rejected(vault: _Vault) -> None:
     client.post("/api/providers/anthropic_api/key", json={"api_key": _SECRET_KEY}, headers=AUTH)
 

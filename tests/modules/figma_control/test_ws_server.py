@@ -14,6 +14,7 @@ from modules.figma_control.ws_server import FigmaPluginUnavailableError, FigmaWe
 class FakeWebSocket:
     def __init__(self, token: str | None) -> None:
         self.query_params = {"token": token} if token is not None else {}
+        self.headers = {}
         self.sent: list[str] = []
         self.accepted = False
         self.closed_code: int | None = None

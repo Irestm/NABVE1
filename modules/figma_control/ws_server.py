@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import hmac
 import json
 import uuid
 from dataclasses import dataclass
@@ -21,6 +22,7 @@ logger = get_logger(__name__)
 DEFAULT_COMMAND_TIMEOUT_SECONDS = 5.0
 
 WEBSOCKET_PATH = "/ws/figma_plugin"
+ALLOWED_ORIGINS: frozenset[str] = frozenset({"", "null", "https://www.figma.com", "https://figma.com"})
 
 
 class FigmaPluginUnavailableError(Exception):
@@ -60,10 +62,15 @@ class FigmaWebSocketServer:
         secret every other /api/* client needs — see core/config.py's
         _load_or_create_api_token docstring for why bind_host defaults to
         0.0.0.0 and this can't just be skipped)."""
-        token = websocket.query_params.get("token")
-        if token != settings.api_token:
+        token: str = websocket.query_params.get("token") or ""
+        if not settings.api_token or not hmac.compare_digest(token.encode("utf-8"), settings.api_token.encode("utf-8")):
             logger.warning("Rejected Figma plugin WebSocket connection: bad or missing token")
             await websocket.close(code=4401)
+            return
+        origin: str = (websocket.headers.get("origin") or "").strip().lower()
+        if origin not in ALLOWED_ORIGINS:
+            logger.warning("Rejected Figma plugin WebSocket connection from origin %r", origin)
+            await websocket.close(code=4403)
             return
 
         await websocket.accept()

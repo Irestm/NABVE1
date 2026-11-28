@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import asyncio
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 from core.secret_store import SecretStoreUnavailableError
 from modules.ai_bridge.providers.config import ProvidersConfig, update_config
@@ -51,7 +51,7 @@ class ProvidersConfigUpdate(BaseModel):
 
 
 class ProviderKeyRequest(BaseModel):
-    api_key: str = Field(..., min_length=1)
+    api_key: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
 def _overview(config: ProvidersConfig) -> ProvidersOverview:

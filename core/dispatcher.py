@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import Any, Awaitable, Callable
 
 from core.capabilities import CAPABILITIES_MESSAGES
+from core.log_redaction import redact
 from core.logger import get_logger
 from core.models import (
     GENERIC_EXECUTED_MESSAGE,
@@ -142,7 +143,7 @@ class CommandDispatcher:
         handler = self._handlers[command]
         try:
             result = await handler(params)
-            logger.info("Command '%s' executed with params=%s", command, params)
+            logger.info("Command '%s' executed with params=%s", command, redact(params))
             # Handlers that actually have something to say (a search summary,
             # "event created for <date>", the current time, ...) put it in
             # result["message"]; core.voice.responses.localize_response speaks

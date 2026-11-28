@@ -236,14 +236,6 @@ def test_service_layer_store_rejects_empty_password_before_touching_store(
     assert vault == {}
 
 
-@pytest.mark.xfail(
-    reason=(
-        "BUG: core/dispatcher.py CommandDispatcher._execute logs "
-        "\"Command '%s' executed with params=%s\" with the raw params dict, so password_store "
-        "writes the plaintext password to the log file and console"
-    ),
-    strict=True,
-)
 async def test_store_does_not_write_password_to_logs(
     dispatcher: CommandDispatcher, vault: dict[tuple[str, str], str], logs: pytest.LogCaptureFixture
 ) -> None:
