@@ -25,7 +25,7 @@ def get_selected_speaker() -> str:
         raw = _PREFERENCE_PATH.read_text(encoding="utf-8")
     except FileNotFoundError:
         return voice_settings.silero_ru_speaker
-    except OSError:
+    except (OSError, UnicodeDecodeError):
         logger.exception("Failed to read voice preference file at %s", _PREFERENCE_PATH)
         return voice_settings.silero_ru_speaker
 
@@ -35,7 +35,7 @@ def get_selected_speaker() -> str:
         logger.exception("Malformed voice preference file at %s", _PREFERENCE_PATH)
         return voice_settings.silero_ru_speaker
 
-    if speaker not in VOICE_SPEAKER_IDS:
+    if not isinstance(speaker, str) or speaker not in VOICE_SPEAKER_IDS:
         logger.warning("Persisted voice speaker %r is no longer a known voice; ignoring", speaker)
         return voice_settings.silero_ru_speaker
     return speaker

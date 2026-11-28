@@ -346,11 +346,6 @@ def test_porcupine_returns_false_when_stopped_and_releases_engine(monkeypatch: p
     assert porcupine.deleted is True
 
 
-@pytest.mark.xfail(
-    reason="BUG: PorcupineWakeWordDetector.listen calls require_sounddevice() before the try/finally, "
-    "so porcupine.delete() is skipped and the native Porcupine handle leaks when PortAudio is unavailable",
-    strict=True,
-)
 def test_porcupine_releases_engine_when_audio_backend_missing(monkeypatch: pytest.MonkeyPatch) -> None:
     porcupine = _FakePorcupine([])
     _install_porcupine(monkeypatch, porcupine)

@@ -152,8 +152,8 @@ class PorcupineWakeWordDetector(WakeWordDetector):
             keyword_paths=keyword_paths,
             keywords=None if keyword_paths else ["jarvis"],
         )
-        sd = require_sounddevice()
         try:
+            sd = require_sounddevice()
             with sd.RawInputStream(
                 samplerate=porcupine.sample_rate,
                 blocksize=porcupine.frame_length,

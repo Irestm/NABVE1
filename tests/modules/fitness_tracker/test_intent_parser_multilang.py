@@ -6,16 +6,6 @@ import pytest
 
 from modules.fitness_tracker import intent_parser as ip
 
-_UK_EN_STEMS_BUG = pytest.mark.xfail(
-    reason=(
-        "BUG: modules/fitness_tracker/intent_parser.py:88-97 — стемы пола/частей тела/целей только русские; "
-        "семантический матчер многоязычный и относит uk/en фразу к категории, но сущность не извлекается "
-        "и пользователь получает лишний уточняющий вопрос"
-    ),
-    strict=True,
-)
-
-
 @pytest.fixture
 def force_category(monkeypatch: pytest.MonkeyPatch) -> Any:
     def _apply(label: str, score: float = 0.9) -> list[str]:
@@ -71,10 +61,10 @@ def test_numeric_categories(
         ("я парень", "male"),
         ("я женщина", "female"),
         ("я девушка", "female"),
-        pytest.param("я чоловік", "male", marks=_UK_EN_STEMS_BUG),
-        pytest.param("я жінка", "female", marks=_UK_EN_STEMS_BUG),
-        pytest.param("I am a man", "male", marks=_UK_EN_STEMS_BUG),
-        pytest.param("I am a woman", "female", marks=_UK_EN_STEMS_BUG),
+        ("я чоловік", "male"),
+        ("я жінка", "female"),
+        ("I am a man", "male"),
+        ("I am a woman", "female"),
     ],
 )
 def test_sex_extraction(force_category: Any, text: str, sex: str) -> None:
@@ -110,10 +100,10 @@ def test_sex_unknown_word_asks_for_clarification(force_category: Any) -> None:
         ("обхват груди 100 см", {"body_part": "chest", "value_cm": 100.0}, []),
         ("обхват грудей 101", {"body_part": "chest", "value_cm": 101.0}, []),
         ("груди 102 см", {"body_part": "chest", "value_cm": 102.0}, []),
-        pytest.param("біцепс 36 см", {"body_part": "bicep", "value_cm": 36.0}, [], marks=_UK_EN_STEMS_BUG),
-        pytest.param("талія 70 см", {"body_part": "waist", "value_cm": 70.0}, [], marks=_UK_EN_STEMS_BUG),
-        pytest.param("biceps 37 cm", {"body_part": "bicep", "value_cm": 37.0}, [], marks=_UK_EN_STEMS_BUG),
-        pytest.param("waist 81 cm", {"body_part": "waist", "value_cm": 81.0}, [], marks=_UK_EN_STEMS_BUG),
+        ("біцепс 36 см", {"body_part": "bicep", "value_cm": 36.0}, []),
+        ("талія 70 см", {"body_part": "waist", "value_cm": 70.0}, []),
+        ("biceps 37 cm", {"body_part": "bicep", "value_cm": 37.0}, []),
+        ("waist 81 cm", {"body_part": "waist", "value_cm": 81.0}, []),
     ],
 )
 def test_measurement_extraction(
@@ -159,8 +149,8 @@ def test_meal_keeps_full_description(force_category: Any, text: str, grams: floa
         ("хочу похудеть на 10 килограмм", "weight", 10.0, "kg"),
         ("хочу схуднути на 7 кг", "weight", 7.0, "kg"),
         ("хочу стать сильнее", "weight", None, None),
-        pytest.param("I want to lose 5 kg", "weight", 5.0, "kg", marks=_UK_EN_STEMS_BUG),
-        pytest.param("bench press 100 kg by december", "strength", 100.0, "kg", marks=_UK_EN_STEMS_BUG),
+        ("I want to lose 5 kg", "weight", 5.0, "kg"),
+        ("bench press 100 kg by december", "strength", 100.0, "kg"),
     ],
 )
 def test_goal_extraction(

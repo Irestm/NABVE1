@@ -38,7 +38,7 @@ class ParsedGmailCommand:
 
 
 def _parse_with_patterns(text: str) -> ParsedGmailCommand | None:
-    normalized = text.strip().lower().rstrip(".!")
+    normalized = text.strip().lower().rstrip(".!?").strip()
     if not normalized:
         return None
 
@@ -56,15 +56,15 @@ def _parse_with_patterns(text: str) -> ParsedGmailCommand | None:
     if normalized in ("новые письма", "есть новые письма", "что нового в почте"):
         return ParsedGmailCommand(action="list_recent_emails", params={})
 
-    match = re.match(r"^найди\s+письма?\s+от\s+(.+)$", normalized)
+    match = re.match(r"^найди\s+письм[оа]\s+от\s+(.+)$", normalized)
     if match:
         return ParsedGmailCommand(action="search_emails", params={"query": f"from:{match.group(1).strip()}"})
 
-    match = re.match(r"^найди\s+письма?\s+(?:с\s+темой|про|о)\s+(.+)$", normalized)
+    match = re.match(r"^найди\s+письм[оа]\s+(?:с\s+темой|про|о)\s+(.+)$", normalized)
     if match:
         return ParsedGmailCommand(action="search_emails", params={"query": match.group(1).strip()})
 
-    match = re.match(r"^найди\s+письма?\s+(.+)$", normalized)
+    match = re.match(r"^найди\s+письм[оа]\s+(.+)$", normalized)
     if match:
         return ParsedGmailCommand(action="search_emails", params={"query": match.group(1).strip()})
 

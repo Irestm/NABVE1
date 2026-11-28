@@ -8,15 +8,6 @@ from modules.gmail import command_parser
 from modules.gmail.command_parser import ParsedGmailCommand
 
 
-_SINGULAR_BUG = pytest.mark.xfail(
-    reason=(
-        "BUG: modules/gmail/command_parser.py:59,63,67 — шаблон 'письма?' матчит только 'письм'/'письма', "
-        "а единственное число 'найди письмо от/о ...' не распознаётся правилом и уходит в AI-фолбэк"
-    ),
-    strict=True,
-)
-
-
 class _FakeAdapter:
     def __init__(self, name: str, reply: str | Exception) -> None:
         self.name = name
@@ -51,14 +42,12 @@ def _install_chain(monkeypatch: pytest.MonkeyPatch, adapters: list[_FakeAdapter]
         ("есть новые письма", "list_recent_emails", {}),
         ("что нового в почте", "list_recent_emails", {}),
         ("найди письма от Ивана Петрова", "search_emails", {"query": "from:ивана петрова"}),
-        pytest.param(
-            "найди письмо от Ивана", "search_emails", {"query": "from:ивана"}, marks=_SINGULAR_BUG
-        ),
+        ("найди письмо от Ивана", "search_emails", {"query": "from:ивана"}),
         ("найди письма с темой счёт", "search_emails", {"query": "счёт"}),
         ("найди письма про отпуск", "search_emails", {"query": "отпуск"}),
         ("найди письма о встрече", "search_emails", {"query": "встрече"}),
-        pytest.param("найди письмо о встрече", "search_emails", {"query": "встрече"}, marks=_SINGULAR_BUG),
-        pytest.param("найди письмо счёт", "search_emails", {"query": "счёт"}, marks=_SINGULAR_BUG),
+        ("найди письмо о встрече", "search_emails", {"query": "встрече"}),
+        ("найди письмо счёт", "search_emails", {"query": "счёт"}),
         ("найди письма is:starred", "search_emails", {"query": "is:starred"}),
         ("прочитай последнее письмо от мамы", "read_email", {"sender": "мамы"}),
         ("прочитай письмо от банка", "read_email", {"sender": "банка"}),
@@ -77,13 +66,6 @@ async def test_russian_patterns_never_call_ai(
     assert seen == []
 
 
-@pytest.mark.xfail(
-    reason=(
-        "BUG: modules/gmail/command_parser.py:41 — rstrip('.!') не снимает '?', поэтому вопрос "
-        "'какие непрочитанные письма?' не ловится правилом и уходит в сетевой AI-фолбэк"
-    ),
-    strict=True,
-)
 async def test_question_mark_is_handled_by_patterns(monkeypatch: pytest.MonkeyPatch) -> None:
     seen = _install_chain(monkeypatch, [])
 

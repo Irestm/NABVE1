@@ -85,16 +85,31 @@ _CATALOG: dict[str, tuple[str, ...]] = {
 
 _NUMBER_PATTERN = re.compile(r"(\d+(?:[.,]\d+)?)")
 
-_SEX_STEMS = (("мужчин", "male"), ("парен", "male"), ("женщин", "female"), ("девушк", "female"))
+_SEX_STEMS = (
+    ("женщин", "female"), ("девушк", "female"), ("жінк", "female"), ("дівчин", "female"),
+    ("woman", "female"), ("female", "female"), ("girl", "female"),
+    ("мужчин", "male"), ("парен", "male"), ("чоловік", "male"), ("хлопц", "male"), ("хлопець", "male"),
+    ("man", "male"), ("male", "male"), ("guy", "male"), ("boy", "male"),
+)
 
 _BODY_PART_STEMS = (
     ("бицепс", "bicep"), ("трицепс", "tricep"), ("тали", "waist"), ("живот", "waist"),
     ("груд", "chest"), ("бедр", "thigh"), ("плеч", "shoulder"), ("икр", "calf"),
     ("запясть", "wrist"), ("шея", "neck"), ("шеи", "neck"),
+    ("біцепс", "bicep"), ("тріцепс", "tricep"), ("талі", "waist"), ("живіт", "waist"), ("живот", "waist"),
+    ("стегн", "thigh"), ("литк", "calf"), ("зап'яст", "wrist"), ("шия", "neck"), ("шиї", "neck"),
+    ("bicep", "bicep"), ("tricep", "tricep"), ("waist", "waist"), ("belly", "waist"), ("stomach", "waist"),
+    ("chest", "chest"), ("thigh", "thigh"), ("shoulder", "shoulder"), ("calf", "calf"), ("calves", "calf"),
+    ("wrist", "wrist"), ("neck", "neck"),
 )
 
-_STRENGTH_GOAL_STEMS = ("жим", "присед", "тяг", "подтягив", "отжима")
-_VOLUME_GOAL_STEMS = ("объём", "объем", "накачать", "нарастить")
+_STRENGTH_GOAL_STEMS = (
+    "жим", "присед", "тяг", "подтягив", "отжима", "присід", "підтяг", "віджим",
+    "bench", "press", "squat", "deadlift", "pull-up", "pull up", "push-up", "push up",
+)
+_VOLUME_GOAL_STEMS = ("объём", "объем", "накачать", "нарастить", "об'єм", "накачати", "наростити", "build muscle", "bulk")
+
+_KG_MARKERS: tuple[str, ...] = ("кг", "килограм", "кілограм", "kg", "kilogram")
 
 _matcher = SemanticMatcher()
 _matcher_built = False
@@ -188,7 +203,7 @@ def _parse_goal(text: str, score: float) -> ParsedIntent:
     target_value = _extract_number(text)
     if target_value is not None:
         entities["target_value"] = target_value
-        entities["unit"] = "kg" if ("кг" in text or "килограм" in text) else None
+        entities["unit"] = "kg" if any(marker in text for marker in _KG_MARKERS) else None
     return ParsedIntent(category=IntentCategory.GOAL, entities=entities, confidence=score)
 
 

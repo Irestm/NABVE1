@@ -70,12 +70,6 @@ def test_unknown_persisted_speaker_is_ignored(preference_path: Path) -> None:
     assert voice_preference.get_selected_speaker() == voice_settings.silero_ru_speaker
 
 
-@pytest.mark.xfail(
-    reason="BUG: get_selected_speaker checks `speaker not in VOICE_SPEAKER_IDS` outside the try, so a "
-    "non-hashable value such as a list raises TypeError on every TTS call instead of falling back",
-    raises=TypeError,
-    strict=True,
-)
 def test_unhashable_persisted_speaker_falls_back_to_default(preference_path: Path) -> None:
     preference_path.parent.mkdir(parents=True)
     preference_path.write_text(json.dumps({"speaker": ["eugene"]}), encoding="utf-8")
@@ -89,12 +83,6 @@ def test_unreadable_path_falls_back_to_default(preference_path: Path) -> None:
     assert voice_preference.get_selected_speaker() == voice_settings.silero_ru_speaker
 
 
-@pytest.mark.xfail(
-    reason="BUG: read_text raises UnicodeDecodeError (a ValueError, not OSError) for a non-UTF-8 file, "
-    "which get_selected_speaker does not catch, so TTS fails on every call instead of falling back",
-    raises=UnicodeDecodeError,
-    strict=True,
-)
 def test_invalid_utf8_falls_back_to_default(preference_path: Path) -> None:
     preference_path.parent.mkdir(parents=True)
     preference_path.write_bytes(b"\xff\xfe\x00garbage")
