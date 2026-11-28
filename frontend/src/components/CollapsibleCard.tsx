@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
+import { ErrorBoundary } from "./ErrorBoundary";
 import "./CollapsibleCard.css";
 
 export type CollapsibleCardAccent = "purple" | "blue" | "amber" | "green" | "red" | "cyan";
@@ -58,7 +59,9 @@ export function CollapsibleCard({
         </span>
       </button>
       <div className={`collapsible-card__body-wrapper${open ? " collapsible-card__body-wrapper--open" : ""}`}>
-        <div className="collapsible-card__body">{children}</div>
+        <div className="collapsible-card__body">
+          <ErrorBoundary label={title}>{children}</ErrorBoundary>
+        </div>
       </div>
     </div>
   );

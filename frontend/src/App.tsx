@@ -18,6 +18,7 @@ import { BoardGameImageModal } from "./components/BoardGameImageModal";
 import { BoardGamesPanel } from "./components/BoardGamesPanel";
 import { CodeAnalysisPanel } from "./components/CodeAnalysisPanel";
 import { CollapsibleCard } from "./components/CollapsibleCard";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { CommandPanel } from "./components/CommandPanel";
 import { FitnessChatWidget } from "./components/FitnessChatWidget";
 import { FitnessGoalsSection } from "./components/FitnessGoalsSection";
@@ -175,102 +176,114 @@ export function App(): JSX.Element {
 
           {activePage === "assistant" ? (
             <div key="assistant" className="app-page">
-              <MessagingPanel />
+              <ErrorBoundary label="Ассистент">
+                <MessagingPanel />
 
-              <VoiceRecorder
-                onRecordingChange={setVoiceRecording}
-                onSpeakingChange={setVoiceSpeaking}
-                assistantState={assistantState}
-                detail={detail}
-              />
+                <VoiceRecorder
+                  onRecordingChange={setVoiceRecording}
+                  onSpeakingChange={setVoiceSpeaking}
+                  assistantState={assistantState}
+                  detail={detail}
+                />
 
-              <CollapsibleCard title="Текстовый ввод" icon={<MessageCircle size={16} />} accent="blue" defaultOpen>
-                <TextChat />
-              </CollapsibleCard>
-
-              <CollapsibleCard title="Редактирование текста" icon={<Edit3 size={16} />} accent="purple">
-                <TextEditingPanel />
-              </CollapsibleCard>
-
-              <CollapsibleCard title="Анализ кода" icon={<Code2 size={16} />} accent="blue">
-                <CodeAnalysisPanel />
-              </CollapsibleCard>
-
-              <CollapsibleCard title="Планировщик" icon={<CalendarDays size={16} />} accent="amber">
-                <PlannerView />
-              </CollapsibleCard>
-
-              <CollapsibleCard title="Генерация изображений" icon={<ImageIcon size={16} />} accent="green">
-                <ImageGenerationPanel />
-              </CollapsibleCard>
-
-              <CollapsibleCard
-                title="Настольные игры"
-                icon={<Gamepad2 size={16} />}
-                accent="red"
-                openSignal={gamesOpenSignal}
-              >
-                <BoardGamesPanel />
-              </CollapsibleCard>
-
-              {isElectron() && (
-                <CollapsibleCard title="Подключить телефон" icon={<QrCode size={16} />} accent="cyan">
-                  <LanQrPanel />
+                <CollapsibleCard title="Текстовый ввод" icon={<MessageCircle size={16} />} accent="blue" defaultOpen>
+                  <TextChat />
                 </CollapsibleCard>
-              )}
 
-              <CollapsibleCard title="Управление жестами" icon={<Hand size={16} />} accent="green">
-                <GestureInfo />
-              </CollapsibleCard>
+                <CollapsibleCard title="Редактирование текста" icon={<Edit3 size={16} />} accent="purple">
+                  <TextEditingPanel />
+                </CollapsibleCard>
 
-              <PluginSuggestions />
+                <CollapsibleCard title="Анализ кода" icon={<Code2 size={16} />} accent="blue">
+                  <CodeAnalysisPanel />
+                </CollapsibleCard>
+
+                <CollapsibleCard title="Планировщик" icon={<CalendarDays size={16} />} accent="amber">
+                  <PlannerView />
+                </CollapsibleCard>
+
+                <CollapsibleCard title="Генерация изображений" icon={<ImageIcon size={16} />} accent="green">
+                  <ImageGenerationPanel />
+                </CollapsibleCard>
+
+                <CollapsibleCard
+                  title="Настольные игры"
+                  icon={<Gamepad2 size={16} />}
+                  accent="red"
+                  openSignal={gamesOpenSignal}
+                >
+                  <BoardGamesPanel />
+                </CollapsibleCard>
+
+                {isElectron() && (
+                  <CollapsibleCard title="Подключить телефон" icon={<QrCode size={16} />} accent="cyan">
+                    <LanQrPanel />
+                  </CollapsibleCard>
+                )}
+
+                <CollapsibleCard title="Управление жестами" icon={<Hand size={16} />} accent="green">
+                  <GestureInfo />
+                </CollapsibleCard>
+
+                <PluginSuggestions />
+              </ErrorBoundary>
             </div>
           ) : activePage === "commands" ? (
             <div key="commands" className="app-page">
-              <CommandPanel
-                onNavigateToGames={() => {
-                  setActivePage("assistant");
-                  setTimeout(() => setGamesOpenSignal((n) => n + 1), 0);
-                }}
-              />
+              <ErrorBoundary label="Системные команды">
+                <CommandPanel
+                  onNavigateToGames={() => {
+                    setActivePage("assistant");
+                    setTimeout(() => setGamesOpenSignal((n) => n + 1), 0);
+                  }}
+                />
+              </ErrorBoundary>
             </div>
           ) : activePage === "fitness" ? (
             <div key="fitness" className="app-page">
-              <CollapsibleCard title="Профиль" icon={<User size={16} />} accent="green" defaultOpen>
-                <FitnessPanel />
-              </CollapsibleCard>
+              <ErrorBoundary label="Фитнес">
+                <CollapsibleCard title="Профиль" icon={<User size={16} />} accent="green" defaultOpen>
+                  <FitnessPanel />
+                </CollapsibleCard>
 
-              <CollapsibleCard title="Замеры" icon={<Ruler size={16} />} accent="blue">
-                <FitnessMeasurementsSection />
-              </CollapsibleCard>
+                <CollapsibleCard title="Замеры" icon={<Ruler size={16} />} accent="blue">
+                  <FitnessMeasurementsSection />
+                </CollapsibleCard>
 
-              <CollapsibleCard title="Цели" icon={<Target size={16} />} accent="purple">
-                <FitnessGoalsSection />
-              </CollapsibleCard>
+                <CollapsibleCard title="Цели" icon={<Target size={16} />} accent="purple">
+                  <FitnessGoalsSection />
+                </CollapsibleCard>
 
-              <CollapsibleCard title="Дневник питания" icon={<Utensils size={16} />} accent="amber">
-                <FitnessMealDiary />
-              </CollapsibleCard>
+                <CollapsibleCard title="Дневник питания" icon={<Utensils size={16} />} accent="amber">
+                  <FitnessMealDiary />
+                </CollapsibleCard>
 
-              <CollapsibleCard title="Прогресс-фото" icon={<Camera size={16} />} accent="red">
-                <FitnessProgressPhotoGallery />
-              </CollapsibleCard>
+                <CollapsibleCard title="Прогресс-фото" icon={<Camera size={16} />} accent="red">
+                  <FitnessProgressPhotoGallery />
+                </CollapsibleCard>
 
-              <CollapsibleCard title="Чат с помощником" icon={<MessageCircle size={16} />} accent="cyan">
-                <FitnessChatWidget />
-              </CollapsibleCard>
+                <CollapsibleCard title="Чат с помощником" icon={<MessageCircle size={16} />} accent="cyan">
+                  <FitnessChatWidget />
+                </CollapsibleCard>
+              </ErrorBoundary>
             </div>
           ) : activePage === "learning" ? (
             <div key="learning" className="app-page">
-              <LearningPage />
+              <ErrorBoundary label="Обучение">
+                <LearningPage />
+              </ErrorBoundary>
             </div>
           ) : activePage === "providers" ? (
             <div key="providers" className="app-page">
-              <ProvidersPanel />
+              <ErrorBoundary label="Провайдеры ИИ">
+                <ProvidersPanel />
+              </ErrorBoundary>
             </div>
           ) : (
             <div key="integrations" className="app-page">
-              <IntegrationsPanel />
+              <ErrorBoundary label="Интеграции">
+                <IntegrationsPanel />
+              </ErrorBoundary>
             </div>
           )}
         </div>

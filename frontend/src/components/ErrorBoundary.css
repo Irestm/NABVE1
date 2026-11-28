@@ -1,0 +1,28 @@
+.error-boundary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--accent-red) 45%, transparent);
+  background: color-mix(in srgb, var(--accent-red) 8%, transparent);
+  text-align: center;
+}
+
+.error-boundary__title {
+  margin: 0;
+  color: var(--accent-red);
+  font-weight: 500;
+}
+
+.error-boundary__message {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: var(--font-size-sm);
+  word-break: break-word;
+}
+
+.error-boundary__retry {
+  margin-top: 4px;
+}
