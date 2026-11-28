@@ -328,7 +328,12 @@ async def get_status() -> StatusResponse:
 
 @app.post("/api/gesture/preview_enabled")
 async def set_gesture_preview(request: Request) -> dict[str, bool]:
-    body = await request.json()
+    try:
+        body: Any = await request.json()
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Тело запроса должно быть JSON-объектом") from exc
+    if not isinstance(body, dict):
+        raise HTTPException(status_code=400, detail="Тело запроса должно быть JSON-объектом")
     enabled = bool(body.get("enabled", False))
     gesture_controller.set_preview_enabled(enabled)
     return {"enabled": enabled}

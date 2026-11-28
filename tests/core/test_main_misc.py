@@ -229,11 +229,6 @@ def test_gesture_preview_toggle(preview: PreviewSpy, body: dict[str, Any], expec
     assert preview.enabled == [expected]
 
 
-@pytest.mark.xfail(
-    reason="BUG: core/main.py set_gesture_preview calls request.json()/body.get without validation - "
-    "a non-object or malformed JSON body crashes with 500 instead of a 4xx",
-    strict=True,
-)
 @pytest.mark.parametrize("raw", [b"[true]", b"not json"])
 def test_gesture_preview_toggle_rejects_malformed_body_with_4xx(preview: PreviewSpy, raw: bytes) -> None:
     response = lenient_client.post(
@@ -334,12 +329,6 @@ def test_figma_plugin_download_without_npm_is_500_with_reason(
     assert "npm" in response.json()["detail"]
 
 
-@pytest.mark.xfail(
-    reason="BUG: modules/integrations/packager.py _ensure_figma_code_js runs `npm install` with check=True, "
-    "so a failed install raises CalledProcessError that core/main.py download_figma_plugin (catches only "
-    "RuntimeError) does not map - the user gets a bare 500 without the readable detail",
-    strict=True,
-)
 def test_figma_plugin_download_with_failed_npm_install_is_500_with_reason(
     figma_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -63,7 +63,10 @@ def _ensure_figma_code_js() -> Path:
             "Не удалось собрать плагин Figma — на этом компьютере не найден npm. "
             "Установите Node.js или соберите плагин вручную (см. figma_plugin/README.md)."
         )
-    subprocess.run([npm, "install"], cwd=_FIGMA_DIR, capture_output=True, text=True, check=True)
+    install = subprocess.run([npm, "install"], cwd=_FIGMA_DIR, capture_output=True, text=True, check=False)
+    if install.returncode != 0:
+        logger.error("figma_plugin npm install failed: %s", install.stderr.strip() or install.stdout.strip())
+        raise RuntimeError("Не удалось установить зависимости плагина Figma (npm install) — подробности в логе бэкенда.")
     result = subprocess.run([npm, "run", "build"], cwd=_FIGMA_DIR, capture_output=True, text=True, check=False)
     if result.returncode != 0 or not code_js.is_file():
         logger.error("figma_plugin build failed: %s", result.stderr.strip() or result.stdout.strip())
