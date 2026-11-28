@@ -18,6 +18,7 @@ from typing import Any
 
 import httpx
 
+from core.bridge_auth import bridge_auth_headers, bridge_spawn_env
 from core.config import settings
 from core.logger import get_logger
 
@@ -95,6 +96,7 @@ class OfficeAccessBridgeClient:
                 ],
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
+                env=bridge_spawn_env(),
             )
         except OSError as exc:
             raise OfficeAccessUnavailableError(f"Не удалось запустить мост LibreOffice: {exc}") from exc
@@ -126,6 +128,7 @@ class OfficeAccessBridgeClient:
                 response = await client.post(
                     f"{self._base_url}/command",
                     json={"action": action, "params": params or {}},
+                    headers=bridge_auth_headers(),
                 )
         except httpx.TimeoutException as exc:
             raise OfficeAccessUnavailableError(

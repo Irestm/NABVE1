@@ -29,7 +29,7 @@ from typing import Any
 
 import bpy
 
-from . import handlers
+from . import bridge_auth, handlers
 
 HOST = "127.0.0.1"
 PORT = 8766
@@ -52,12 +52,19 @@ class _RequestHandler(BaseHTTPRequestHandler):
         print("[jarvis-blender-addon] " + (format % args))
 
     def do_GET(self) -> None:
+        if self._reject(bridge_auth.check_get_request(self.headers, bind_host=self._bind_host, port=self._port)):
+            return
         if self.path == "/health":
             self._send_json(200, {"status": "success", "message": "ok", "data": None})
         else:
             self._send_json(404, {"status": "error", "message": "Not found", "data": None})
 
     def do_POST(self) -> None:
+        rejection: bridge_auth.BridgeRejection | None = bridge_auth.check_post_request(
+            self.headers, expected_token=_bridge_token, bind_host=self._bind_host, port=self._port
+        )
+        if self._reject(rejection):
+            return
         if self.path != "/command":
             self._send_json(404, {"status": "error", "message": "Not found", "data": None})
             return
@@ -117,6 +124,21 @@ class _RequestHandler(BaseHTTPRequestHandler):
             return "success", "", data_or_message
         return "error", data_or_message, None
 
+    @property
+    def _bind_host(self) -> str:
+        return str(self.server.server_address[0])
+
+    @property
+    def _port(self) -> int:
+        return int(self.server.server_address[1])
+
+    def _reject(self, rejection: bridge_auth.BridgeRejection | None) -> bool:
+        if rejection is None:
+            return False
+        self.close_connection = True
+        self._send_json(rejection.status_code, {"status": "error", "message": rejection.message, "data": None})
+        return True
+
     def _send_json(self, status_code: int, payload: dict[str, Any]) -> None:
         body = json.dumps(payload).encode("utf-8")
         self.send_response(status_code)
@@ -126,6 +148,7 @@ class _RequestHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 
+_bridge_token: str = bridge_auth.resolve_token()
 _server: ThreadingHTTPServer | None = None
 _server_thread: threading.Thread | None = None
 
@@ -138,6 +161,8 @@ def start(host: str = HOST, port: int = PORT) -> None:
     global _server, _server_thread
     if _server is not None:
         return
+    if not _bridge_token:
+        print("[jarvis-blender-addon] bridge token is missing, every command will be rejected; reinstall the addon from NABVE integrations")
     _server = ThreadingHTTPServer((host, port), _RequestHandler)
     _server_thread = threading.Thread(
         target=_server.serve_forever, name="jarvis-blender-addon-server", daemon=True

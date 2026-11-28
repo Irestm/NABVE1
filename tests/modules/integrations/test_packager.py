@@ -97,3 +97,15 @@ def test_build_blender_addon_zip_wraps_the_py_files_in_one_folder_and_skips_pyca
         names = set(archive.namelist())
 
     assert names == {"jarvis_voice_control/__init__.py", "jarvis_voice_control/server.py"}
+
+
+def test_build_blender_addon_zip_embeds_bridge_token(blender_dir) -> None:
+    real_auth = packager.BASE_DIR / "blender_addon" / "bridge_auth.py"
+    (blender_dir / "bridge_auth.py").write_text(real_auth.read_text(encoding="utf-8"), encoding="utf-8")
+
+    data = packager.build_blender_addon_zip()
+
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        patched = archive.read("jarvis_voice_control/bridge_auth.py").decode("utf-8")
+    assert 'EMBEDDED_TOKEN: str = "test-token-123"' in patched
+    assert 'TOKEN_PLACEHOLDER: str = "REPLACE_WITH_YOUR_ASSISTANT_API_TOKEN"' in patched

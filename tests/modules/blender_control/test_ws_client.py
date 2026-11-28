@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 
 import httpx
 import pytest
+
+from core import bridge_auth as bridge_auth_module
 
 from modules.blender_control import ws_client as ws_client_module
 from modules.blender_control.ws_client import (
@@ -32,6 +35,7 @@ class _FakeAsyncClient:
     post_response: _FakeResponse | Exception | None = None
     last_post_url: str | None = None
     last_post_json: Any = None
+    last_post_headers: dict[str, str] | None = None
 
     def __init__(self, *, timeout: float) -> None:
         type(self).last_timeout = timeout
@@ -48,9 +52,10 @@ class _FakeAsyncClient:
         assert type(self).get_response is not None
         return type(self).get_response
 
-    async def post(self, url: str, *, json: Any) -> _FakeResponse:
+    async def post(self, url: str, *, json: Any, headers: dict[str, str] | None = None) -> _FakeResponse:
         type(self).last_post_url = url
         type(self).last_post_json = json
+        type(self).last_post_headers = headers
         if isinstance(type(self).post_response, Exception):
             raise type(self).post_response
         assert type(self).post_response is not None
@@ -171,3 +176,14 @@ async def test_send_command_raises_when_status_key_missing() -> None:
 
     with pytest.raises(BlenderUnavailableError):
         await client.send_command("delete_object", {})
+
+
+@pytest.mark.asyncio
+async def test_send_command_sends_bridge_token_header(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(bridge_auth_module, "settings", replace(bridge_auth_module.settings, api_token="secret-123"))
+    _FakeAsyncClient.post_response = _FakeResponse(json_body={"status": "success"})
+    client = BlenderWsClient(host="127.0.0.1", port=8766)
+
+    await client.send_command("noop")
+
+    assert _FakeAsyncClient.last_post_headers == {"X-Bridge-Token": "secret-123"}

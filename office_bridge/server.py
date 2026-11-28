@@ -42,6 +42,7 @@ from typing import Any, Callable
 
 import uno
 
+import bridge_auth
 import access_handlers
 import calc_handlers
 import impress_handlers
@@ -70,6 +71,7 @@ _HANDLERS: dict[str, Callable[[OfficeSession, dict[str, Any]], dict[str, Any]]] 
 }
 
 _session = OfficeSession()
+_bridge_token: str = bridge_auth.token_from_env()
 # Serializes every UNO call through this bridge — ThreadingHTTPServer hands
 # each request its own thread, but LibreOffice's UNO bridge isn't meant to
 # be hammered concurrently from unrelated calls, and Jarvis only ever has
@@ -166,12 +168,19 @@ class _RequestHandler(BaseHTTPRequestHandler):
         _log(format % args)
 
     def do_GET(self) -> None:
+        if self._reject(bridge_auth.check_get_request(self.headers, bind_host=self._bind_host, port=self._port)):
+            return
         if self.path == "/health":
             self._send_json(200, {"status": "success", "message": "ok", "data": None})
         else:
             self._send_json(404, {"status": "error", "message": "Not found", "data": None})
 
     def do_POST(self) -> None:
+        rejection: bridge_auth.BridgeRejection | None = bridge_auth.check_post_request(
+            self.headers, expected_token=_bridge_token, bind_host=self._bind_host, port=self._port
+        )
+        if self._reject(rejection):
+            return
         if self.path != "/command":
             self._send_json(404, {"status": "error", "message": "Not found", "data": None})
             return
@@ -210,6 +219,21 @@ class _RequestHandler(BaseHTTPRequestHandler):
                 _log(f"'{action}' failed: {exc}")
                 return "error", str(exc), None
 
+    @property
+    def _bind_host(self) -> str:
+        return str(self.server.server_address[0])
+
+    @property
+    def _port(self) -> int:
+        return int(self.server.server_address[1])
+
+    def _reject(self, rejection: bridge_auth.BridgeRejection | None) -> bool:
+        if rejection is None:
+            return False
+        self.close_connection = True
+        self._send_json(rejection.status_code, {"status": "error", "message": rejection.message, "data": None})
+        return True
+
     def _send_json(self, status_code: int, payload: dict[str, Any]) -> None:
         body = json.dumps(payload).encode("utf-8")
         self.send_response(status_code)
@@ -224,6 +248,8 @@ def main() -> None:
     parser.add_argument("--host", default=DEFAULT_HOST)
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
     args = parser.parse_args()
+    if not _bridge_token:
+        _log(f"{bridge_auth.TOKEN_ENV_VAR} is not set, every command will be rejected")
 
     server = ThreadingHTTPServer((args.host, args.port), _RequestHandler)
     _log(f"listening on http://{args.host}:{args.port}")

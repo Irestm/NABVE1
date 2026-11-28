@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import io
+import json
 import shutil
 import subprocess
 import zipfile
@@ -14,6 +15,7 @@ logger = get_logger(__name__)
 _WORDPRESS_DIR = BASE_DIR / "wordpress-plugin"
 _FIGMA_DIR = BASE_DIR / "figma_plugin"
 _BLENDER_DIR = BASE_DIR / "blender_addon"
+_BLENDER_EMBEDDED_TOKEN_LINE: str = 'EMBEDDED_TOKEN: str = "REPLACE_WITH_YOUR_ASSISTANT_API_TOKEN"'
 
 
 def _backend_url() -> str:
@@ -92,5 +94,8 @@ def build_blender_addon_zip() -> bytes:
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(_BLENDER_DIR.glob("*.py")):
-            archive.writestr(f"jarvis_voice_control/{path.name}", path.read_text(encoding="utf-8"))
+            source: str = path.read_text(encoding="utf-8")
+            if path.name == "bridge_auth.py":
+                source = source.replace(_BLENDER_EMBEDDED_TOKEN_LINE, f"EMBEDDED_TOKEN: str = {json.dumps(settings.api_token)}")
+            archive.writestr(f"jarvis_voice_control/{path.name}", source)
     return buffer.getvalue()

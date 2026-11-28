@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 
 import httpx
 import pytest
+
+from core import bridge_auth as bridge_auth_module
 
 from modules.office_excel import bridge_client as bridge_client_module
 from modules.office_excel.bridge_client import (
@@ -32,6 +35,7 @@ class _FakeAsyncClient:
     post_response: _FakeResponse | Exception | None = None
     last_post_url: str | None = None
     last_post_json: Any = None
+    last_post_headers: dict[str, str] | None = None
 
     def __init__(self, *, timeout: float) -> None:
         type(self).last_timeout = timeout
@@ -48,9 +52,10 @@ class _FakeAsyncClient:
         assert type(self).get_response is not None
         return type(self).get_response
 
-    async def post(self, url: str, *, json: Any) -> _FakeResponse:
+    async def post(self, url: str, *, json: Any, headers: dict[str, str] | None = None) -> _FakeResponse:
         type(self).last_post_url = url
         type(self).last_post_json = json
+        type(self).last_post_headers = headers
         if isinstance(type(self).post_response, Exception):
             raise type(self).post_response
         assert type(self).post_response is not None
@@ -291,3 +296,42 @@ async def test_send_command_raises_when_status_key_missing() -> None:
 
     with pytest.raises(OfficeExcelUnavailableError):
         await client.send_command("set_cell_value", {})
+
+
+@pytest.mark.asyncio
+async def test_send_command_sends_bridge_token_header(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(bridge_auth_module, "settings", replace(bridge_auth_module.settings, api_token="secret-123"))
+    _FakeAsyncClient.post_response = _FakeResponse(json_body={"status": "success"})
+    client = OfficeExcelBridgeClient(host="127.0.0.1", port=8767)
+
+    await client.send_command("noop")
+
+    assert _FakeAsyncClient.last_post_headers == {"X-Bridge-Token": "secret-123"}
+
+
+@pytest.mark.asyncio
+async def test_ensure_bridge_running_passes_token_via_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(bridge_auth_module, "settings", replace(bridge_auth_module.settings, api_token="secret-123"))
+    responses = iter([httpx.ConnectError("refused"), _FakeResponse(status_code=200)])
+
+    class _SequencedClient(_FakeAsyncClient):
+        async def get(self, url: str) -> _FakeResponse:
+            response = next(responses)
+            if isinstance(response, Exception):
+                raise response
+            return response
+
+    spawn_kwargs: list[dict[str, Any]] = []
+
+    def fake_popen(*args: Any, **kwargs: Any) -> None:
+        spawn_kwargs.append(kwargs)
+
+    monkeypatch.setattr(bridge_client_module.httpx, "AsyncClient", _SequencedClient)
+    monkeypatch.setattr(bridge_client_module.subprocess, "Popen", fake_popen)
+    monkeypatch.setattr(bridge_client_module, "_BRIDGE_SCRIPT", _FakeScriptPath(exists=True))
+    monkeypatch.setattr(bridge_client_module, "BRIDGE_STARTUP_POLL_SECONDS", 0.0)
+    client = OfficeExcelBridgeClient(host="127.0.0.1", port=8767)
+
+    await client.ensure_bridge_running()
+
+    assert spawn_kwargs[0]["env"]["NABVE_BRIDGE_TOKEN"] == "secret-123"
