@@ -52,9 +52,11 @@ async def stream_reply(
     raise AllProvidersFailed(failures)
 
 
+_YO_CLASSES: dict[int, str] = str.maketrans({"е": "[её]", "ё": "[её]", "Е": "[ЕЁ]", "Ё": "[ЕЁ]"})
+
+
 def _term_pattern(term: str) -> re.Pattern[str]:
-    escaped = re.escape(term.strip())
-    escaped = escaped.replace("е", "[её]").replace("ё", "[её]").replace("Е", "[ЕЁ]").replace("Ё", "[ЕЁ]")
+    escaped = re.escape(term.strip()).translate(_YO_CLASSES)
     escaped = re.sub(r"(\\ )+", r"\\s+", escaped)
     return re.compile(rf"(?<![\wё]){escaped}(?![\wё])", re.IGNORECASE)
 

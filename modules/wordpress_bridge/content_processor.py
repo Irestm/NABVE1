@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import html
 from pathlib import Path
 
 from core.logger import get_logger
@@ -46,7 +47,7 @@ def pdf_to_html(path: str) -> str:
         for line in text.split("\n"):
             line = line.strip()
             if line:
-                paragraphs.append(f"<p>{line}</p>")
+                paragraphs.append(f"<p>{html.escape(line)}</p>")
     return "\n".join(paragraphs)
 
 
@@ -84,7 +85,7 @@ def build_draft_content(file_paths: list[str], *, title_hint: str | None = None)
 
     body = "\n".join(html_parts)
     if inline_images:
-        body += "\n" + "\n".join(f'<img src="{Path(p).name}" alt="" />' for p in inline_images)
+        body += "\n" + "\n".join(f'<img src="{html.escape(Path(p).name, quote=True)}" alt="" />' for p in inline_images)
 
     return DraftContent(
         title=title,

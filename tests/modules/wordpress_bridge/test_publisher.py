@@ -288,13 +288,6 @@ def test_pdf_to_html_wraps_non_empty_lines(monkeypatch: pytest.MonkeyPatch, tmp_
     assert content_processor.pdf_to_html(str(source)) == "<p>Первая строка</p>\n<p>Вторая</p>\n<p>Третья</p>"
 
 
-@pytest.mark.xfail(
-    reason=(
-        "BUG: content_processor.pdf_to_html (строка 49) вставляет текст PDF в <p> без html.escape — "
-        "'<script>' из пользовательского документа попадает в тело черновика WordPress как разметка"
-    ),
-    strict=True,
-)
 def test_pdf_to_html_escapes_user_text(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     _install_fake_pypdf(monkeypatch, ["<script>alert(1)</script> & co"])
     source = tmp_path / "doc.pdf"
@@ -306,13 +299,6 @@ def test_pdf_to_html_escapes_user_text(monkeypatch: pytest.MonkeyPatch, tmp_path
     assert "&lt;script&gt;" in html
 
 
-@pytest.mark.xfail(
-    reason=(
-        "BUG: content_processor.build_draft_content (строка 87) подставляет имя файла картинки в "
-        "src=\"...\" без экранирования — кавычка в имени ломает атрибут и позволяет внедрить onerror"
-    ),
-    strict=True,
-)
 def test_inline_image_name_is_attribute_escaped(tmp_path: Path) -> None:
     first = tmp_path / "cover.png"
     evil = tmp_path / 'x" onerror="alert(1).png'

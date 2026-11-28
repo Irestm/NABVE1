@@ -25,16 +25,6 @@ from modules.english_learning.assistant_engine import (
 )
 
 
-_YO_BUG = pytest.mark.xfail(
-    reason=(
-        "BUG: modules/english_learning/assistant_engine.py:57 — цепочка replace('е','[её]') затем "
-        "replace('ё','[её]') переписывает уже вставленный класс в '[е[её]]', регэксп ломается, и любой "
-        "запрещённый термин с буквой 'е'/'Е' (например перевод 'дерево') не маскируется — ответ утекает в чат"
-    ),
-    strict=True,
-)
-
-
 class _CompleteProvider:
     experimental = False
 
@@ -194,9 +184,11 @@ def test_guard_holds_tail_and_flushes() -> None:
     ("terms", "text", "expected"),
     [
         (["ёлка"], "Это елка.", f"Это {MASK}."),
-        pytest.param(["елка"], "ЁЛКА!", f"{MASK}!", marks=_YO_BUG),
-        pytest.param(["дерево"], "это дерево тут", f"это {MASK} тут", marks=_YO_BUG),
-        pytest.param(["Ель"], "ель", MASK, marks=_YO_BUG),
+        (["елка"], "ЁЛКА!", f"{MASK}!"),
+        (["дерево"], "это дерево тут", f"это {MASK} тут"),
+        (["Ель"], "ель", MASK),
+        (["зелёный"], "он зеленый", f"он {MASK}"),
+        (["берёза"], "БЕРЕЗА и береза", f"{MASK} и {MASK}"),
         (["give up"], "never give   up now", f"never {MASK} now"),
         (["run"], "running is fine", "running is fine"),
         (["give", "give up"], "give up", MASK),
