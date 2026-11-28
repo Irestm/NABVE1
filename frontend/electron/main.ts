@@ -212,7 +212,6 @@ if (!app.requestSingleInstanceLock()) {
     process.stderr.write(`[main] Backend did not become ready within ${BACKEND_READY_TIMEOUT_MS}ms\n`);
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-inner-declarations
   function setAlwaysOnTop(enabled: boolean): void {
     mainWindow?.setAlwaysOnTop(enabled);
   }

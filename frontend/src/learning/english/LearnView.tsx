@@ -58,6 +58,7 @@ export function LearnView({
   const card = current ? cardsById.get(current.cardId) : undefined;
   const options = useMemo(
     () => (card && current?.stage === "choice" ? buildOptions(card, cards, settings.direction) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [card, cards, current?.stage, settings.direction, state.points, state.queue.length],
   );
 

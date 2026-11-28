@@ -304,11 +304,12 @@ export function BoardGamesPanel(): JSX.Element {
   }
 
   useEffect(() => {
+    const timeouts = pendingTimeouts.current;
     return () => {
       if (invalidFlashTimeout.current) {
         clearTimeout(invalidFlashTimeout.current);
       }
-      pendingTimeouts.current.forEach(clearTimeout);
+      timeouts.forEach(clearTimeout);
     };
   }, []);
 

@@ -39,7 +39,7 @@ export async function verifyFileSha256(filePath: string, expectedSha256: string)
     actual = await sha256File(filePath);
   } catch (error: unknown) {
     await removeQuietly(filePath);
-    throw new Error(`Cannot read ${filePath} to verify its SHA-256: ${String(error)}`);
+    throw new Error(`Cannot read ${filePath} to verify its SHA-256: ${String(error)}`, { cause: error });
   }
   if (actual !== expected) {
     await removeQuietly(filePath);

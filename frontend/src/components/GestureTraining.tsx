@@ -81,16 +81,17 @@ export function GestureTraining({
     setPopped([]);
   }, [step]);
 
+  const phaseKey = calibration?.phase_key;
   useEffect(() => {
-    if (!started || !calibration) return;
-    const key = calibration.phase_key;
+    if (!started || !phaseKey) return;
+    const key = phaseKey;
     if (key === "steady" || key === "corners" || key === "click") {
       sawBackendRef.current = true;
       setStep((s) => (s === key ? s : key));
     } else if (key === "done") {
       sawBackendRef.current = true;
     }
-  }, [started, calibration?.phase_key]);
+  }, [started, phaseKey]);
 
   useEffect(() => {
     if (
