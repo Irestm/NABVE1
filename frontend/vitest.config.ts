@@ -7,5 +7,11 @@ export default defineConfig({
     environment: "jsdom",
     include: ["src/**/*.test.{ts,tsx}", "electron/**/*.test.ts"],
     css: false,
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}", "electron/**/*.ts"],
+      exclude: ["**/*.test.{ts,tsx}", "**/*.d.ts"],
+      reporter: ["text-summary", "json-summary"],
+    },
   },
 });

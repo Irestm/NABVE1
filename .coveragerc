@@ -1,0 +1,11 @@
+[run]
+source =
+    core
+    modules
+    office_bridge
+omit =
+    */__pycache__/*
+
+[report]
+skip_covered = True
+show_missing = True

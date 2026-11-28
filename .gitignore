@@ -73,3 +73,6 @@ data/listening/
 
 # Docker: локальные переменные окружения (шаблон — .env.example)
 .env
+coverage.json
+htmlcov/
+frontend/coverage/
