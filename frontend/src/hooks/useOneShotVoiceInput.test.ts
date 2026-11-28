@@ -181,10 +181,40 @@ describe("useOneShotVoiceInput", () => {
     expect(recorders).toHaveLength(0);
   });
 
-  it.fails("BUG: размонтирование во время записи не освобождает микрофон (нет cleanup в useEffect)", async () => {
-    const hook = await startRecording(vi.fn());
+  it("размонтирование во время записи освобождает микрофон и не вызывает колбэки", async () => {
+    mocks.transcribe.mockResolvedValue("текст");
+    const onResult = vi.fn();
+    const hook = await startRecording(onResult);
+    const clearInterval = vi.spyOn(window, "clearInterval");
     hook.unmount();
     expect(track.stop).toHaveBeenCalled();
+    expect(contexts[0]?.close).toHaveBeenCalled();
+    expect(clearInterval).toHaveBeenCalled();
+    expect(recorders[0]?.state).toBe("inactive");
+    await vi.advanceTimersByTimeAsync(16000);
+    expect(mocks.transcribe).not.toHaveBeenCalled();
+    expect(onResult).not.toHaveBeenCalled();
+  });
+
+  it("размонтирование до получения доступа к микрофону сразу его освобождает", async () => {
+    let resolveStream: (stream: MediaStream) => void = () => undefined;
+    getUserMedia.mockImplementationOnce(
+      () => new Promise<MediaStream>((resolve) => {
+        resolveStream = resolve;
+      }),
+    );
+    const hook = renderHook(() => useOneShotVoiceInput(vi.fn()));
+    act(() => {
+      hook.result.current.start();
+    });
+    hook.unmount();
+    await act(async () => {
+      resolveStream({ getTracks: () => [track] } as unknown as MediaStream);
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(track.stop).toHaveBeenCalled();
+    expect(recorders).toHaveLength(0);
+    expect(contexts).toHaveLength(0);
   });
 
   it("новый старт сбрасывает прошлую ошибку", async () => {

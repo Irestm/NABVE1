@@ -160,7 +160,7 @@ function ProviderRow({
   async function handleToggle(): Promise<void> {
     setBusy(true);
     try {
-      await onToggle(!provider.enabled);
+      await onToggle(!provider.enabled).catch(() => undefined);
     } finally {
       setBusy(false);
     }
@@ -216,7 +216,7 @@ function ChainEditor({ kind, names, providers, onChange }: ChainEditorProps): JS
   async function move(index: number, offset: number): Promise<void> {
     setBusy(true);
     try {
-      await onChange(moveItem(names, index, offset));
+      await onChange(moveItem(names, index, offset)).catch(() => undefined);
     } finally {
       setBusy(false);
     }

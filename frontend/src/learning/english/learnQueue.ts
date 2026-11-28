@@ -123,7 +123,8 @@ export function contextLine(card: EnglishCard, direction: Direction): string {
   const targets = [card.surface_form, card.word].filter((item): item is string => Boolean(item && item.trim()));
   let masked = card.example;
   for (const target of targets) {
-    masked = masked.replace(new RegExp(escapeRegExp(target), "gi"), MASK);
+    const pattern = escapeRegExp(target.trim()).replace(/\s+/g, "\\s+");
+    masked = masked.replace(new RegExp(`(?<![\\p{L}\\p{N}_])${pattern}(?![\\p{L}\\p{N}_])`, "giu"), MASK);
   }
   return masked;
 }

@@ -15,6 +15,7 @@ let health: ProviderHealth[];
 let overviewFails: boolean = false;
 let healthFails: boolean = false;
 let keyError: string | null = null;
+let configError: string | null = null;
 
 function jsonResponse(body: unknown, status: number = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -55,6 +56,7 @@ beforeEach(() => {
   overviewFails = false;
   healthFails = false;
   keyError = null;
+  configError = null;
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   vi.stubGlobal(
     "fetch",
@@ -70,6 +72,9 @@ beforeEach(() => {
         return healthFails ? jsonResponse({}, 500) : jsonResponse(health);
       }
       if (url === "/api/providers/config") {
+        if (configError) {
+          return jsonResponse({ detail: configError }, 500);
+        }
         const update = body as Partial<ProvidersOverview> & { enabled?: Record<string, boolean> };
         if (update.claude_connection) {
           overview = { ...overview, claude_connection: update.claude_connection };
@@ -239,6 +244,32 @@ describe("ProvidersPanel", () => {
     expect(requests.find((request) => request.url === "/api/providers/config")?.body).toEqual({
       chains: { default: ["ollama", "anthropic_api", "gemini_api"] },
     });
+  });
+
+  it("ошибка сохранения переключения показывается без необработанного отказа", async () => {
+    configError = "Конфиг не сохранён";
+    await renderLoaded();
+    const toggle = within(row("Gemini API")).getByRole("checkbox") as HTMLInputElement;
+    fireEvent.click(toggle);
+    expect(await screen.findByText("Конфиг не сохранён")).toBeTruthy();
+    await waitFor(() => expect(toggle.disabled).toBe(false));
+    expect(toggle.checked).toBe(false);
+  });
+
+  it("ошибка сохранения порядка цепочки показывается без необработанного отказа", async () => {
+    configError = "Цепочка не сохранена";
+    const { container } = render(<ProvidersPanel />);
+    await screen.findByText("Локальная модель (Ollama)", { selector: ".providers__name" });
+    const chain = container.querySelector(".providers__chain-list");
+    if (!(chain instanceof HTMLElement)) {
+      throw new Error("chain not found");
+    }
+    const up = within(chain).getByRole("button", { name: "Поднять «Claude — API-ключ» выше" }) as HTMLButtonElement;
+    fireEvent.click(up);
+    expect(await screen.findByText("Цепочка не сохранена")).toBeTruthy();
+    await waitFor(() => expect(up.disabled).toBe(false));
+    const names = [...chain.querySelectorAll(".providers__chain-name")].map((node) => node.textContent ?? "");
+    expect(names).toEqual(["Локальная модель (Ollama)", "Gemini API", "Claude — API-ключ"]);
   });
 
   it("кнопка «Проверить» перезапрашивает статусы", async () => {

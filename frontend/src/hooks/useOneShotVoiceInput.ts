@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { transcribeAudio } from "../api/client";
 
 // Same RMS-over-silence-window idea as VoiceRecorder.tsx's own recorder, but
@@ -46,6 +46,7 @@ export function useOneShotVoiceInput(
   const chunksRef = useRef<Blob[]>([]);
   const audioContextRef = useRef<AudioContext | null>(null);
   const watcherRef = useRef<number | null>(null);
+  const mountedRef = useRef<boolean>(true);
 
   function cleanup(): void {
     if (watcherRef.current !== null) {
@@ -58,7 +59,28 @@ export function useOneShotVoiceInput(
     streamRef.current = null;
   }
 
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      const recorder = recorderRef.current;
+      recorderRef.current = null;
+      if (recorder) {
+        recorder.ondataavailable = null;
+        recorder.onstop = null;
+        if (recorder.state !== "inactive") {
+          recorder.stop();
+        }
+      }
+      cleanup();
+    };
+  }, []);
+
   function handleStop(): void {
+    if (!mountedRef.current) {
+      cleanup();
+      return;
+    }
     setRecording(false);
     cleanup();
     const blob = new Blob(chunksRef.current, { type: "audio/webm" });
@@ -67,13 +89,15 @@ export function useOneShotVoiceInput(
     }
     transcribeAudio(blob, "input.webm", language)
       .then((text) => {
-        if (text.trim()) {
+        if (mountedRef.current && text.trim()) {
           onResult(text.trim());
         }
       })
       .catch((err) => {
         console.error("Failed to transcribe one-shot voice input:", err);
-        setError("Не удалось распознать речь.");
+        if (mountedRef.current) {
+          setError("Не удалось распознать речь.");
+        }
       });
   }
 
@@ -112,6 +136,10 @@ export function useOneShotVoiceInput(
     navigator.mediaDevices
       .getUserMedia({ audio: true })
       .then((stream) => {
+        if (!mountedRef.current) {
+          stream.getTracks().forEach((track) => track.stop());
+          return;
+        }
         streamRef.current = stream;
         chunksRef.current = [];
         const recorder = new MediaRecorder(stream);
@@ -128,9 +156,12 @@ export function useOneShotVoiceInput(
       })
       .catch((err) => {
         console.error("Failed to start one-shot voice input:", err);
+        cleanup();
+        if (!mountedRef.current) {
+          return;
+        }
         setError("Не удалось получить доступ к микрофону.");
         setRecording(false);
-        cleanup();
       });
   }
 

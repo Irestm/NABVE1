@@ -220,9 +220,19 @@ describe("contextLine", () => {
     expect(contextLine(tricky, "ru_en")).toBe("Bob _____ Rob; abkxa");
   });
 
-  it.fails("BUG: маскирует слово и внутри других слов (нет границ слова в RegExp)", () => {
+  it("не маскирует слово внутри других слов", () => {
     const short = card(4, { word: "us", surface_form: null, example: "Let us take the bus" });
     expect(contextLine(short, "ru_en")).toBe("Let _____ take the bus");
+  });
+
+  it("границы слова работают для кириллицы", () => {
+    const cyrillic = card(5, { word: "кот", surface_form: null, example: "Кот и котенок, скот, кот." });
+    expect(contextLine(cyrillic, "ru_en")).toBe("_____ и котенок, скот, _____.");
+  });
+
+  it("фраза из нескольких слов маскируется целиком и только по границам", () => {
+    const phrase = card(6, { word: "look up", surface_form: null, example: "Look  up the word, overlook upward" });
+    expect(contextLine(phrase, "ru_en")).toBe("_____ the word, overlook upward");
   });
 
   it("пустая форма не маскирует всё подряд", () => {
