@@ -245,9 +245,3 @@ mediapipe>=0.10.9
 # of only ever being fed by an external bridge process (see
 # modules/messaging/BRIDGE.md).
 telethon>=1.36
-
-# --- dev/test only ---
-pytest>=8.0
-pytest-asyncio>=0.24
-pytest-timeout>=2.3
-pytest-cov>=5.0
