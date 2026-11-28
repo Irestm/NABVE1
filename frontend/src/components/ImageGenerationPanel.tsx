@@ -1,7 +1,13 @@
-import { useRef, useState } from "react";
-import { deleteGeneratedImage, getGeneratedImageFileUrl, listGeneratedImages } from "../api/client";
+import { useCallback, useRef, useState } from "react";
+import {
+  deleteGeneratedImage,
+  fetchGeneratedImageBlob,
+  getGeneratedImageFileUrl,
+  listGeneratedImages,
+} from "../api/client";
 import type { GeneratedImage } from "../types";
 import { usePolling } from "../hooks/usePolling";
+import { ImageLightbox } from "./ImageLightbox";
 import "./ImageGenerationPanel.css";
 
 // A generated image only ever reaches the frontend by refetching the list —
@@ -20,6 +26,15 @@ export function ImageGenerationPanel(): JSX.Element {
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [newIds, setNewIds] = useState<Set<number>>(new Set());
   const knownIds = useRef<Set<number> | null>(null);
+  const [viewing, setViewing] = useState<GeneratedImage | null>(null);
+  const viewingId: number | null = viewing?.id ?? null;
+  const loadViewingImage = useCallback((): Promise<Blob> => {
+    if (viewingId === null) {
+      return Promise.reject(new Error("No image selected"));
+    }
+    return fetchGeneratedImageBlob(viewingId);
+  }, [viewingId]);
+  const closeViewer = useCallback((): void => setViewing(null), []);
 
   async function refresh(): Promise<void> {
     try {
@@ -44,6 +59,7 @@ export function ImageGenerationPanel(): JSX.Element {
     try {
       await deleteGeneratedImage(imageId);
       setImages((current) => current.filter((image) => image.id !== imageId));
+      setViewing((current) => (current?.id === imageId ? null : current));
     } catch (err) {
       console.error("Failed to delete generated image:", err);
       setError("Не удалось удалить изображение.");
@@ -71,13 +87,18 @@ export function ImageGenerationPanel(): JSX.Element {
             key={image.id}
             className={`image-generation-panel__card${newIds.has(image.id) ? " image-generation-panel__card--new" : ""}`}
           >
-            <a href={getGeneratedImageFileUrl(image.id)} target="_blank" rel="noreferrer">
+            <button
+              type="button"
+              className="image-generation-panel__open"
+              onClick={() => setViewing(image)}
+              aria-label={`Открыть: ${image.prompt}`}
+            >
               <img
                 className="image-generation-panel__thumb"
                 src={getGeneratedImageFileUrl(image.id)}
                 alt={image.prompt}
               />
-            </a>
+            </button>
             <p className="image-generation-panel__prompt" title={image.prompt}>
               {image.prompt}
             </p>
@@ -100,6 +121,9 @@ export function ImageGenerationPanel(): JSX.Element {
           </div>
         ))}
       </div>
+      {viewing !== null && (
+        <ImageLightbox loadImage={loadViewingImage} alt={viewing.prompt} onClose={closeViewer} />
+      )}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { createWriteStream } from "node:fs";
 import fs from "node:fs/promises";
 import https from "node:https";
 import path from "node:path";
+import { verifyFileSha256 } from "./fileHash";
 
 // Bump this whenever requirements.txt or the system-package lists below
 // gain a new entry — an existing install's persisted setup_state.json will
@@ -17,7 +18,9 @@ const PYTHON_MIN_MINOR = 12;
 // See core/voice/silero_tts.py's own module docstring — this weights file
 // isn't on pip, and is the one binary asset the app needs beyond
 // pip/system packages.
-const SILERO_WEIGHTS_URL = "https://huggingface.co/imperialwool/silero-model-v3-ru/resolve/main/model.pt";
+const SILERO_WEIGHTS_URL =
+  "https://huggingface.co/imperialwool/silero-model-v3-ru/resolve/322a2f72781514830a013088c0727f2cdb07620a/model.pt";
+const SILERO_WEIGHTS_SHA256 = "cf60b47ec8a9c31046021d2d14b962ea56b8a5bf7061c98accaaaca428522f85";
 
 // Source of truth is requirements.txt's own per-module system-package
 // comments (and Dockerfile, which installs the same list for the
@@ -103,6 +106,7 @@ const WINGET_PACKAGES = [
 // have a python-*-amd64.exe listed there.
 const PYTHON_INSTALLER_VERSION = "3.12.10";
 const PYTHON_INSTALLER_URL = `https://www.python.org/ftp/python/${PYTHON_INSTALLER_VERSION}/python-${PYTHON_INSTALLER_VERSION}-amd64.exe`;
+const PYTHON_INSTALLER_SHA256 = "67b5635e80ea51072b87941312d00ec8927c4db9ba18938f7ad2d27b328b95fb";
 
 export interface SetupProgress {
   step: string;
@@ -454,7 +458,7 @@ async function installWindowsPackage(id: string, retriedAfterSourceReset = false
 // already-running process not seeing the updated PATH yet.
 async function installWindowsPython(onProgress: (fraction: number) => void): Promise<void> {
   const installerPath = path.join(userDataDir(), `python-${PYTHON_INSTALLER_VERSION}-amd64.exe`);
-  await downloadFile(PYTHON_INSTALLER_URL, installerPath, onProgress);
+  await downloadFile(PYTHON_INSTALLER_URL, installerPath, PYTHON_INSTALLER_SHA256, onProgress);
   try {
     await runCommand("python.org installer", installerPath, [
       "/quiet",
@@ -467,16 +471,29 @@ async function installWindowsPython(onProgress: (fraction: number) => void): Pro
   }
 }
 
-function downloadFile(url: string, destPath: string, onProgress?: (fraction: number) => void): Promise<void> {
+const MAX_DOWNLOAD_REDIRECTS = 10;
+
+function fetchToFile(
+  url: string,
+  destPath: string,
+  redirectsLeft: number,
+  onProgress?: (fraction: number) => void,
+): Promise<void> {
   return new Promise((resolve, reject) => {
     const request = https.get(url, (response) => {
       const redirect = response.headers.location;
       if (response.statusCode && [301, 302, 303, 307, 308].includes(response.statusCode) && redirect) {
         response.resume();
-        downloadFile(redirect, destPath, onProgress).then(resolve, reject);
+        if (redirectsLeft <= 0) {
+          reject(new Error(`Download failed: ${url} -> too many redirects`));
+          return;
+        }
+        const nextUrl: string = new URL(redirect, url).toString();
+        fetchToFile(nextUrl, destPath, redirectsLeft - 1, onProgress).then(resolve, reject);
         return;
       }
       if (response.statusCode !== 200) {
+        response.resume();
         reject(new Error(`Download failed: ${url} -> HTTP ${response.statusCode}`));
         return;
       }
@@ -489,12 +506,38 @@ function downloadFile(url: string, destPath: string, onProgress?: (fraction: num
           onProgress(received / total);
         }
       });
+      response.on("aborted", () => {
+        file.destroy();
+        reject(new Error(`Download failed: ${url} -> connection aborted`));
+      });
+      response.on("error", (error: Error) => {
+        file.destroy();
+        reject(error);
+      });
       response.pipe(file);
       file.on("finish", () => file.close(() => resolve()));
       file.on("error", reject);
     });
     request.on("error", reject);
   });
+}
+
+async function downloadFile(
+  url: string,
+  destPath: string,
+  expectedSha256: string,
+  onProgress?: (fraction: number) => void,
+): Promise<void> {
+  const partialPath = `${destPath}.part`;
+  await fs.rm(partialPath, { force: true });
+  try {
+    await fetchToFile(url, partialPath, MAX_DOWNLOAD_REDIRECTS, onProgress);
+    await verifyFileSha256(partialPath, expectedSha256);
+    await fs.rename(partialPath, destPath);
+  } catch (error: unknown) {
+    await fs.rm(partialPath, { force: true }).catch(() => undefined);
+    throw error;
+  }
 }
 
 async function writeLinuxDesktopEntry(): Promise<void> {
@@ -594,10 +637,11 @@ export async function runSetup(onProgress: (progress: SetupProgress) => void): P
   const sileroPath = path.join(voicesDir, "silero_ru_v3.pt");
   const sileroAlreadyPresent = await fs
     .access(sileroPath)
+    .then(() => verifyFileSha256(sileroPath, SILERO_WEIGHTS_SHA256))
     .then(() => true)
     .catch(() => false);
   if (!sileroAlreadyPresent) {
-    await downloadFile(SILERO_WEIGHTS_URL, sileroPath, (fraction) => {
+    await downloadFile(SILERO_WEIGHTS_URL, sileroPath, SILERO_WEIGHTS_SHA256, (fraction) => {
       onProgress({ step: "Скачиваю голосовую модель...", percent: 85 + Math.round(fraction * 8) });
     });
   }

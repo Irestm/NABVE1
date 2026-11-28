@@ -588,6 +588,14 @@ export function getGeneratedImageFileUrl(imageId: number): string {
   return withTokenParam(`${BASE_URL}/api/images/${imageId}/file`);
 }
 
+export async function fetchGeneratedImageBlob(imageId: number): Promise<Blob> {
+  const response = await fetch(`${BASE_URL}/api/images/${imageId}/file`, { headers: authHeaders() });
+  if (!response.ok) {
+    throw new Error(`Loading image ${imageId} failed with status ${response.status}`);
+  }
+  return response.blob();
+}
+
 export async function deleteGeneratedImage(imageId: number): Promise<void> {
   await requestJson(`/api/images/${imageId}`, { method: "DELETE" });
 }

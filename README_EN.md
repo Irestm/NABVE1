@@ -127,13 +127,16 @@ The first build is slow (LibreOffice, Chromium for Playwright, Python deps); aft
 `docker compose up` rebuilds in seconds. The container log prints a `http://127.0.0.1:8756/?token=…` link — open it in
 a browser once (the token is remembered). Data lives in `./data` and `./logs` on the host.
 
-- Local model in a container: `docker compose --profile ollama up` (skip the profile if Ollama already runs on the
-  host — the backend reaches it at `127.0.0.1:11434`). GPU: add `-f docker-compose.gpu.yml` (needs
+- Local model in a container: `docker compose --profile ollama up` — the backend reaches it by service name
+  (`http://ollama:11434`, the `ASSISTANT_OLLAMA_URL` variable). An Ollama running directly on the host on `127.0.0.1`
+  isn't reachable from the container — use the profile or set your own `ASSISTANT_OLLAMA_URL`. GPU: add `-f docker-compose.gpu.yml` (needs
   nvidia-container-toolkit).
 - Development without rebuilds: `docker compose -f docker-compose.yml -f docker-compose.dev.yml up` mounts `core/`,
   `modules/`, `scripts/` from the host.
-- The container uses host networking and reaches the host's X11/D-Bus (OS control, notifications, microphone) — a
-  deliberate trade-off for a local single-user assistant; don't expose it publicly.
+- The container runs without `privileged` and without host networking: the port is published only on
+  `127.0.0.1:8756`, only `/dev/snd` and `/dev/dri` are passed through, and the host's X11/D-Bus/PulseAudio are reached
+  through bind-mounted sockets (OS control, notifications, microphone). Connecting a phone over the LAN QR code doesn't
+  work under Docker — use the native setup for that.
 - Don't run it alongside the native setup (`npm run dev`): both bind port 8756.
 
 ### Requirements

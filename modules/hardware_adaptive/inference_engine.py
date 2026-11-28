@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import threading
 from collections.abc import Iterator
 from typing import Any
@@ -13,7 +14,7 @@ from modules.hardware_adaptive.model_tiers import MODEL_TIERS, TIER_NONE
 
 logger = get_logger(__name__)
 
-_BASE_URL = "http://127.0.0.1:11434"
+_BASE_URL: str = os.environ.get("ASSISTANT_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 _REQUEST_TIMEOUT_SECONDS = 60.0
 # A first-run model pull is a multi-GB download - generous on purpose, this
 # only ever applies to that one-time request, not the ordinary chat calls
