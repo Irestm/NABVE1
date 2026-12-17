@@ -22,7 +22,7 @@ logger = get_logger(__name__)
 _README = """Отчёт диагностики NABVE1
 
 report.json — версии, настройки, состояние служб, базы данных.
-logs.jsonl  — последние записи журнала, одна запись на строку.
+logs/       — последние записи журнала каждого процесса, одна запись на строку.
 
 Ключи, токены, пароли, адреса почты, телефоны и путь к домашней папке вырезаны.
 {content}
@@ -60,7 +60,8 @@ def build_report(services: list[ServiceHealth], *, include_content: bool) -> byt
             "report.json",
             json.dumps(_clean_strings(report, clean, hide=not include_content), ensure_ascii=False, indent=2),
         )
-        archive.writestr("logs.jsonl", export_logs(settings.log_file, clean, include_content=include_content))
+        for log_file in sorted(settings.log_file.parent.glob("*.jsonl")):
+            archive.writestr(f"logs/{log_file.name}", export_logs(log_file, clean, include_content=include_content))
     return buffer.getvalue()
 
 

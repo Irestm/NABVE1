@@ -46,10 +46,11 @@ class _Settings:
 
 def _open(content: bytes) -> tuple[dict[str, Any], str, str]:
     with zipfile.ZipFile(io.BytesIO(content)) as archive:
-        assert sorted(archive.namelist()) == ["README.txt", "logs.jsonl", "report.json"]
+        logs = [name for name in archive.namelist() if name.startswith("logs/")]
+        assert set(archive.namelist()) - set(logs) == {"README.txt", "report.json"}
         return (
             json.loads(archive.read("report.json")),
-            archive.read("logs.jsonl").decode(),
+            "".join(archive.read(name).decode() for name in logs),
             archive.read("README.txt").decode(),
         )
 

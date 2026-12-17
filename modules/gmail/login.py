@@ -5,7 +5,7 @@ from typing import Any, NoReturn
 
 from core.cli_ui import confirm_identity_mismatch, print_error_panel, print_identity_panel
 from core.env import load_env
-from core.logger import get_logger
+from core.logger import get_logger, use_own_log_file
 from modules.gmail.client import KEYRING_SERVICE, KEYRING_USERNAME, SCOPES, build_service, credentials_to_blob
 
 logger = get_logger(__name__)
@@ -121,6 +121,7 @@ def _run_login() -> None:
 
 
 def main() -> None:
+    use_own_log_file("gmail_login")
     _run_login()
 
 

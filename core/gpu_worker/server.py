@@ -23,6 +23,7 @@ from core.gpu_worker.protocol import (
     write_frame,
 )
 from core.lifecycle.parent_death import ParentWatcher, set_parent_death_signal
+from core.logger import use_own_log_file
 
 logger = logging.getLogger("core.gpu_worker.server")
 
@@ -114,6 +115,7 @@ def main(argv: list[str]) -> None:
         level=logging.INFO,
         format="%(asctime)s | %(levelname)-8s | %(name)s | %(message)s",
     )
+    use_own_log_file("gpu_worker")
     protocol_in, protocol_out = _claim_protocol_streams()
     if not _guard_parent():
         os._exit(0)
