@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from core.config import settings
 from core.dispatcher import CommandDispatcher, build_dispatcher
 from core.gpu_worker.client import get_gpu_worker_client
+from core.legacy_schema import drop_removed_module_tables
 from core.message_bus import MessageBus, message_bus
 from core.telegram_notifier import TelegramNotifier
 from core.voice.announcements import ReminderAnnouncer
@@ -102,6 +103,7 @@ class Composed:
 
 
 def compose(bus: MessageBus = message_bus) -> Composed:
+    drop_removed_module_tables(settings.db_path)
     link_gpu_worker(get_power_service(), get_gpu_worker_client())
     dispatcher = build_dispatcher(settings.confirmation_ttl_seconds)
     voice_loop = VoiceAssistantLoop(dispatcher)
