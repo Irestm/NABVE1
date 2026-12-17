@@ -5,6 +5,7 @@ from datetime import datetime
 
 from core.migrations import Migration, MigrationSet, run_migrations
 from core.ports import AbstractRepository
+from core.sqlite_connection import inserted_id
 from modules.meeting_recorder.domain import (
     Recording,
     RecordingStatus,
@@ -102,10 +103,7 @@ class MeetingRecordingRepository(AbstractRepository[Recording, int]):
                 int(item.delete_requested),
             ),
         )
-        row_id: int | None = cursor.lastrowid
-        if row_id is None:
-            raise RuntimeError(f"INSERT INTO {_TABLE} не вернул lastrowid")
-        return row_id
+        return inserted_id(cursor)
 
     def get(self, key: int) -> Recording | None:
         row = self._conn.execute(f"SELECT * FROM {_TABLE} WHERE id = ?", (key,)).fetchone()

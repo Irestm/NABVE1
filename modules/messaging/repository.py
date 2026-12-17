@@ -5,6 +5,7 @@ from datetime import datetime
 
 from core.migrations import Migration, MigrationSet, run_migrations
 from core.ports import AbstractRepository
+from core.sqlite_connection import inserted_id
 from modules.messaging.domain import (
     OutboundMessage,
     OutboundStatus,
@@ -118,10 +119,7 @@ class WatchedContactRepository(AbstractRepository[WatchedContact, int]):
             (item.source, item.identifier, item.note, created_at.isoformat()),
         )
         item.created_at = created_at
-        row_id: int | None = cursor.lastrowid
-        if row_id is None:
-            raise RuntimeError(f"INSERT INTO {_CONTACTS_TABLE} не вернул lastrowid")
-        return row_id
+        return inserted_id(cursor)
 
     def get(self, key: int) -> WatchedContact | None:
         row = self._conn.execute(f"SELECT * FROM {_CONTACTS_TABLE} WHERE id = ?", (key,)).fetchone()
@@ -166,10 +164,7 @@ class PendingMessageRepository(AbstractRepository[PendingMessage, int]):
             ),
         )
         item.received_at = received_at
-        row_id: int | None = cursor.lastrowid
-        if row_id is None:
-            raise RuntimeError(f"INSERT INTO {_MESSAGES_TABLE} не вернул lastrowid")
-        return row_id
+        return inserted_id(cursor)
 
     def get(self, key: int) -> PendingMessage | None:
         row = self._conn.execute(f"SELECT * FROM {_MESSAGES_TABLE} WHERE id = ?", (key,)).fetchone()
@@ -240,10 +235,7 @@ class OutboundMessageRepository(AbstractRepository[OutboundMessage, int]):
             (item.source, item.recipient_identifier, item.text, created_at.isoformat(), item.status.value),
         )
         item.created_at = created_at
-        row_id: int | None = cursor.lastrowid
-        if row_id is None:
-            raise RuntimeError(f"INSERT INTO {_OUTBOUND_TABLE} не вернул lastrowid")
-        return row_id
+        return inserted_id(cursor)
 
     def get(self, key: int) -> OutboundMessage | None:
         row = self._conn.execute(f"SELECT * FROM {_OUTBOUND_TABLE} WHERE id = ?", (key,)).fetchone()

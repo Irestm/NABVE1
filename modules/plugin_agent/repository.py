@@ -6,6 +6,7 @@ from datetime import datetime
 
 from core.migrations import Migration, MigrationSet, run_migrations
 from core.ports import AbstractRepository
+from core.sqlite_connection import inserted_id
 from modules.plugin_agent.domain import GapCandidate, GapCandidateStatus
 
 _TABLE_CANDIDATES = "plugin_gap_candidates"
@@ -89,10 +90,7 @@ class GapCandidateRepository(AbstractRepository[GapCandidate, int]):
                 (item.last_seen or datetime.now()).isoformat(),
             ),
         )
-        row_id: int | None = cursor.lastrowid
-        if row_id is None:
-            raise RuntimeError(f"INSERT INTO {_TABLE_CANDIDATES} не вернул lastrowid")
-        return row_id
+        return inserted_id(cursor)
 
     def get(self, key: int) -> GapCandidate | None:
         row = self._conn.execute(f"SELECT * FROM {_TABLE_CANDIDATES} WHERE id = ?", (key,)).fetchone()

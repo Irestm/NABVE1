@@ -3,7 +3,9 @@ from __future__ import annotations
 import threading
 from pathlib import Path
 
-from core.sqlite_connection import BUSY_TIMEOUT_SECONDS, open_connection
+import pytest
+
+from core.sqlite_connection import BUSY_TIMEOUT_SECONDS, inserted_id, open_connection
 from modules.ai_bridge.state_store import StateStore
 
 
@@ -61,5 +63,18 @@ def test_state_store_uses_wal(tmp_path: Path) -> None:
     connection = open_connection(tmp_path / "state.db")
     try:
         assert connection.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
+    finally:
+        connection.close()
+
+
+def test_inserted_id_returns_rowid_and_rejects_missing(tmp_path: Path) -> None:
+    connection = open_connection(tmp_path / "db.sqlite")
+    try:
+        connection.execute("CREATE TABLE t (id INTEGER PRIMARY KEY, v TEXT)")
+        assert inserted_id(connection.execute("INSERT INTO t (v) VALUES ('a')")) == 1
+        cursor = connection.cursor()
+        assert cursor.lastrowid is None
+        with pytest.raises(RuntimeError):
+            inserted_id(cursor)
     finally:
         connection.close()

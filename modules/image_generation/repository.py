@@ -5,6 +5,7 @@ from datetime import datetime
 
 from core.migrations import Migration, MigrationSet, run_migrations
 from core.ports import AbstractRepository
+from core.sqlite_connection import inserted_id
 from modules.image_generation.domain import GeneratedImage
 
 _TABLE = "generated_images"
@@ -56,10 +57,7 @@ class GeneratedImageRepository(AbstractRepository[GeneratedImage, int]):
             f"INSERT INTO {_TABLE} (dir_path, prompt, source, created_at) VALUES (?, ?, ?, ?)",
             (item.dir_path, item.prompt, item.source, created_at.isoformat()),
         )
-        row_id: int | None = cursor.lastrowid
-        if row_id is None:
-            raise RuntimeError(f"INSERT INTO {_TABLE} не вернул lastrowid")
-        return row_id
+        return inserted_id(cursor)
 
     def get(self, key: int) -> GeneratedImage | None:
         row = self._conn.execute(f"SELECT * FROM {_TABLE} WHERE id = ?", (key,)).fetchone()

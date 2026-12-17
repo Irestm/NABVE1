@@ -12,3 +12,10 @@ def open_connection(db_path: Path | str) -> sqlite3.Connection:
     connection.execute("PRAGMA journal_mode = WAL")
     connection.execute("PRAGMA foreign_keys = ON")
     return connection
+
+
+def inserted_id(cursor: sqlite3.Cursor) -> int:
+    row_id: int | None = cursor.lastrowid
+    if row_id is None:
+        raise RuntimeError("SQLite INSERT did not return lastrowid")
+    return row_id

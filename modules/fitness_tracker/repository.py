@@ -5,6 +5,7 @@ from datetime import date, datetime
 
 from core.migrations import Migration, MigrationSet, run_migrations
 from core.ports import AbstractRepository
+from core.sqlite_connection import inserted_id
 from modules.fitness_tracker.domain import (
     BioProfileSnapshot,
     BodyMeasurement,
@@ -13,14 +14,6 @@ from modules.fitness_tracker.domain import (
     MealLogEntry,
     ProgressPhoto,
 )
-
-
-def _inserted_id(cursor: sqlite3.Cursor) -> int:
-    row_id: int | None = cursor.lastrowid
-    if row_id is None:
-        raise RuntimeError("SQLite INSERT did not return lastrowid")
-    return row_id
-
 
 _BIO_TABLE = "fitness_bio_profile_history"
 _MEASUREMENTS_TABLE = "fitness_body_measurements"
@@ -130,7 +123,7 @@ class BioProfileHistoryRepository(AbstractRepository[BioProfileSnapshot, int]):
                 VALUES (?, ?, ?, ?, ?, ?)""",
             (item.sex, item.age, item.height_cm, item.weight_kg, item.bmi, updated_at.isoformat()),
         )
-        return _inserted_id(cursor)
+        return inserted_id(cursor)
 
     def get(self, key: int) -> BioProfileSnapshot | None:
         row = self._conn.execute(f"SELECT * FROM {_BIO_TABLE} WHERE id = ?", (key,)).fetchone()
@@ -168,7 +161,7 @@ class BodyMeasurementRepository(AbstractRepository[BodyMeasurement, int]):
             f"INSERT INTO {_MEASUREMENTS_TABLE} (body_part, value_cm, recorded_at) VALUES (?, ?, ?)",
             (item.body_part, item.value_cm, recorded_at.isoformat()),
         )
-        return _inserted_id(cursor)
+        return inserted_id(cursor)
 
     def get(self, key: int) -> BodyMeasurement | None:
         row = self._conn.execute(f"SELECT * FROM {_MEASUREMENTS_TABLE} WHERE id = ?", (key,)).fetchone()
@@ -222,7 +215,7 @@ class GoalRepository(AbstractRepository[Goal, int]):
                 item.achieved_at.isoformat() if item.achieved_at else None,
             ),
         )
-        return _inserted_id(cursor)
+        return inserted_id(cursor)
 
     def get(self, key: int) -> Goal | None:
         row = self._conn.execute(f"SELECT * FROM {_GOALS_TABLE} WHERE id = ?", (key,)).fetchone()
@@ -279,7 +272,7 @@ class MealLogRepository(AbstractRepository[MealLogEntry, int]):
                 logged_at.isoformat(),
             ),
         )
-        return _inserted_id(cursor)
+        return inserted_id(cursor)
 
     def get(self, key: int) -> MealLogEntry | None:
         row = self._conn.execute(f"SELECT * FROM {_MEALS_TABLE} WHERE id = ?", (key,)).fetchone()
@@ -320,7 +313,7 @@ class ProgressPhotoRepository(AbstractRepository[ProgressPhoto, int]):
             f"INSERT INTO {_PHOTOS_TABLE} (file_path, note, taken_at) VALUES (?, ?, ?)",
             (item.file_path, item.note, taken_at.isoformat()),
         )
-        return _inserted_id(cursor)
+        return inserted_id(cursor)
 
     def get(self, key: int) -> ProgressPhoto | None:
         row = self._conn.execute(f"SELECT * FROM {_PHOTOS_TABLE} WHERE id = ?", (key,)).fetchone()

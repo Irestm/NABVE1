@@ -5,15 +5,8 @@ from datetime import datetime
 
 from core.migrations import Migration, MigrationSet, run_migrations
 from core.ports import AbstractRepository
+from core.sqlite_connection import inserted_id
 from modules.calendar.domain import CalendarEvent, RecurrenceRule
-
-
-def _inserted_id(cursor: sqlite3.Cursor) -> int:
-    row_id: int | None = cursor.lastrowid
-    if row_id is None:
-        raise RuntimeError("SQLite INSERT did not return lastrowid")
-    return row_id
-
 
 _TABLE = "calendar_events"
 
@@ -93,7 +86,7 @@ class CalendarEventRepository(AbstractRepository[CalendarEvent, int]):
                 int(item.critical),
             ),
         )
-        return _inserted_id(cursor)
+        return inserted_id(cursor)
 
     def get(self, key: int) -> CalendarEvent | None:
         row = self._conn.execute(f"SELECT * FROM {_TABLE} WHERE id = ?", (key,)).fetchone()
