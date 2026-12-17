@@ -25,7 +25,7 @@ def notify(title: str, message: str) -> None:
         _require_notify_send()
         subprocess.run(["notify-send", title, message], check=True)
     elif system == "Windows":
-        ctypes.windll.user32.MessageBoxW(0, message, title, 0)
+        ctypes.windll.user32.MessageBoxW(0, message, title, 0)  # type: ignore[attr-defined]
     else:
         raise RuntimeError(f"Desktop notifications are not supported on {system}")
 

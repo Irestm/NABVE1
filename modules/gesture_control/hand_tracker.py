@@ -275,7 +275,7 @@ def _looks_like_hand(landmarks: Landmarks) -> bool:
 
 def _require_cv2() -> ModuleType:
     try:
-        import cv2  # type: ignore[import-untyped]
+        import cv2
     except ImportError as exc:
         raise RuntimeError("Gesture control needs OpenCV. Install: pip install opencv-contrib-python") from exc
     return cv2
@@ -283,7 +283,7 @@ def _require_cv2() -> ModuleType:
 
 def _require_mediapipe() -> ModuleType:
     try:
-        import mediapipe  # type: ignore[import-untyped]
+        import mediapipe
     except ImportError as exc:
         raise RuntimeError("Gesture control needs mediapipe. Install: pip install mediapipe") from exc
     return mediapipe
@@ -316,7 +316,7 @@ class HandTracker:
     def __init__(self, camera_index: int = CAMERA_INDEX) -> None:
         self._camera_index = camera_index
         self._cv2 = _require_cv2()
-        self._capture = None
+        self._capture: bool | None = None
         self._reader: _CameraReader | None = None
         self._landmarker = None
         self._diag_frames = 0
@@ -336,8 +336,8 @@ class HandTracker:
     def open(self) -> None:
         ensure_model()
         mp = _require_mediapipe()
-        from mediapipe.tasks import python as mp_python  # type: ignore[import-untyped]
-        from mediapipe.tasks.python import vision as mp_vision  # type: ignore[import-untyped]
+        from mediapipe.tasks import python as mp_python
+        from mediapipe.tasks.python import vision as mp_vision
 
         def _configure(cap) -> None:
             try:

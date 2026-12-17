@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass, field
-from typing import Any, Literal
+from typing import Any, Final, Literal
 
 from core.logger import get_logger
 from modules.ai_bridge.providers.base import AllProvidersFailed, ChatMessage
@@ -15,7 +15,7 @@ from modules.english_learning.uow import EnglishUnitOfWork
 
 logger = get_logger(__name__)
 
-MODULE = "english"
+MODULE: Final = "english"
 HISTORY_LIMIT = 12
 CONTEXT_CARD_LIMIT = 80
 MAX_TOKENS = 1200
@@ -76,15 +76,15 @@ def build_context(context: ScreenContext, uow_factory: UowFactory = EnglishUnitO
     with uow_factory() as uow:
         if context.screen == "library":
             lines.append("Экран: список папок (библиотека тайтлов).")
-            for title in uow.titles.list_all():
-                if title.id is None:
+            for library_title in uow.titles.list_all():
+                if library_title.id is None:
                     continue
-                episodes = uow.episodes.list_for_title(title.id)
-                kind = "фильм" if title.kind == "movie" else "сериал"
-                lines.append(f"* {title.display_name} ({kind}), эпизодов/частей: {len(episodes)}")
-                for episode in episodes[:6]:
-                    if episode.id is not None:
-                        lines.append(f"  - {episode.code}: {_stats_line(uow.stats.get(episode.id))}")
+                episodes = uow.episodes.list_for_title(library_title.id)
+                kind = "фильм" if library_title.kind == "movie" else "сериал"
+                lines.append(f"* {library_title.display_name} ({kind}), эпизодов/частей: {len(episodes)}")
+                for library_episode in episodes[:6]:
+                    if library_episode.id is not None:
+                        lines.append(f"  - {library_episode.code}: {_stats_line(uow.stats.get(library_episode.id))}")
             return "\n".join(lines), forbidden
 
         episode = uow.episodes.get(context.episode_id) if context.episode_id is not None else None
@@ -157,7 +157,10 @@ def system_prompt(context_text: str, *, hide_answer: bool) -> str:
 
 def _history(messages: list[AssistantMessage]) -> list[ChatMessage]:
     recent = [message for message in messages if message.role in ("user", "assistant") and message.content.strip()]
-    return [{"role": message.role, "content": message.content} for message in recent[-HISTORY_LIMIT:]]  # type: ignore[misc]
+    return [
+        {"role": "user" if message.role == "user" else "assistant", "content": message.content}
+        for message in recent[-HISTORY_LIMIT:]
+    ]
 
 
 @dataclass

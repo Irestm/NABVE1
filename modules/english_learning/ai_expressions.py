@@ -1,13 +1,13 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable, Sequence
-from typing import Any
+from typing import Any, cast
 
 from core.logger import get_logger
 from modules.ai_bridge.providers.base import AIResult, ChatMessage
 from modules.ai_bridge.providers.router import get_router
 from modules.english_learning.card_generation import clean_translations
-from modules.english_learning.domain import CEFR_LEVELS, EXPRESSION_KINDS, AiExpression, SubtitleCue
+from modules.english_learning.domain import CEFR_LEVELS, EXPRESSION_KINDS, AiExpression, ItemKind, SubtitleCue
 from modules.english_learning.expressions import normalize_text, surface_in_line
 from modules.english_learning.language_filter import CueLanguage
 
@@ -132,7 +132,7 @@ def validate_reply(parsed: Any, chunk: Sequence[SubtitleCue]) -> list[AiExpressi
                 cue_index=cue.index,
                 surface_form=surface,
                 normalized=normalized,
-                kind=kind,
+                kind=cast(ItemKind, kind),
                 meaning_en=meaning,
                 translations_ru=translations,
                 literal_translation=" ".join(str(literal).split())

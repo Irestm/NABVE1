@@ -62,6 +62,13 @@ def legal_moves_with_squares(session: CheckersSession) -> list[tuple[str, str, s
     return result
 
 
+def _best_move_with_evaluation(session: CheckersSession) -> tuple[draughts.Move, float]:
+    result = session.engine.get_best_move(session.board, with_evaluation=True)
+    if not isinstance(result, tuple):
+        raise RuntimeError("Движок шашек не вернул оценку позиции")
+    return result
+
+
 def apply_player_move(session: CheckersSession, notation: str) -> MoveJudgement:
     """`notation` must already be one of legal_move_labels' output.
     Deliberately never calls SimpleEngine.evaluate() directly — that
@@ -70,7 +77,7 @@ def apply_player_move(session: CheckersSession, notation: str) -> MoveJudgement:
     documented) — get_best_move(..., with_evaluation=True) is the only
     evaluation path that actually works for this variant, so it's used
     for both the before- and after-move readings."""
-    best_move, eval_before = session.engine.get_best_move(session.board, with_evaluation=True)
+    best_move, eval_before = _best_move_with_evaluation(session)
     best_label = str(best_move)
 
     session.board.push_uci(notation)
@@ -78,7 +85,7 @@ def apply_player_move(session: CheckersSession, notation: str) -> MoveJudgement:
     if session.board.game_over:
         return MoveJudgement(notation=notation, was_mistake=False)
 
-    _, eval_after_raw = session.engine.get_best_move(session.board, with_evaluation=True)
+    _, eval_after_raw = _best_move_with_evaluation(session)
     eval_after = -eval_after_raw
 
     delta = eval_before - eval_after
@@ -92,7 +99,7 @@ def apply_player_move(session: CheckersSession, notation: str) -> MoveJudgement:
 
 
 def apply_engine_move(session: CheckersSession) -> EngineMove:
-    move, _ = session.engine.get_best_move(session.board, with_evaluation=True)
+    move, _ = _best_move_with_evaluation(session)
     label = str(move)
     squares = re.findall(r"\d+", label)
     session.board.push(move)

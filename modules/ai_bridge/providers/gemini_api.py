@@ -79,7 +79,7 @@ class GeminiApiProvider:
     ) -> AIResult:
         client = self._client_for_current_key()
         system, conversation = split_system(messages)
-        contents = [
+        contents: list[genai_types.ContentUnion] = [
             genai_types.Content(
                 role="model" if message["role"] == "assistant" else "user",
                 parts=[genai_types.Part(text=message["content"])],

@@ -175,7 +175,8 @@ class AnthropicSubscriptionProvider:
                 text = json.dumps(parsed, ensure_ascii=False)
         if not text.strip():
             raise ProviderBadResponse(self.name, "пустой ответ")
-        usage = payload.get("usage") if isinstance(payload.get("usage"), dict) else {}
+        raw_usage = payload.get("usage")
+        usage: dict[str, Any] = raw_usage if isinstance(raw_usage, dict) else {}
         return AIResult(
             text=text,
             provider_name=self.name,

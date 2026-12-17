@@ -78,6 +78,13 @@ def _relative_eval_centipawns(session: ChessSession) -> int:
     return info["score"].relative.score(mate_score=_MATE_SCORE)
 
 
+def _engine_move(session: ChessSession) -> chess.Move:
+    result = session.engine.play(session.board, chess.engine.Limit(time=_ANALYSIS_TIME_SECONDS))
+    if result.move is None:
+        raise RuntimeError("Шахматный движок не вернул ход")
+    return result.move
+
+
 def apply_player_move(session: ChessSession, san: str) -> MoveJudgement:
     """`san` must already be one of legal_move_labels' output — this
     doesn't re-validate legality itself. Judges the move by comparing the
@@ -86,8 +93,8 @@ def apply_player_move(session: ChessSession, san: str) -> MoveJudgement:
     (negated, since it's now the opponent's turn to move — a good move for
     them is bad for whoever just moved)."""
     eval_before = _relative_eval_centipawns(session)
-    best_result = session.engine.play(session.board, chess.engine.Limit(time=_ANALYSIS_TIME_SECONDS))
-    engine_best_san = session.board.san(best_result.move)
+    best_move = _engine_move(session)
+    engine_best_san = session.board.san(best_move)
 
     session.board.push_san(san)
 
@@ -106,11 +113,11 @@ def apply_player_move(session: ChessSession, san: str) -> MoveJudgement:
 
 
 def apply_engine_move(session: ChessSession) -> EngineMove:
-    result = session.engine.play(session.board, chess.engine.Limit(time=_ANALYSIS_TIME_SECONDS))
-    san = session.board.san(result.move)
-    from_square = chess.square_name(result.move.from_square)
-    to_square = chess.square_name(result.move.to_square)
-    session.board.push(result.move)
+    move = _engine_move(session)
+    san = session.board.san(move)
+    from_square = chess.square_name(move.from_square)
+    to_square = chess.square_name(move.to_square)
+    session.board.push(move)
     return EngineMove(notation=san, from_square=from_square, to_square=to_square)
 
 

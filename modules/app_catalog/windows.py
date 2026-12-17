@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import sys
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -47,6 +48,8 @@ def list_shortcut_apps(start_menu_dirs: Sequence[Path] = _START_MENU_DIRS) -> li
 
 
 def _steam_root_from_registry() -> Path | None:
+    if sys.platform != "win32":
+        return None
     try:
         import winreg
     except ImportError:

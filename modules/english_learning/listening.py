@@ -145,7 +145,8 @@ def parse_questions(parsed: Any, targets: list[SubtitleCue]) -> list[ListeningQu
     for item in items if isinstance(items, list) else []:
         if not isinstance(item, dict):
             continue
-        cue = by_index.get(item.get("cue_index")) if isinstance(item.get("cue_index"), int) else None
+        cue_index = item.get("cue_index")
+        cue = by_index.get(cue_index) if isinstance(cue_index, int) else None
         options = [str(option).strip() for option in item.get("options") or [] if str(option).strip()]
         correct = item.get("correct_index")
         question = str(item.get("question") or "").strip()

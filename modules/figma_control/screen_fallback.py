@@ -50,7 +50,7 @@ def _require_pyautogui() -> ModuleType:
 
 def _require_cv2() -> ModuleType:
     try:
-        import cv2  # type: ignore[import-untyped]
+        import cv2
     except ImportError as exc:
         raise RuntimeError(
             "Icon-based fallback requires OpenCV. Install it with: pip install opencv-python-headless"

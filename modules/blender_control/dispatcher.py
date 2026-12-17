@@ -146,6 +146,8 @@ def _success_message(action: str, params: dict[str, Any], data: dict[str, Any]) 
         return "Рендер запущен"
     if action == "get_render_status":
         state = data.get("state")
+        if not isinstance(state, str):
+            return "Не удалось определить статус рендера"
         return {
             "running": "Рендер ещё выполняется",
             "done": "Рендер завершён",

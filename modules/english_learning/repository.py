@@ -23,6 +23,13 @@ from modules.english_learning.domain import (
 )
 
 
+def _inserted_id(cursor: sqlite3.Cursor) -> int:
+    row_id: int | None = cursor.lastrowid
+    if row_id is None:
+        raise RuntimeError("SQLite INSERT did not return lastrowid")
+    return row_id
+
+
 def _parse_time(value: str | None) -> datetime | None:
     return datetime.fromisoformat(value) if value else None
 
@@ -123,7 +130,7 @@ class TitleRepository(AbstractRepository[Title, int]):
             "INSERT INTO english_titles (kind, name, year, imdb_id, tmdb_id, created_at) VALUES (?, ?, ?, ?, ?, ?)",
             (item.kind, item.name, item.year, item.imdb_id, item.tmdb_id, item.created_at.isoformat()),
         )
-        item.id = int(cursor.lastrowid)
+        item.id = _inserted_id(cursor)
         return item.id
 
     def get(self, key: int) -> Title | None:
@@ -185,7 +192,7 @@ class EpisodeRepository(AbstractRepository[Episode, int]):
                 item.created_at.isoformat(),
             ),
         )
-        item.id = int(cursor.lastrowid)
+        item.id = _inserted_id(cursor)
         return item.id
 
     def get(self, key: int) -> Episode | None:
@@ -303,7 +310,7 @@ class CardRepository(AbstractRepository[Card, int]):
             "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             _card_values(item),
         )
-        item.id = int(cursor.lastrowid)
+        item.id = _inserted_id(cursor)
         return item.id
 
     def get(self, key: int) -> Card | None:
@@ -533,7 +540,7 @@ class LearnSessionRepository(AbstractRepository[LearnSession, int]):
             "INSERT INTO english_learn_sessions (episode_id, settings, started_at, mistakes) VALUES (?, ?, ?, ?)",
             (item.episode_id, json.dumps(item.settings), item.started_at.isoformat(), item.mistakes),
         )
-        item.id = int(cursor.lastrowid)
+        item.id = _inserted_id(cursor)
         return item.id
 
     def get(self, key: int) -> LearnSession | None:
@@ -574,7 +581,7 @@ class ReviewRepository:
             "INSERT INTO english_review_log (card_id, session_id, mode, correct, answer, ts) VALUES (?, ?, ?, ?, ?, ?)",
             (entry.card_id, entry.session_id, entry.mode, int(entry.correct), entry.answer, entry.ts.isoformat()),
         )
-        entry.id = int(cursor.lastrowid)
+        entry.id = _inserted_id(cursor)
         return entry.id
 
     def mistakes_by_card(self, session_id: int) -> dict[int, int]:
@@ -655,7 +662,7 @@ class AssistantRepository:
             "INSERT INTO assistant_threads (module, scope, scope_id, created_at) VALUES (?, ?, ?, ?)",
             (module, scope, scope_id, created.isoformat()),
         )
-        return AssistantThread(int(cursor.lastrowid), module, scope, scope_id, created)
+        return AssistantThread(_inserted_id(cursor), module, scope, scope_id, created)
 
     def get_thread(self, thread_id: int) -> AssistantThread | None:
         row = self._conn.execute("SELECT * FROM assistant_threads WHERE id = ?", (thread_id,)).fetchone()
@@ -685,7 +692,7 @@ class AssistantRepository:
             "INSERT INTO assistant_messages (thread_id, role, content, meta, ts) VALUES (?, ?, ?, ?, ?)",
             (thread_id, role, content, json.dumps(meta, ensure_ascii=False) if meta else None, ts.isoformat()),
         )
-        return AssistantMessage(int(cursor.lastrowid), thread_id, role, content, meta, ts)
+        return AssistantMessage(_inserted_id(cursor), thread_id, role, content, meta, ts)
 
     def messages(self, thread_id: int) -> list[AssistantMessage]:
         rows = self._conn.execute(

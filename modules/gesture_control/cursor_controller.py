@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 import os
 import sys
-from types import ModuleType
+from typing import Any
 
 from core.logger import get_logger
 
@@ -23,7 +23,7 @@ def _no_display_hint(exc: object) -> str:
     return f"Не удалось инициализировать управление курсором: {exc}"
 
 
-def _require_pyautogui() -> tuple[ModuleType, float, bool]:
+def _require_pyautogui() -> tuple[Any, float, bool]:
     try:
         import pyautogui
     except Exception as exc:
@@ -35,13 +35,13 @@ def _require_pyautogui() -> tuple[ModuleType, float, bool]:
     return pyautogui, prev_pause, prev_failsafe
 
 
-def _virtual_screen_size(pyautogui: ModuleType) -> tuple[int, int]:
+def _virtual_screen_size(pyautogui: Any) -> tuple[int, int]:
     """The full virtual desktop, spanning every monitor. pyautogui.size()
     returns only the primary screen on a multi-monitor X11 setup, which
     would trap the gesture cursor on one monitor and land clicks off-target.
     Xlib (already a pyautogui dependency on Linux) gives the real span."""
     try:
-        from Xlib.display import Display  # type: ignore[import-untyped]
+        from Xlib.display import Display
 
         geom = Display().screen().root.get_geometry()
         if geom.width > 0 and geom.height > 0:

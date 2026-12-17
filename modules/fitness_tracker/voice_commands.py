@@ -1,8 +1,12 @@
 from __future__ import annotations
 
+from typing import TypeVar
+
 from modules.fitness_tracker import announce, intent_parser, meal_analyzer, service_layer
 from modules.fitness_tracker.domain import GoalType
 from modules.fitness_tracker.intent_parser import IntentCategory, ParsedIntent
+
+_T = TypeVar("_T")
 
 
 def merge_followup(parsed: ParsedIntent, followup_text: str) -> ParsedIntent:
@@ -60,6 +64,12 @@ async def _apply_meal(entities: dict, language: str) -> str:
     return announce.meal_logged_text(entry.description, entry.estimated_calories, language)
 
 
+def _recorded(value: _T | None, field_name: str) -> _T:
+    if value is None:
+        raise ValueError(f"Профиль не содержит поле {field_name} после обновления")
+    return value
+
+
 async def apply_intent(parsed: ParsedIntent, language: str) -> str:
     """Applies a fully-resolved ParsedIntent (no remaining missing_fields)
     to the domain, returning the spoken confirmation. Callers must not pass
@@ -71,16 +81,16 @@ async def apply_intent(parsed: ParsedIntent, language: str) -> str:
 
     if category is IntentCategory.WEIGHT:
         snapshot = service_layer.update_weight(entities["weight_kg"])
-        return announce.weight_recorded_text(snapshot.weight_kg, language)
+        return announce.weight_recorded_text(_recorded(snapshot.weight_kg, "weight_kg"), language)
     if category is IntentCategory.HEIGHT:
         snapshot = service_layer.update_height(entities["height_cm"])
-        return announce.height_recorded_text(snapshot.height_cm, language)
+        return announce.height_recorded_text(_recorded(snapshot.height_cm, "height_cm"), language)
     if category is IntentCategory.AGE:
         snapshot = service_layer.update_age(int(entities["age"]))
-        return announce.age_recorded_text(snapshot.age, language)
+        return announce.age_recorded_text(_recorded(snapshot.age, "age"), language)
     if category is IntentCategory.SEX:
         snapshot = service_layer.update_sex(entities["sex"])
-        return announce.sex_recorded_text(snapshot.sex, language)
+        return announce.sex_recorded_text(_recorded(snapshot.sex, "sex"), language)
     if category is IntentCategory.MEASUREMENT:
         measurement = service_layer.add_measurement(entities["body_part"], entities["value_cm"])
         return announce.measurement_recorded_text(measurement.body_part, measurement.value_cm, language)

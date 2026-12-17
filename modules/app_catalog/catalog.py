@@ -3,6 +3,7 @@ from __future__ import annotations
 import platform
 import threading
 import time
+from collections.abc import Callable
 
 from core.logger import get_logger
 from modules.app_catalog.domain import InstalledApp
@@ -18,10 +19,15 @@ _cached_at = 0.0
 
 def _scan() -> list[InstalledApp]:
     system = platform.system()
+    scan: Callable[[], list[InstalledApp]]
     if system == "Linux":
-        from modules.app_catalog.linux import list_installed_apps as scan
+        from modules.app_catalog.linux import list_installed_apps as linux_scan
+
+        scan = linux_scan
     elif system == "Windows":
-        from modules.app_catalog.windows import list_installed_apps as scan
+        from modules.app_catalog.windows import list_installed_apps as windows_scan
+
+        scan = windows_scan
     else:
         logger.info("No app catalog scanner for OS '%s'; open_app resolution will have no local candidates", system)
         return []

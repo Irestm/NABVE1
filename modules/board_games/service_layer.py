@@ -117,7 +117,12 @@ def result_string(session: GameSession) -> str:
 
 
 def is_check(session: GameSession) -> bool:
-    return session.kind == GameKind.CHESS and chess_adapter.is_check(session.inner)
+    inner = session.inner
+    return (
+        session.kind == GameKind.CHESS
+        and isinstance(inner, chess_adapter.ChessSession)
+        and chess_adapter.is_check(inner)
+    )
 
 
 def finish(session: GameSession) -> GameSummary:
@@ -127,6 +132,7 @@ def finish(session: GameSession) -> GameSummary:
     adapter = _adapter(session.kind)
     result_string = adapter.result_string(session.inner)
     board_svg = adapter.render_svg(session.inner)
-    if session.kind == GameKind.CHESS:
-        chess_adapter.close(session.inner)
+    inner = session.inner
+    if session.kind == GameKind.CHESS and isinstance(inner, chess_adapter.ChessSession):
+        chess_adapter.close(inner)
     return GameSummary(result_string=result_string, mistakes=tuple(session.mistakes), board_svg=board_svg)
