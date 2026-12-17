@@ -117,7 +117,7 @@ def synthesize_speech(text: str, language: str, speaker: str | None = None) -> s
 async def transcribe_uploaded_audio(audio_bytes: bytes, filename: str, language: str | None = None) -> str:
     """Decode+transcribe half of process_voice_query, pulled out standalone
     for callers that don't need the full interpret/dispatch pipeline —
-    e.g. core/main.py's /api/voice/transcribe, used by one-shot mic-to-field
+    e.g. core/api/voice.py's /api/voice/transcribe, used by one-shot mic-to-field
     voice input on the frontend (frontend/src/hooks/useOneShotVoiceInput.ts)
     that should only fill a text field, not be resolved as a command."""
     suffix = Path(filename).suffix

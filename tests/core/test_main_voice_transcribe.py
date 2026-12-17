@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
-import core.main as main_module
 from core.config import settings
 from core.main import app
 from core.voice import web_pipeline
@@ -16,7 +15,7 @@ def test_transcribe_returns_the_transcribed_text(monkeypatch) -> None:
         assert filename == "input.webm"
         return "сделай короче"
 
-    monkeypatch.setattr(main_module.web_pipeline, "transcribe_uploaded_audio", fake_transcribe)
+    monkeypatch.setattr(web_pipeline, "transcribe_uploaded_audio", fake_transcribe)
 
     response = client.post(
         "/api/voice/transcribe",
@@ -35,7 +34,7 @@ def test_transcribe_passes_the_language_form_field(monkeypatch) -> None:
         captured["language"] = language
         return "hello"
 
-    monkeypatch.setattr(main_module.web_pipeline, "transcribe_uploaded_audio", fake_transcribe)
+    monkeypatch.setattr(web_pipeline, "transcribe_uploaded_audio", fake_transcribe)
 
     client.post(
         "/api/voice/transcribe",
@@ -51,7 +50,7 @@ def test_transcribe_returns_400_on_invalid_audio(monkeypatch) -> None:
     async def fake_transcribe(data: bytes, filename: str, language: str | None) -> str:
         raise web_pipeline.InvalidAudioError("empty audio")
 
-    monkeypatch.setattr(main_module.web_pipeline, "transcribe_uploaded_audio", fake_transcribe)
+    monkeypatch.setattr(web_pipeline, "transcribe_uploaded_audio", fake_transcribe)
 
     response = client.post(
         "/api/voice/transcribe",

@@ -3,11 +3,11 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
-import core.main as main_module
 from core.config import settings
 from core.main import app
 from core.secret_store import SecretStoreUnavailableError
 from modules.ai_bridge.state_store import StateStore
+from modules.youtube_control import http_api
 from modules.youtube_control import service_layer as youtube_service_layer
 from modules.youtube_control.quota_tracker import QuotaTracker
 
@@ -24,7 +24,7 @@ def _isolated_quota_tracker(monkeypatch, tmp_path) -> QuotaTracker:
 
 @pytest.fixture(autouse=True)
 def _no_stored_key(monkeypatch):
-    monkeypatch.setattr(main_module, "get_secret", lambda name: None)
+    monkeypatch.setattr(http_api, "get_secret", lambda name: None)
 
 
 def test_get_status_reports_no_key_configured_by_default() -> None:
@@ -39,8 +39,8 @@ def test_get_status_reports_no_key_configured_by_default() -> None:
 
 def test_save_api_key_reports_key_configured(monkeypatch) -> None:
     saved = {}
-    monkeypatch.setattr(main_module, "store_secret", lambda name, value: saved.setdefault(name, value))
-    monkeypatch.setattr(main_module, "get_secret", lambda name: saved.get(name))
+    monkeypatch.setattr(http_api, "store_secret", lambda name, value: saved.setdefault(name, value))
+    monkeypatch.setattr(http_api, "get_secret", lambda name: saved.get(name))
 
     response = client.post("/api/youtube/api_key", json={"api_key": "my-key"}, headers=AUTH)
 
@@ -59,7 +59,7 @@ def test_save_api_key_returns_500_when_secret_store_unavailable(monkeypatch) -> 
     def _raise(name: str, value: str) -> None:
         raise SecretStoreUnavailableError("no keyring")
 
-    monkeypatch.setattr(main_module, "store_secret", _raise)
+    monkeypatch.setattr(http_api, "store_secret", _raise)
 
     response = client.post("/api/youtube/api_key", json={"api_key": "my-key"}, headers=AUTH)
 
@@ -67,7 +67,7 @@ def test_save_api_key_returns_500_when_secret_store_unavailable(monkeypatch) -> 
 
 
 def test_delete_api_key_reports_key_not_configured(monkeypatch) -> None:
-    monkeypatch.setattr(main_module, "delete_secret", lambda name: None)
+    monkeypatch.setattr(http_api, "delete_secret", lambda name: None)
 
     response = client.delete("/api/youtube/api_key", headers=AUTH)
 
@@ -79,7 +79,7 @@ def test_delete_api_key_returns_500_when_secret_store_unavailable(monkeypatch) -
     def _raise(name: str) -> None:
         raise SecretStoreUnavailableError("no keyring")
 
-    monkeypatch.setattr(main_module, "delete_secret", _raise)
+    monkeypatch.setattr(http_api, "delete_secret", _raise)
 
     response = client.delete("/api/youtube/api_key", headers=AUTH)
 

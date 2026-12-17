@@ -1039,7 +1039,7 @@ class VoiceAssistantLoop:
     def _resolve_active_board_game_utterance(self, text: str, response_language: str) -> Command | None:
         """Checked in _handle_command before interpret(), whenever
         modules.board_games.ui_session already has a game in progress — the
-        same singleton the REST API (core/main.py's /api/boardgames/*) and
+        same singleton the REST API (modules/board_games/http_api.py's /api/boardgames/*) and
         BoardGamesPanel.tsx read from, so this is exactly the game the user
         is looking at, whether they started it by voice ("давай сыграем") or
         by clicking "Начать шахматы"/"Начать шашки". Lets a bare move

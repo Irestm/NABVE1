@@ -5,7 +5,6 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-import core.main as main_module
 from core.config import settings
 from core.dispatcher import CommandDispatcher
 from core.main import app
@@ -39,7 +38,7 @@ def recorder(monkeypatch: pytest.MonkeyPatch) -> Recorder:
     fake_dispatcher: CommandDispatcher = CommandDispatcher(confirmation_ttl_seconds=60)
     fake_dispatcher.register("test_danger", danger, dangerous=True)
     fake_dispatcher.register("test_safe", safe)
-    monkeypatch.setattr(main_module, "dispatcher", fake_dispatcher)
+    monkeypatch.setattr(app.state, "dispatcher", fake_dispatcher)
 
     async def fake_resolve(
         dispatcher: CommandDispatcher, text: str, input_language: str, response_language: str

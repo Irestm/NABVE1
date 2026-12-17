@@ -3,10 +3,10 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
-import core.main as main_module
 from core.config import settings
 from core.main import app
 from core.secret_store import SecretStoreUnavailableError
+from modules.messaging import service_layer as messaging_service_layer
 from modules.telegram_userbot import login as telegram_login
 from modules.telegram_userbot import service_layer as telegram_service_layer
 from modules.telegram_userbot.domain import TelegramAccount
@@ -199,7 +199,7 @@ def test_add_contact_returns_the_created_contact(monkeypatch) -> None:
 
 
 def test_delete_contact_404s_when_not_found(monkeypatch) -> None:
-    monkeypatch.setattr(main_module.messaging_service_layer, "remove_watched_contact", lambda uow, cid: False)
+    monkeypatch.setattr(messaging_service_layer, "remove_watched_contact", lambda uow, cid: False)
 
     response = client.delete("/api/telegram/contacts/999", headers=AUTH)
 
@@ -207,7 +207,7 @@ def test_delete_contact_404s_when_not_found(monkeypatch) -> None:
 
 
 def test_pending_messages_empty_by_default(monkeypatch) -> None:
-    monkeypatch.setattr(main_module.messaging_service_layer, "list_pending", lambda uow: [])
+    monkeypatch.setattr(messaging_service_layer, "list_pending", lambda uow: [])
 
     response = client.get("/api/messaging/pending", headers=AUTH)
 

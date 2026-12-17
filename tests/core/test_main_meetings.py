@@ -8,9 +8,9 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-import core.main as main_module
 from core.config import settings
 from core.main import app
+from modules.meeting_recorder import http_api
 from modules.meeting_recorder import service_layer as meeting_service_layer
 from modules.meeting_recorder.domain import RecordingStatus, SummaryStatus, TranscriptStatus
 from modules.meeting_recorder.uow import MeetingRecordingUnitOfWork
@@ -32,7 +32,7 @@ def uow_factory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Callable[[],
     def factory() -> MeetingRecordingUnitOfWork:
         return MeetingRecordingUnitOfWork(db_path)
 
-    monkeypatch.setattr(main_module, "MeetingRecordingUnitOfWork", factory)
+    monkeypatch.setattr(http_api, "MeetingRecordingUnitOfWork", factory)
     return factory
 
 
@@ -131,7 +131,7 @@ def test_append_chunk_after_finish_is_400(uow_factory: Callable[[], MeetingRecor
 def test_append_chunk_over_request_ceiling_is_413(
     uow_factory: Callable[[], MeetingRecordingUnitOfWork], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    monkeypatch.setattr(main_module, "settings", dataclasses.replace(settings, meeting_recording_max_size_bytes=4))
+    monkeypatch.setattr(http_api, "settings", dataclasses.replace(settings, meeting_recording_max_size_bytes=4))
     recording_id: int = _create()
 
     response = client.post(f"{BASE}/{recording_id}/chunk", content=b"0123456789", headers=OCTET)
@@ -148,7 +148,7 @@ def test_append_chunk_over_cumulative_limit_is_413_and_marks_error(
     def limited(uow: MeetingRecordingUnitOfWork, recording_id: int, chunk: bytes) -> int:
         return original(uow, recording_id, chunk, max_size_bytes=5)
 
-    monkeypatch.setattr(main_module.meeting_service_layer, "append_chunk", limited)
+    monkeypatch.setattr(http_api.meeting_service_layer, "append_chunk", limited)
     recording_id: int = _create()
     assert client.post(f"{BASE}/{recording_id}/chunk", content=b"abc", headers=OCTET).status_code == 200
 

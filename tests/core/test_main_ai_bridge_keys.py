@@ -3,10 +3,10 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
-import core.main as main_module
 from core.config import settings
 from core.main import app
 from core.secret_store import SecretStoreUnavailableError
+from modules.ai_bridge import http_api
 from modules.ai_bridge.providers import keys as provider_keys
 from modules.ai_bridge.providers.gemini_api import GEMINI_RPD_LIMIT, GeminiApiProvider
 from modules.ai_bridge.quota_tracker import QuotaTracker
@@ -19,13 +19,13 @@ AUTH = {"X-Assistant-Token": settings.api_token}
 @pytest.fixture(autouse=True)
 def _isolated_quota_tracker(monkeypatch, tmp_path) -> QuotaTracker:
     tracker = QuotaTracker(daily_store=StateStore(db_path=tmp_path / "daily.db"))
-    monkeypatch.setattr(main_module, "quota_tracker", tracker)
+    monkeypatch.setattr(http_api, "quota_tracker", tracker)
     return tracker
 
 
 @pytest.fixture(autouse=True)
 def _no_stored_key(monkeypatch):
-    monkeypatch.setattr(main_module, "get_secret", lambda name: None)
+    monkeypatch.setattr(http_api, "get_secret", lambda name: None)
 
 
 def test_get_gemini_status_reports_no_key_by_default() -> None:
@@ -40,8 +40,8 @@ def test_get_gemini_status_reports_no_key_by_default() -> None:
 
 def test_save_gemini_key_reports_key_configured(monkeypatch) -> None:
     saved = {}
-    monkeypatch.setattr(main_module, "store_secret", lambda name, value: saved.setdefault(name, value))
-    monkeypatch.setattr(main_module, "get_secret", lambda name: saved.get(name))
+    monkeypatch.setattr(http_api, "store_secret", lambda name, value: saved.setdefault(name, value))
+    monkeypatch.setattr(http_api, "get_secret", lambda name: saved.get(name))
 
     response = client.post("/api/ai_bridge/gemini_api_key", json={"api_key": "my-key"}, headers=AUTH)
 
@@ -60,7 +60,7 @@ def test_save_gemini_key_returns_500_when_secret_store_unavailable(monkeypatch) 
     def _raise(name: str, value: str) -> None:
         raise SecretStoreUnavailableError("no keyring")
 
-    monkeypatch.setattr(main_module, "store_secret", _raise)
+    monkeypatch.setattr(http_api, "store_secret", _raise)
 
     response = client.post("/api/ai_bridge/gemini_api_key", json={"api_key": "my-key"}, headers=AUTH)
 
@@ -68,7 +68,7 @@ def test_save_gemini_key_returns_500_when_secret_store_unavailable(monkeypatch) 
 
 
 def test_delete_gemini_key_reports_key_not_configured(monkeypatch) -> None:
-    monkeypatch.setattr(main_module, "delete_secret", lambda name: None)
+    monkeypatch.setattr(http_api, "delete_secret", lambda name: None)
 
     response = client.delete("/api/ai_bridge/gemini_api_key", headers=AUTH)
 
@@ -99,8 +99,8 @@ def test_get_claude_status_reports_no_key_by_default() -> None:
 
 def test_save_claude_key_reports_key_configured(monkeypatch) -> None:
     saved = {}
-    monkeypatch.setattr(main_module, "store_secret", lambda name, value: saved.setdefault(name, value))
-    monkeypatch.setattr(main_module, "get_secret", lambda name: saved.get(name))
+    monkeypatch.setattr(http_api, "store_secret", lambda name, value: saved.setdefault(name, value))
+    monkeypatch.setattr(http_api, "get_secret", lambda name: saved.get(name))
 
     response = client.post("/api/ai_bridge/claude_api_key", json={"api_key": "my-key"}, headers=AUTH)
 
@@ -113,7 +113,7 @@ def test_save_claude_key_returns_500_when_secret_store_unavailable(monkeypatch) 
     def _raise(name: str, value: str) -> None:
         raise SecretStoreUnavailableError("no keyring")
 
-    monkeypatch.setattr(main_module, "store_secret", _raise)
+    monkeypatch.setattr(http_api, "store_secret", _raise)
 
     response = client.post("/api/ai_bridge/claude_api_key", json={"api_key": "my-key"}, headers=AUTH)
 
@@ -121,7 +121,7 @@ def test_save_claude_key_returns_500_when_secret_store_unavailable(monkeypatch) 
 
 
 def test_delete_claude_key_reports_key_not_configured(monkeypatch) -> None:
-    monkeypatch.setattr(main_module, "delete_secret", lambda name: None)
+    monkeypatch.setattr(http_api, "delete_secret", lambda name: None)
 
     response = client.delete("/api/ai_bridge/claude_api_key", headers=AUTH)
 

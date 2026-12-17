@@ -12,9 +12,10 @@ from starlette.responses import Response
 from starlette.routing import BaseRoute, Route, WebSocketRoute
 from starlette.websockets import WebSocketDisconnect
 
-import core.main as main_module
+from core.api import auth
 from core.config import settings
 from core.main import app
+from modules.figma_control.ws_server import WEBSOCKET_PATH as FIGMA_WEBSOCKET_PATH
 
 client: TestClient = TestClient(app)
 EXPECTED_UNAUTHENTICATED_API_PATHS: frozenset[str] = frozenset({"/api/spotify/callback"})
@@ -94,7 +95,7 @@ def _run_middleware(path: str, method: str, headers: dict[str, str], query: str 
         return Response(status_code=299)
 
     async def invoke() -> Response:
-        result: Response = await main_module.require_api_token(Request(scope), call_next)
+        result: Response = await auth.require_api_token(Request(scope), call_next)
         return result
 
     response: Response = asyncio.run(invoke())
@@ -116,7 +117,7 @@ def test_every_http_route_outside_api_is_a_known_framework_route() -> None:
 
 
 def test_unauthenticated_exception_list_is_exactly_the_spotify_callback() -> None:
-    assert frozenset(main_module._UNAUTHENTICATED_PATHS) == EXPECTED_UNAUTHENTICATED_API_PATHS
+    assert frozenset(auth._UNAUTHENTICATED_PATHS) == EXPECTED_UNAUTHENTICATED_API_PATHS
     for path in EXPECTED_UNAUTHENTICATED_API_PATHS:
         assert (path, "GET") in API_ROUTES
 
@@ -167,13 +168,13 @@ def test_scoped_tokens_differ_from_master_token() -> None:
 
 @pytest.mark.parametrize("path", ["/api/wordpress/upload", "/api/wordpress/upload/job-1"])
 def test_wordpress_token_is_accepted_only_for_upload_routes(path: str) -> None:
-    assert main_module._request_token_allowed(path, (settings.wordpress_token, None)) is True
-    assert main_module._request_token_allowed(path, (None, settings.bridge_token)) is False
+    assert auth._request_token_allowed(path, (settings.wordpress_token, None)) is True
+    assert auth._request_token_allowed(path, (None, settings.bridge_token)) is False
 
 
 @pytest.mark.parametrize("path", ["/api/wordpress/uploadx", "/api/wordpress/jobs", "/api/command"])
 def test_wordpress_token_is_rejected_elsewhere(path: str) -> None:
-    assert main_module._request_token_allowed(path, (settings.wordpress_token, None)) is False
+    assert auth._request_token_allowed(path, (settings.wordpress_token, None)) is False
 
 
 def test_api_docs_are_disabled_by_default() -> None:
@@ -246,13 +247,13 @@ def test_case_variant_api_path_does_not_reach_a_handler() -> None:
 
 
 def test_websocket_routes_are_only_the_figma_bridge() -> None:
-    assert _websocket_paths() == [main_module.FIGMA_WEBSOCKET_PATH]
+    assert _websocket_paths() == [FIGMA_WEBSOCKET_PATH]
 
 
 @pytest.mark.parametrize("query", ["", "?token=wrong"])
 def test_figma_websocket_rejects_missing_or_wrong_token(query: str) -> None:
     with pytest.raises(WebSocketDisconnect) as excinfo:
-        with client.websocket_connect(f"{main_module.FIGMA_WEBSOCKET_PATH}{query}") as websocket:
+        with client.websocket_connect(f"{FIGMA_WEBSOCKET_PATH}{query}") as websocket:
             websocket.receive_text()
 
     assert excinfo.value.code == 4401

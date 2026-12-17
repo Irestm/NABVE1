@@ -19,7 +19,7 @@ _InnerSession = chess_adapter.ChessSession | checkers_adapter.CheckersSession
 class GameSession:
     """Held by modules.board_games.ui_session's module-level singleton
     across separate REST calls and separate voice turns alike — both the
-    click-driven board (core/main.py's /api/boardgames/* + BoardGamesPanel.tsx)
+    click-driven board (http_api.py's /api/boardgames/* + BoardGamesPanel.tsx)
     and the voice pipeline (core/voice/pipeline.py's _resolve_board_game /
     _resolve_active_board_game_utterance / _resolve_board_game_move) act on
     the exact same GameSession, so a move made either way shows up on the
@@ -107,7 +107,7 @@ def is_over(session: GameSession) -> bool:
 def render_svg(session: GameSession) -> str:
     """The current board position as SVG — safe to call any time, not just
     at finish() (which also calls this, for the final position); the UI
-    board (core/main.py's /api/boardgames/* endpoints) calls this after
+    board (http_api.py's /api/boardgames/* endpoints) calls this after
     every move to keep the on-screen board in sync."""
     return _adapter(session.kind).render_svg(session.inner)
 

@@ -5,11 +5,12 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-import core.main as main_module
 from core.config import settings
 from core.main import app
+from modules.custom_commands import http_api as custom_commands_http_api
 from modules.custom_commands import service_layer as custom_commands_service_layer
 from modules.custom_commands.uow import CustomCommandsUnitOfWork
+from modules.wordpress_bridge import http_api as wordpress_http_api
 
 client = TestClient(app)
 AUTH = {"X-Assistant-Token": settings.api_token}
@@ -18,13 +19,13 @@ AUTH = {"X-Assistant-Token": settings.api_token}
 @pytest.fixture
 def wordpress_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     upload_dir = tmp_path / "data" / "wordpress_uploads"
-    monkeypatch.setattr(main_module, "_WORDPRESS_UPLOAD_DIR", upload_dir)
+    monkeypatch.setattr(wordpress_http_api, "_WORDPRESS_UPLOAD_DIR", upload_dir)
     calls: list[list[str]] = []
 
     async def fake_run_upload_job(job_id: str, file_paths: list[str], *, rewrite_with_ai: bool = False) -> None:
         calls.append(file_paths)
 
-    monkeypatch.setattr(main_module.wordpress_service_layer, "run_upload_job", fake_run_upload_job)
+    monkeypatch.setattr(wordpress_http_api.wordpress_service_layer, "run_upload_job", fake_run_upload_job)
     return upload_dir
 
 
@@ -33,8 +34,8 @@ def custom_commands_dirs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Pat
     attachments_dir = tmp_path / "data" / "custom_commands" / "attachments"
     monkeypatch.setattr(custom_commands_service_layer, "ATTACHMENTS_DIR", attachments_dir)
     db_path = tmp_path / "assistant.db"
-    monkeypatch.setattr(main_module, "CustomCommandsUnitOfWork", lambda: CustomCommandsUnitOfWork(db_path))
-    monkeypatch.setattr(main_module.custom_commands_registry, "refresh", lambda: None)
+    monkeypatch.setattr(custom_commands_http_api, "CustomCommandsUnitOfWork", lambda: CustomCommandsUnitOfWork(db_path))
+    monkeypatch.setattr(custom_commands_http_api.custom_commands_registry, "refresh", lambda: None)
     return attachments_dir
 
 

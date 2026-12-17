@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 import core.main as core_main
 import modules.figma_control.ws_server as ws_server_module
 from core.config import settings
+from modules.figma_control import http_api
 from modules.figma_control.ws_server import WEBSOCKET_PATH, FigmaWebSocketServer
 
 _TOKEN = "figma-test-token"
@@ -121,7 +122,7 @@ def test_figma_origins_are_accepted(server: FigmaWebSocketServer, origin: str) -
 
 @pytest.fixture
 def app_client(monkeypatch: pytest.MonkeyPatch) -> TestClient:
-    monkeypatch.setattr(core_main, "figma_ws_server", FigmaWebSocketServer(timeout_seconds=0.1))
+    monkeypatch.setattr(http_api, "figma_ws_server", FigmaWebSocketServer(timeout_seconds=0.1))
     return TestClient(core_main.app)
 
 
@@ -132,11 +133,11 @@ def test_app_route_rejects_bad_token_with_4401(app_client: TestClient, suffix: s
             connection.receive_text()
 
     assert excinfo.value.code == 4401
-    assert core_main.figma_ws_server.is_plugin_connected is False
+    assert http_api.figma_ws_server.is_plugin_connected is False
 
 
 def test_app_route_accepts_valid_token(app_client: TestClient) -> None:
     with app_client.websocket_connect(f"{WEBSOCKET_PATH}?token={settings.bridge_token}"):
-        assert core_main.figma_ws_server.is_plugin_connected is True
+        assert http_api.figma_ws_server.is_plugin_connected is True
 
-    assert core_main.figma_ws_server.is_plugin_connected is False
+    assert http_api.figma_ws_server.is_plugin_connected is False

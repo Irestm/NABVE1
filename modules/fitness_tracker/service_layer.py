@@ -80,7 +80,7 @@ def update_bio_profile(
 ) -> BioProfileSnapshot:
     """Same underlying append-only update as update_weight/height/age/sex,
     but applies every given field as ONE history row — used by the REST
-    profile form (core/main.py), which submits several fields from one
+    profile form (http_api.py), which submits several fields from one
     save click, unlike a voice utterance, which only ever states one fact
     at a time and so calls the single-field functions above directly."""
     changes: dict[str, object] = {}

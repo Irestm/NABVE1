@@ -164,7 +164,7 @@ def register_all_custom_commands(dispatcher: CommandDispatcher) -> CustomCommand
 def refresh() -> None:
     """Re-syncs the in-memory registry (and every command's dispatcher
     registration/dangerous-flag) with SQLite — called after any CRUD
-    mutation (core/main.py's REST routes) and whenever the "require
+    mutation (http_api.py's REST routes) and whenever the "require
     confirmation" profile setting is toggled, so a change takes effect on
     the very next matched utterance without a restart (same reasoning as
     core/voice/pipeline.py re-reading STOP_WORD_KEY/WAKE_PHRASE_KEY on

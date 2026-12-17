@@ -6,7 +6,6 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-import core.main as main_module
 from core.config import settings
 from core.dispatcher import CommandDispatcher
 from core.main import app
@@ -68,7 +67,7 @@ def handlers(monkeypatch: pytest.MonkeyPatch) -> Handlers:
     fake_dispatcher: CommandDispatcher = CommandDispatcher(confirmation_ttl_seconds=TTL_SECONDS)
     fake_dispatcher.register("test_danger", registry.danger, dangerous=True)
     fake_dispatcher.register("test_safe", registry.safe)
-    monkeypatch.setattr(main_module, "dispatcher", fake_dispatcher)
+    monkeypatch.setattr(app.state, "dispatcher", fake_dispatcher)
 
     async def fake_resolve(
         dispatcher: CommandDispatcher, text: str, input_language: str, response_language: str
@@ -82,7 +81,7 @@ def handlers(monkeypatch: pytest.MonkeyPatch) -> Handlers:
 
 
 def _dispatcher() -> CommandDispatcher:
-    current: CommandDispatcher = main_module.dispatcher
+    current: CommandDispatcher = app.state.dispatcher
     return current
 
 

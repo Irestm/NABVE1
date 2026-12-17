@@ -6,9 +6,9 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-import core.main as main_module
 from core.config import settings
 from core.main import app
+from modules.custom_commands import http_api
 from modules.custom_commands import service_layer as custom_commands_service_layer
 from modules.custom_commands.uow import CustomCommandsUnitOfWork
 
@@ -30,14 +30,14 @@ def attachments_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     root: Path = tmp_path / "data" / "custom_commands" / "attachments"
     monkeypatch.setattr(custom_commands_service_layer, "ATTACHMENTS_DIR", root)
     db_path: Path = tmp_path / "assistant.db"
-    monkeypatch.setattr(main_module, "CustomCommandsUnitOfWork", lambda: CustomCommandsUnitOfWork(db_path))
+    monkeypatch.setattr(http_api, "CustomCommandsUnitOfWork", lambda: CustomCommandsUnitOfWork(db_path))
     return root
 
 
 @pytest.fixture
 def refresh(monkeypatch: pytest.MonkeyPatch) -> RefreshCounter:
     counter: RefreshCounter = RefreshCounter()
-    monkeypatch.setattr(main_module.custom_commands_registry, "refresh", counter)
+    monkeypatch.setattr(http_api.custom_commands_registry, "refresh", counter)
     return counter
 
 

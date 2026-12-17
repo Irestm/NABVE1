@@ -51,7 +51,7 @@ class FigmaWebSocketServer:
         return self._socket is not None
 
     async def handle_connection(self, websocket: WebSocket) -> None:
-        """FastAPI WebSocket endpoint body — see core/main.py's
+        """FastAPI WebSocket endpoint body — see http_api.py's
         /ws/figma_plugin route. Rejects the handshake outright if the
         caller doesn't present this machine's bridge_token (the token baked
         into the downloaded plugin, separate from the master api_token)."""

@@ -5,10 +5,10 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 from fastapi.testclient import TestClient
 
-import core.main as main_module
 from core.config import settings
 from core.main import app
 from core.secret_store import SecretStoreUnavailableError
+from modules.spotify_control import http_api
 from modules.spotify_control import oauth as spotify_oauth
 from modules.spotify_control import token_store as spotify_token_store
 
@@ -117,7 +117,7 @@ def test_callback_completes_the_login_and_stores_the_refresh_token(monkeypatch) 
         assert client_id == "my-client-id"
         return {"access_token": "abc", "refresh_token": "the-refresh-token", "expires_in": 3600}
 
-    monkeypatch.setattr(main_module.spotify_oauth, "exchange_code", fake_exchange_code)
+    monkeypatch.setattr(http_api.spotify_oauth, "exchange_code", fake_exchange_code)
 
     response = client.get("/api/spotify/callback", params={"code": "auth-code", "state": state})
 
@@ -134,7 +134,7 @@ def test_callback_reports_a_failed_exchange(monkeypatch) -> None:
     async def fake_exchange_code(code: str, code_verifier: str, client_id: str) -> dict:
         raise spotify_oauth.SpotifyOAuthError("invalid_grant")
 
-    monkeypatch.setattr(main_module.spotify_oauth, "exchange_code", fake_exchange_code)
+    monkeypatch.setattr(http_api.spotify_oauth, "exchange_code", fake_exchange_code)
 
     response = client.get("/api/spotify/callback", params={"code": "auth-code", "state": state})
 
@@ -158,7 +158,7 @@ def test_callback_escapes_the_exchange_error(monkeypatch) -> None:
     async def fake_exchange_code(code: str, code_verifier: str, client_id: str) -> dict:
         raise spotify_oauth.SpotifyOAuthError('<img src=x onerror="alert(1)">')
 
-    monkeypatch.setattr(main_module.spotify_oauth, "exchange_code", fake_exchange_code)
+    monkeypatch.setattr(http_api.spotify_oauth, "exchange_code", fake_exchange_code)
 
     response = client.get("/api/spotify/callback", params={"code": "auth-code", "state": state})
 

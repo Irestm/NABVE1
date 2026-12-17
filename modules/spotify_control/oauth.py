@@ -40,7 +40,7 @@ def _code_challenge_for(code_verifier: str) -> str:
 def start_login(client_id: str) -> str:
     """Registers a new pending PKCE login and returns the Spotify authorize
     URL to send the user's browser to. The `state` value doubles as CSRF
-    protection for the callback below (see core/main.py's require_api_token
+    protection for the callback below (see core/api/auth.py's require_api_token
     docstring for why that route is exempt from the usual token check) and
     as the lookup key for the code_verifier this same flow generated."""
     code_verifier = _generate_code_verifier()

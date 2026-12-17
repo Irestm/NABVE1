@@ -13,11 +13,13 @@ import pytest
 from fastapi.testclient import TestClient
 
 import core.main as main_module
+from core.api import system as system_api
 from core.config import settings
 from core.dispatcher import CommandDispatcher
 from core.main import app
 from core.state import state_manager
 from modules.conversation_log import conversation_log
+from modules.delayed_execution import http_api as delayed_http_api
 from modules.delayed_execution.domain import DelayedCommand
 from modules.delayed_execution.uow import DelayedExecutionUnitOfWork
 from modules.integrations import packager
@@ -50,7 +52,7 @@ def handlers(monkeypatch: pytest.MonkeyPatch) -> Handlers:
     fake.register("test_unlisted", registry.make("test_unlisted", {}), description="без UI")
     fake.register("test_broken", registry.make("test_broken", ValueError("Сломалось по-русски.")))
     fake.register("test_crash", registry.make("test_crash", KeyError("internal")))
-    monkeypatch.setattr(main_module, "dispatcher", fake)
+    monkeypatch.setattr(app.state, "dispatcher", fake)
     return registry
 
 
@@ -147,7 +149,7 @@ def delayed_db(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Callable[[], 
     def factory() -> DelayedExecutionUnitOfWork:
         return DelayedExecutionUnitOfWork(db_path)
 
-    monkeypatch.setattr(main_module, "DelayedExecutionUnitOfWork", factory)
+    monkeypatch.setattr(delayed_http_api, "DelayedExecutionUnitOfWork", factory)
     return factory
 
 
@@ -278,8 +280,8 @@ def test_ui_image_request_is_consumed_once() -> None:
 
 
 def test_lan_url_embeds_lan_ip_port_and_token(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(main_module, "detect_lan_ip", lambda: "192.168.1.77")
-    monkeypatch.setattr(main_module.network_http_api, "lan_access_active", lambda: True)
+    monkeypatch.setattr(system_api, "detect_lan_ip", lambda: "192.168.1.77")
+    monkeypatch.setattr(system_api.network_http_api, "lan_access_active", lambda: True)
 
     response = client.get("/api/lan_url", headers=AUTH)
 
@@ -288,7 +290,7 @@ def test_lan_url_embeds_lan_ip_port_and_token(monkeypatch: pytest.MonkeyPatch) -
 
 
 def test_lan_url_is_409_when_lan_access_is_off(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(main_module.network_http_api, "lan_access_active", lambda: False)
+    monkeypatch.setattr(system_api.network_http_api, "lan_access_active", lambda: False)
 
     response = client.get("/api/lan_url", headers=AUTH)
 
