@@ -1547,7 +1547,7 @@ async def get_fitness_profile() -> FitnessBioProfileResponse | None:
 async def update_fitness_profile(request: FitnessBioProfileUpdateRequest) -> FitnessBioProfileResponse:
     snapshot = await asyncio.to_thread(
         fitness_service_layer.update_bio_profile,
-        sex=request.sex,  # type: ignore[arg-type]
+        sex=request.sex,
         age=request.age,
         height_cm=request.height_cm,
         weight_kg=request.weight_kg,

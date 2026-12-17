@@ -52,6 +52,13 @@ def test_update_profile_computes_bmi_and_category() -> None:
     assert body["bmi_category"] == "норма"
 
 
+def test_update_profile_rejects_unknown_sex_and_stores_nothing() -> None:
+    response = client.post("/api/fitness/profile", headers=AUTH, json={"sex": "x", "age": 30})
+
+    assert response.status_code == 422
+    assert client.get("/api/fitness/profile", headers=AUTH).json() is None
+
+
 def test_weight_history_reflects_updates() -> None:
     client.post("/api/fitness/profile", headers=AUTH, json={"weight_kg": 78.0})
     client.post("/api/fitness/profile", headers=AUTH, json={"weight_kg": 79.0})

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -451,7 +451,7 @@ class FitnessBioProfileResponse(BaseModel):
 
 
 class FitnessBioProfileUpdateRequest(BaseModel):
-    sex: str | None = None
+    sex: Literal["male", "female"] | None = None
     age: int | None = None
     height_cm: float | None = None
     weight_kg: float | None = None
