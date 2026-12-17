@@ -39,7 +39,7 @@ def test_check_once_republishes_elapsed_snoozes_and_flips_status(tmp_path) -> No
     bus.subscribe(MessageReceived, _record)
     checker = SnoozeChecker(uow_factory=lambda: uow, bus=bus)
 
-    checker._check_once()
+    checker.run_once()
 
     assert [e.message_id for e in received] == [message_id]
     with uow:
@@ -69,7 +69,7 @@ def test_check_once_ignores_snoozes_not_yet_elapsed(tmp_path) -> None:
     bus.subscribe(MessageReceived, lambda event: received.append(event))
     checker = SnoozeChecker(uow_factory=lambda: uow, bus=bus)
 
-    checker._check_once()
+    checker.run_once()
 
     assert received == []
 
@@ -82,7 +82,7 @@ def test_check_once_swallows_service_layer_exceptions(tmp_path, monkeypatch) -> 
 
     monkeypatch.setattr(service_layer, "check_due_snoozes", _boom)
 
-    checker._check_once()
+    checker.run_once()
 
 
 def test_start_and_stop_lifecycle(tmp_path) -> None:
@@ -101,7 +101,7 @@ def test_start_and_stop_lifecycle(tmp_path) -> None:
 def test_run_loop_ticks_until_stopped(tmp_path) -> None:
     ticks: list[int] = []
     checker = SnoozeChecker(interval_seconds=0, uow_factory=lambda: _uow(tmp_path))
-    checker._check_once = lambda: ticks.append(1)  # type: ignore[method-assign]
+    checker._tick = lambda: ticks.append(1)  # type: ignore[method-assign]
 
     checker.start()
     time.sleep(0.05)

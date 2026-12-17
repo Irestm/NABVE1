@@ -73,7 +73,7 @@ def test_drain_pending_processes_everything_queued_before_returning(monkeypatch)
     monkeypatch.setattr(worker_module.service_layer, "transcribe_next", fake_transcribe_next)
 
     transcriber = RecordingTranscriber(transcriber=_FakeTranscriber(), summarizer=_FakeSummarizer())
-    transcriber._drain_pending()
+    transcriber.run_once()
 
     assert calls == [1, 2]
 
@@ -87,7 +87,7 @@ def test_drain_pending_stops_and_logs_on_exception_instead_of_crashing(monkeypat
     monkeypatch.setattr(worker_module.service_layer, "transcribe_next", fake_transcribe_next)
 
     transcriber = RecordingTranscriber(transcriber=_FakeTranscriber(), summarizer=_FakeSummarizer())
-    transcriber._drain_pending()
+    transcriber.run_once()
 
 
 def test_stop_before_start_is_a_safe_noop() -> None:

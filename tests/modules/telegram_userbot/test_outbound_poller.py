@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+
 from modules.messaging.domain import OutboundMessage
 from modules.telegram_userbot import client_manager, outbound_poller
 
@@ -60,3 +62,30 @@ async def test_send_one_marks_failed_with_no_connected_accounts(monkeypatch) -> 
     await outbound_poller._send_one(message)
 
     assert marked == [(9, False)]
+
+
+async def test_poller_survives_errors_and_stops_from_another_thread(monkeypatch) -> None:
+    calls: list[int] = []
+    recovered = asyncio.Event()
+
+    async def _send_pending(self: outbound_poller.TelegramOutboundPoller) -> None:
+        calls.append(1)
+        if len(calls) == 1:
+            raise OSError("offline")
+        recovered.set()
+
+    monkeypatch.setattr(outbound_poller.TelegramOutboundPoller, "_send_pending", _send_pending)
+    poller = outbound_poller.TelegramOutboundPoller(interval_seconds=0.01)
+
+    poller.start()
+    task = poller._task
+    poller.start()
+    assert poller._task is task and task is not None
+    await asyncio.wait_for(recovered.wait(), timeout=5)
+    assert poller.is_running
+
+    await asyncio.to_thread(poller.stop)
+    await asyncio.wait({task}, timeout=5)
+
+    assert task.cancelled()
+    assert not poller.is_running

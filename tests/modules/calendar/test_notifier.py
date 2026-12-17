@@ -30,7 +30,7 @@ def test_check_once_publishes_reminder_due_and_marks_notified(tmp_path) -> None:
     bus.subscribe(ReminderDue, _record)
     checker = ReminderChecker(uow_factory=lambda: uow, bus=bus)
 
-    checker._check_once()
+    checker.run_once()
 
     assert [e.event_id for e in received] == [event_id]
     with uow:
@@ -53,7 +53,7 @@ def test_check_once_does_not_republish_already_notified_events(tmp_path) -> None
     bus.subscribe(ReminderDue, _record)
     checker = ReminderChecker(uow_factory=lambda: uow, bus=bus)
 
-    checker._check_once()
+    checker.run_once()
 
     assert received == []
 
@@ -66,7 +66,7 @@ def test_check_once_swallows_service_layer_exceptions(tmp_path, monkeypatch) -> 
 
     monkeypatch.setattr(service_layer, "check_due_reminders", _boom)
 
-    checker._check_once()
+    checker.run_once()
 
 
 def test_start_and_stop_lifecycle(tmp_path) -> None:
@@ -86,7 +86,7 @@ def test_start_and_stop_lifecycle(tmp_path) -> None:
 def test_run_loop_ticks_until_stopped(tmp_path) -> None:
     ticks: list[int] = []
     checker = ReminderChecker(interval_seconds=0, uow_factory=lambda: _uow(tmp_path))
-    checker._check_once = lambda: ticks.append(1)  # type: ignore[method-assign]
+    checker._tick = lambda: ticks.append(1)  # type: ignore[method-assign]
 
     checker.start()
     time.sleep(0.05)

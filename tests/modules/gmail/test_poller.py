@@ -27,7 +27,7 @@ def _poller(tmp_path, bus: MessageBus | None = None) -> tuple[GmailPoller, calla
 def test_check_once_skips_silently_when_credentials_missing(monkeypatch, tmp_path) -> None:
     poller, *_ = _poller(tmp_path)
     monkeypatch.setattr(gmail_client, "ensure_credentials", lambda: (_ for _ in ()).throw(RuntimeError("no creds")))
-    poller._check_once()
+    poller.run_once()
 
 
 def test_check_once_skips_when_no_gmail_contacts_watched(monkeypatch, tmp_path) -> None:
@@ -35,7 +35,7 @@ def test_check_once_skips_when_no_gmail_contacts_watched(monkeypatch, tmp_path) 
     monkeypatch.setattr(gmail_client, "ensure_credentials", lambda: object())
     monkeypatch.setattr(gmail_client, "build_service", lambda creds: object())
 
-    poller._check_once()
+    poller.run_once()
 
     with gmail_uow_factory() as uow:
         assert uow.sync_state.get_last_history_id() is None
@@ -49,7 +49,7 @@ def test_check_once_sets_initial_cursor_on_first_run(monkeypatch, tmp_path) -> N
     monkeypatch.setattr(gmail_client, "build_service", lambda creds: object())
     monkeypatch.setattr(gmail_client, "get_current_history_id", lambda service: "500")
 
-    poller._check_once()
+    poller.run_once()
 
     with gmail_uow_factory() as uow:
         assert uow.sync_state.get_last_history_id() == "500"
@@ -97,7 +97,7 @@ def test_check_once_records_and_notifies_watched_sender(monkeypatch, tmp_path) -
         ),
     )
 
-    poller._check_once()
+    poller.run_once()
 
     pending = messaging_service_layer.list_pending(messaging_uow_factory())
     assert len(pending) == 1
@@ -116,7 +116,7 @@ def test_check_once_does_not_duplicate_text_when_a_later_message_fails(monkeypat
     same batch (same cursor). Without per-message dedup, re-recording
     message 1 would append its subject/snippet into the same PendingMessage
     row a second time (see service_layer.record_incoming_message's merge
-    behavior). This runs _check_once TWICE over the same two-message batch,
+    behavior). This runs run_once TWICE over the same two-message batch,
     the second message failing both times, and asserts message 1's text
     never gets duplicated."""
     poller, gmail_uow_factory, messaging_uow_factory = _poller(tmp_path)
@@ -163,11 +163,11 @@ def test_check_once_does_not_duplicate_text_when_a_later_message_fails(monkeypat
 
     monkeypatch.setattr(messaging_service_layer, "record_incoming_message", flaky_record)
 
-    poller._check_once()
+    poller.run_once()
     with gmail_uow_factory() as uow:
         assert uow.sync_state.get_last_history_id() == "100"
 
-    poller._check_once()
+    poller.run_once()
     with gmail_uow_factory() as uow:
         assert uow.sync_state.get_last_history_id() == "200"
 
@@ -192,7 +192,7 @@ def test_check_once_resyncs_from_now_on_history_expired(monkeypatch, tmp_path) -
     monkeypatch.setattr(gmail_client, "list_new_messages", raise_expired)
     monkeypatch.setattr(gmail_client, "get_current_history_id", lambda service: "fresh-cursor")
 
-    poller._check_once()
+    poller.run_once()
 
     with gmail_uow_factory() as uow:
         assert uow.sync_state.get_last_history_id() == "fresh-cursor"
@@ -209,4 +209,4 @@ def test_check_once_swallows_unexpected_errors(monkeypatch, tmp_path) -> None:
 
     monkeypatch.setattr(gmail_client, "build_service", raise_unexpected)
 
-    poller._check_once()
+    poller.run_once()

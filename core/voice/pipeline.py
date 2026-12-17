@@ -200,6 +200,12 @@ class VoiceAssistantLoop:
     def is_running(self) -> bool:
         return self._thread is not None and self._thread.is_alive()
 
+    @property
+    def last_error(self) -> str | None:
+        if self._thread is not None and not self._thread.is_alive() and not self._stop_event.is_set():
+            return "VoiceLoopExited"
+        return None
+
     def start(self) -> None:
         if self.is_running:
             return

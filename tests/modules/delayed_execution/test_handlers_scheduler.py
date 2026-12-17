@@ -283,7 +283,9 @@ def test_tick_swallows_storage_errors() -> None:
 
     runner = DelayedCommandRunner(CommandDispatcher(), interval_seconds=999, uow_factory=_broken_factory)
 
-    runner._tick()
+    runner.run_once()
+
+    assert runner.last_error == "OSError"
 
 
 def test_runner_thread_fires_due_command_then_stops(

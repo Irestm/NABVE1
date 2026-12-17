@@ -61,12 +61,19 @@ class GestureCalibrationState(BaseModel):
     phase_key: str = "steady"
 
 
+class ServiceHealthResponse(BaseModel):
+    name: str
+    state: Literal["running", "stopped", "degraded", "failed"]
+    error: str | None = None
+
+
 class StatusResponse(BaseModel):
     state: AssistantState
     detail: str = ""
     active_module_context: str | None = None
     gesture_mode_active: bool = False
     gesture_calibration: GestureCalibrationState | None = None
+    services: list[ServiceHealthResponse] = Field(default_factory=list)
 
 
 class DelayedTaskResponse(BaseModel):

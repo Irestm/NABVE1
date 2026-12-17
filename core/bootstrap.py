@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from collections.abc import Callable
 from dataclasses import dataclass
 
 from core.config import settings
 from core.dispatcher import CommandDispatcher, build_dispatcher
 from core.gpu_worker.client import get_gpu_worker_client
 from core.legacy_schema import drop_removed_module_tables
+from core.lifecycle.services import OnDemandService, ServiceRegistry
 from core.message_bus import MessageBus, message_bus
 from core.telegram_notifier import TelegramNotifier
 from core.voice.announcements import ReminderAnnouncer
@@ -17,7 +17,6 @@ from modules.ai_bridge import register_commands as register_ai_bridge_commands
 from modules.blender_control import register_commands as register_blender_control_commands
 from modules.board_games import register_commands as register_board_games_commands
 from modules.calendar import register_commands as register_calendar_commands
-from modules.calendar import reminder_checker
 from modules.calendar.events import ReminderDue
 from modules.calendar.notifier import ReminderChecker
 from modules.cmd_executor import register_commands as register_cmd_executor_commands
@@ -29,23 +28,21 @@ from modules.delayed_execution.scheduler import DelayedCommandRunner
 from modules.discussion_mode import register_commands as register_discussion_commands
 from modules.figma_control import register_commands as register_figma_control_commands
 from modules.files import register_commands as register_files_commands
+from modules.gesture_control import gesture_controller
 from modules.gesture_control import register_commands as register_gesture_control_commands
 from modules.gesture_control.events import GestureAnnouncement
-from modules.gmail import gmail_poller
 from modules.gmail import register_commands as register_gmail_commands
 from modules.gmail.poller import GmailPoller
-from modules.hardware_adaptive import command_classifier, hardware_monitor
+from modules.hardware_adaptive import command_classifier
 from modules.hardware_adaptive import register_commands as register_hardware_adaptive_commands
 from modules.hardware_adaptive.events import HardwareAlertRaised
 from modules.hardware_adaptive.system_monitor import HardwareMonitor
 from modules.image_generation import register_commands as register_image_generation_commands
 from modules.media import register_commands as register_media_commands
 from modules.media_control import register_commands as register_media_control_commands
-from modules.meeting_recorder import recording_processor, recording_transcriber
 from modules.meeting_recorder.processor import RecordingProcessor
 from modules.meeting_recorder.transcriber_worker import RecordingTranscriber
 from modules.messaging import register_commands as register_messaging_commands
-from modules.messaging import snooze_checker
 from modules.messaging.snooze_checker import SnoozeChecker
 from modules.office_access import register_commands as register_office_access_commands
 from modules.office_excel import register_commands as register_office_excel_commands
@@ -54,8 +51,9 @@ from modules.office_notes import register_commands as register_office_notes_comm
 from modules.office_writer import register_commands as register_office_writer_commands
 from modules.password_manager import register_commands as register_password_manager_commands
 from modules.plugin_agent import register_commands as register_plugin_agent_commands
-from modules.plugin_agent import shutdown as shutdown_plugin_agent
 from modules.plugin_agent.events import PluginCandidateReadyForReview
+from modules.plugin_agent.hot_reload import PluginHotReloader
+from modules.plugin_agent.promotion_worker import GapPromotionWorker
 from modules.power_management.gpu_worker_link import link_gpu_worker
 from modules.power_management.service import get_power_service
 from modules.search import register_commands as register_search_commands
@@ -63,6 +61,7 @@ from modules.software_installer import register_commands as register_software_in
 from modules.software_installer.events import SoftwareInstallFinished
 from modules.spotify_control import register_commands as register_spotify_control_commands
 from modules.task_orchestrator import register_commands as register_task_orchestrator_commands
+from modules.telegram_userbot.outbound_poller import TelegramOutboundPoller
 from modules.text_editing import register_commands as register_text_editing_commands
 from modules.timer import register_commands as register_timer_commands
 from modules.timer.events import TimerFired
@@ -92,14 +91,36 @@ class Composed:
 
     dispatcher: CommandDispatcher
     voice_loop: VoiceAssistantLoop
-    reminder_checker: ReminderChecker
-    hardware_monitor: HardwareMonitor
-    shutdown_plugin_agent: Callable[[], None]
-    recording_processor: RecordingProcessor
-    recording_transcriber: RecordingTranscriber
-    messaging_snooze_checker: SnoozeChecker
-    gmail_poller: GmailPoller
-    delayed_command_runner: DelayedCommandRunner
+    services: ServiceRegistry
+
+
+VOICE_LOOP_SERVICE = "voice_loop"
+TELEGRAM_OUTBOUND_SERVICE = "telegram_outbound_poller"
+
+
+def build_services(dispatcher: CommandDispatcher, voice_loop: VoiceAssistantLoop, bus: MessageBus) -> ServiceRegistry:
+    gpu_worker = get_gpu_worker_client()
+    services = ServiceRegistry()
+    services.register(VOICE_LOOP_SERVICE, voice_loop, autostart=False)
+    services.register("reminder_checker", ReminderChecker(bus=bus))
+    services.register("delayed_command_runner", DelayedCommandRunner(dispatcher))
+    services.register("hardware_monitor", HardwareMonitor(bus=bus))
+    services.register("recording_processor", RecordingProcessor())
+    services.register("recording_transcriber", RecordingTranscriber())
+    services.register("messaging_snooze_checker", SnoozeChecker(bus=bus))
+    services.register("gmail_poller", GmailPoller(bus=bus))
+    services.register("plugin_gap_promotion", GapPromotionWorker())
+    services.register("plugin_hot_reload", PluginHotReloader())
+    services.register(TELEGRAM_OUTBOUND_SERVICE, TelegramOutboundPoller(), autostart=False)
+    services.register(
+        "gesture_controller",
+        OnDemandService(gesture_controller.is_active, gesture_controller.stop, gesture_controller.last_error),
+        autostart=False,
+    )
+    services.register(
+        "gpu_worker", OnDemandService(lambda: gpu_worker.status().running, gpu_worker.stop), autostart=False
+    )
+    return services
 
 
 def compose(bus: MessageBus = message_bus) -> Composed:
@@ -148,7 +169,6 @@ def compose(bus: MessageBus = message_bus) -> Composed:
     register_delayed_execution_commands(dispatcher)
     register_discussion_commands(dispatcher, voice_loop)
     register_gesture_control_commands(dispatcher)
-    delayed_command_runner = DelayedCommandRunner(dispatcher)
 
     announcer = ReminderAnnouncer(voice_loop)
     bus.subscribe(ReminderDue, announcer.handle)
@@ -170,12 +190,5 @@ def compose(bus: MessageBus = message_bus) -> Composed:
     return Composed(
         dispatcher=dispatcher,
         voice_loop=voice_loop,
-        reminder_checker=reminder_checker,
-        hardware_monitor=hardware_monitor,
-        shutdown_plugin_agent=shutdown_plugin_agent,
-        recording_processor=recording_processor,
-        recording_transcriber=recording_transcriber,
-        messaging_snooze_checker=snooze_checker,
-        gmail_poller=gmail_poller,
-        delayed_command_runner=delayed_command_runner,
+        services=build_services(dispatcher, voice_loop, bus),
     )

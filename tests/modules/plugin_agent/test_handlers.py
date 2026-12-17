@@ -10,7 +10,7 @@ import pytest
 
 from core.dispatcher import CommandDispatcher
 from core.models import CommandStatus
-from modules.plugin_agent import git_safety, handlers, plugin_loader
+from modules.plugin_agent import git_safety, handlers, hot_reload, plugin_loader
 from modules.plugin_agent.domain import GapCandidate, GapCandidateStatus
 from modules.plugin_agent.plugin_loader import PluginRegistry
 from modules.plugin_agent.uow import PluginAgentUnitOfWork
@@ -209,22 +209,43 @@ class _FakeObserver:
     def stop(self) -> None:
         self.stopped = True
 
+    def is_alive(self) -> bool:
+        return not self.stopped
+
     def join(self, timeout: float | None = None) -> None:
         self.joined = True
 
 
-def test_register_commands_wires_loader_worker_and_commands(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_hot_reloader_starts_once_and_joins_observer_on_stop(monkeypatch: pytest.MonkeyPatch) -> None:
+    observers: list[_FakeObserver] = []
+
+    def _start() -> _FakeObserver:
+        observers.append(_FakeObserver())
+        return observers[-1]
+
+    monkeypatch.setattr(hot_reload, "start_hot_reload", _start)
+    reloader = hot_reload.PluginHotReloader()
+    reloader.stop()
+
+    reloader.start()
+    reloader.start()
+    assert len(observers) == 1
+    assert reloader.is_running and reloader.last_error is None
+
+    observers[0].stopped = True
+    assert reloader.last_error == "ObserverExited"
+
+    reloader.stop()
+    assert observers[0].joined
+    assert not reloader.is_running and reloader.last_error is None
+
+
+def test_register_commands_initialises_loader_without_starting_threads(monkeypatch: pytest.MonkeyPatch) -> None:
     calls: list[str] = []
-    observer = _FakeObserver()
-    monkeypatch.setattr(handlers, "_hot_reload_observer", None)
     monkeypatch.setattr(handlers, "init_plugin_loader", lambda dispatcher: calls.append("init"))
-    monkeypatch.setattr(handlers, "start_hot_reload", lambda: calls.append("hot") or observer)
-    monkeypatch.setattr(handlers.gap_promotion_worker, "start", lambda: calls.append("worker"))
-    monkeypatch.setattr(handlers.gap_promotion_worker, "stop", lambda: calls.append("stop"))
     dispatcher = CommandDispatcher()
 
     handlers.register_commands(dispatcher)
-    handlers.shutdown()
 
     names = {c.name for c in dispatcher.list_commands()}
     assert {
@@ -236,8 +257,7 @@ def test_register_commands_wires_loader_worker_and_commands(monkeypatch: pytest.
         "claude_cli_login",
     } <= names
     assert not any(dispatcher.is_dangerous(name) for name in names)
-    assert calls == ["init", "hot", "worker", "stop"]
-    assert observer.stopped and observer.joined
+    assert calls == ["init"]
 
 
 async def test_dispatcher_turns_approve_error_into_failed_response(

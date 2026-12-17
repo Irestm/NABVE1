@@ -70,7 +70,7 @@ def test_drain_pending_processes_everything_queued_before_returning(monkeypatch)
     monkeypatch.setattr(processor_module.service_layer, "process_next", fake_process_next)
 
     processor = RecordingProcessor(converter=_FakeConverter())
-    processor._drain_pending()
+    processor.run_once()
 
     assert calls == [1, 2]
 
@@ -84,7 +84,7 @@ def test_drain_pending_stops_and_logs_on_exception_instead_of_crashing(monkeypat
     monkeypatch.setattr(processor_module.service_layer, "process_next", fake_process_next)
 
     processor = RecordingProcessor(converter=_FakeConverter())
-    processor._drain_pending()
+    processor.run_once()
 
 
 def test_stop_before_start_is_a_safe_noop() -> None:

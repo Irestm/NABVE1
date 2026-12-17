@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 import asyncio
-import threading
 import time
 
 import psutil
 
 from core.config import BASE_DIR
+from core.lifecycle.worker import PeriodicWorker
 from core.logger import get_logger
 from core.message_bus import MessageBus, message_bus
 from modules.hardware_adaptive.events import HardwareAlertRaised
@@ -18,7 +18,7 @@ _DISK_LOW_FREE_PERCENT = 10
 _ALERT_COOLDOWN_SECONDS = 30 * 60
 
 
-class HardwareMonitor:
+class HardwareMonitor(PeriodicWorker):
     """Background poller: every `interval_seconds`, checks a few local,
     zero-cost system metrics via psutil (no network, no paid service) and
     publishes HardwareAlertRaised when a threshold is crossed, gated by a
@@ -28,41 +28,12 @@ class HardwareMonitor:
     core.voice.proactive_announcer.ProactiveAnnouncer)."""
 
     def __init__(self, interval_seconds: int = 60, bus: MessageBus = message_bus) -> None:
-        self._interval_seconds = interval_seconds
+        super().__init__("hardware-monitor", interval_seconds)
         self._bus = bus
-        self._stop_event = threading.Event()
-        self._thread: threading.Thread | None = None
         self._last_alert_at: dict[str, float] = {}
 
-    @property
-    def is_running(self) -> bool:
-        return self._thread is not None and self._thread.is_alive()
-
-    def start(self) -> None:
-        if self.is_running:
-            return
-        self._stop_event.clear()
-        self._thread = threading.Thread(target=self._run, daemon=True, name="hardware-monitor")
-        self._thread.start()
-        logger.info("Hardware monitor started")
-
-    def stop(self) -> None:
-        self._stop_event.set()
-        if self._thread is not None:
-            self._thread.join(timeout=5)
-            self._thread = None
-        logger.info("Hardware monitor stopped")
-
-    def _run(self) -> None:
-        while not self._stop_event.is_set():
-            self._check_once()
-            self._stop_event.wait(self._interval_seconds)
-
-    def _check_once(self) -> None:
-        try:
-            asyncio.run(self._check_once_async())
-        except Exception:
-            logger.exception("Failed while checking hardware metrics")
+    def _tick(self) -> None:
+        asyncio.run(self._check_once_async())
 
     async def _check_once_async(self) -> None:
         await self._check_battery()

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import asyncio
 import dataclasses
 import io
 import subprocess
@@ -392,6 +391,23 @@ class FakeStoppable:
         self.stop: Callable[..., None] = log.mark(name)
 
 
+class FakeService:
+    last_error: str | None = None
+
+    def __init__(self, log: LifecycleLog, name: str) -> None:
+        self._log: LifecycleLog = log
+        self._name: str = name
+        self.is_running: bool = False
+
+    def start(self) -> None:
+        self._log.events.append(f"{self._name}.start")
+        self.is_running = True
+
+    def stop(self) -> None:
+        self._log.events.append(f"{self._name}.stop")
+        self.is_running = False
+
+
 class FakeProviderManager:
     def __init__(self, log: LifecycleLog) -> None:
         self._log: LifecycleLog = log
@@ -409,38 +425,19 @@ def lifecycle(monkeypatch: pytest.MonkeyPatch) -> LifecycleLog:
     )
     monkeypatch.setattr(main_module.conversation_log, "clear", log.mark("conversation_log.clear"))
     monkeypatch.setattr(main_module.gesture_controller, "bind_loop", log.mark("gesture.bind_loop"))
-    monkeypatch.setattr(main_module.gesture_controller, "stop", log.mark("gesture.stop"))
     monkeypatch.setattr(main_module.gesture_cursor_zoom, "recover_if_stale", log.mark("cursor_zoom.recover"))
-    for name in (
-        "voice_loop",
-        "reminder_checker",
-        "delayed_command_runner",
-        "hardware_monitor",
-        "recording_processor",
-        "recording_transcriber",
-        "messaging_snooze_checker",
-        "gmail_poller",
-    ):
-        service: Any = getattr(main_module, name)
-        monkeypatch.setattr(service, "start", log.mark(f"{name}.start"))
-        monkeypatch.setattr(service, "stop", log.mark(f"{name}.stop"))
+    for name in main_module.background_services.names:
+        monkeypatch.setitem(main_module.background_services._services, name, FakeService(log, name))
     monkeypatch.setattr(main_module.meeting_service_layer, "recover_after_restart", log.mark("meetings.recover"))
     monkeypatch.setattr(main_module.meeting_service_layer, "cleanup_orphaned_directories", log.mark("meetings.cleanup"))
 
     async def connect_all() -> None:
         log.events.append("telegram.connect_all")
 
-    async def run_forever() -> None:
-        log.events.append("telegram.poller.run")
-        await asyncio.sleep(3600)
-
     async def close_session() -> None:
         log.events.append("youtube.close_session")
 
     monkeypatch.setattr(main_module.telegram_client_manager, "connect_all_stored_accounts", connect_all)
-    monkeypatch.setattr(main_module.telegram_outbound_poller, "run_forever", run_forever)
-    monkeypatch.setattr(main_module.telegram_outbound_poller, "stop", log.mark("telegram.poller.stop"))
-    monkeypatch.setattr(main_module, "get_gpu_worker_client", lambda: FakeStoppable(log, "gpu_worker.stop"))
     monkeypatch.setattr(main_module, "stop_all_audio", log.mark("audio.stop"))
     monkeypatch.setattr(main_module, "get_provider_manager", lambda: FakeProviderManager(log))
     monkeypatch.setattr(main_module.youtube_browser_control, "close_session", close_session)
@@ -451,7 +448,11 @@ def lifecycle(monkeypatch: pytest.MonkeyPatch) -> LifecycleLog:
 def test_lifespan_starts_and_stops_every_service(lifecycle: LifecycleLog) -> None:
     with TestClient(app) as running:
         startup: list[str] = list(lifecycle.events)
-        assert running.get("/api/status", headers=AUTH).status_code == 200
+        services = {entry["name"]: entry for entry in running.get("/api/status", headers=AUTH).json()["services"]}
+
+    assert set(services) == set(main_module.background_services.names)
+    assert services["reminder_checker"] == {"name": "reminder_checker", "state": "running", "error": None}
+    assert services["gpu_worker"]["state"] == "stopped"
 
     shutdown: list[str] = lifecycle.events[len(startup) :]
     for expected in (
@@ -469,6 +470,7 @@ def test_lifespan_starts_and_stops_every_service(lifecycle: LifecycleLog) -> Non
         "telegram.connect_all",
     ):
         assert expected in startup
+    assert startup.index("telegram.connect_all") < startup.index("telegram_outbound_poller.start")
     assert startup.index("meetings.recover") < startup.index("recording_processor.start")
     assert startup.index("meetings.cleanup") < startup.index("recording_transcriber.start")
     for expected in (
@@ -477,13 +479,15 @@ def test_lifespan_starts_and_stops_every_service(lifecycle: LifecycleLog) -> Non
         "audio.stop",
         "reminder_checker.stop",
         "delayed_command_runner.stop",
-        "gesture.stop",
+        "gesture_controller.stop",
+        "plugin_gap_promotion.stop",
+        "plugin_hot_reload.stop",
         "hardware_monitor.stop",
         "recording_processor.stop",
         "recording_transcriber.stop",
         "messaging_snooze_checker.stop",
         "gmail_poller.stop",
-        "telegram.poller.stop",
+        "telegram_outbound_poller.stop",
         "gpu_worker.stop",
         "providers.close_all",
         "youtube.close_session",

@@ -14,12 +14,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from core.bootstrap import compose
+from core.bootstrap import TELEGRAM_OUTBOUND_SERVICE, VOICE_LOOP_SERVICE, compose
 from core.command_ui_metadata import COMMAND_UI_METADATA
 from core.config import BASE_DIR, DATA_DIR, detect_lan_ip, settings
 from core.dispatcher import UnknownCommandError
 from core.env import env
-from core.gpu_worker.client import get_gpu_worker_client
 from core.lifecycle import http_api as lifecycle_http_api
 from core.lifecycle.shutdown import install_supervised_child_guard, run_bounded
 from core.logger import get_logger
@@ -77,6 +76,7 @@ from core.models import (
     PendingMessageResponse,
     RecordingStatus,
     SelectVoiceRequest,
+    ServiceHealthResponse,
     SpeakRequest,
     SpeakResponse,
     SpotifyClientIdRequest,
@@ -166,7 +166,6 @@ from modules.spotify_control import oauth as spotify_oauth
 from modules.spotify_control import token_store as spotify_token_store
 from modules.telegram_userbot import client_manager as telegram_client_manager
 from modules.telegram_userbot import login as telegram_login
-from modules.telegram_userbot import outbound_poller as telegram_outbound_poller
 from modules.telegram_userbot import service_layer as telegram_service_layer
 from modules.wordpress_bridge import service_layer as wordpress_service_layer
 from modules.youtube_control import browser_control as youtube_browser_control
@@ -179,14 +178,7 @@ _background_tasks: set[asyncio.Task[None]] = set()
 _composed = compose()
 dispatcher = _composed.dispatcher
 voice_loop = _composed.voice_loop
-reminder_checker = _composed.reminder_checker
-hardware_monitor = _composed.hardware_monitor
-shutdown_plugin_agent = _composed.shutdown_plugin_agent
-recording_processor = _composed.recording_processor
-recording_transcriber = _composed.recording_transcriber
-messaging_snooze_checker = _composed.messaging_snooze_checker
-gmail_poller = _composed.gmail_poller
-delayed_command_runner = _composed.delayed_command_runner
+background_services = _composed.services
 
 _SHUTDOWN_STEPS_TIMEOUT_SECONDS = 2.0
 _SHUTDOWN_BROWSERS_TIMEOUT_SECONDS = 2.0
@@ -199,42 +191,22 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     await asyncio.to_thread(conversation_log.clear)
     gesture_controller.bind_loop(asyncio.get_running_loop())
     await asyncio.to_thread(gesture_cursor_zoom.recover_if_stale)
-    if settings.voice_autostart:
-        voice_loop.start()
-    reminder_checker.start()
-    delayed_command_runner.start()
-    hardware_monitor.start()
     await asyncio.to_thread(meeting_service_layer.recover_after_restart, MeetingRecordingUnitOfWork())
     await asyncio.to_thread(meeting_service_layer.cleanup_orphaned_directories, MeetingRecordingUnitOfWork())
-    recording_processor.start()
-    recording_transcriber.start()
-    messaging_snooze_checker.start()
-    gmail_poller.start()
+    if settings.voice_autostart:
+        background_services.start(VOICE_LOOP_SERVICE)
+    background_services.start_all()
     await telegram_client_manager.connect_all_stored_accounts()
-    telegram_outbound_task = asyncio.create_task(telegram_outbound_poller.run_forever())
+    background_services.start(TELEGRAM_OUTBOUND_SERVICE)
     yield
     logger.info("Assistant core service shutting down")
     if parent_watcher is not None:
         parent_watcher.stop()
     await asyncio.to_thread(
         run_bounded,
-        [
-            ("voice_loop", voice_loop.stop),
-            ("audio", stop_all_audio),
-            ("reminder_checker", reminder_checker.stop),
-            ("delayed_command_runner", delayed_command_runner.stop),
-            ("gesture_controller", gesture_controller.stop),
-            ("hardware_monitor", hardware_monitor.stop),
-            ("recording_processor", recording_processor.stop),
-            ("recording_transcriber", recording_transcriber.stop),
-            ("messaging_snooze_checker", messaging_snooze_checker.stop),
-            ("gmail_poller", gmail_poller.stop),
-            ("telegram_outbound_poller", telegram_outbound_poller.stop),
-            ("gpu_worker", get_gpu_worker_client().stop),
-        ],
+        [*background_services.shutdown_steps(), ("audio", stop_all_audio)],
         _SHUTDOWN_STEPS_TIMEOUT_SECONDS,
     )
-    telegram_outbound_task.cancel()
     try:
         await asyncio.wait_for(
             asyncio.gather(
@@ -339,6 +311,7 @@ async def get_status() -> StatusResponse:
         active_module_context=voice_module_context.current(),
         gesture_mode_active=gesture_overlay_state.active,
         gesture_calibration=(GestureCalibrationState(**vars(calibration)) if calibration is not None else None),
+        services=[ServiceHealthResponse(**vars(health)) for health in background_services.health()],
     )
 
 

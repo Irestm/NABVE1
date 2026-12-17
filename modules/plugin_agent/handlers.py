@@ -12,15 +12,10 @@ from modules.plugin_agent.plugin_loader import (
     PLUGINS_DIR,
     get_registry,
     init_plugin_loader,
-    start_hot_reload,
 )
-from modules.plugin_agent.promotion_worker import GapPromotionWorker
 from modules.plugin_agent.uow import PluginAgentUnitOfWork
 
 logger = get_logger(__name__)
-
-gap_promotion_worker = GapPromotionWorker()
-_hot_reload_observer: Any = None
 
 
 def _candidate_to_dict(candidate: GapCandidate) -> dict[str, Any]:
@@ -88,10 +83,7 @@ async def _handle_claude_cli_login(_params: dict[str, Any]) -> dict[str, Any]:
 
 
 def register_commands(dispatcher: CommandDispatcher) -> None:
-    global _hot_reload_observer
     init_plugin_loader(dispatcher)
-    _hot_reload_observer = start_hot_reload()
-    gap_promotion_worker.start()
 
     dispatcher.register(
         "plugin_agent_list_suggestions",
@@ -129,10 +121,3 @@ def register_commands(dispatcher: CommandDispatcher) -> None:
         dangerous=False,
         description="Запустить процесс входа Claude Code CLI (откроется браузер).",
     )
-
-
-def shutdown() -> None:
-    gap_promotion_worker.stop()
-    if _hot_reload_observer is not None:
-        _hot_reload_observer.stop()
-        _hot_reload_observer.join(timeout=5)

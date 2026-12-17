@@ -25,7 +25,7 @@ def test_tick_fires_a_due_command(tmp_db_path) -> None:
     service_layer.schedule(factory(), Command(name="noop", params={}), datetime.now() - timedelta(seconds=1), "x")
 
     runner = DelayedCommandRunner(dispatcher, interval_seconds=999, uow_factory=factory)
-    runner._tick()
+    runner.run_once()
 
     assert fired == ["noop"]
     assert service_layer.list_pending(factory()) == []
@@ -38,4 +38,4 @@ def test_tick_is_safe_with_nothing_due(tmp_db_path) -> None:
         return DelayedExecutionUnitOfWork(db_path=tmp_db_path)
 
     runner = DelayedCommandRunner(dispatcher, interval_seconds=999, uow_factory=factory)
-    runner._tick()
+    runner.run_once()
