@@ -225,3 +225,16 @@ def test_invalid_sets_are_rejected() -> None:
         Migration(1)
     with pytest.raises(ValueError):
         Migration(1, script="SELECT 1;", apply=lambda c: None)
+
+
+def test_recreated_file_at_same_path_is_migrated_again(tmp_path: Path) -> None:
+    db = tmp_path / "a.db"
+    conn = open_connection(db)
+    run_migrations(conn, NOTES)
+    conn.close()
+    for suffix in ("", "-wal", "-shm"):
+        Path(f"{db}{suffix}").unlink(missing_ok=True)
+    conn = open_connection(db)
+    run_migrations(conn, NOTES)
+    assert _columns(conn, "notes") == ["id", "body", "pinned"]
+    conn.close()

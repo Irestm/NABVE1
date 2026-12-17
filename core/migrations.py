@@ -65,7 +65,6 @@ class BackupInfo:
 
 
 _lock = threading.RLock()
-_migrated: set[tuple[str, str]] = set()
 _backed_up: set[str] = set()
 
 
@@ -92,20 +91,13 @@ def current_version(conn: sqlite3.Connection, migration_set: MigrationSet) -> in
 
 def run_migrations(conn: sqlite3.Connection, migration_set: MigrationSet) -> int:
     """Brings the component's tables on this connection's database up to
-    the latest version. Applied once per database file and component per
-    process; before the first pending step on a database that already holds
-    tables, the file is backed up to data/backups (newest BACKUP_KEEP kept)."""
-    path = database_path(conn)
-    key = (str(path.resolve()) if path is not None else f"memory:{id(conn)}", migration_set.component)
-    if key in _migrated:
+    the latest version. An up-to-date database costs one SELECT; before the
+    first pending step on a database that already holds tables, the file is
+    backed up to data/backups once per process (newest BACKUP_KEEP kept)."""
+    if _stored_version(conn, migration_set.component) >= migration_set.latest:
         return migration_set.latest
     with _lock:
-        if key in _migrated:
-            return migration_set.latest
-        version = _migrate(conn, migration_set, path)
-        if path is not None:
-            _migrated.add(key)
-        return version
+        return _migrate(conn, migration_set, database_path(conn))
 
 
 def list_backups(database: str | None = None, directory: Path | None = None) -> list[BackupInfo]:
@@ -144,16 +136,20 @@ def restore_backup(backup_path: Path, db_path: Path) -> None:
         finally:
             target.close()
             source.close()
-        resolved = str(db_path.resolve())
-        for key in [key for key in _migrated if key[0] == resolved]:
-            _migrated.discard(key)
         logger.info("Restored %s from backup %s", db_path, backup_path.name)
 
 
 def reset_cache() -> None:
     with _lock:
-        _migrated.clear()
         _backed_up.clear()
+
+
+def _stored_version(conn: sqlite3.Connection, component: str) -> int:
+    try:
+        row = conn.execute(f"SELECT version FROM {VERSION_TABLE} WHERE component = ?", (component,)).fetchone()
+    except sqlite3.OperationalError:
+        return 0
+    return int(row[0]) if row is not None else 0
 
 
 def _migrate(conn: sqlite3.Connection, migration_set: MigrationSet, path: Path | None) -> int:
