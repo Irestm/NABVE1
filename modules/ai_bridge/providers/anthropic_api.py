@@ -45,17 +45,16 @@ class AnthropicApiProvider:
 
     def __init__(self, model: str = DEFAULT_MODEL) -> None:
         self._model = model
-        self._client: anthropic.AsyncAnthropic | None = None
-        self._client_key: str | None = None
 
-    def _client_for_current_key(self) -> anthropic.AsyncAnthropic:
+    def _new_client(self) -> anthropic.AsyncAnthropic:
+        """A fresh client per request, always closed by the caller. A client
+        pools connections bound to the event loop that opened them, while
+        every voice command runs in its own asyncio.run: a client kept
+        between calls fails with "Event loop is closed"."""
         api_key = read_key(self.name)
         if not api_key:
             raise ProviderAuthError(self.name, "API key is not configured")
-        if self._client is None or self._client_key != api_key:
-            self._client = anthropic.AsyncAnthropic(api_key=api_key, timeout=_TIMEOUT_SECONDS, max_retries=_MAX_RETRIES)
-            self._client_key = api_key
-        return self._client
+        return anthropic.AsyncAnthropic(api_key=api_key, timeout=_TIMEOUT_SECONDS, max_retries=_MAX_RETRIES)
 
     def is_ready(self) -> bool:
         return read_key(self.name) is not None
@@ -67,7 +66,7 @@ class AnthropicApiProvider:
         json_schema: dict[str, Any] | None = None,
         max_tokens: int,
     ) -> AIResult:
-        client = self._client_for_current_key()
+        client = self._new_client()
         system, conversation = split_system(messages)
         request: dict[str, Any] = {
             "model": self._model,
@@ -79,7 +78,8 @@ class AnthropicApiProvider:
         if json_schema is not None:
             request["output_config"] = {"format": {"type": "json_schema", "schema": json_schema}}
         try:
-            response = await client.messages.create(**request)
+            async with client:
+                response = await client.messages.create(**request)
         except anthropic.AnthropicError as exc:
             raise map_anthropic_error(self.name, exc) from exc
         if response.stop_reason == "refusal":
@@ -99,7 +99,8 @@ class AnthropicApiProvider:
             return ProviderHealth(self.name, "not_configured", "API-ключ не задан")
         started = time.monotonic()
         try:
-            await self._client_for_current_key().models.retrieve(self._model)
+            async with self._new_client() as client:
+                await client.models.retrieve(self._model)
         except anthropic.AnthropicError as exc:
             return health_from_error(self.name, map_anthropic_error(self.name, exc))
         return ProviderHealth(self.name, "ok", self._model, int((time.monotonic() - started) * 1000))

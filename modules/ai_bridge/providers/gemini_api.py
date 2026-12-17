@@ -47,17 +47,16 @@ class GeminiApiProvider:
     def __init__(self, model: str = DEFAULT_MODEL, quota: QuotaTracker = quota_tracker) -> None:
         self._model = model
         self._quota = quota
-        self._client: genai.Client | None = None
-        self._client_key: str | None = None
 
-    def _client_for_current_key(self) -> genai.Client:
+    def _new_client(self) -> genai.Client:
+        """A fresh client per request, always closed by the caller. A client
+        pools connections bound to the event loop that opened them, while
+        every voice command runs in its own asyncio.run: a client kept
+        between calls fails with "Event loop is closed"."""
         api_key = read_key(self.name)
         if not api_key:
             raise ProviderAuthError(self.name, "API key is not configured")
-        if self._client is None or self._client_key != api_key:
-            self._client = genai.Client(api_key=api_key)
-            self._client_key = api_key
-        return self._client
+        return genai.Client(api_key=api_key)
 
     def _near_quota(self) -> bool:
         return self._quota.is_near_limit(self.name, limit=GEMINI_RPM_LIMIT) or self._quota.is_near_daily_limit(
@@ -77,7 +76,7 @@ class GeminiApiProvider:
         json_schema: dict[str, Any] | None = None,
         max_tokens: int,
     ) -> AIResult:
-        client = self._client_for_current_key()
+        client = self._new_client()
         system, conversation = split_system(messages)
         contents: list[genai_types.ContentUnion] = [
             genai_types.Content(
@@ -95,7 +94,8 @@ class GeminiApiProvider:
         self._quota.record_request(self.name)
         self._quota.record_daily_request(self.name)
         try:
-            response = await client.aio.models.generate_content(model=self._model, contents=contents, config=config)
+            async with client.aio as aio:
+                response = await aio.models.generate_content(model=self._model, contents=contents, config=config)
         except genai_errors.APIError as exc:
             raise map_gemini_error(self.name, exc) from exc
         except OSError as exc:
@@ -123,8 +123,10 @@ class GeminiApiProvider:
         if read_key(self.name) is None:
             return ProviderHealth(self.name, "not_configured", "API-ключ не задан")
         started = time.monotonic()
+        client = self._new_client()
         try:
-            await self._client_for_current_key().aio.models.get(model=self._model)
+            async with client.aio as aio:
+                await aio.models.get(model=self._model)
         except genai_errors.APIError as exc:
             return health_from_error(self.name, map_gemini_error(self.name, exc))
         except OSError as exc:

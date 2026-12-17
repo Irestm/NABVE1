@@ -54,6 +54,14 @@ class _Recorder:
         return self.result
 
 
+class _FakeClient(SimpleNamespace):
+    async def __aenter__(self) -> _FakeClient:
+        return self
+
+    async def __aexit__(self, *exc_info: object) -> None:
+        return
+
+
 def _anthropic_message(text: str, stop_reason: str = "end_turn") -> Any:
     return SimpleNamespace(
         content=[SimpleNamespace(type="text", text=text)],
@@ -63,8 +71,8 @@ def _anthropic_message(text: str, stop_reason: str = "end_turn") -> Any:
 
 
 def _install_anthropic(monkeypatch: pytest.MonkeyPatch, provider: AnthropicApiProvider, create: _Recorder) -> None:
-    client = SimpleNamespace(messages=SimpleNamespace(create=create), models=SimpleNamespace(retrieve=create))
-    monkeypatch.setattr(provider, "_client_for_current_key", lambda: client)
+    client = _FakeClient(messages=SimpleNamespace(create=create), models=SimpleNamespace(retrieve=create))
+    monkeypatch.setattr(provider, "_new_client", lambda: client)
 
 
 def test_anthropic_sends_system_separately_and_returns_usage(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -150,11 +158,11 @@ def _openai_completion(text: str | None) -> Any:
 
 
 def _install_openai(monkeypatch: pytest.MonkeyPatch, provider: Any, create: _Recorder) -> None:
-    client = SimpleNamespace(
+    client = _FakeClient(
         chat=SimpleNamespace(completions=SimpleNamespace(create=create)),
         models=SimpleNamespace(retrieve=create),
     )
-    monkeypatch.setattr(provider, "_client_for_current_key", lambda: client)
+    monkeypatch.setattr(provider, "_new_client", lambda: client)
 
 
 def test_openai_uses_strict_json_schema_and_max_completion_tokens(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -229,8 +237,8 @@ def _gemini_response(text: str) -> Any:
 
 
 def _install_gemini(monkeypatch: pytest.MonkeyPatch, provider: GeminiApiProvider, call: _Recorder) -> None:
-    client = SimpleNamespace(aio=SimpleNamespace(models=SimpleNamespace(generate_content=call, get=call)))
-    monkeypatch.setattr(provider, "_client_for_current_key", lambda: client)
+    client = SimpleNamespace(aio=_FakeClient(models=SimpleNamespace(generate_content=call, get=call)))
+    monkeypatch.setattr(provider, "_new_client", lambda: client)
 
 
 def test_gemini_maps_roles_system_and_json_config(monkeypatch: pytest.MonkeyPatch, tmp_path: Any) -> None:
