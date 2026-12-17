@@ -3,7 +3,6 @@ from __future__ import annotations
 from core.voice.flows.screen_actions import dispatch_ui_steps
 from core.voice.flows.turn import FlowResult, VoiceTurn
 from core.voice.intent import Command, is_stop_command
-from core.voice.interruption import TurnCancelled
 from modules.os_agent import announce, planner, runner, session
 from modules.os_agent.domain import AgentSession
 
@@ -42,41 +41,36 @@ def _outcome_text(result: AgentSession, language: str) -> str:
 
 
 def run_task(command: Command, turn: VoiceTurn) -> FlowResult:
-    """Runs the whole autonomous loop for one task inside this voice turn,
-    then, if it queued any actions, reads the numbered plan out and waits
-    for a spoken yes/no — that answer IS the gate. One task per activation:
-    agent mode turns itself off afterwards."""
-    language = turn.response_language
-    raw_text = command.params.get("raw_text", "").strip()
+    """One task per activation: agent mode turns itself off afterwards,
+    however the task ended — including a stop word halfway through, which
+    would otherwise make the next utterance a new task."""
     try:
-        result = turn.run_or_none(runner.run_task(raw_text), "os_agent task run failed")
-    except TurnCancelled:
+        return None, _run_task(command.params.get("raw_text", "").strip(), turn)
+    finally:
         session.finish()
-        raise
-    if result is None:
-        session.finish()
-        return None, turn.say_not_understood()
 
+
+def _run_task(task: str, turn: VoiceTurn) -> bool:
+    """Runs the whole autonomous loop inside this voice turn, then, if it
+    queued any actions, reads the numbered plan out and waits for a spoken
+    yes/no — that answer IS the gate. Returns whether the last thing spoken
+    was interrupted."""
+    language = turn.response_language
+    result = turn.run_or_none(runner.run_task(task), "os_agent task run failed")
+    if result is None:
+        return turn.say_not_understood()
     if not result.pending:
-        interrupted = turn.say(_outcome_text(result, language))
-        session.finish()
-        return None, interrupted
+        return turn.say(_outcome_text(result, language))
 
     announcement = announce.queue_summary(result.pending, language, step_limit_reached=result.outcome == "limit")
     approved = turn.ask_yes_no(f"{announcement} {announce.confirm_question_text(language)}", language)
     if approved is None:
-        session.finish()
-        return None, True
-
+        return True
     if approved:
         interrupted = turn.say_response(dispatch_ui_steps(result.pending, announcement, turn))
     else:
         interrupted = turn.say(announce.cancelled_text(language))
-    if not interrupted:
-        interrupted = _offer_explanation(result, turn)
-
-    session.finish()
-    return None, interrupted
+    return interrupted or _offer_explanation(result, turn)
 
 
 def _offer_explanation(result: AgentSession, turn: VoiceTurn) -> bool:

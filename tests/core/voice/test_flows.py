@@ -23,6 +23,7 @@ from core.voice.transcription import TranscriptionResult
 from modules.board_games.domain import GameKind
 from modules.os_agent import session as os_agent_session
 from modules.os_agent.domain import AgentSession
+from modules.ui_automation.domain import UIStep
 
 
 class _Conversation:
@@ -221,3 +222,39 @@ def test_every_flow_command_is_reachable(monkeypatch: pytest.MonkeyPatch) -> Non
 
         assert utterance.run("команда", _turn(_Conversation())) is False
         assert seen == [name]
+
+
+def _cancel_call(number: int) -> Any:
+    calls = iter(range(1, 100))
+
+    def run(coro: Coroutine[Any, Any, Any], barge_in: Any, language: str) -> Any:
+        return _cancel(coro, barge_in, language) if next(calls) == number else asyncio.run(coro)
+
+    return run
+
+
+@pytest.mark.parametrize(
+    ("answers", "cancelled_call"),
+    [(("да",), 2), (("да",), 3), (("нет", "да"), 2)],
+    ids=["dispatching the actions", "confirming the actions", "explaining"],
+)
+def test_os_agent_mode_ends_when_the_stop_word_cuts_off_a_later_step(
+    monkeypatch: pytest.MonkeyPatch, answers: tuple[str, ...], cancelled_call: int
+) -> None:
+    async def run_task(task: str) -> AgentSession:
+        return AgentSession(task=task, outcome="done", pending=[UIStep(action="press_key", key="enter")])
+
+    async def act(params: dict[str, Any]) -> dict[str, Any]:
+        return {}
+
+    dispatcher = CommandDispatcher()
+    dispatcher.register("ui_action", act, dangerous=True, description="")
+    os_agent_session.start()
+    monkeypatch.setattr(os_agent.runner, "run_task", run_task)
+    monkeypatch.setattr(turn_module, "run_cancellable", _cancel_call(cancelled_call))
+
+    with pytest.raises(TurnCancelled):
+        os_agent.run_task(
+            Command(name="os_agent_run_task", params={"raw_text": "x"}), _turn(_Conversation(*answers), dispatcher)
+        )
+    assert os_agent_session.is_active() is False
