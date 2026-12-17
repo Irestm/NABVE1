@@ -3,6 +3,7 @@ from __future__ import annotations
 import sqlite3
 from datetime import datetime
 
+from core.migrations import Migration, MigrationSet, run_migrations
 from core.ports import AbstractRepository
 from modules.meeting_recorder.domain import (
     Recording,
@@ -14,7 +15,7 @@ from modules.meeting_recorder.domain import (
 _TABLE = "meeting_recordings"
 
 
-def ensure_schema(conn: sqlite3.Connection) -> None:
+def _create_v1(conn: sqlite3.Connection) -> None:
     conn.execute(
         f"""
         CREATE TABLE IF NOT EXISTS {_TABLE} (
@@ -36,6 +37,16 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
         )
         """
     )
+
+
+MIGRATIONS: MigrationSet = MigrationSet(
+    component="meeting_recorder",
+    migrations=(Migration(1, apply=_create_v1),),
+)
+
+
+def ensure_schema(conn: sqlite3.Connection) -> None:
+    run_migrations(conn, MIGRATIONS)
 
 
 def _row_to_recording(row: sqlite3.Row) -> Recording:

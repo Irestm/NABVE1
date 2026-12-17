@@ -3,6 +3,7 @@ from __future__ import annotations
 import sqlite3
 from datetime import date, datetime
 
+from core.migrations import Migration, MigrationSet, run_migrations
 from core.ports import AbstractRepository
 from modules.fitness_tracker.domain import (
     BioProfileSnapshot,
@@ -20,7 +21,7 @@ _MEALS_TABLE = "fitness_meals_log"
 _PHOTOS_TABLE = "fitness_progress_photos"
 
 
-def ensure_schema(conn: sqlite3.Connection) -> None:
+def _create_v1(conn: sqlite3.Connection) -> None:
     conn.execute(
         f"""
         CREATE TABLE IF NOT EXISTS {_BIO_TABLE} (
@@ -84,6 +85,16 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
         )
         """
     )
+
+
+MIGRATIONS: MigrationSet = MigrationSet(
+    component="fitness_tracker",
+    migrations=(Migration(1, apply=_create_v1),),
+)
+
+
+def ensure_schema(conn: sqlite3.Connection) -> None:
+    run_migrations(conn, MIGRATIONS)
 
 
 def _row_to_bio_snapshot(row: sqlite3.Row) -> BioProfileSnapshot:

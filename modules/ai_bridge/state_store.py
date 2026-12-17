@@ -5,9 +5,15 @@ import threading
 from pathlib import Path
 
 from core.config import DATA_DIR
+from core.migrations import Migration, MigrationSet, run_migrations
 from core.sqlite_connection import open_connection
 
 STATE_DB_PATH: Path = DATA_DIR / "ai_bridge" / "state.db"
+
+MIGRATIONS: MigrationSet = MigrationSet(
+    component="state_store",
+    migrations=(Migration(1, script="CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY, value TEXT NOT NULL);"),),
+)
 
 
 class StateStore:
@@ -21,8 +27,7 @@ class StateStore:
         self._db_path.parent.mkdir(parents=True, exist_ok=True)
         conn = self._connect()
         try:
-            with conn:
-                conn.execute("CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+            run_migrations(conn, MIGRATIONS)
         finally:
             conn.close()
 
