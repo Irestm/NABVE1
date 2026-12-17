@@ -1,12 +1,15 @@
-# Jarvis Voice Control — Figma plugin
+# NABVE Voice Control — Figma plugin
 
 Figma-side counterpart to `modules/figma_control` on the Jarvis backend.
 Lets voice commands ("создай прямоугольник 100 на 200", "выдели слой Кнопка",
-"покрась в красный"...) act directly on the current Figma document via the
+"пофарбуй шар Кнопка в синій"...; Russian and Ukrainian) act directly on the current Figma document via the
 Plugin API, with `modules/figma_control/screen_fallback.py` covering
 anything the API can't reach.
 
 ## One-time setup
+
+The easy way: NABVE → "Integrations" → Figma → download. That zip is already built and has the token filled
+in, so only step 3 is left. By hand:
 
 1. Install dependencies and compile `code.ts` -> `code.js`:
 
@@ -15,9 +18,9 @@ anything the API can't reach.
    npm run build
    ```
 
-2. Open `ui.html` and set `WS_TOKEN` to the Jarvis backend's API token —
-   found in `data/api_token.txt` next to the running backend (or the
-   `ASSISTANT_API_TOKEN` env var, if you set one explicitly). If the backend
+2. Open `ui.html` and set `WS_TOKEN` to the backend's bridge token —
+   found in `data/bridge_token.txt` next to the running backend (or the
+   `ASSISTANT_BRIDGE_TOKEN` env var, if you set one explicitly). If the backend
    isn't running on the default port 8756 (`ASSISTANT_PORT`), also update
    `WS_PORT` here and the `ws://127.0.0.1:<port>` entries in
    `manifest.json`'s `networkAccess.allowedDomains`.
@@ -25,7 +28,7 @@ anything the API can't reach.
 3. In Figma Desktop: **Plugins -> Development -> Import plugin from
    manifest...** and pick this directory's `manifest.json`.
 
-4. Run the plugin (**Plugins -> Development -> Jarvis Voice Control**) once
+4. Run the plugin (**Plugins -> Development -> NABVE Voice Control**) once
    per Figma session — it connects to the backend in the background (no
    visible UI) and stays connected until Figma or the plugin is closed.
 

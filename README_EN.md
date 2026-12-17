@@ -2,7 +2,11 @@
 
 GitHub: https://github.com/Irestm/NABVE1
 
-Download the built app (v0.1.0): [Windows .exe](https://github.com/Irestm/NABVE1/releases/download/v0.1.0/NABVE1.Setup.0.1.0.exe) · [all releases](https://github.com/Irestm/NABVE1/releases) — install instructions in [INSTALL.md](INSTALL.md) (Russian-only for now).
+Download the built app (v0.3.2): [Windows .exe](https://github.com/Irestm/NABVE1/releases/download/v0.3.2/NABVE1.Setup.0.3.2.exe) · [Linux .AppImage](https://github.com/Irestm/NABVE1/releases/download/v0.3.2/NABVE1-0.3.2.AppImage) · [all releases](https://github.com/Irestm/NABVE1/releases) — install instructions in [INSTALL.md](INSTALL.md) (Russian-only for now).
+
+This README describes the current code. Some features (the Ukrainian and English interface, diagnostics, backups) came after v0.3.2 and need a run from source.
+
+For developers (in Russian): [architecture](docs/ARCHITECTURE.md) · [making changes](docs/DEVELOPMENT.md).
 
 A local, single-user voice assistant ("Jarvis"): a FastAPI backend + an Electron/React interface, with hybrid AI (a local on-device model plus cloud providers as fallback) and a set of modules for controlling the computer.
 
@@ -13,7 +17,7 @@ A local, single-user voice assistant ("Jarvis"): a FastAPI backend + an Electron
 ### The voice loop
 `wake word → speech recognition → command → response`
 
-1. The **wake word** (default "ассистент"/"assistant") wakes the loop — it's always listening in the background.
+1. The **wake word** ("привет", "эй джарвис" or "ассистент"; you can add your own) wakes the loop — it's always listening in the background.
 2. **Rules** (`core/voice/intent/`) try to parse the phrase without AI first — fast and reliable for common commands (open/shutdown/restart/windows/media/planner/"what can you do").
 3. If no rule matches, the phrase goes to the **AI classifier**, which decides whether it's a command or an ordinary question and extracts parameters.
 4. The reply is spoken aloud (Silero/Piper), shaped by the **communication style** chosen during onboarding (affects both the wording and the voice's tempo/pitch).
@@ -37,8 +41,17 @@ Speech recognition often garbles names ("dead sells" instead of Dead Cells). The
 ### Stop word
 Set up during onboarding. Say it, and the assistant stops responding to anything and just waits in the background. Say the same word again, and it's active once more.
 
+### Languages
+The assistant understands and speaks Russian, Ukrainian and English, and replies in the language of your phrase. The interface language is chosen separately in "Settings → Profile". The first-run window is Russian-only.
+
+### Learning English
+The "Learning" section turns a link to an episode or film (or an `.srt` file) into cards with words, idioms and phrasal verbs at your level, plus tests and a listening quiz. An assistant next to it explains words and tells you whether a series is within your reach. Card translations are in Russian.
+
+### Power, diagnostics, backups
+"Settings → Power" covers battery saving and unloading idle models. "Settings → Diagnostics" shows service states, builds a report archive for the developer (it is never sent by itself) and creates and restores database backups.
+
 ### Personal profile (set up on first run)
-What to call you, what to call itself, communication style (polite / down-to-earth / aggressive / calm / with swearing / friendly / formal / humorous — affects both wording and the voice's tempo), voice (6 options, including a random one), and the stop word.
+What to call you, what to call itself, communication style (polite / down-to-earth / aggressive / calm / with swearing / friendly / formal / humorous / philosophical — affects both wording and the voice's tempo), voice (9 options, including a random one), and the stop word.
 
 ---
 
@@ -100,11 +113,13 @@ reads, stores or transmits your tokens or login credentials.
 | "What can you do?" / "help" | Describes its own capabilities |
 | "Shut down the computer" / "restart the computer" | Shuts down/restarts (with confirmation) |
 | "Show the window" / "hide the window" | Controls the UI window |
+| "Let's play chess" | A game by voice or mouse |
+| "Turn on gesture mode" | Moves the cursor with your hand through the webcam |
 | "‹stop word›" | Pauses/resumes reacting to voice |
 | "stop"/"quiet" while it's talking | Interrupts the current reply (barge-in) |
 | Any ordinary question | Answered like a regular AI |
 
-Plus: passwords, web search, file handling (docx/xlsx/pdf) — via separate modules, see `modules/`.
+Plus: weather, timers, delayed commands, a fitness diary, meeting recording, discussion mode, Spotify and YouTube, Telegram and Gmail, LibreOffice/MS Office, Figma, Blender, WordPress, passwords, web search, files — see `modules/`.
 
 ---
 
@@ -184,7 +199,7 @@ npm run package    # build an installer (electron-builder)
 ### Useful environment variables
 | Variable | Purpose |
 |---|---|
-| `ASSISTANT_WAKE_WORD` | The wake word (default "ассистент") |
+| `ASSISTANT_WAKE_WORD` | An extra wake word (default "ассистент") |
 | `ASSISTANT_HOST` / `ASSISTANT_PORT` / `ASSISTANT_BIND_HOST` | Server address and port |
 | `ASSISTANT_WHISPER_MODEL` | Speech-recognition model size (`small` by default) |
 | `ASSISTANT_SILERO_SPEAKER` | Default voice (can also be changed in settings) |
@@ -194,4 +209,4 @@ npm run package    # build an installer (electron-builder)
 
 The full list with defaults is in `.env.example`. An invalid value stops startup and names the variable.
 
-Data (what the assistant remembers about you, stored passwords, the calendar database) lives locally under `data/` and is encrypted at rest.
+Data lives locally under `data/`. Profile facts are encrypted; passwords and API keys are kept in the system secret store. The calendar, history, food diary and meeting recordings are **not encrypted**.
