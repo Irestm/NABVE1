@@ -3,6 +3,8 @@ from __future__ import annotations
 from typing import Any, Protocol
 
 from core.dispatcher import CommandDispatcher
+from core.i18n import t
+from modules.discussion_mode import messages as msg
 
 
 class _DiscussionCapableLoop(Protocol):
@@ -22,12 +24,12 @@ def register_commands(dispatcher: CommandDispatcher, voice_loop: _DiscussionCapa
             raise RuntimeError(
                 "Голосовой ассистент не запущен — режим дискуссии доступен только при активном микрофоне."
             )
-        return {"message": "Включаю режим дискуссии — слушаю вашу беседу."}
+        return {"message": t(msg.STARTING)}
 
     async def _handle_discussion_stop(_params: dict[str, Any]) -> dict[str, Any]:
         if not voice_loop.request_end_discussion():
             raise RuntimeError("Режим дискуссии сейчас не активен.")
-        return {"message": "Заканчиваю дискуссию."}
+        return {"message": t(msg.ENDING)}
 
     dispatcher.register(
         "discussion_start",

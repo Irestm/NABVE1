@@ -4,18 +4,20 @@ import asyncio
 from typing import Any
 
 from core.dispatcher import CommandDispatcher
+from core.i18n import t
+from modules.delayed_execution import messages as msg
 from modules.delayed_execution import service_layer
 from modules.delayed_execution.uow import DelayedExecutionUnitOfWork
 
 
 def _describe(task) -> str:
-    return f"№{task.id}: {task.original_text} — в {task.run_at.strftime('%H:%M')}"
+    return t(msg.TASK_LINE, number=task.id, text=task.original_text, time=task.run_at.strftime("%H:%M"))
 
 
 async def _handle_delayed_list(_params: dict[str, Any]) -> dict[str, Any]:
     tasks = await asyncio.to_thread(service_layer.list_pending, DelayedExecutionUnitOfWork())
     if not tasks:
-        return {"tasks": [], "message": "Отложенных задач нет."}
+        return {"tasks": [], "message": t(msg.NO_TASKS)}
     listed = "; ".join(_describe(task) for task in tasks)
     return {
         "tasks": [
@@ -27,7 +29,7 @@ async def _handle_delayed_list(_params: dict[str, Any]) -> dict[str, Any]:
             }
             for task in tasks
         ],
-        "message": f"Отложенные задачи: {listed}.",
+        "message": t(msg.TASKS, tasks=listed),
     }
 
 
@@ -38,7 +40,7 @@ async def _handle_delayed_cancel(params: dict[str, Any]) -> dict[str, Any]:
     cancelled = await asyncio.to_thread(service_layer.cancel, DelayedExecutionUnitOfWork(), int(task_id))
     if not cancelled:
         raise RuntimeError(f"Отложенная задача №{task_id} не найдена или уже выполнена.")
-    return {"task_id": int(task_id), "cancelled": True, "message": f"Отложенная задача №{task_id} отменена."}
+    return {"task_id": int(task_id), "cancelled": True, "message": t(msg.TASK_CANCELLED, number=task_id)}
 
 
 def register_commands(dispatcher: CommandDispatcher) -> None:

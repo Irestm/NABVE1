@@ -6,7 +6,9 @@ import platform
 import shutil
 import subprocess
 
+from core.i18n import announcement_language, t
 from core.logger import get_logger
+from modules.calendar import messages as msg
 from modules.calendar.events import ReminderDue
 
 logger = get_logger(__name__)
@@ -37,6 +39,6 @@ async def send_desktop_notification(event: ReminderDue) -> None:
     itself already isolates handler failures, this just logs with a
     traceback so a genuinely broken notify-send install is diagnosable."""
     try:
-        await asyncio.to_thread(notify, "Напоминание", event.title)
+        await asyncio.to_thread(notify, t(msg.NOTIFICATION_TITLE, announcement_language()), event.title)
     except Exception:
         logger.exception("Failed to show desktop notification for event id=%s", event.event_id)

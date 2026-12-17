@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from modules.gmail import command_parser, dispatcher
+from core.i18n import t
+from modules.gmail import command_parser, dispatcher, messages
 from modules.gmail.command_parser import ParsedGmailCommand
 
 
@@ -133,4 +134,4 @@ async def test_process_swallows_unexpected_exception_and_reports_unavailable(mon
 
     result = await dispatcher.process_gmail_command("покажи последние письма")
 
-    assert result == dispatcher._UNAVAILABLE_MESSAGE
+    assert result == t(messages.UNAVAILABLE)

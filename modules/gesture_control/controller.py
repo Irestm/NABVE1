@@ -4,8 +4,10 @@ import asyncio
 import queue
 import threading
 
+from core.i18n import announcement_language, t
 from core.logger import get_logger
 from core.message_bus import MessageBus, message_bus
+from modules.gesture_control import messages as msg
 from modules.gesture_control.calibration_run import CalibrationRequests
 from modules.gesture_control.cursor_controller import CursorController
 from modules.gesture_control.cursor_zoom import cursor_zoom
@@ -95,7 +97,7 @@ class GestureController:
                 "restart can't spawn a second worker over it",
                 _STOP_JOIN_TIMEOUT_S,
             )
-            self._last_error = "Не удалось остановить режим жестов вовремя — попробуйте ещё раз."
+            self._last_error = t(msg.STOP_TIMED_OUT, announcement_language())
             cursor_zoom.restore()
             return False
         with self._lock:
@@ -160,7 +162,7 @@ class GestureController:
         except Exception as exc:
             logger.exception("Gesture worker failed to start")
             self._last_error = str(exc)
-            self.announce("Не удалось включить режим жестов: " + str(exc))
+            self.announce(t(msg.DID_NOT_START, announcement_language(), error=exc))
             overlay_state.set(active=False)
             self._worker_done.set()
             return
@@ -177,10 +179,10 @@ class GestureController:
         except CameraUnavailable as exc:
             logger.warning("Gesture worker stopping: %s", exc)
             self._last_error = str(exc)
-            self.announce(f"Режим жестов остановлен: {exc}.")
+            self.announce(t(msg.STOPPED, announcement_language(), error=exc))
         except Exception:
             logger.exception("Gesture worker loop crashed")
-            self.announce("Режим жестов остановлен из-за ошибки.")
+            self.announce(t(msg.CRASHED, announcement_language()))
         finally:
             self._clean_up(tracker, cursor)
             self._worker_done.set()

@@ -14,56 +14,31 @@ from __future__ import annotations
 
 from typing import Any
 
+from core import system_messages
 from core.dispatcher import CommandDispatcher
+from core.i18n import t
 from core.logger import get_logger
 from modules.office_writer import command_parser
+from modules.office_writer import messages as msg
 from modules.office_writer.bridge_client import OfficeWriterUnavailableError, office_writer_bridge_client
 
 logger = get_logger(__name__)
-
-_UNAVAILABLE_MESSAGE = "Не удалось подключиться к LibreOffice Writer, попробуй ещё раз через пару секунд."
 
 
 def _format_headings(data: dict[str, Any]) -> str:
     headings = data.get("headings") or []
     if not headings:
-        return "В документе нет заголовков."
+        return t(msg.NO_HEADINGS)
     lines = [f"{'  ' * (heading['level'] - 1)}{heading['text']}" for heading in headings]
-    return "Структура документа: " + "; ".join(lines)
+    return t(msg.OUTLINE, headings="; ".join(lines))
 
 
 def _success_message(action: str, params: dict[str, Any], data: dict[str, Any]) -> str:
     if action == "open_document":
-        return f"Открыт {data.get('opened', 'документ')}"
-    if action == "save_document":
-        return "Документ сохранён"
-    if action == "close_document":
-        return "Документ закрыт"
-    if action == "undo":
-        return "Действие отменено"
-    if action == "redo":
-        return "Действие повторено"
-    if action in ("insert_text", "replace_selection"):
-        return "Готово"
-    if action == "delete_selection":
-        return "Выделенное удалено"
-    if action == "set_format":
-        return "Форматирование применено"
-    if action == "insert_heading":
-        return "Заголовок добавлен"
+        return t(system_messages.OPENED, name=data.get("opened") or t(msg.DOCUMENT))
     if action == "list_headings":
         return _format_headings(data)
-    if action == "insert_list":
-        return "Список добавлен"
-    if action == "insert_page_break":
-        return "Разрыв страницы вставлен"
-    if action == "insert_table":
-        return "Таблица вставлена"
-    if action in ("table_insert_row", "table_insert_column"):
-        return "Добавлено"
-    if action in ("table_delete_row", "table_delete_column"):
-        return "Удалено"
-    return "Готово."
+    return t(msg.REPLIES.get(action, system_messages.DONE))
 
 
 async def process_word_command(text: str) -> str:
@@ -74,17 +49,17 @@ async def process_word_command(text: str) -> str:
     describing what happened. Never raises."""
     parsed = await command_parser.parse_command(text)
     if parsed is None:
-        return "Не понял, что нужно сделать в Writer."
+        return t(msg.NOT_UNDERSTOOD)
 
     try:
         await office_writer_bridge_client.ensure_bridge_running()
         response = await office_writer_bridge_client.send_command(parsed.action, parsed.params)
     except OfficeWriterUnavailableError as exc:
         logger.warning("Office Writer command '%s' failed: %s", parsed.action, exc)
-        return _UNAVAILABLE_MESSAGE
+        return t(msg.UNAVAILABLE)
 
     if response.get("status") != "success":
-        message = response.get("message") or "неизвестная ошибка"
+        message = response.get("message") or t(system_messages.UNKNOWN_ERROR)
         logger.info("Office Writer rejected command '%s': %s", parsed.action, message)
         return message
 

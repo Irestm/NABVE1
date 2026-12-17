@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import asyncio
 
-from modules.discussion_mode import opinion
+from core.i18n import t
+from modules.discussion_mode import messages, opinion
 
 
 class _Adapter:
@@ -39,7 +40,7 @@ def test_build_opinion_skips_failing_adapters(monkeypatch) -> None:
 
 def test_build_opinion_without_transcript_returns_fallback() -> None:
     result = asyncio.run(opinion.build_opinion("   ", "джарвис", "ru"))
-    assert result == opinion._FALLBACK
+    assert result == t(messages.NO_CONTEXT)
 
 
 def test_build_opinion_all_adapters_fail(monkeypatch) -> None:

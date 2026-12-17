@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from core.i18n import t
+from core.models import CommandStatus
+from core.voice import messages as msg
 from core.voice.flows.screen_actions import dispatch_ui_steps
 from core.voice.flows.turn import FlowResult, VoiceTurn
 from core.voice.intent import Command, is_stop_command
@@ -34,7 +37,7 @@ def stop(command: Command, turn: VoiceTurn) -> FlowResult:
 
 def _outcome_text(result: AgentSession, language: str) -> str:
     if result.outcome == "done":
-        return result.summary or "Готово."
+        return result.summary or t(msg.STATUS_REPLIES[CommandStatus.EXECUTED], language)
     if result.outcome == "throttled":
         return announce.throttled_text(language)
     return announce.stuck_text(result.summary or "", language)
@@ -83,4 +86,4 @@ def _offer_explanation(result: AgentSession, turn: VoiceTurn) -> bool:
     if not wanted:
         return False
     explanation = turn.run(planner.explain(result))
-    return turn.say(explanation or "Не получилось сформулировать объяснение.")
+    return turn.say(explanation or turn.text(msg.NO_EXPLANATION))

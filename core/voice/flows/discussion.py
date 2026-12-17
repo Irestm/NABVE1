@@ -2,29 +2,28 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from core.i18n import language_scope
 from core.models import AssistantState
 from core.state import state_manager
 from core.voice import audio_io, confirmation_phrase, special_phrases
+from core.voice import messages as msg
 from core.voice.flows.turn import FlowResult, VoiceTurn
 from core.voice.intent import Command, is_stop_command
 from core.voice.interruption import TurnCancelled
 from modules.discussion_mode import detector, opinion, speaker_diarization
+from modules.discussion_mode import messages as discussion_msg
 from modules.discussion_mode.config import DISCUSSION_EXIT_PHRASE_KEY
 from modules.discussion_mode.state import session
 from modules.user_profile import service_layer as profile_service_layer
 from modules.user_profile.domain import ASSISTANT_NAME_KEY
 from modules.user_profile.uow import ProfileUnitOfWork
 
-_OPENER = (
-    "Слушаю вашу беседу. Скажите «что думаешь» с моим именем, чтобы спросить моё мнение, "
-    "и «выйди из режима дискуссии» или кнопку «Закончить дискуссию», чтобы закончить."
-)
-
 
 def start(command: Command, turn: VoiceTurn) -> FlowResult:
     """The discussion is held in the language the user spoke, regardless of
     any response language override."""
-    return None, run(replace(turn, response_language=turn.spoken_language))
+    with language_scope(turn.spoken_language):
+        return None, run(replace(turn, response_language=turn.spoken_language))
 
 
 def _ended_by_button(turn: VoiceTurn) -> bool:
@@ -62,18 +61,18 @@ def run(turn: VoiceTurn) -> bool:
     session.activate()
     state_manager.set_state(AssistantState.DISCUSSION, "Слушаю беседу")
     try:
-        if turn.speak(_OPENER):
+        if turn.speak(turn.text(msg.DISCUSSION_OPENER)):
             return True
 
         while not turn.stop_event.is_set():
             if _ended_by_button(turn):
-                return turn.say("Заканчиваю дискуссию.")
+                return turn.say(turn.text(discussion_msg.ENDING))
             state_manager.set_state(AssistantState.DISCUSSION, "Слушаю беседу")
             audio = audio_io.record_until_silence(
                 turn.settings, turn.stop_event, barge_in_stop_event=turn.end_discussion
             )
             if _ended_by_button(turn):
-                return turn.say("Заканчиваю дискуссию.")
+                return turn.say(turn.text(discussion_msg.ENDING))
             if audio.size == 0:
                 continue
             text = turn.command_stt.transcribe(audio).text.strip()
@@ -86,7 +85,7 @@ def run(turn: VoiceTurn) -> bool:
             if is_stop_command(text, turn.response_language):
                 return False
             if detector.is_exit_phrase(text, custom_exit):
-                return turn.say("Выхожу из режима дискуссии.")
+                return turn.say(turn.text(msg.DISCUSSION_LEAVING))
 
             if detector.is_opinion_request(text, assistant_name):
                 if _give_opinion(assistant_name, turn):

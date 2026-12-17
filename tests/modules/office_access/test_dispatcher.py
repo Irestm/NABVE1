@@ -5,8 +5,10 @@ from typing import Any
 import pytest
 
 from core.dispatcher import CommandDispatcher
+from core.i18n import t
 from core.models import CommandStatus
 from modules.office_access import dispatcher as office_dispatcher
+from modules.office_access import messages
 from modules.office_access.bridge_client import OfficeAccessUnavailableError
 from modules.office_access.command_parser import ParsedAccessCommand
 
@@ -62,7 +64,7 @@ SUCCESS_CASES: list[tuple[str, dict[str, Any], dict[str, Any], str]] = [
         "list_rows",
         {},
         {"columns": ["id", "name"], "rows": [{"id": 1, "name": "Аня"}, {"id": 2}]},
-        "Нашёл 2 записей. 1. id: 1, name: Аня 2. id: 2, name: ",
+        "Нашёл 2 записи. 1. id: 1, name: Аня 2. id: 2, name: ",
     ),
     ("future_action", {}, {}, "Готово."),
 ]
@@ -107,7 +109,7 @@ async def test_bridge_unavailable_returns_retry_message(monkeypatch: pytest.Monk
     bridge = _FakeBridge(fail_on=fail_on)
     _install(monkeypatch, ParsedAccessCommand(action="open_database", params={}), bridge)
 
-    assert await office_dispatcher.process_access_command("открой") == office_dispatcher._UNAVAILABLE_MESSAGE
+    assert await office_dispatcher.process_access_command("открой") == t(messages.UNAVAILABLE)
     assert bridge.sent == ([] if fail_on == "ensure" else [("open_database", {})])
 
 

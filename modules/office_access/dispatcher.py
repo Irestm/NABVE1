@@ -12,51 +12,42 @@ from __future__ import annotations
 
 from typing import Any
 
+from core import system_messages
 from core.dispatcher import CommandDispatcher
+from core.i18n import plural, t
 from core.logger import get_logger
 from modules.office_access import command_parser
+from modules.office_access import messages as msg
 from modules.office_access.bridge_client import OfficeAccessUnavailableError, office_access_bridge_client
 
 logger = get_logger(__name__)
-
-_UNAVAILABLE_MESSAGE = "Не удалось подключиться к LibreOffice Base, попробуй ещё раз через пару секунд."
 
 
 def _format_rows(data: dict[str, Any]) -> str:
     rows = data.get("rows") or []
     if not rows:
-        return "Записей не найдено."
+        return t(msg.NO_ROWS)
     columns = data.get("columns") or []
     lines = []
     for index, row in enumerate(rows, start=1):
         pairs = ", ".join(f"{column}: {row.get(column, '')}" for column in columns)
         lines.append(f"{index}. {pairs}")
-    return f"Нашёл {len(rows)} записей. " + " ".join(lines)
+    return " ".join([t(msg.ROWS_FOUND, count=len(rows), records=plural(msg.RECORDS, len(rows))), *lines])
 
 
 def _success_message(action: str, params: dict[str, Any], data: dict[str, Any]) -> str:
     if action == "open_database":
-        return f"Открыта база {data.get('opened', '')}".strip()
-    if action == "save_database":
-        return "База данных сохранена"
-    if action == "close_database":
-        return "База данных закрыта"
+        return t(msg.DATABASE_OPENED, name=data.get("opened", "")).strip()
     if action == "create_table":
-        return f"Таблица {params.get('name', '')} создана".strip()
+        return t(msg.TABLE_CREATED, name=params.get("name", "")).strip()
     if action == "delete_table":
-        return f"Таблица {params.get('name', '')} удалена".strip()
+        return t(msg.TABLE_DELETED, name=params.get("name", "")).strip()
     if action == "list_tables":
         tables = data.get("tables") or []
-        return f"Таблицы: {', '.join(tables)}" if tables else "В базе нет таблиц."
-    if action == "insert_row":
-        return "Запись добавлена"
-    if action == "update_rows":
-        return "Записи обновлены"
-    if action == "delete_rows":
-        return "Записи удалены"
+        return t(msg.TABLES, tables=", ".join(tables)) if tables else t(msg.NO_TABLES)
     if action == "list_rows":
         return _format_rows(data)
-    return "Готово."
+    return t(msg.REPLIES.get(action, system_messages.DONE))
 
 
 async def process_access_command(text: str) -> str:
@@ -66,17 +57,17 @@ async def process_access_command(text: str) -> str:
     describing what happened. Never raises."""
     parsed = await command_parser.parse_command(text)
     if parsed is None:
-        return "Не понял, что нужно сделать с базой данных."
+        return t(msg.NOT_UNDERSTOOD)
 
     try:
         await office_access_bridge_client.ensure_bridge_running()
         response = await office_access_bridge_client.send_command(parsed.action, parsed.params)
     except OfficeAccessUnavailableError as exc:
         logger.warning("Office Access command '%s' failed: %s", parsed.action, exc)
-        return _UNAVAILABLE_MESSAGE
+        return t(msg.UNAVAILABLE)
 
     if response.get("status") != "success":
-        message = response.get("message") or "неизвестная ошибка"
+        message = response.get("message") or t(system_messages.UNKNOWN_ERROR)
         logger.info("Office Access rejected command '%s': %s", parsed.action, message)
         return message
 

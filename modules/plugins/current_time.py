@@ -3,7 +3,10 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
+from core.i18n import Message, t
 from modules.plugin_agent.plugin_interface import PluginBase
+
+_NOW = Message("Сейчас {time}, {date}.", "Зараз {time}, {date}.", "It is {time}, {date}.")
 
 
 class CurrentTimePlugin(PluginBase):
@@ -21,7 +24,7 @@ class CurrentTimePlugin(PluginBase):
         return {
             "iso": now.isoformat(),
             "human": now.strftime("%Y-%m-%d %H:%M:%S"),
-            "message": f"Сейчас {now.strftime('%H:%M')}, {now.strftime('%d.%m.%Y')}.",
+            "message": t(_NOW, time=now.strftime("%H:%M"), date=now.strftime("%d.%m.%Y")),
         }
 
 

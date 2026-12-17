@@ -3,7 +3,9 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
+from core import system_messages
 from core.dispatcher import CommandDispatcher
+from core.i18n import t
 from core.os_adapter import get_os_adapter
 
 
@@ -33,7 +35,7 @@ async def _handle_ui_action(params: dict[str, Any]) -> dict[str, Any]:
         else:
             raise ValueError(f"Неизвестное действие шага ui_action: «{action}».")
 
-    return {"steps": steps, "message": params.get("announcement") or "Готово."}
+    return {"steps": steps, "message": params.get("announcement") or t(system_messages.DONE)}
 
 
 def register_commands(dispatcher: CommandDispatcher) -> None:

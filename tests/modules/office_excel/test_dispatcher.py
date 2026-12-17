@@ -5,8 +5,10 @@ from typing import Any
 import pytest
 
 from core.dispatcher import CommandDispatcher
+from core.i18n import t
 from core.models import CommandStatus
 from modules.office_excel import dispatcher as office_dispatcher
+from modules.office_excel import messages
 from modules.office_excel.bridge_client import OfficeExcelUnavailableError
 from modules.office_excel.command_parser import ParsedExcelCommand
 
@@ -106,7 +108,7 @@ async def test_bridge_unavailable_returns_retry_message(monkeypatch: pytest.Monk
     bridge = _FakeBridge(fail_on=fail_on)
     _install(monkeypatch, ParsedExcelCommand(action="open_spreadsheet", params={}), bridge)
 
-    assert await office_dispatcher.process_excel_command("открой") == office_dispatcher._UNAVAILABLE_MESSAGE
+    assert await office_dispatcher.process_excel_command("открой") == t(messages.UNAVAILABLE)
     assert bridge.sent == ([] if fail_on == "ensure" else [("open_spreadsheet", {})])
 
 

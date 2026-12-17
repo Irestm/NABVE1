@@ -9,6 +9,8 @@ from typing import Any
 
 import psutil
 
+from core import system_messages
+from core.i18n import t
 from core.logger import get_logger
 from core.os_adapter import screen
 from core.os_adapter.base import ActiveWindow, OSAdapter, log_privileged_action
@@ -429,7 +431,7 @@ class LinuxAdapter(OSAdapter):
     def create_folder(self, path: str) -> dict[str, Any]:
         target = Path(path).expanduser()
         if target.exists():
-            return {"path": str(target), "created": False, "message": f"Папка уже существует: {target}"}
+            return {"path": str(target), "created": False, "message": t(system_messages.FOLDER_EXISTS, path=target)}
         target.mkdir(parents=True, exist_ok=True)
         return {"path": str(target), "created": True}
 
@@ -514,10 +516,7 @@ class LinuxAdapter(OSAdapter):
                 return {
                     "layout": layout,
                     "backend": "gsettings",
-                    "message": (
-                        "Раскладка переключена через gsettings (GNOME). Это заменяет весь список "
-                        "источников ввода на один — остальные ранее настроенные раскладки сброшены."
-                    ),
+                    "message": t(system_messages.GNOME_LAYOUT_REPLACED),
                 }
             raise RuntimeError(f"gsettings failed: {result.stderr.strip()}")
         raise RuntimeError(
@@ -551,7 +550,7 @@ class LinuxAdapter(OSAdapter):
         return {
             "locale": locale,
             "elevation_mechanism": mechanism,
-            "message": "Локаль изменена. Полностью изменения вступят в силу после перезахода в систему.",
+            "message": t(system_messages.LOCALE_CHANGED),
         }
 
     def get_battery_status(self) -> dict[str, Any]:
@@ -561,7 +560,7 @@ class LinuxAdapter(OSAdapter):
                 "percent": None,
                 "time_remaining_minutes": None,
                 "is_charging": None,
-                "message": "На этом устройстве нет батареи.",
+                "message": t(system_messages.NO_BATTERY),
             }
         time_remaining: int | None = None
         if battery.secsleft not in (psutil.POWER_TIME_UNLIMITED, psutil.POWER_TIME_UNKNOWN):
@@ -582,7 +581,7 @@ class LinuxAdapter(OSAdapter):
         return {
             "updates_available": False,
             "count": None,
-            "details": "Не удалось определить пакетный менеджер (нужен apt, dnf или pacman).",
+            "details": t(system_messages.NO_UPDATE_TOOL),
         }
 
     @staticmethod
@@ -593,7 +592,7 @@ class LinuxAdapter(OSAdapter):
         return {
             "updates_available": count > 0,
             "count": count,
-            "details": f"Доступно обновлений: {count}." if count else "Обновлений нет.",
+            "details": t(system_messages.UPDATES_AVAILABLE, count=count) if count else t(system_messages.NO_UPDATES),
         }
 
     @staticmethod
@@ -610,7 +609,7 @@ class LinuxAdapter(OSAdapter):
         return {
             "updates_available": result.returncode == 100,
             "count": count,
-            "details": f"Доступно обновлений: {count}." if count else "Обновлений нет.",
+            "details": t(system_messages.UPDATES_AVAILABLE, count=count) if count else t(system_messages.NO_UPDATES),
         }
 
     @staticmethod
@@ -621,5 +620,5 @@ class LinuxAdapter(OSAdapter):
         return {
             "updates_available": count > 0,
             "count": count,
-            "details": f"Доступно обновлений: {count}." if count else "Обновлений нет.",
+            "details": t(system_messages.UPDATES_AVAILABLE, count=count) if count else t(system_messages.NO_UPDATES),
         }

@@ -6,9 +6,11 @@ import time
 import psutil
 
 from core.config import BASE_DIR
+from core.i18n import announcement_language, t
 from core.lifecycle.worker import PeriodicWorker
 from core.logger import get_logger
 from core.message_bus import MessageBus, message_bus
+from modules.hardware_adaptive import messages as msg
 from modules.hardware_adaptive.events import HardwareAlertRaised
 
 logger = get_logger(__name__)
@@ -56,7 +58,7 @@ class HardwareMonitor(PeriodicWorker):
         await self._publish(
             "battery",
             "warning",
-            f"Батарея разряжена: осталось {round(battery.percent)} процентов",
+            t(msg.BATTERY_LOW, announcement_language(), percent=round(battery.percent)),
             battery.percent,
         )
 
@@ -68,6 +70,6 @@ class HardwareMonitor(PeriodicWorker):
         await self._publish(
             "disk",
             "warning",
-            f"Заканчивается место на диске: свободно {round(free_percent)} процентов",
+            t(msg.DISK_LOW, announcement_language(), percent=round(free_percent)),
             free_percent,
         )

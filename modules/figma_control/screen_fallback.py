@@ -5,9 +5,11 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
+from core.i18n import t
 from core.logger import get_logger
 from core.os_adapter import get_os_adapter
 from core.os_adapter.screenshot import capture_window
+from modules.figma_control import messages as msg
 
 logger = get_logger(__name__)
 
@@ -162,7 +164,7 @@ def create_rectangle(params: dict[str, Any]) -> str:
     pyautogui.press("r")
     _drag(pyautogui, _viewport_center(), width, height)
     pyautogui.press("escape")
-    return "Прямоугольник создан через управление экраном."
+    return t(msg.SCREEN_REPLIES["create_rectangle"])
 
 
 def create_frame(params: dict[str, Any]) -> str:
@@ -172,7 +174,7 @@ def create_frame(params: dict[str, Any]) -> str:
     pyautogui.press("f")
     _drag(pyautogui, _viewport_center(), width, height)
     pyautogui.press("escape")
-    return "Фрейм создан через управление экраном."
+    return t(msg.SCREEN_REPLIES["create_frame"])
 
 
 def create_text(params: dict[str, Any]) -> str:
@@ -186,7 +188,7 @@ def create_text(params: dict[str, Any]) -> str:
     pyautogui.click(x=x, y=y)
     pyautogui.typewrite(str(content))
     pyautogui.press("escape")
-    return "Текст создан через управление экраном."
+    return t(msg.SCREEN_REPLIES["create_text"])
 
 
 def select_layer(params: dict[str, Any]) -> str:
@@ -201,35 +203,35 @@ def select_layer(params: dict[str, Any]) -> str:
         )
     pyautogui = _require_pyautogui()
     pyautogui.click(x=location[0], y=location[1])
-    return f"Слой «{layer_name}» выделен через управление экраном."
+    return t(msg.SCREEN_REPLIES["select_layer"], name=layer_name)
 
 
 def group_selection(_params: dict[str, Any]) -> str:
     ensure_figma_focused()
     pyautogui = _require_pyautogui()
     pyautogui.hotkey("ctrl", "g")
-    return "Слои сгруппированы через управление экраном."
+    return t(msg.SCREEN_REPLIES["group_selection"])
 
 
 def delete_layer(_params: dict[str, Any]) -> str:
     ensure_figma_focused()
     pyautogui = _require_pyautogui()
     pyautogui.press("delete")
-    return "Слой удалён через управление экраном."
+    return t(msg.SCREEN_REPLIES["delete_layer"])
 
 
 def undo(_params: dict[str, Any]) -> str:
     ensure_figma_focused()
     pyautogui = _require_pyautogui()
     pyautogui.hotkey("ctrl", "z")
-    return "Отменено через управление экраном."
+    return t(msg.SCREEN_REPLIES["undo"])
 
 
 def redo(_params: dict[str, Any]) -> str:
     ensure_figma_focused()
     pyautogui = _require_pyautogui()
     pyautogui.hotkey("ctrl", "shift", "z")
-    return "Повторено через управление экраном."
+    return t(msg.SCREEN_REPLIES["redo"])
 
 
 _ALIGN_TEMPLATES: dict[str, str] = {
@@ -256,7 +258,7 @@ def align(params: dict[str, Any]) -> str:
         )
     pyautogui = _require_pyautogui()
     pyautogui.click(x=location[0], y=location[1])
-    return "Выравнивание выполнено через управление экраном."
+    return t(msg.SCREEN_REPLIES["align"])
 
 
 _ACTIONS: dict[str, Callable[[dict[str, Any]], str]] = {

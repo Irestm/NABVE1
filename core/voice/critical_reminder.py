@@ -3,10 +3,12 @@ from __future__ import annotations
 import asyncio
 import threading
 
+from core.i18n import t
 from core.logger import get_logger
 from core.models import AssistantState
 from core.state import state_manager
 from core.voice import audio_io
+from core.voice import messages as msg
 from core.voice.config import VoiceSettings, voice_settings
 from core.voice.intent import is_affirmative
 from core.voice.phrase_matching import fuzzy_matches_any
@@ -18,7 +20,7 @@ logger = get_logger(__name__)
 
 _ACK_PHRASES: dict[str, set[str]] = {
     "ru": {"понял", "поняла", "принято", "хорошо", "ок", "окей", "услышал", "услышала", "спасибо"},
-    "uk": {"зрозумів", "зрозуміла", "прийнято", "добре", "ок", "дякую"},
+    "uk": {"зрозумів", "зрозуміла", "зрозуміло", "прийнято", "добре", "ок", "дякую"},
     "en": {"got it", "ok", "okay", "understood", "acknowledged", "thanks", "noted"},
 }
 
@@ -76,7 +78,7 @@ class CriticalReminderHandler:
         previous_state = state_manager.state
         state_manager.set_state(AssistantState.CRITICAL_REMINDER, "Критическое напоминание")
         try:
-            self._speak(f"У вас запланировано: {event.title}", language)
+            self._speak(t(msg.CRITICAL_REMINDER, language, title=event.title), language)
             self._wait_for_acknowledgement(language)
         finally:
             try:
@@ -100,7 +102,7 @@ class CriticalReminderHandler:
         for attempt in range(_MAX_ACK_ATTEMPTS):
             audio = audio_io.record_confirmation(self._settings, self._stop_event)
             if getattr(audio, "size", 0) == 0:
-                self._speak("Скажите «понял», чтобы продолжить.", language)
+                self._speak(t(msg.CRITICAL_ACK_REQUEST, language), language)
                 continue
             try:
                 text = web_pipeline._stt.transcribe(audio).text
@@ -108,10 +110,10 @@ class CriticalReminderHandler:
                 logger.exception("Critical reminder: STT failed while waiting for acknowledgement")
                 text = ""
             if _is_acknowledgement(text, language):
-                self._speak("Принято.", language)
+                self._speak(t(msg.CRITICAL_ACK_ACCEPTED, language), language)
                 return
             if attempt < _MAX_ACK_ATTEMPTS - 1:
-                self._speak("Скажите «понял», чтобы продолжить.", language)
+                self._speak(t(msg.CRITICAL_ACK_REQUEST, language), language)
         logger.warning("Critical reminder: no acknowledgement after %d attempts, releasing", _MAX_ACK_ATTEMPTS)
 
 

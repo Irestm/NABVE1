@@ -12,9 +12,11 @@ from typing import Any
 import numpy as np
 
 from core.dispatcher import CommandDispatcher
+from core.i18n import language_scope, t
 from core.logger import get_logger
 from core.models import CommandStatus
 from core.voice import ai_router, voice_preference
+from core.voice import messages as msg
 from core.voice.config import voice_settings
 from core.voice.intent import Command, interpret, is_affirmative
 from core.voice.language import resolve_language, resolve_response_language
@@ -31,6 +33,7 @@ from modules.conversation_log import record_assistant, record_user
 from modules.custom_commands import dispatcher as custom_commands_registry
 from modules.custom_commands.domain import ActionType
 from modules.delayed_execution import command_parser as delayed_command_parser
+from modules.delayed_execution import messages as delayed_msg
 from modules.delayed_execution import resolver as delayed_resolver
 from modules.delayed_execution import service_layer as delayed_service_layer
 from modules.delayed_execution.uow import DelayedExecutionUnitOfWork
@@ -164,10 +167,7 @@ async def _resolve_and_dispatch(
             and custom_commands_registry.requires_confirmation()
         )
         if needs_confirmation:
-            reply_text = (
-                f"Команда «{custom_match.trigger_phrase}» требует подтверждения — "
-                "выполните её через голосового ассистента на компьютере."
-            )
+            reply_text = t(msg.CUSTOM_COMMAND_NEEDS_DESKTOP, response_language, phrase=custom_match.trigger_phrase)
         elif custom_match.action_type is ActionType.TEXT_INSTRUCTION:
             text_to_interpret = custom_match.action_payload.get("instruction", "")
         else:
@@ -266,17 +266,15 @@ async def _resolve_and_dispatch(
 
     if command is not None and command.name == "start_board_game":
         command = None
-        reply_text = "Играть в шахматы или шашки можно только через голосового ассистента на компьютере."
+        reply_text = t(msg.BOARD_GAMES_NEED_DESKTOP, response_language)
 
     if command is not None and command.name == "start_os_agent":
         command = None
-        reply_text = "Режим агента доступен только через голосового ассистента на компьютере."
+        reply_text = t(msg.AGENT_NEEDS_DESKTOP, response_language)
 
     if command is not None and command.name in ("messaging_reply", "messaging_snooze"):
         command = None
-        reply_text = (
-            "Ответить или отложить сообщение можно только через голосового ассистента на компьютере, не отсюда."
-        )
+        reply_text = t(msg.MESSAGING_NEEDS_DESKTOP, response_language)
 
     status: CommandStatus | None = None
     token: str | None = None
@@ -305,14 +303,9 @@ async def _schedule_delayed(
     the desktop voice assistant, same as the other multi-turn commands."""
     command = await asyncio.to_thread(delayed_resolver.resolve_command, delay.remainder, input_language)
     if command is None:
-        return f"Не понял, что именно отложить: «{delay.remainder}».", None, None
+        return t(delayed_msg.NOT_UNDERSTOOD, response_language, command=delay.remainder), None, None
     if dispatcher.is_dangerous(command.name):
-        return (
-            f"«{delay.remainder}» требует подтверждения — отложить это можно только через "
-            "голосового ассистента на компьютере.",
-            None,
-            None,
-        )
+        return t(delayed_msg.DANGEROUS_NEEDS_DESKTOP, response_language, command=delay.remainder), None, None
     await asyncio.to_thread(
         delayed_service_layer.schedule,
         DelayedExecutionUnitOfWork(),
@@ -321,7 +314,12 @@ async def _schedule_delayed(
         original_text,
         False,
     )
-    return f"Хорошо, «{delay.remainder}» — через {delay.spoken_delay}.", None, None
+    when = delayed_msg.when_text(delay, response_language)
+    return t(delayed_msg.SCHEDULED, response_language, command=delay.remainder, when=when), None, None
+
+
+def _quoted(parts: list[str]) -> str:
+    return ", ".join(f"«{part}»" for part in parts)
 
 
 async def _resolve_and_dispatch_multi(
@@ -351,9 +349,9 @@ async def _resolve_and_dispatch_multi(
     if done:
         segments.append("; ".join(done))
     if failed:
-        segments.append("не понял: " + ", ".join(f"«{part}»" for part in failed))
+        segments.append(t(msg.PARTS_NOT_UNDERSTOOD, response_language, parts=_quoted(failed)))
     if deferred:
-        segments.append("требуют отдельного подтверждения: " + ", ".join(f"«{part}»" for part in deferred))
+        segments.append(t(msg.PARTS_NEED_CONFIRMATION, response_language, parts=_quoted(deferred)))
     combined = ". ".join(segment[:1].upper() + segment[1:] for segment in segments if segment)
     return combined or not_understood(response_language), None, None
 
@@ -400,7 +398,8 @@ async def process_voice_query(
             token=None,
         )
 
-    reply_text, status, token = await _resolve_and_dispatch(dispatcher, text, decision.resolved, response_language)
+    with language_scope(response_language):
+        reply_text, status, token = await _resolve_and_dispatch(dispatcher, text, decision.resolved, response_language)
 
     return VoiceQueryResult(
         transcribed_text=text,
@@ -443,7 +442,8 @@ async def process_voice_confirmation(
     response_language = resolve_response_language(decision.resolved, voice_settings)
 
     approved = is_affirmative(text, decision.resolved)
-    response = await dispatcher.confirm(token, approved)
+    with language_scope(response_language):
+        response = await dispatcher.confirm(token, approved)
     reply_text = localize_response(response, response_language)
 
     return VoiceQueryResult(
@@ -482,7 +482,8 @@ async def process_text_query(dispatcher: CommandDispatcher, text: str, language:
             token=None,
         )
 
-    reply_text, status, token = await _resolve_and_dispatch(dispatcher, text, input_language, response_language)
+    with language_scope(response_language):
+        reply_text, status, token = await _resolve_and_dispatch(dispatcher, text, input_language, response_language)
 
     record_user(text, "text")
     record_assistant(reply_text, "text")

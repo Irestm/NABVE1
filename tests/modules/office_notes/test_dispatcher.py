@@ -3,7 +3,8 @@ from __future__ import annotations
 import pytest
 
 from core.config import NOTES_DIR
-from modules.office_notes import command_parser, dispatcher
+from core.i18n import t
+from modules.office_notes import command_parser, dispatcher, messages
 from modules.office_notes.command_parser import ParsedNotesCommand
 from modules.office_writer.bridge_client import OfficeWriterUnavailableError
 
@@ -138,7 +139,7 @@ async def test_process_bridge_unavailable(monkeypatch: pytest.MonkeyPatch) -> No
 
     result = await dispatcher.process_notes_command("сохрани блокнот")
 
-    assert result == dispatcher._UNAVAILABLE_MESSAGE
+    assert result == t(messages.UNAVAILABLE)
 
 
 @pytest.mark.asyncio

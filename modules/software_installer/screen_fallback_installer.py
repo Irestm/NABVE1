@@ -3,9 +3,11 @@ from __future__ import annotations
 from pathlib import Path
 from types import ModuleType
 
+from core.i18n import t
 from core.logger import get_logger
 from core.os_adapter import get_os_adapter
 from core.os_adapter.screenshot import capture_window
+from modules.software_installer import messages as msg
 
 logger = get_logger(__name__)
 
@@ -116,17 +118,9 @@ def click_installer_button(kind: str) -> str:
         if location is not None:
             _require_pyautogui().click(x=location[0], y=location[1])
             logger.info("Clicked installer '%s' button in window '%s'", kind, window_title)
-            return f"Нажал «{_BUTTON_LABELS[kind]}» в установщике."
+            return t(msg.BUTTON_PRESSED, button=t(msg.BUTTONS[kind]))
 
     raise InstallerButtonNotFoundError(
-        f"Не вижу кнопку «{_BUTTON_LABELS[kind]}» в окне «{window_title}». "
+        f"Не вижу кнопку «{t(msg.BUTTONS[kind])}» в окне «{window_title}». "
         "Добавьте шаблон в modules/software_installer/templates или нажмите вручную."
     )
-
-
-_BUTTON_LABELS: dict[str, str] = {
-    "next": "Далее",
-    "install": "Установить",
-    "finish": "Готово",
-    "accept": "Принять",
-}

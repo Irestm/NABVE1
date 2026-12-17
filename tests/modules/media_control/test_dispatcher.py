@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from core.dispatcher import CommandDispatcher
+from core.i18n import t
 from modules.media_control import dispatcher as media_dispatcher
+from modules.media_control import messages
 from modules.spotify_control import service_layer as spotify_service_layer
 from modules.youtube_control import service_layer as youtube_service_layer
 
@@ -35,7 +37,7 @@ async def test_pause_says_nothing_playing_when_neither_service_is_active(monkeyp
 
     result = await media_dispatcher._pause({})
 
-    assert result == {"message": media_dispatcher._NOTHING_PLAYING_MESSAGE}
+    assert result == {"message": t(messages.NOTHING_PLAYING)}
 
 
 async def test_pause_pauses_only_youtube_when_only_youtube_is_playing(monkeypatch) -> None:
@@ -80,7 +82,7 @@ async def test_resume_says_nothing_loaded_when_neither_service_has_a_session(mon
 
     result = await media_dispatcher._resume({})
 
-    assert result == {"message": media_dispatcher._NOTHING_LOADED_MESSAGE}
+    assert result == {"message": t(messages.NOTHING_LOADED)}
 
 
 async def test_resume_resumes_the_loaded_service(monkeypatch) -> None:

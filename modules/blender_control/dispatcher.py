@@ -14,18 +14,19 @@ import json
 import re
 from typing import Any
 
+from core import system_messages
 from core.ai_adapter_chain import free_api_first_chain
 from core.dispatcher import CommandDispatcher
+from core.i18n import t
 from core.logger import get_logger
 from modules.blender_control import command_parser
+from modules.blender_control import messages as msg
 from modules.blender_control.command_parser import NoActiveObjectError, ParsedCommand, blender_session
 from modules.blender_control.ws_client import BlenderUnavailableError, blender_ws_client
 
 logger = get_logger(__name__)
 
 _JSON_OBJECT_PATTERN = re.compile(r"\{.*\}", re.DOTALL)
-
-_NOT_CONNECTED_MESSAGE = "Blender не подключён, запусти его с активным аддоном."
 
 _ACTIONS_HELP: dict[str, str] = {
     "create_primitive": "создать примитив: type (cube|sphere|cylinder|plane|cone), location [x,y,z], size",
@@ -109,61 +110,23 @@ def _update_session(data: dict[str, Any]) -> None:
 
 def _success_message(action: str, params: dict[str, Any], data: dict[str, Any]) -> str:
     if action == "create_primitive":
-        return f"Готово, создан объект {data.get('name', '')}".strip()
-    if action == "delete_object":
-        return f"Объект {params.get('name', '')} удалён".strip()
-    if action == "move_object":
-        return f"Объект {params.get('name', '')} перемещён".strip()
-    if action == "rotate_object":
-        return f"Объект {params.get('name', '')} повёрнут".strip()
-    if action == "scale_object":
-        return f"Размер объекта {params.get('name', '')} изменён".strip()
+        return t(msg.OBJECT_CREATED, name=data.get("name", "")).strip()
+    if action in msg.NAMED_OBJECT_REPLIES:
+        return t(msg.NAMED_OBJECT_REPLIES[action], name=params.get("name", "")).strip()
     if action == "duplicate_object":
-        return f"Создана копия: {data.get('name', '')}".strip()
+        return t(msg.COPY_CREATED, name=data.get("name", "")).strip()
     if action == "rename_object":
-        return f"Объект переименован в {data.get('new_name', '')}".strip()
-    if action == "select_object":
-        return f"Выделен объект {params.get('name', '')}".strip()
+        return t(msg.OBJECT_RENAMED, name=data.get("new_name", "")).strip()
     if action == "add_modifier":
-        return f"Модификатор {params.get('modifier_type', '')} добавлен".strip()
-    if action == "remove_modifier":
-        return "Модификатор удалён"
-    if action == "apply_modifier":
-        return "Модификатор применён"
+        return t(msg.MODIFIER_ADDED, name=params.get("modifier_type", "")).strip()
     if action == "create_material":
-        return f"Материал {data.get('name', '')} создан".strip()
-    if action == "assign_material":
-        return "Материал назначен"
-    if action == "switch_mode":
-        return "Режим переключён"
-    if action == "switch_viewport_shading":
-        return "Отображение вьюпорта изменено"
-    if action == "insert_keyframe":
-        return "Ключевой кадр добавлен"
+        return t(msg.MATERIAL_CREATED, name=data.get("name", "")).strip()
     if action == "set_current_frame":
-        return f"Текущий кадр: {data.get('frame', '')}".strip()
-    if action == "start_render":
-        return "Рендер запущен"
+        return t(msg.CURRENT_FRAME, frame=data.get("frame", "")).strip()
     if action == "get_render_status":
-        state = data.get("state")
-        if not isinstance(state, str):
-            return "Не удалось определить статус рендера"
-        return {
-            "running": "Рендер ещё выполняется",
-            "done": "Рендер завершён",
-            "failed": f"Рендер завершился с ошибкой: {data.get('error', '')}",
-            "cancelled": "Рендер отменён",
-            "idle": "Рендер ещё не запускался",
-        }.get(state, "Не удалось определить статус рендера")
-    if action == "save_file":
-        return "Файл сохранён"
-    if action == "open_file":
-        return "Файл открыт"
-    if action == "undo":
-        return "Действие отменено"
-    if action == "redo":
-        return "Действие повторено"
-    return "Готово."
+        state = msg.RENDER_STATES.get(str(data.get("state")), msg.RENDER_UNKNOWN)
+        return t(state, error=data.get("error", ""))
+    return t(msg.REPLIES.get(action, system_messages.DONE))
 
 
 async def process_blender_command(text: str) -> str:
@@ -174,27 +137,27 @@ async def process_blender_command(text: str) -> str:
     try:
         parsed = command_parser.parse(text, blender_session)
     except NoActiveObjectError:
-        return "Не понимаю, к какому объекту это относится — сначала назови его или создай в Blender."
+        return t(msg.WHICH_OBJECT)
 
     if parsed is None:
         parsed = await _structure_with_ai(text)
     if parsed is None:
-        return "Не удалось распознать команду для Blender."
+        return t(msg.NOT_UNDERSTOOD)
 
     if not await blender_ws_client.is_blender_connected():
-        return _NOT_CONNECTED_MESSAGE
+        return t(msg.NOT_CONNECTED)
 
     try:
         response = await blender_ws_client.send_command(parsed.action, parsed.params)
     except BlenderUnavailableError as exc:
         logger.warning("Blender command '%s' failed: %s", parsed.action, exc)
-        return _NOT_CONNECTED_MESSAGE
+        return t(msg.NOT_CONNECTED)
 
     data = response.get("data") or {}
     if response.get("status") != "success":
-        message = response.get("message") or "неизвестная ошибка"
+        message = response.get("message") or t(system_messages.UNKNOWN_ERROR)
         logger.warning("Blender rejected command '%s': %s", parsed.action, message)
-        return f"Ошибка в Blender: {message}"
+        return t(msg.ERROR, error=message)
 
     _update_session(data)
     return _success_message(parsed.action, parsed.params, data)

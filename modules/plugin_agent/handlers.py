@@ -4,6 +4,7 @@ import asyncio
 from typing import Any
 
 from core.dispatcher import CommandDispatcher
+from core.i18n import Message, t
 from core.logger import get_logger
 from modules.plugin_agent import git_safety, service_layer
 from modules.plugin_agent.domain import GapCandidate, GapCandidateStatus
@@ -16,6 +17,12 @@ from modules.plugin_agent.plugin_loader import (
 from modules.plugin_agent.uow import PluginAgentUnitOfWork
 
 logger = get_logger(__name__)
+
+_LOGIN_OPENED = Message(
+    "Открываю вход в Claude в браузере — завершите его там.",
+    "Відкриваю вхід у Claude в браузері — завершіть його там.",
+    "Opening the Claude sign-in in the browser. Finish it there.",
+)
 
 
 def _candidate_to_dict(candidate: GapCandidate) -> dict[str, Any]:
@@ -79,7 +86,7 @@ async def _handle_claude_cli_status(_params: dict[str, Any]) -> dict[str, Any]:
 
 async def _handle_claude_cli_login(_params: dict[str, Any]) -> dict[str, Any]:
     await asyncio.to_thread(start_claude_login)
-    return {"message": "Открываю вход в Claude в браузере — завершите его там."}
+    return {"message": t(_LOGIN_OPENED)}
 
 
 def register_commands(dispatcher: CommandDispatcher) -> None:

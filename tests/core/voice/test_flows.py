@@ -182,7 +182,7 @@ def test_fitness_failure_says_not_understood(monkeypatch: pytest.MonkeyPatch) ->
 
 
 def test_discussion_uses_the_spoken_language_not_the_override() -> None:
-    conversation = _Conversation(interrupt_on="Слушаю вашу беседу")
+    conversation = _Conversation(interrupt_on="Слухаю вашу розмову")
     turn = _turn(conversation, response_language="en", spoken_language="uk")
 
     assert discussion.start(Command(name="start_discussion", params={}), turn) == (None, True)

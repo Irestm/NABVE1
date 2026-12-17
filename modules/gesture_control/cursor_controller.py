@@ -5,7 +5,9 @@ import os
 import sys
 from typing import Any
 
+from core.i18n import announcement_language, t
 from core.logger import get_logger
+from modules.gesture_control import messages as msg
 
 logger = get_logger(__name__)
 
@@ -15,12 +17,8 @@ def _no_display_hint(exc: object) -> str:
     a Wayland session (pyautogui drives the cursor through X11) — say so."""
     session = os.environ.get("XDG_SESSION_TYPE", "").lower()
     if sys.platform.startswith("linux") and (session == "wayland" or not os.environ.get("DISPLAY")):
-        return (
-            "Режим жестов управляет системным курсором через X11, а текущий сеанс — "
-            f"Wayland или без DISPLAY ({exc}). На экране входа выберите «Ubuntu on Xorg» "
-            "и повторите."
-        )
-    return f"Не удалось инициализировать управление курсором: {exc}"
+        return t(msg.NEEDS_X11, announcement_language(), error=exc)
+    return t(msg.CURSOR_UNAVAILABLE, announcement_language(), error=exc)
 
 
 def _require_pyautogui() -> tuple[Any, float, bool]:

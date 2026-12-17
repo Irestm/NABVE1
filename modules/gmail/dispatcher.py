@@ -18,18 +18,14 @@ import asyncio
 from typing import Any
 
 from core.dispatcher import CommandDispatcher
+from core.i18n import plural, t
 from core.logger import get_logger
 from modules.gmail import client as gmail_client
 from modules.gmail import command_parser
+from modules.gmail import messages as msg
 from modules.gmail.command_parser import DEFAULT_COUNT
 
 logger = get_logger(__name__)
-
-_NOT_CONFIGURED_MESSAGE = (
-    "Gmail не подключён. Настрой переменные окружения ASSISTANT_GMAIL_CLIENT_ID/"
-    "ASSISTANT_GMAIL_CLIENT_SECRET и выполни один раз: python -m modules.gmail.login"
-)
-_UNAVAILABLE_MESSAGE = "Не удалось подключиться к Gmail, попробуй ещё раз чуть позже."
 
 _MAX_SPOKEN_BODY_CHARS = 2000
 
@@ -54,18 +50,24 @@ def _build_read_query(params: dict[str, Any]) -> str:
 
 def _format_email_list(messages: list[dict[str, str]]) -> str:
     if not messages:
-        return "Писем не найдено."
+        return t(msg.NOTHING_FOUND)
     lines = [
-        f"{index}. От {message['from_name']}: {message['subject'] or '(без темы)'} — {message['snippet']}"
+        t(
+            msg.EMAIL_LINE,
+            index=index,
+            sender=message["from_name"],
+            subject=message["subject"] or f"({t(msg.NO_SUBJECT)})",
+            snippet=message["snippet"],
+        )
         for index, message in enumerate(messages, start=1)
     ]
-    return f"Нашёл {len(messages)} писем. " + " ".join(lines)
+    return " ".join([t(msg.FOUND, count=len(messages), emails=plural(msg.EMAILS, len(messages))), *lines])
 
 
 def _format_email_body(message: dict[str, str], body: str) -> str:
-    header = f"Письмо от {message['from_name']}, тема: {message['subject'] or 'без темы'}."
+    header = t(msg.EMAIL_HEADER, sender=message["from_name"], subject=message["subject"] or t(msg.NO_SUBJECT))
     truncated = body[:_MAX_SPOKEN_BODY_CHARS].strip()
-    suffix = "" if len(body) <= _MAX_SPOKEN_BODY_CHARS else " Письмо длинное, прочитал начало."
+    suffix = "" if len(body) <= _MAX_SPOKEN_BODY_CHARS else " " + t(msg.ONLY_BEGINNING)
     return f"{header} {truncated}{suffix}".strip()
 
 
@@ -79,7 +81,7 @@ def _execute(service: Any, action: str, params: dict[str, Any]) -> str:
     if action == "search_emails":
         query = str(params.get("query") or "")
         if not query:
-            return "Не понял, что искать в почте."
+            return t(msg.WHAT_TO_SEARCH)
         count = int(params.get("count") or DEFAULT_COUNT)
         messages = gmail_client.search_messages(service, query, max_results=count)
         return _format_email_list(messages)
@@ -88,12 +90,12 @@ def _execute(service: Any, action: str, params: dict[str, Any]) -> str:
         query = _build_read_query(params)
         messages = gmail_client.search_messages(service, query, max_results=1)
         if not messages:
-            return "Подходящее письмо не найдено."
+            return t(msg.NO_MATCH)
         message = messages[0]
         body = gmail_client.get_message_body(service, message["id"])
         return _format_email_body(message, body)
 
-    return "Неизвестное действие с почтой."
+    return t(msg.UNKNOWN_ACTION)
 
 
 async def process_gmail_command(text: str) -> str:
@@ -105,22 +107,22 @@ async def process_gmail_command(text: str) -> str:
     Never raises."""
     parsed = await command_parser.parse_command(text)
     if parsed is None:
-        return "Не понял, что нужно сделать с почтой."
+        return t(msg.NOT_UNDERSTOOD)
 
     try:
         creds = await asyncio.to_thread(gmail_client.ensure_credentials)
     except RuntimeError:
-        return _NOT_CONFIGURED_MESSAGE
+        return t(msg.NOT_CONFIGURED)
     except Exception:
         logger.exception("Gmail command '%s': failed to load credentials", parsed.action)
-        return _UNAVAILABLE_MESSAGE
+        return t(msg.UNAVAILABLE)
 
     try:
         service = await asyncio.to_thread(gmail_client.build_service, creds)
         return await asyncio.to_thread(_execute, service, parsed.action, parsed.params)
     except Exception:
         logger.exception("Gmail command '%s' failed", parsed.action)
-        return _UNAVAILABLE_MESSAGE
+        return t(msg.UNAVAILABLE)
 
 
 async def _handle_gmail_command(params: dict[str, Any]) -> dict[str, Any]:

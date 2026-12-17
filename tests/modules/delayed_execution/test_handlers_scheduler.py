@@ -16,6 +16,7 @@ from modules.delayed_execution import handlers as handlers_module
 from modules.delayed_execution import service_layer
 from modules.delayed_execution.command_parser import extract_delay
 from modules.delayed_execution.domain import DelayedCommand, DelayedCommandStatus
+from modules.delayed_execution.messages import postpone_text, when_text
 from modules.delayed_execution.scheduler import DelayedCommandRunner
 from modules.delayed_execution.uow import DelayedExecutionUnitOfWork
 
@@ -80,7 +81,7 @@ def test_extract_delay_relative_forms(text: str, remainder: str, delta: timedelt
     assert spec is not None
     assert spec.remainder == remainder
     assert spec.run_at == _NOW + delta
-    assert spec.spoken_delay == spoken
+    assert when_text(spec, "ru") == f"через {spoken}"
 
 
 def test_extract_delay_absolute_with_minutes_and_ukrainian() -> None:
@@ -88,7 +89,10 @@ def test_extract_delay_absolute_with_minutes_and_ukrainian() -> None:
     uk = extract_delay("вимкни світло о 9 годині", "uk", now=_NOW)
 
     assert ru is not None and ru.run_at == datetime(2026, 8, 30, 18, 30)
-    assert ru.spoken_delay == "в 18:30"
+    assert when_text(ru, "ru") == "в 18:30"
+    assert postpone_text(ru, "ru") == "на 18:30"
+    assert when_text(ru, "uk") == "о 18:30"
+    assert when_text(ru, "en") == "at 18:30"
     assert uk is not None and uk.run_at == datetime(2026, 8, 31, 9, 0)
 
 

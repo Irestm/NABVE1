@@ -4,8 +4,10 @@ import threading
 import time
 from collections.abc import Callable
 
+from core.i18n import announcement_language, t
 from core.logger import get_logger
 from modules.gesture_control import calibration
+from modules.gesture_control import messages as msg
 from modules.gesture_control.calibration_run import CalibrationRequests, CalibrationRun
 from modules.gesture_control.clicks import ClickGestures
 from modules.gesture_control.config import (
@@ -185,7 +187,7 @@ class GestureWorker:
             cursor_zoom.pulse()
             if now - self._hand_loss_voiced_at > HAND_LOST_VOICE_COOLDOWN_S:
                 self._hand_loss_voiced_at = now
-                self._announce("Камера потеряла руку. Раскройте ладонь перед камерой.")
+                self._announce(t(msg.HAND_LOST, announcement_language()))
         self._start_over()
         self._frames_with_hand = max(0, self._frames_with_hand - 1)
 
@@ -205,7 +207,7 @@ class GestureWorker:
             return False
         if not self._announced:
             self._announced = True
-            self._announce("Режим жестов включён.")
+            self._announce(t(msg.TURNED_ON, announcement_language()))
         return True
 
     def _apply_calibration(self, applied: calibration.AppliedCalibration) -> None:

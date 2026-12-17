@@ -4,6 +4,7 @@ from core.state import state_manager
 from core.voice.flows.turn import FlowResult, VoiceTurn
 from core.voice.intent import Command, is_resign_command
 from modules.board_games import announce, service_layer, ui_session
+from modules.board_games import messages as board_msg
 from modules.board_games.domain import GameKind
 
 
@@ -75,7 +76,7 @@ def apply_move(command: Command, turn: VoiceTurn) -> FlowResult:
     engine_move = service_layer.apply_engine_move(session)
     state_manager.request_image(service_layer.render_svg(session))
 
-    parts = [f"Вы сыграли {notation}.", announce.engine_move_text(engine_move.notation)]
+    parts = [turn.text(board_msg.YOU_PLAYED, notation=notation), announce.engine_move_text(engine_move.notation)]
     if service_layer.is_check(session):
         parts.append(announce.check_text())
     interrupted = turn.say(" ".join(parts))

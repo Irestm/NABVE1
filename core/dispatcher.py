@@ -7,7 +7,9 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Any
 
+from core import system_messages as msg
 from core.capabilities import CAPABILITIES_MESSAGES
+from core.i18n import t
 from core.log_redaction import redact
 from core.logger import get_logger
 from core.models import (
@@ -99,7 +101,7 @@ class CommandDispatcher:
             return CommandResponse(
                 status=CommandStatus.CONFIRMATION_REQUIRED,
                 command=command,
-                message="Это действие требует подтверждения.",
+                message=t(msg.CONFIRMATION_REQUIRED),
                 token=token,
             )
 
@@ -123,7 +125,7 @@ class CommandDispatcher:
             return CommandResponse(
                 status=CommandStatus.FAILED,
                 command="",
-                message="Неизвестный или просроченный токен подтверждения.",
+                message=t(msg.CONFIRMATION_EXPIRED),
             )
 
         if not approved:
@@ -131,7 +133,7 @@ class CommandDispatcher:
             return CommandResponse(
                 status=CommandStatus.CANCELLED,
                 command=pending.command,
-                message="Команда отменена.",
+                message=t(msg.COMMAND_CANCELLED),
             )
 
         return await self._execute(pending.command, pending.params)
@@ -201,13 +203,13 @@ async def _handle_restart(_params: dict[str, Any]) -> dict[str, Any]:
 async def _handle_lock_screen(_params: dict[str, Any]) -> dict[str, Any]:
     adapter = get_os_adapter()
     await asyncio.to_thread(adapter.lock_screen)
-    return {"message": "Экран заблокирован."}
+    return {"message": t(msg.SCREEN_LOCKED)}
 
 
 async def _handle_suspend(_params: dict[str, Any]) -> dict[str, Any]:
     adapter = get_os_adapter()
     await asyncio.to_thread(adapter.suspend)
-    return {"message": "Перевожу компьютер в спящий режим."}
+    return {"message": t(msg.SUSPENDING)}
 
 
 _POWER_PROFILE_ALIASES: dict[str, str] = {
@@ -226,11 +228,6 @@ _POWER_PROFILE_ALIASES: dict[str, str] = {
     "макс": "performance",
     "максимальная производительность": "performance",
 }
-_POWER_PROFILE_LABELS: dict[str, str] = {
-    "power-saver": "экономия энергии",
-    "balanced": "сбалансированный",
-    "performance": "производительность",
-}
 
 
 async def _handle_set_power_profile(params: dict[str, Any]) -> dict[str, Any]:
@@ -240,13 +237,14 @@ async def _handle_set_power_profile(params: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("Не указан профиль питания (экономия / баланс / производительность).")
     adapter = get_os_adapter()
     await asyncio.to_thread(adapter.set_power_profile, profile)
-    return {"profile": profile, "message": f"Профиль питания: {_POWER_PROFILE_LABELS[profile]}."}
+    return {"profile": profile, "message": t(msg.POWER_PROFILE_SET, profile=t(msg.POWER_PROFILES[profile]))}
 
 
 async def _handle_get_power_profile(_params: dict[str, Any]) -> dict[str, Any]:
     adapter = get_os_adapter()
     profile = await asyncio.to_thread(adapter.get_power_profile)
-    return {"profile": profile, "message": f"Текущий профиль питания: {_POWER_PROFILE_LABELS.get(profile, profile)}."}
+    label = msg.POWER_PROFILES.get(profile)
+    return {"profile": profile, "message": t(msg.POWER_PROFILE_CURRENT, profile=t(label) if label else profile)}
 
 
 async def _handle_click(params: dict[str, Any]) -> dict[str, Any]:
@@ -321,7 +319,7 @@ async def _handle_set_volume(params: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("Не указан уровень громкости.")
     adapter = get_os_adapter()
     await asyncio.to_thread(adapter.set_volume, int(percent))
-    return {"percent": int(percent), "message": f"Громкость установлена на {int(percent)} процентов."}
+    return {"percent": int(percent), "message": t(msg.VOLUME_SET, percent=int(percent))}
 
 
 async def _handle_change_volume(params: dict[str, Any]) -> dict[str, Any]:
@@ -331,13 +329,13 @@ async def _handle_change_volume(params: dict[str, Any]) -> dict[str, Any]:
     adapter = get_os_adapter()
     await asyncio.to_thread(adapter.change_volume, int(delta_percent))
     new_level = await asyncio.to_thread(adapter.get_volume)
-    return {"percent": new_level, "message": f"Громкость: {new_level} процентов."}
+    return {"percent": new_level, "message": t(msg.VOLUME_CHANGED, percent=new_level)}
 
 
 async def _handle_get_volume(_params: dict[str, Any]) -> dict[str, Any]:
     adapter = get_os_adapter()
     percent = await asyncio.to_thread(adapter.get_volume)
-    return {"percent": percent, "message": f"Текущая громкость: {percent} процентов."}
+    return {"percent": percent, "message": t(msg.VOLUME_CURRENT, percent=percent)}
 
 
 async def _handle_set_brightness(params: dict[str, Any]) -> dict[str, Any]:
@@ -347,7 +345,7 @@ async def _handle_set_brightness(params: dict[str, Any]) -> dict[str, Any]:
     adapter = get_os_adapter()
     await asyncio.to_thread(adapter.set_brightness, int(percent))
     new_level = await asyncio.to_thread(adapter.get_brightness)
-    return {"percent": new_level, "message": f"Яркость установлена на {new_level} процентов."}
+    return {"percent": new_level, "message": t(msg.BRIGHTNESS_SET, percent=new_level)}
 
 
 async def _handle_change_brightness(params: dict[str, Any]) -> dict[str, Any]:
@@ -357,13 +355,13 @@ async def _handle_change_brightness(params: dict[str, Any]) -> dict[str, Any]:
     adapter = get_os_adapter()
     await asyncio.to_thread(adapter.change_brightness, int(delta_percent))
     new_level = await asyncio.to_thread(adapter.get_brightness)
-    return {"percent": new_level, "message": f"Яркость: {new_level} процентов."}
+    return {"percent": new_level, "message": t(msg.BRIGHTNESS_CHANGED, percent=new_level)}
 
 
 async def _handle_get_brightness(_params: dict[str, Any]) -> dict[str, Any]:
     adapter = get_os_adapter()
     percent = await asyncio.to_thread(adapter.get_brightness)
-    return {"percent": percent, "message": f"Текущая яркость: {percent} процентов."}
+    return {"percent": percent, "message": t(msg.BRIGHTNESS_CURRENT, percent=percent)}
 
 
 async def _handle_set_assistant_volume(params: dict[str, Any]) -> dict[str, Any]:
@@ -374,7 +372,7 @@ async def _handle_set_assistant_volume(params: dict[str, Any]) -> dict[str, Any]
         raise ValueError("Не указан уровень громкости.")
     tts.set_assistant_volume(int(percent))
     new_level = tts.get_assistant_volume()
-    return {"percent": new_level, "message": f"Громкость голоса ассистента установлена на {new_level} процентов."}
+    return {"percent": new_level, "message": t(msg.ASSISTANT_VOLUME_SET, percent=new_level)}
 
 
 async def _handle_change_assistant_volume(params: dict[str, Any]) -> dict[str, Any]:
@@ -386,32 +384,32 @@ async def _handle_change_assistant_volume(params: dict[str, Any]) -> dict[str, A
     new_level = tts.get_assistant_volume() + int(delta_percent)
     tts.set_assistant_volume(new_level)
     new_level = tts.get_assistant_volume()
-    return {"percent": new_level, "message": f"Громкость голоса ассистента: {new_level} процентов."}
+    return {"percent": new_level, "message": t(msg.ASSISTANT_VOLUME_CHANGED, percent=new_level)}
 
 
 async def _handle_get_assistant_volume(_params: dict[str, Any]) -> dict[str, Any]:
     from core.voice import tts
 
     percent = tts.get_assistant_volume()
-    return {"percent": percent, "message": f"Текущая громкость голоса ассистента: {percent} процентов."}
+    return {"percent": percent, "message": t(msg.ASSISTANT_VOLUME_CURRENT, percent=percent)}
 
 
 async def _handle_mute(_params: dict[str, Any]) -> dict[str, Any]:
     adapter = get_os_adapter()
     await asyncio.to_thread(adapter.mute)
-    return {"muted": True, "message": "Звук выключен."}
+    return {"muted": True, "message": t(msg.SOUND_OFF)}
 
 
 async def _handle_unmute(_params: dict[str, Any]) -> dict[str, Any]:
     adapter = get_os_adapter()
     await asyncio.to_thread(adapter.unmute)
-    return {"muted": False, "message": "Звук включён."}
+    return {"muted": False, "message": t(msg.SOUND_ON)}
 
 
 async def _handle_toggle_mute(_params: dict[str, Any]) -> dict[str, Any]:
     adapter = get_os_adapter()
     muted = await asyncio.to_thread(adapter.toggle_mute)
-    return {"muted": muted, "message": "Звук выключен." if muted else "Звук включён."}
+    return {"muted": muted, "message": t(msg.SOUND_OFF if muted else msg.SOUND_ON)}
 
 
 async def _handle_minimize_window(params: dict[str, Any]) -> dict[str, Any]:
@@ -420,7 +418,7 @@ async def _handle_minimize_window(params: dict[str, Any]) -> dict[str, Any]:
     ok = await asyncio.to_thread(adapter.hide_window, app_name)
     if not ok:
         raise RuntimeError(f"Не найдено окно, подходящее под «{app_name}»." if app_name else "Нет активного окна.")
-    message = f"Окно {app_name} свёрнуто." if app_name else "Окно свёрнуто."
+    message = t(msg.NAMED_WINDOW_MINIMIZED, name=app_name) if app_name else t(msg.WINDOW_MINIMIZED)
     return {"app_name": app_name, "message": message}
 
 
@@ -445,7 +443,7 @@ async def _handle_create_folder(params: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("Не указан путь к папке.")
     adapter = get_os_adapter()
     result = await asyncio.to_thread(adapter.create_folder, path)
-    result.setdefault("message", f"Папка {path} создана.")
+    result.setdefault("message", t(msg.FOLDER_CREATED, path=path))
     return result
 
 
@@ -456,7 +454,7 @@ async def _handle_move_folder(params: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("Не указаны источник и назначение.")
     adapter = get_os_adapter()
     result = await asyncio.to_thread(adapter.move_folder, source, destination)
-    result.setdefault("message", f"Папка перемещена: {source} → {destination}.")
+    result.setdefault("message", t(msg.FOLDER_MOVED, source=source, destination=destination))
     return result
 
 
@@ -467,7 +465,7 @@ async def _handle_delete_folder(params: dict[str, Any]) -> dict[str, Any]:
     force_admin = _parse_bool(params.get("force_admin", False))
     adapter = get_os_adapter()
     result = await asyncio.to_thread(adapter.delete_folder, path, force_admin)
-    result["message"] = f"Папка {path} удалена."
+    result["message"] = t(msg.FOLDER_DELETED, path=path)
     return result
 
 
@@ -477,7 +475,7 @@ async def _handle_switch_keyboard_layout(params: dict[str, Any]) -> dict[str, An
         raise ValueError("Не указан код языка.")
     adapter = get_os_adapter()
     result = await asyncio.to_thread(adapter.switch_keyboard_layout, language_code)
-    result.setdefault("message", f"Раскладка переключена на {language_code}.")
+    result.setdefault("message", t(msg.LAYOUT_SWITCHED, code=language_code))
     return result
 
 
@@ -493,10 +491,10 @@ async def _handle_get_battery_status(_params: dict[str, Any]) -> dict[str, Any]:
     adapter = get_os_adapter()
     status = await asyncio.to_thread(adapter.get_battery_status)
     if status.get("percent") is None:
-        status["message"] = status.get("message", "На этом устройстве нет батареи.")
+        status["message"] = status.get("message", t(msg.NO_BATTERY))
     else:
-        charging = " (заряжается)" if status.get("is_charging") else ""
-        status["message"] = f"Заряд батареи: {status['percent']} процентов{charging}."
+        level = msg.BATTERY_CHARGING if status.get("is_charging") else msg.BATTERY_LEVEL
+        status["message"] = t(level, percent=status["percent"])
     return status
 
 

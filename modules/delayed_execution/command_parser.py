@@ -37,9 +37,11 @@ _WORD_SECONDS: dict[str, int] = {"полчаса": 1800, "полминуты": 3
 
 @dataclass(frozen=True)
 class DelaySpec:
+    """`seconds` is None when the user named a clock time instead of a delay."""
+
     run_at: datetime
     remainder: str
-    spoken_delay: str
+    seconds: int | None = None
 
 
 def _unit_seconds(word: str) -> int:
@@ -50,15 +52,6 @@ def _unit_seconds(word: str) -> int:
         if lowered.startswith(prefix):
             return seconds
     return 0
-
-
-def _humanize(seconds: int) -> str:
-    if seconds % 3600 == 0:
-        hours = seconds // 3600
-        return "час" if hours == 1 else f"{hours} ч"
-    if seconds % 60 == 0:
-        return f"{seconds // 60} мин"
-    return f"{seconds} с"
 
 
 def _strip_span(text: str, span: tuple[int, int]) -> str:
@@ -84,7 +77,7 @@ def extract_delay(text: str, language: str, *, now: datetime | None = None) -> D
                 return DelaySpec(
                     run_at=reference + timedelta(seconds=total_seconds),
                     remainder=remainder,
-                    spoken_delay=_humanize(total_seconds),
+                    seconds=total_seconds,
                 )
         return None
 
@@ -97,5 +90,5 @@ def extract_delay(text: str, language: str, *, now: datetime | None = None) -> D
             target += timedelta(days=1)
         remainder = _strip_span(text, absolute.span())
         if remainder:
-            return DelaySpec(run_at=target, remainder=remainder, spoken_delay=f"в {hour:02d}:{minute:02d}")
+            return DelaySpec(run_at=target, remainder=remainder)
     return None

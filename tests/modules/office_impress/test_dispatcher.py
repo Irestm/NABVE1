@@ -5,8 +5,10 @@ from typing import Any
 import pytest
 
 from core.dispatcher import CommandDispatcher
+from core.i18n import t
 from core.models import CommandStatus
 from modules.office_impress import dispatcher as office_dispatcher
+from modules.office_impress import messages
 from modules.office_impress.bridge_client import OfficeImpressUnavailableError
 from modules.office_impress.command_parser import ParsedImpressCommand
 
@@ -103,7 +105,7 @@ async def test_bridge_unavailable_returns_retry_message(monkeypatch: pytest.Monk
     bridge = _FakeBridge(fail_on=fail_on)
     _install(monkeypatch, ParsedImpressCommand(action="open_presentation", params={}), bridge)
 
-    assert await office_dispatcher.process_impress_command("открой") == office_dispatcher._UNAVAILABLE_MESSAGE
+    assert await office_dispatcher.process_impress_command("открой") == t(messages.UNAVAILABLE)
     assert bridge.sent == ([] if fail_on == "ensure" else [("open_presentation", {})])
 
 

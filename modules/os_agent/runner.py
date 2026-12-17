@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import asyncio
 
+from core.i18n import t
 from core.logger import get_logger
 from core.os_adapter import get_os_adapter
+from modules.os_agent import messages as msg
 from modules.os_agent import planner, safety
 from modules.os_agent.domain import MAX_STEPS, AgentSession
 from modules.ui_automation import service_layer as ui_service_layer
@@ -49,11 +51,11 @@ async def run_task(task: str) -> AgentSession:
         except Exception:
             logger.exception("os_agent: get_active_window failed")
             session.outcome = "stuck"
-            session.summary = "не удалось определить активное окно."
+            session.summary = t(msg.WINDOW_UNKNOWN)
             break
         if active is None:
             session.outcome = "stuck"
-            session.summary = "нет активного окна."
+            session.summary = t(msg.NO_WINDOW)
             break
 
         try:
@@ -61,27 +63,27 @@ async def run_task(task: str) -> AgentSession:
         except Exception:
             logger.exception("os_agent: listing UI elements failed")
             session.outcome = "stuck"
-            session.summary = "не удалось прочитать интерфейс активного окна."
+            session.summary = t(msg.WINDOW_UNREADABLE)
             break
         if not elements:
             session.outcome = "stuck"
-            session.summary = "в активном окне не нашлось элементов для взаимодействия."
+            session.summary = t(msg.WINDOW_EMPTY)
             break
 
         decision = await planner.decide_next(task, active.title, elements, session.journal)
         if decision is None:
             session.outcome = "throttled" if not planner.has_available_adapter() else "stuck"
             if session.outcome == "stuck":
-                session.summary = "не смог понять, что делать дальше."
+                session.summary = t(msg.NO_NEXT_STEP)
             break
 
         if decision.kind == "done":
             session.outcome = "done"
-            session.summary = decision.reason or "Готово."
+            session.summary = decision.reason or t(msg.DONE)
             break
         if decision.kind == "stuck":
             session.outcome = "stuck"
-            session.summary = decision.reason or "не смог продолжить."
+            session.summary = decision.reason or t(msg.CANNOT_CONTINUE)
             break
 
         step = decision.step
@@ -93,7 +95,7 @@ async def run_task(task: str) -> AgentSession:
             except Exception:
                 logger.exception("os_agent: executing free-tier step failed")
                 session.outcome = "stuck"
-                session.summary = "не получилось выполнить действие на экране."
+                session.summary = t(msg.ACTION_FAILED)
                 break
             session.journal.append(f"Выполнено: {description}")
         else:

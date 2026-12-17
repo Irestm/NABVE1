@@ -5,8 +5,10 @@ from typing import Any
 import pytest
 
 from core.dispatcher import CommandDispatcher
+from core.i18n import t
 from core.models import CommandStatus
 from modules.office_writer import dispatcher as office_dispatcher
+from modules.office_writer import messages
 from modules.office_writer.bridge_client import OfficeWriterUnavailableError
 from modules.office_writer.command_parser import ParsedWriterCommand
 
@@ -113,7 +115,7 @@ async def test_bridge_unavailable_returns_retry_message(monkeypatch: pytest.Monk
     bridge = _FakeBridge(fail_on=fail_on)
     _install(monkeypatch, ParsedWriterCommand(action="open_document", params={}), bridge)
 
-    assert await office_dispatcher.process_word_command("открой") == office_dispatcher._UNAVAILABLE_MESSAGE
+    assert await office_dispatcher.process_word_command("открой") == t(messages.UNAVAILABLE)
     assert bridge.sent == ([] if fail_on == "ensure" else [("open_document", {})])
 
 

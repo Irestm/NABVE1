@@ -4,44 +4,45 @@ import asyncio
 from typing import Any
 
 from core.dispatcher import CommandDispatcher
+from core.i18n import announcement_language, t
+from modules.gesture_control import messages as msg
 from modules.gesture_control.controller import gesture_controller
 
 
 async def _handle_gesture_start(_params: dict[str, Any]) -> dict[str, Any]:
     started = await asyncio.to_thread(gesture_controller.start)
     if not started:
-        return {"active": True, "message": "Режим жестов уже включён."}
-    return {"active": True, "message": "Включаю режим жестов."}
+        return {"active": True, "message": t(msg.ALREADY_ON)}
+    return {"active": True, "message": t(msg.TURNING_ON)}
 
 
 async def _handle_gesture_stop(_params: dict[str, Any]) -> dict[str, Any]:
     stopped = await asyncio.to_thread(gesture_controller.stop)
     if stopped:
-        return {"active": False, "message": "Режим жестов выключен."}
+        return {"active": False, "message": t(msg.TURNED_OFF)}
     if gesture_controller.is_active():
         return {
             "active": True,
-            "message": gesture_controller.last_error()
-            or "Не удалось остановить режим жестов вовремя — попробуйте ещё раз.",
+            "message": gesture_controller.last_error() or t(msg.STOP_TIMED_OUT),
         }
-    return {"active": False, "message": "Режим жестов и так выключен."}
+    return {"active": False, "message": t(msg.ALREADY_OFF)}
 
 
 async def _handle_gesture_calibrate(_params: dict[str, Any]) -> dict[str, Any]:
     if not gesture_controller.request_recalibration():
         raise RuntimeError("Сначала включите режим жестов — обучение идёт при активной камере.")
-    return {"message": "Открываю обучение. Следуйте подсказкам на экране."}
+    return {"message": t(msg.TRAINING_OPENING)}
 
 
 async def _handle_gesture_calibrate_cancel(_params: dict[str, Any]) -> dict[str, Any]:
     if not gesture_controller.cancel_calibration():
-        return {"message": "Обучение не запущено."}
-    return {"message": "Закрываю обучение."}
+        return {"message": t(msg.TRAINING_NOT_RUNNING)}
+    return {"message": t(msg.TRAINING_CLOSING)}
 
 
 async def _handle_gesture_training_done(_params: dict[str, Any]) -> dict[str, Any]:
-    gesture_controller.announce("Молодец! Обучение пройдено, управление подстроено под вас.")
-    return {"message": "Обучение завершено."}
+    gesture_controller.announce(t(msg.TRAINING_PASSED, announcement_language()))
+    return {"message": t(msg.TRAINING_DONE)}
 
 
 def register_commands(dispatcher: CommandDispatcher) -> None:

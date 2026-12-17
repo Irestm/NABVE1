@@ -12,46 +12,23 @@ from __future__ import annotations
 
 from typing import Any
 
+from core import system_messages
 from core.dispatcher import CommandDispatcher
+from core.i18n import t
 from core.logger import get_logger
 from modules.office_excel import command_parser
+from modules.office_excel import messages as msg
 from modules.office_excel.bridge_client import OfficeExcelUnavailableError, office_excel_bridge_client
 
 logger = get_logger(__name__)
 
-_UNAVAILABLE_MESSAGE = "Не удалось подключиться к LibreOffice Calc, попробуй ещё раз через пару секунд."
-
 
 def _success_message(action: str, params: dict[str, Any], data: dict[str, Any]) -> str:
     if action == "open_spreadsheet":
-        return f"Открыт {data.get('opened', 'файл')}"
-    if action == "save_spreadsheet":
-        return "Таблица сохранена"
-    if action == "close_spreadsheet":
-        return "Таблица закрыта"
-    if action == "calc_undo":
-        return "Действие отменено"
-    if action == "calc_redo":
-        return "Действие повторено"
-    if action == "set_cell_value":
-        return "Готово"
-    if action == "clear_range":
-        return "Очищено"
-    if action == "set_formula":
-        return "Формула вставлена"
-    if action == "set_cell_format":
-        return "Форматирование применено"
-    if action in ("sheet_insert_row", "sheet_insert_column"):
-        return "Добавлено"
-    if action in ("sheet_delete_row", "sheet_delete_column"):
-        return "Удалено"
+        return t(system_messages.OPENED, name=data.get("opened") or t(system_messages.FILE))
     if action == "sheet_add":
-        return f"Добавлен лист {data.get('name', '')}".strip()
-    if action == "sheet_rename":
-        return "Лист переименован"
-    if action == "sheet_switch":
-        return "Переключено на другой лист"
-    return "Готово."
+        return t(msg.SHEET_ADDED, name=data.get("name", "")).strip()
+    return t(msg.REPLIES.get(action, system_messages.DONE))
 
 
 async def process_excel_command(text: str) -> str:
@@ -62,17 +39,17 @@ async def process_excel_command(text: str) -> str:
     Russian sentence for TTS describing what happened. Never raises."""
     parsed = await command_parser.parse_command(text)
     if parsed is None:
-        return "Не понял, что нужно сделать в Calc."
+        return t(msg.NOT_UNDERSTOOD)
 
     try:
         await office_excel_bridge_client.ensure_bridge_running()
         response = await office_excel_bridge_client.send_command(parsed.action, parsed.params)
     except OfficeExcelUnavailableError as exc:
         logger.warning("Office Excel command '%s' failed: %s", parsed.action, exc)
-        return _UNAVAILABLE_MESSAGE
+        return t(msg.UNAVAILABLE)
 
     if response.get("status") != "success":
-        message = response.get("message") or "неизвестная ошибка"
+        message = response.get("message") or t(system_messages.UNKNOWN_ERROR)
         logger.info("Office Excel rejected command '%s': %s", parsed.action, message)
         return message
 

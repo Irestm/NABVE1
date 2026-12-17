@@ -9,6 +9,7 @@ from pathlib import Path
 import httpx
 
 from core.ai_adapter_chain import candidate_chain
+from core.i18n import ANSWER_LANGUAGE_PROMPTS, reply_language
 from core.logger import get_logger
 from core.os_adapter import get_os_adapter
 from core.os_adapter.screenshot import capture_window
@@ -34,8 +35,10 @@ class CodeAnalysisError(RuntimeError):
 
 
 def _build_prompt(code: str, instruction: str) -> str:
+    answer_language = ANSWER_LANGUAGE_PROMPTS[reply_language()]
     return (
-        f'Вот код:\n"""{code}"""\n\nЗадача: {instruction}\n\nОтветь по существу, на русском, если не попросили иначе.'
+        f'Вот код:\n"""{code}"""\n\nЗадача: {instruction}\n\n'
+        f"Ответь по существу, {answer_language}, если не попросили иначе."
     )
 
 

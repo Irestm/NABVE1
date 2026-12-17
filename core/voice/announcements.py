@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import asyncio
 
+from core.i18n import t
 from core.logger import get_logger
 from core.state import state_manager
+from core.voice import messages as msg
 from core.voice.config import VoiceSettings, voice_settings
 from core.voice.pipeline import VoiceAssistantLoop
 from core.voice.proactive_announcer import BUSY_STATES
@@ -46,7 +48,7 @@ class ReminderAnnouncer:
             self._tts = TextToSpeech(self._settings)
 
         language = self._settings.response_language_override or "ru"
-        text = f"Напоминание: {event.title}"
+        text = t(msg.REMINDER, language, title=event.title)
         try:
             await asyncio.to_thread(self._tts.speak, text, language)
         except Exception:

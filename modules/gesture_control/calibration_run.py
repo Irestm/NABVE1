@@ -3,7 +3,9 @@ from __future__ import annotations
 import threading
 from collections.abc import Callable
 
+from core.i18n import announcement_language, t
 from modules.gesture_control import calibration
+from modules.gesture_control import messages as msg
 from modules.gesture_control.overlay_state import overlay_state
 from modules.gesture_control.signals import HandSignals
 
@@ -42,7 +44,7 @@ class CalibrationRun:
             self._requests.cancel.clear()
             if self._session is not None:
                 self._finish()
-                self._announce("Калибровка отменена.")
+                self._announce(t(msg.CALIBRATION_CANCELLED, announcement_language()))
 
     def observe(self, signals: HandSignals, brightness: float) -> calibration.AppliedCalibration | None:
         """Returns the settings to apply once the wizard is completed."""

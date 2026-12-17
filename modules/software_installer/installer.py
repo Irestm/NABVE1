@@ -7,8 +7,10 @@ import subprocess
 import threading
 from dataclasses import dataclass
 
+from core.i18n import announcement_language, t
 from core.logger import get_logger
 from core.message_bus import MessageBus, message_bus
+from modules.software_installer import messages as msg
 from modules.software_installer import package_map
 from modules.software_installer.events import SoftwareInstallFinished
 
@@ -92,22 +94,23 @@ def plan_install(app_name: str, *, system: str | None = None) -> InstallPlan | N
 
 
 def run_install_sync(plan: InstallPlan) -> tuple[bool, str]:
-    """Blocking install. Returns (success, human-readable Russian message)."""
+    """Blocking install. Returns (success, message to announce)."""
+    language = announcement_language()
     logger.info("Installing %s via %s: %s", plan.app, plan.backend, " ".join(plan.argv))
     try:
         result = subprocess.run(plan.argv, capture_output=True, text=True, timeout=_INSTALL_TIMEOUT_SECONDS)
     except subprocess.TimeoutExpired:
-        return False, f"Установка «{plan.app}» не завершилась за отведённое время."
+        return False, t(msg.TIMED_OUT, language, app=plan.app)
     except OSError as exc:
         logger.exception("Install of %s failed to start", plan.app)
-        return False, f"Не удалось запустить установку «{plan.app}»: {exc}."
+        return False, t(msg.DID_NOT_START, language, app=plan.app, error=exc)
 
     if result.returncode == 0:
-        return True, f"«{plan.app}» установлен ({plan.backend})."
+        return True, t(msg.INSTALLED, language, app=plan.app, backend=plan.backend)
     detail = (result.stderr or result.stdout or "").strip().splitlines()
-    tail = detail[-1] if detail else "неизвестная ошибка"
+    tail = detail[-1] if detail else t(msg.UNKNOWN_ERROR, language)
     logger.error("Install of %s exited %s: %s", plan.app, result.returncode, tail)
-    return False, f"Не удалось установить «{plan.app}»: {tail}"
+    return False, t(msg.FAILED, language, app=plan.app, error=tail)
 
 
 def start_background_install(plan: InstallPlan, bus: MessageBus = message_bus) -> None:

@@ -22,15 +22,16 @@ import re
 from pathlib import Path
 from typing import Any
 
+from core import system_messages
 from core.config import NOTES_DIR
 from core.dispatcher import CommandDispatcher
+from core.i18n import t
 from core.logger import get_logger
 from modules.office_notes import command_parser
+from modules.office_notes import messages as msg
 from modules.office_writer.bridge_client import OfficeWriterUnavailableError, office_writer_bridge_client
 
 logger = get_logger(__name__)
-
-_UNAVAILABLE_MESSAGE = "Не удалось подключиться к блокноту, попробуй ещё раз через пару секунд."
 
 _UNSAFE_FILENAME_CHARS = re.compile(r"[^\w\-. а-яёА-ЯЁ]", re.UNICODE)
 
@@ -43,31 +44,15 @@ def _notebook_path(name: str) -> Path:
 def _format_structure(data: dict[str, Any]) -> str:
     headings = data.get("headings") or []
     if not headings:
-        return "В блокноте пока нет разделов."
-    lines = [f"{'Раздел' if heading['level'] == 1 else 'Страница'}: {heading['text']}" for heading in headings]
-    return "Структура блокнота: " + "; ".join(lines)
+        return t(msg.NO_SECTIONS)
+    lines = [t(msg.SECTION if heading["level"] == 1 else msg.PAGE, text=heading["text"]) for heading in headings]
+    return t(msg.OUTLINE, headings="; ".join(lines))
 
 
 def _success_message(action: str, data: dict[str, Any]) -> str:
-    if action == "open_notebook":
-        return "Блокнот открыт"
-    if action == "save_notebook":
-        return "Блокнот сохранён"
-    if action == "close_notebook":
-        return "Блокнот закрыт"
-    if action == "undo":
-        return "Действие отменено"
-    if action == "redo":
-        return "Действие повторено"
-    if action == "create_section":
-        return "Раздел добавлен"
-    if action == "create_page":
-        return "Страница добавлена"
-    if action == "write_text":
-        return "Готово"
     if action == "list_structure":
         return _format_structure(data)
-    return "Готово."
+    return t(msg.REPLIES.get(action, system_messages.DONE))
 
 
 def _to_writer_command(parsed: command_parser.ParsedNotesCommand) -> tuple[str, dict[str, Any]]:
@@ -101,7 +86,7 @@ async def process_notes_command(text: str) -> str:
     sentence for TTS describing what happened. Never raises."""
     parsed = await command_parser.parse_command(text)
     if parsed is None:
-        return "Не понял, что нужно сделать с блокнотом."
+        return t(msg.NOT_UNDERSTOOD)
 
     writer_action, writer_params = _to_writer_command(parsed)
 
@@ -110,10 +95,10 @@ async def process_notes_command(text: str) -> str:
         response = await office_writer_bridge_client.send_command(writer_action, writer_params)
     except OfficeWriterUnavailableError as exc:
         logger.warning("Office Notes command '%s' failed: %s", parsed.action, exc)
-        return _UNAVAILABLE_MESSAGE
+        return t(msg.UNAVAILABLE)
 
     if response.get("status") != "success":
-        message = response.get("message") or "неизвестная ошибка"
+        message = response.get("message") or t(system_messages.UNKNOWN_ERROR)
         logger.info("Office Notes rejected command '%s': %s", parsed.action, message)
         return message
 

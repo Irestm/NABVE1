@@ -17,6 +17,10 @@ DEFAULT_EXIT_PHRASES: tuple[str, ...] = (
     "хватит слушать",
     "прекрати дискуссию",
     "закончи дискуссию",
+    "вийди з режиму дискусії",
+    "закінчи дискусію",
+    "leave discussion mode",
+    "end the discussion",
 )
 
 SPEAKER_PITCH_GAP_HZ = 35.0

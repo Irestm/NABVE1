@@ -12,44 +12,23 @@ from __future__ import annotations
 
 from typing import Any
 
+from core import system_messages
 from core.dispatcher import CommandDispatcher
+from core.i18n import t
 from core.logger import get_logger
 from modules.office_impress import command_parser
+from modules.office_impress import messages as msg
 from modules.office_impress.bridge_client import OfficeImpressUnavailableError, office_impress_bridge_client
 
 logger = get_logger(__name__)
 
-_UNAVAILABLE_MESSAGE = "Не удалось подключиться к LibreOffice Impress, попробуй ещё раз через пару секунд."
-
 
 def _success_message(action: str, params: dict[str, Any], data: dict[str, Any]) -> str:
     if action == "open_presentation":
-        return f"Открыт {data.get('opened', 'файл')}"
-    if action == "save_presentation":
-        return "Презентация сохранена"
-    if action == "close_presentation":
-        return "Презентация закрыта"
-    if action == "impress_undo":
-        return "Действие отменено"
-    if action == "impress_redo":
-        return "Действие повторено"
+        return t(system_messages.OPENED, name=data.get("opened") or t(system_messages.FILE))
     if action == "add_slide":
-        return f"Добавлен слайд {data.get('index', '')}".strip()
-    if action == "delete_slide":
-        return "Слайд удалён"
-    if action == "duplicate_slide":
-        return "Слайд продублирован"
-    if action == "go_to_slide":
-        return "Переключено на другой слайд"
-    if action == "set_slide_title":
-        return "Заголовок обновлён"
-    if action == "set_slide_body":
-        return "Текст слайда обновлён"
-    if action == "set_slide_layout":
-        return "Макет слайда изменён"
-    if action == "set_slide_text_format":
-        return "Форматирование применено"
-    return "Готово."
+        return t(msg.SLIDE_ADDED, index=data.get("index", "")).strip()
+    return t(msg.REPLIES.get(action, system_messages.DONE))
 
 
 async def process_impress_command(text: str) -> str:
@@ -60,17 +39,17 @@ async def process_impress_command(text: str) -> str:
     Russian sentence for TTS describing what happened. Never raises."""
     parsed = await command_parser.parse_command(text)
     if parsed is None:
-        return "Не понял, что нужно сделать в Impress."
+        return t(msg.NOT_UNDERSTOOD)
 
     try:
         await office_impress_bridge_client.ensure_bridge_running()
         response = await office_impress_bridge_client.send_command(parsed.action, parsed.params)
     except OfficeImpressUnavailableError as exc:
         logger.warning("Office Impress command '%s' failed: %s", parsed.action, exc)
-        return _UNAVAILABLE_MESSAGE
+        return t(msg.UNAVAILABLE)
 
     if response.get("status") != "success":
-        message = response.get("message") or "неизвестная ошибка"
+        message = response.get("message") or t(system_messages.UNKNOWN_ERROR)
         logger.info("Office Impress rejected command '%s': %s", parsed.action, message)
         return message
 

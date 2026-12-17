@@ -24,7 +24,9 @@ def is_exit_phrase(text: str, custom_phrase: str | None = None) -> bool:
 
 _OPINION_LEAD = re.compile(
     r"\b(?:что\s+(?:ты\s+)?думаешь|как\s+(?:ты\s+)?считаешь|тво[её]\s+мнение|"
-    r"а\s+ты\s+что\s+скажешь|что\s+скажешь)\b",
+    r"а\s+ты\s+что\s+скажешь|что\s+скажешь|"
+    r"що\s+(?:ти\s+)?думаєш|як\s+(?:ти\s+)?вважаєш|твоя\s+думка|"
+    r"what\s+do\s+you\s+think|what(?:'s|\s+is)\s+your\s+opinion)\b",
     re.IGNORECASE,
 )
 

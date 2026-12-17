@@ -3,6 +3,8 @@ from __future__ import annotations
 from typing import Any
 
 from core.dispatcher import CommandDispatcher
+from core.i18n import t
+from modules.messaging import messages as msg
 from modules.messaging import service_layer
 from modules.messaging.uow import MessagingUnitOfWork
 
@@ -36,7 +38,7 @@ async def _handle_watch_contact(params: dict[str, Any]) -> dict[str, Any]:
     return {
         "id": contact_id,
         "identifier": identifier,
-        "message": f"Слежу за сообщениями от {identifier}.",
+        "message": t(msg.WATCHING, contact=identifier),
     }
 
 
@@ -44,9 +46,9 @@ async def _handle_list_watched(_params: dict[str, Any]) -> dict[str, Any]:
     contacts = service_layer.list_watched_contacts(MessagingUnitOfWork())
     if contacts:
         listed = "; ".join(contact.identifier for contact in contacts)
-        message = f"Отслеживаю: {listed}."
+        message = t(msg.WATCHED, contacts=listed)
     else:
-        message = "Список отслеживаемых контактов пуст."
+        message = t(msg.NOBODY_WATCHED)
     return {
         "contacts": [{"id": c.id, "source": c.source, "identifier": c.identifier, "note": c.note} for c in contacts],
         "message": message,
@@ -91,7 +93,7 @@ async def _handle_reply(params: dict[str, Any]) -> dict[str, Any]:
         )
         if unchanged:
             service_layer.mark_replied(MessagingUnitOfWork(), pending_id)
-    return {"message_id": pending_id, "message": "Отправлено."}
+    return {"message_id": pending_id, "message": t(msg.SENT)}
 
 
 async def _handle_snooze(params: dict[str, Any]) -> dict[str, Any]:
@@ -109,7 +111,7 @@ async def _handle_snooze(params: dict[str, Any]) -> dict[str, Any]:
     return {
         "message_id": int(message_id),
         "minutes": minutes,
-        "message": f"Отложено на {minutes} мин.",
+        "message": t(msg.SNOOZED, minutes=minutes),
     }
 
 

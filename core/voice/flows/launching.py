@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from core.voice import messages as msg
 from core.voice.flows.turn import FlowResult, VoiceTurn
 from core.voice.intent import Command
 from modules.app_catalog import resolver as app_resolver
@@ -23,7 +24,7 @@ def open_app(command: Command, turn: VoiceTurn) -> FlowResult:
     if resolved.is_confident:
         return resolved_command, False
 
-    approved = turn.ask_yes_no(f"Вы имели в виду {resolved.app.display_name}?", turn.spoken_language)
+    approved = turn.ask_yes_no(turn.text(msg.DID_YOU_MEAN_APP, name=resolved.app.display_name), turn.spoken_language)
     if approved is None:
         return None, True
     return (resolved_command if approved else command), False
@@ -38,7 +39,7 @@ def open_media(command: Command, turn: VoiceTurn) -> FlowResult:
     if query:
         query = turn.run(query_correction.correct_query(query))
     else:
-        mood = turn.ask_free_text("Какое у вас сегодня настроение?")
+        mood = turn.ask_free_text(turn.text(msg.WHAT_MOOD))
         if mood is None:
             return None, True
         if not mood:

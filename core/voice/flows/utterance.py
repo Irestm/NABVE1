@@ -3,6 +3,7 @@ from __future__ import annotations
 from core.models import AssistantState, CommandStatus
 from core.state import state_manager
 from core.voice import confirmation_phrase
+from core.voice import messages as msg
 from core.voice.flows import free_text, messaging
 from core.voice.flows.registry import COMMAND_FLOWS, UTTERANCE_CLAIMS
 from core.voice.flows.scheduling import schedule_delayed_command
@@ -60,11 +61,13 @@ def _needs_confirmation(custom: CustomCommand) -> bool:
 def _resolve_and_execute(text: str, turn: VoiceTurn, *, part_of_multi: bool) -> bool:
     custom = custom_commands.match(text)
     if custom is not None and _needs_confirmation(custom):
-        approved = turn.ask_yes_no(f"Выполнить «{custom.trigger_phrase}»?", turn.response_language)
+        approved = turn.ask_yes_no(
+            turn.text(msg.RUN_CUSTOM_COMMAND, phrase=custom.trigger_phrase), turn.response_language
+        )
         if approved is None:
             return True
         if not approved:
-            turn.say("Хорошо, не выполняю.")
+            turn.say(turn.text(msg.NOT_RUNNING))
             return False
 
     command: Command | None
@@ -76,7 +79,7 @@ def _resolve_and_execute(text: str, turn: VoiceTurn, *, part_of_multi: bool) -> 
         command, interrupted = _interpret(instruction, turn)
         if command is None:
             if part_of_multi and not interrupted:
-                return turn.say(f"Часть «{text}» не понял.")
+                return turn.say(turn.text(msg.PART_NOT_UNDERSTOOD, text=text))
             return interrupted
 
     turn.dialog.last_exchange = (

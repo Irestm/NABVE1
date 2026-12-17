@@ -4,15 +4,14 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 from core.dispatcher import CommandDispatcher
+from core.i18n import t
+from modules.media_control import messages as msg
 from modules.spotify_control import service_layer as spotify_service_layer
 from modules.youtube_control import service_layer as youtube_service_layer
 
 COMMAND_PAUSE = "media_pause"
 COMMAND_RESUME = "media_resume"
 COMMAND_NEXT = "media_next"
-
-_NOTHING_PLAYING_MESSAGE = "Сейчас ничего не играет."
-_NOTHING_LOADED_MESSAGE = "Сейчас ничего не открыто ни на YouTube, ни в Spotify."
 
 
 async def _playing_services() -> list[str]:
@@ -41,7 +40,7 @@ async def _run_for_each(services: list[str], actions: dict[str, Callable[[], Awa
 async def _pause(_params: dict[str, Any]) -> dict[str, Any]:
     services = await _playing_services()
     if not services:
-        return {"message": _NOTHING_PLAYING_MESSAGE}
+        return {"message": t(msg.NOTHING_PLAYING)}
     message = await _run_for_each(
         services, {"youtube": youtube_service_layer.pause, "spotify": spotify_service_layer.pause}
     )
@@ -51,7 +50,7 @@ async def _pause(_params: dict[str, Any]) -> dict[str, Any]:
 async def _resume(_params: dict[str, Any]) -> dict[str, Any]:
     services = await _loaded_services()
     if not services:
-        return {"message": _NOTHING_LOADED_MESSAGE}
+        return {"message": t(msg.NOTHING_LOADED)}
     message = await _run_for_each(
         services, {"youtube": youtube_service_layer.resume, "spotify": spotify_service_layer.resume}
     )
@@ -61,7 +60,7 @@ async def _resume(_params: dict[str, Any]) -> dict[str, Any]:
 async def _next(_params: dict[str, Any]) -> dict[str, Any]:
     services = await _loaded_services()
     if not services:
-        return {"message": _NOTHING_LOADED_MESSAGE}
+        return {"message": t(msg.NOTHING_LOADED)}
     message = await _run_for_each(
         services, {"youtube": youtube_service_layer.next_video, "spotify": spotify_service_layer.next_track}
     )

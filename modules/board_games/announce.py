@@ -1,66 +1,60 @@
 from __future__ import annotations
 
+from core.i18n import plural, t
 from core.voice import gender as gender_module
+from modules.board_games import messages as msg
 from modules.board_games.domain import GameKind, MoveJudgement
 
 _ONGOING_RESULTS = {"*", "-"}
 
-GAME_NAME: dict[GameKind, str] = {
-    GameKind.CHESS: "шахматы",
-    GameKind.CHECKERS: "шашки",
-}
-
 
 def which_game_prompt() -> str:
-    return "Во что сыграем: в шахматы или в шашки?"
+    return t(msg.WHICH_GAME)
 
 
 def game_started_text(kind: GameKind) -> str:
-    return f"Начинаем партию в {GAME_NAME[kind]}. Вы ходите первым — назовите ваш ход."
+    return t(msg.STARTED, game=t(msg.GAME_NAMES[kind]))
 
 
 def your_turn_prompt() -> str:
-    return "Ваш ход."
+    return t(msg.YOUR_TURN)
 
 
 def engine_move_text(notation: str) -> str:
-    return f"Хожу: {notation}."
+    return t(msg.ENGINE_MOVE, notation=notation)
 
 
 def check_text() -> str:
-    return "Шах."
+    return t(msg.CHECK)
 
 
 def move_not_understood_text() -> str:
-    return gender_module.pick(
-        "Не понял, какой ход вы имеете в виду. Повторите, пожалуйста.",
-        "Не поняла, какой ход вы имеете в виду. Повторите, пожалуйста.",
-    )
+    return gender_module.pick(t(msg.MOVE_NOT_UNDERSTOOD_MALE), t(msg.MOVE_NOT_UNDERSTOOD_FEMALE))
 
 
 def game_stopped_text() -> str:
-    return "Партия остановлена."
+    return t(msg.STOPPED)
 
 
 def result_text(result_string: str) -> str:
     if result_string in _ONGOING_RESULTS:
-        return "Партия ещё не закончена."
+        return t(msg.ONGOING)
     if result_string == "1-0":
-        return "Партия окончена. Вы выиграли!"
+        return t(msg.PLAYER_WON)
     if result_string == "0-1":
-        return "Партия окончена. Победа за мной."
-    return "Партия окончена. Ничья."
+        return t(msg.ENGINE_WON)
+    return t(msg.DRAW)
 
 
 def mistake_text(judgement: MoveJudgement) -> str:
     assert judgement.was_mistake and judgement.better_move is not None
-    return f"На ходе {judgement.notation} лучше было бы сыграть {judgement.better_move}."
+    return t(msg.BETTER_MOVE, notation=judgement.notation, better=judgement.better_move)
 
 
 def summary_intro_text(mistake_count: int) -> str:
-    found = gender_module.pick("нашёл", "нашла")
+    found = gender_module.pick(t(msg.FOUND_MALE), t(msg.FOUND_FEMALE))
     if mistake_count == 0:
-        return f"Разбор партии: ошибок не {found}, хорошая игра."
+        return t(msg.REVIEW_CLEAN, found=found)
     if mistake_count == 1:
-        return f"Разбор партии: {found} один ход, который можно было сыграть сильнее."
-    return f"Разбор партии: {found} {mistake_count} ходов, которые можно было сыграть сильнее."
+        return t(msg.REVIEW_ONE, found=found)
+    return t(msg.REVIEW_MANY, found=found, count=mistake_count, moves=plural(msg.MOVES, mistake_count))

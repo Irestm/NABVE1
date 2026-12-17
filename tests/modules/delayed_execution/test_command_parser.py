@@ -5,6 +5,7 @@ from datetime import datetime
 import pytest
 
 from modules.delayed_execution.command_parser import extract_delay
+from modules.delayed_execution.messages import when_text
 
 _NOW = datetime(2026, 8, 30, 12, 0, 0)
 
@@ -18,7 +19,7 @@ def test_through_minutes() -> None:
     assert spec is not None
     assert spec.remainder == "открой браузер"
     assert spec.run_at == datetime(2026, 8, 30, 12, 10, 0)
-    assert spec.spoken_delay == "10 мин"
+    assert when_text(spec, "ru") == "через 10 мин"
 
 
 def test_through_hour_wordform() -> None:

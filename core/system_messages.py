@@ -1,0 +1,137 @@
+from __future__ import annotations
+
+from core.i18n import Message
+
+SCREEN_LOCKED = Message("Экран заблокирован.", "Екран заблоковано.", "The screen is locked.")
+SUSPENDING = Message(
+    "Перевожу компьютер в спящий режим.", "Переводжу комп'ютер у режим сну.", "Putting the computer to sleep."
+)
+POWER_PROFILES: dict[str, Message] = {
+    "power-saver": Message("экономия энергии", "економія енергії", "power saver"),
+    "balanced": Message("сбалансированный", "збалансований", "balanced"),
+    "performance": Message("производительность", "продуктивність", "performance"),
+}
+POWER_PROFILE_SET = Message("Профиль питания: {profile}.", "Профіль живлення: {profile}.", "Power profile: {profile}.")
+POWER_PROFILE_CURRENT = Message(
+    "Текущий профиль питания: {profile}.",
+    "Поточний профіль живлення: {profile}.",
+    "The current power profile is {profile}.",
+)
+VOLUME_SET = Message(
+    "Громкость установлена на {percent} процентов.",
+    "Гучність встановлено на {percent} відсотків.",
+    "Volume set to {percent} percent.",
+)
+VOLUME_CHANGED = Message(
+    "Громкость: {percent} процентов.", "Гучність: {percent} відсотків.", "Volume: {percent} percent."
+)
+VOLUME_CURRENT = Message(
+    "Текущая громкость: {percent} процентов.",
+    "Поточна гучність: {percent} відсотків.",
+    "The volume is at {percent} percent.",
+)
+BRIGHTNESS_SET = Message(
+    "Яркость установлена на {percent} процентов.",
+    "Яскравість встановлено на {percent} відсотків.",
+    "Brightness set to {percent} percent.",
+)
+BRIGHTNESS_CHANGED = Message(
+    "Яркость: {percent} процентов.", "Яскравість: {percent} відсотків.", "Brightness: {percent} percent."
+)
+BRIGHTNESS_CURRENT = Message(
+    "Текущая яркость: {percent} процентов.",
+    "Поточна яскравість: {percent} відсотків.",
+    "The brightness is at {percent} percent.",
+)
+ASSISTANT_VOLUME_SET = Message(
+    "Громкость голоса ассистента установлена на {percent} процентов.",
+    "Гучність голосу асистента встановлено на {percent} відсотків.",
+    "Assistant voice volume set to {percent} percent.",
+)
+ASSISTANT_VOLUME_CHANGED = Message(
+    "Громкость голоса ассистента: {percent} процентов.",
+    "Гучність голосу асистента: {percent} відсотків.",
+    "Assistant voice volume: {percent} percent.",
+)
+ASSISTANT_VOLUME_CURRENT = Message(
+    "Текущая громкость голоса ассистента: {percent} процентов.",
+    "Поточна гучність голосу асистента: {percent} відсотків.",
+    "The assistant voice volume is at {percent} percent.",
+)
+SOUND_OFF = Message("Звук выключен.", "Звук вимкнено.", "Sound is off.")
+SOUND_ON = Message("Звук включён.", "Звук увімкнено.", "Sound is on.")
+NAMED_WINDOW_MINIMIZED = Message("Окно {name} свёрнуто.", "Вікно {name} згорнуто.", "{name} window minimized.")
+WINDOW_MINIMIZED = Message("Окно свёрнуто.", "Вікно згорнуто.", "Window minimized.")
+FOLDER_CREATED = Message("Папка {path} создана.", "Папку {path} створено.", "Folder {path} created.")
+FOLDER_MOVED = Message(
+    "Папка перемещена: {source} → {destination}.",
+    "Папку переміщено: {source} → {destination}.",
+    "Folder moved: {source} → {destination}.",
+)
+FOLDER_DELETED = Message("Папка {path} удалена.", "Папку {path} видалено.", "Folder {path} deleted.")
+LAYOUT_SWITCHED = Message(
+    "Раскладка переключена на {code}.", "Розкладку перемкнено на {code}.", "Keyboard layout switched to {code}."
+)
+NO_BATTERY = Message(
+    "На этом устройстве нет батареи.", "На цьому пристрої немає батареї.", "This device has no battery."
+)
+BATTERY_LEVEL = Message(
+    "Заряд батареи: {percent} процентов.", "Заряд батареї: {percent} відсотків.", "Battery: {percent} percent."
+)
+BATTERY_CHARGING = Message(
+    "Заряд батареи: {percent} процентов (заряжается).",
+    "Заряд батареї: {percent} відсотків (заряджається).",
+    "Battery: {percent} percent (charging).",
+)
+DONE = Message("Готово.", "Готово.", "Done.")
+UNKNOWN_ERROR = Message("неизвестная ошибка", "невідома помилка", "unknown error")
+UNDONE = Message("Действие отменено", "Дію скасовано", "Undone")
+REDONE = Message("Действие повторено", "Дію повторено", "Redone")
+FORMATTED = Message("Форматирование применено", "Форматування застосовано", "Formatting applied")
+ADDED = Message("Добавлено", "Додано", "Added")
+DELETED = Message("Удалено", "Видалено", "Deleted")
+OPENED = Message("Открыт {name}", "Відкрито {name}", "Opened {name}")
+FILE = Message("файл", "файл", "a file")
+FOLDER_EXISTS = Message("Папка уже существует: {path}", "Папка вже існує: {path}", "The folder already exists: {path}")
+GNOME_LAYOUT_REPLACED = Message(
+    "Раскладка переключена через gsettings (GNOME). Это заменяет весь список "
+    "источников ввода на один — остальные ранее настроенные раскладки сброшены.",
+    "Розкладку перемкнено через gsettings (GNOME). Це замінює весь список "
+    "джерел введення на одне — інші раніше налаштовані розкладки скинуто.",
+    "The layout was switched through gsettings (GNOME). This replaces the whole list of "
+    "input sources with one, so the other layouts you had set up are gone.",
+)
+LOCALE_CHANGED = Message(
+    "Локаль изменена. Полностью изменения вступят в силу после перезахода в систему.",
+    "Локаль змінено. Повністю зміни набудуть чинності після повторного входу в систему.",
+    "The system language is changed. It takes full effect after you log in again.",
+)
+LOCALE_CHANGE_STARTED = Message(
+    "Смена языка системы запущена с правами администратора. Это подтверждает только "
+    "запуск, а не завершение операции. Изменения полностью вступят в силу после выхода "
+    "из системы и повторного входа, иногда — после перезагрузки.",
+    "Зміну мови системи запущено з правами адміністратора. Це підтверджує лише "
+    "запуск, а не завершення операції. Зміни повністю набудуть чинності після виходу "
+    "із системи та повторного входу, іноді — після перезавантаження.",
+    "The system language change was started with administrator rights. This confirms only "
+    "the start, not the completion. It takes full effect after you sign out and back in, "
+    "sometimes after a restart.",
+)
+UPDATES_AVAILABLE = Message(
+    "Доступно обновлений: {count}.", "Доступно оновлень: {count}.", "Updates available: {count}."
+)
+NO_UPDATES = Message("Обновлений нет.", "Оновлень немає.", "There are no updates.")
+NO_UPDATE_TOOL = Message(
+    "Не удалось определить пакетный менеджер (нужен apt, dnf или pacman).",
+    "Не вдалося визначити пакетний менеджер (потрібен apt, dnf або pacman).",
+    "Could not find a package manager (apt, dnf or pacman is needed).",
+)
+CONFIRMATION_REQUIRED = Message(
+    "Это действие требует подтверждения.", "Ця дія потребує підтвердження.", "This action needs confirmation."
+)
+CONFIRMATION_EXPIRED = Message(
+    "Неизвестный или просроченный токен подтверждения.",
+    "Невідомий або прострочений токен підтвердження.",
+    "The confirmation token is unknown or has expired.",
+)
+COMMAND_CANCELLED = Message("Команда отменена.", "Команду скасовано.", "The command was cancelled.")

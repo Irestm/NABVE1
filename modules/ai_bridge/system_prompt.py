@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from core.config import SYSTEM_PROMPT_PREFIX
+from core.i18n import ANSWER_LANGUAGE_PROMPTS, DEFAULT_LANGUAGE, reply_language
 from modules.user_profile import service_layer
 from modules.user_profile.communication_styles import get_current_style
 from modules.user_profile.domain import ASSISTANT_NAME_KEY
@@ -33,5 +34,9 @@ def persona_instruction() -> str:
     assistant_name = service_layer.get_fact(ProfileUnitOfWork(), ASSISTANT_NAME_KEY)
     if assistant_name:
         prefix = f"{prefix} Тебя зовут {assistant_name}."
+
+    language = reply_language()
+    if language != DEFAULT_LANGUAGE:
+        prefix = f"{prefix} Всё, что предназначено пользователю, пиши {ANSWER_LANGUAGE_PROMPTS[language]}."
 
     return prefix

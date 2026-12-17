@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Any, TypeVar
 
 from core.dispatcher import CommandDispatcher
+from core.i18n import Message, t
 from core.logger import get_logger
 from core.models import AssistantState, CommandResponse, CommandStatus
 from core.state import state_manager
@@ -60,6 +61,9 @@ class VoiceTurn:
     tts: TextToSpeech
     response_language: str
     spoken_language: str
+
+    def text(self, message: Message, **params: object) -> str:
+        return t(message, self.response_language, **params)
 
     def speak(self, text: str) -> bool:
         """Speaks without touching the displayed state — for a scenario with

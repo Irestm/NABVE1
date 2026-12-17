@@ -5,8 +5,10 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import TypedDict
 
+from core.i18n import announcement_language, t
 from core.logger import get_logger
 from core.message_bus import MessageBus, message_bus
+from modules.timer import messages as msg
 from modules.timer.events import TimerFired
 
 logger = get_logger(__name__)
@@ -45,7 +47,9 @@ async def _run_timer(timer_id: int, seconds: float, label: str, bus: MessageBus)
         return
     finally:
         _active_timers.pop(timer_id, None)
-    await bus.publish(TimerFired(timer_id=timer_id, label=label, message=f"{label}: время вышло."))
+    await bus.publish(
+        TimerFired(timer_id=timer_id, label=label, message=t(msg.TIMER_FIRED, announcement_language(), label=label))
+    )
 
 
 def start_timer(seconds: float, label: str, bus: MessageBus = message_bus, now: datetime | None = None) -> int:

@@ -5,8 +5,10 @@ from typing import Any
 import pytest
 
 from core.dispatcher import CommandDispatcher
+from core.i18n import t
 from core.models import CommandStatus
 from modules.blender_control import dispatcher as blender_dispatcher
+from modules.blender_control import messages
 from modules.blender_control.command_parser import BlenderSession
 from modules.blender_control.ws_client import BlenderUnavailableError
 
@@ -140,7 +142,7 @@ async def test_disconnected_blender_is_reported_without_sending(
 
     message = await blender_dispatcher.process_blender_command("создай куб")
 
-    assert message == blender_dispatcher._NOT_CONNECTED_MESSAGE
+    assert message == t(messages.NOT_CONNECTED)
     assert client.sent == []
 
 
@@ -149,7 +151,7 @@ async def test_send_failure_is_reported_as_not_connected(client: _FakeClient, no
 
     message = await blender_dispatcher.process_blender_command("создай куб")
 
-    assert message == blender_dispatcher._NOT_CONNECTED_MESSAGE
+    assert message == t(messages.NOT_CONNECTED)
 
 
 async def test_blender_side_error_is_spoken_and_session_untouched(

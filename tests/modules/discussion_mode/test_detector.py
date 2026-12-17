@@ -39,3 +39,13 @@ def test_opinion_request_requires_lead_in_and_name() -> None:
 def test_opinion_request_without_configured_name_only_needs_lead_in() -> None:
     assert detector.is_opinion_request("что думаешь про это", None) is True
     assert detector.is_opinion_request("просто болтаем дальше", None) is False
+
+
+@pytest.mark.parametrize("text", ["що думаєш, Джарвіс?", "what do you think, Джарвіс?"])
+def test_opinion_request_in_other_languages(text: str) -> None:
+    assert detector.is_opinion_request(text, "Джарвіс")
+
+
+@pytest.mark.parametrize("text", ["вийди з режиму дискусії", "leave discussion mode"])
+def test_exit_phrase_in_other_languages(text: str) -> None:
+    assert detector.is_exit_phrase(text)

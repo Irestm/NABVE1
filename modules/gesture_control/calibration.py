@@ -3,7 +3,9 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 
+from core.i18n import Message, announcement_language, t
 from core.logger import get_logger
+from modules.gesture_control import messages as msg
 from modules.gesture_control.config import (
     CALIBRATION_MAX_DARK_FRACTION,
     CALIBRATION_MIN_BRIGHTNESS,
@@ -40,8 +42,8 @@ _PHASE_DONE = "done"
 
 _TOTAL_PHASES = 3
 
-_PROMPTS = {
-    _PHASE_STEADY: "Обучение. Следуйте подсказкам на экране.",
+_PROMPTS: dict[str, Message | None] = {
+    _PHASE_STEADY: msg.TRAINING_HINT,
     _PHASE_CORNERS: None,
     _PHASE_CLICK: None,
     _PHASE_DONE: None,
@@ -171,7 +173,7 @@ class CalibrationSession:
     px_per_norm: float = 3000.0
 
     _phase: str = _PHASE_STEADY
-    _pending: str | None = _PROMPTS[_PHASE_STEADY]
+    _pending: Message | None = _PROMPTS[_PHASE_STEADY]
 
     _steady_pts: list[tuple[float, float]] = field(default_factory=list)
     _corner_pts: list[tuple[float, float]] = field(default_factory=list)
@@ -192,7 +194,7 @@ class CalibrationSession:
 
     def take_announcement(self) -> str | None:
         message, self._pending = self._pending, None
-        return message
+        return t(message, announcement_language()) if message is not None else None
 
     def progress(self) -> CalibrationProgress:
         if self._phase == _PHASE_DONE:
@@ -279,7 +281,7 @@ class CalibrationSession:
     def _abort(self, reason: str) -> None:
         self.aborted = True
         self.abort_reason = reason
-        self._pending = f"Обучение прервано: {reason}."
+        self._pending = msg.TRAINING_TOO_DARK
         self._phase = _PHASE_DONE
         self.done = True
 

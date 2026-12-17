@@ -5,6 +5,7 @@ import threading
 import numpy as np
 
 from core.dispatcher import CommandDispatcher
+from core.i18n import language_scope
 from core.logger import get_logger
 from core.models import AssistantState
 from core.request_context import request_scope
@@ -429,7 +430,8 @@ class VoiceAssistantLoop:
         if self._pending_discussion:
             self._pending_discussion = False
             language = self._ack_language()
-            interrupted = discussion.run(self._build_turn(command_stt, tts, language, language))
+            with language_scope(language):
+                interrupted = discussion.run(self._build_turn(command_stt, tts, language, language))
             state_manager.set_state(AssistantState.IDLE)
             return interrupted
 
@@ -461,4 +463,5 @@ class VoiceAssistantLoop:
         self._learn_facts(result.text, decision.resolved)
 
         turn = self._build_turn(command_stt, tts, response_language, decision.resolved)
-        return utterance.run(result.text, turn)
+        with language_scope(response_language):
+            return utterance.run(result.text, turn)

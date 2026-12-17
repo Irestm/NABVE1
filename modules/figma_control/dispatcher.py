@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+from core import system_messages
+from core.i18n import t
 from core.logger import get_logger
 from core.voice import gender as gender_module
 from modules.figma_control import command_parser, screen_fallback
+from modules.figma_control import messages as msg
 from modules.figma_control.command_parser import session_state
 from modules.figma_control.ws_server import FigmaPluginUnavailableError, figma_ws_server
 
@@ -54,9 +57,9 @@ async def _try_plugin(action: str, params: dict) -> str | None:
         _update_session_state(
             action, params, response.get("result") if isinstance(response.get("result"), dict) else None
         )
-        return message or "Готово."
+        return message or t(system_messages.DONE)
 
-    return message or "Не удалось выполнить команду в Figma."
+    return message or t(msg.FAILED)
 
 
 def _try_fallback(action: str, params: dict) -> str:
@@ -64,16 +67,16 @@ def _try_fallback(action: str, params: dict) -> str:
         message = screen_fallback.execute(action, params)
     except screen_fallback.FigmaNotFocusedError as exc:
         logger.info("Figma fallback refused: %s", exc)
-        return "Не выполняю: активное окно сейчас не Figma."
+        return t(msg.NOT_FOCUSED)
     except screen_fallback.FallbackActionUnsupportedError as exc:
         logger.info("Figma fallback has no way to do this: %s", exc)
-        return "Не могу выполнить эту команду в Figma."
+        return t(msg.UNSUPPORTED)
     except RuntimeError as exc:
         logger.warning("Figma fallback dependency missing: %s", exc)
-        return "Не могу выполнить эту команду в Figma: не хватает нужного компонента на компьютере."
+        return t(msg.MISSING_COMPONENT)
     except Exception:
         logger.exception("Figma screen fallback failed for action '%s'", action)
-        return "Не удалось выполнить команду в Figma."
+        return t(msg.FAILED)
 
     _update_session_state(action, params, None)
     return message
@@ -85,11 +88,11 @@ async def process_figma_command(text: str) -> str:
     trigger phrases). Parses the voice text, tries the Figma plugin over
     WebSocket first, and falls back to screen_fallback.py's pyautogui/OCR
     path whenever the plugin isn't connected or can't handle this
-    particular action. Always returns Russian text meant to be spoken
+    particular action. Always returns text meant to be spoken
     aloud, never raises."""
     parsed = await command_parser.parse_command(text)
     if parsed is None:
-        return gender_module.pick("Не понял, что нужно сделать в Figma.", "Не поняла, что нужно сделать в Figma.")
+        return gender_module.pick(t(msg.NOT_UNDERSTOOD_MALE), t(msg.NOT_UNDERSTOOD_FEMALE))
 
     plugin_message = await _try_plugin(parsed.action, parsed.params)
     if plugin_message is not None:

@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 from core.ai_adapter_chain import candidate_chain
+from core.i18n import t
 from core.logger import get_logger
+from modules.discussion_mode import messages as msg
 
 logger = get_logger(__name__)
-
-_FALLBACK = "Пока не могу сформулировать мнение — не набралось контекста разговора."
 
 
 def _build_prompt(transcript: str, assistant_name: str | None, language: str) -> str:
@@ -26,7 +26,7 @@ async def build_opinion(transcript: str, assistant_name: str | None, language: s
     personality/name are applied by each adapter's own apply_system_prompt,
     so the result still sounds like Jarvis, not a neutral summary."""
     if not transcript.strip():
-        return _FALLBACK
+        return t(msg.NO_CONTEXT, language)
 
     prompt = _build_prompt(transcript, assistant_name, language)
     for adapter in candidate_chain(transcript):
@@ -38,4 +38,4 @@ async def build_opinion(transcript: str, assistant_name: str | None, language: s
         if reply and reply.strip():
             return reply.strip()
 
-    return "Не получилось связаться с ИИ, чтобы обдумать это. Попробуйте ещё раз."
+    return t(msg.AI_UNREACHABLE, language)

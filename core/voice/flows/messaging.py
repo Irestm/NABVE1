@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 
+from core.voice import messages as msg
 from core.voice.flows.turn import FlowResult, VoiceTurn
 from core.voice.intent import Command
 from core.voice.phrase_matching import fuzzy_contains_phrase
@@ -41,7 +42,7 @@ def resolve_target(raw_target: str, turn: VoiceTurn) -> tuple[PendingMessage | N
     settle it."""
     pending = service_layer.list_pending(MessagingUnitOfWork())
     if not pending:
-        turn.say("Нет ожидающих сообщений.")
+        turn.say(turn.text(msg.NO_PENDING_MESSAGES))
         return None, False
     if len(pending) == 1:
         return pending[0], False
@@ -51,7 +52,7 @@ def resolve_target(raw_target: str, turn: VoiceTurn) -> tuple[PendingMessage | N
         return target, False
 
     names = ", ".join(message.sender_label for message in pending)
-    answer = turn.ask_free_text(f"От кого — {names}?")
+    answer = turn.ask_free_text(turn.text(msg.FROM_WHOM, names=names))
     if answer is None:
         return None, True
     if not answer:
@@ -73,7 +74,7 @@ def reply(command: Command, turn: VoiceTurn) -> FlowResult:
     if target is None:
         return None, interrupted
 
-    dictated = turn.ask_free_text("Что ответить?", detail="Слушаю ответ")
+    dictated = turn.ask_free_text(turn.text(msg.WHAT_TO_REPLY), detail="Слушаю ответ")
     if dictated is None:
         return None, True
     if not dictated:
@@ -84,11 +85,11 @@ def reply(command: Command, turn: VoiceTurn) -> FlowResult:
     )
     text = dictated if cleaned is None else cleaned
 
-    approved = turn.ask_yes_no(f"{target.sender_label}: «{text}». Отправить?", turn.spoken_language)
+    approved = turn.ask_yes_no(turn.text(msg.SEND_REPLY, sender=target.sender_label, text=text), turn.spoken_language)
     if approved is None:
         return None, True
     if not approved:
-        return None, turn.say("Хорошо, не отправляю.")
+        return None, turn.say(turn.text(msg.NOT_SENDING))
 
     params = {
         "message_id": target.id,
@@ -110,7 +111,7 @@ def snooze(command: Command, turn: VoiceTurn) -> FlowResult:
 
     minutes = parse_duration_minutes(raw_text)
     if minutes is None:
-        answer = turn.ask_free_text("На сколько отложить?")
+        answer = turn.ask_free_text(turn.text(msg.SNOOZE_FOR_HOW_LONG))
         if answer is None:
             return None, True
         minutes = parse_duration_minutes(answer) if answer else None
@@ -127,7 +128,7 @@ def edit_pending(command: Command, turn: VoiceTurn) -> FlowResult:
     if target is None:
         return None, interrupted
 
-    instruction = turn.ask_free_text("Какую инструкцию дать?", detail="Слушаю инструкцию")
+    instruction = turn.ask_free_text(turn.text(msg.WHICH_INSTRUCTION), detail="Слушаю инструкцию")
     if instruction is None:
         return None, True
     if not instruction:

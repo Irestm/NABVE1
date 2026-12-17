@@ -4,14 +4,14 @@ import asyncio
 from typing import Any
 
 from core.dispatcher import CommandDispatcher
+from core.i18n import t
 from modules.software_installer import installer, package_map
+from modules.software_installer import messages as msg
 from modules.software_installer.screen_fallback_installer import (
     InstallerButtonNotFoundError,
     UnsafeInstallerContextError,
     click_installer_button,
 )
-
-_MANUAL_HINT = "Запусти установщик вручную и скажи «нажми далее» / «нажми установить» — помогу пройти мастер."
 
 
 async def _handle_software_install(params: dict[str, Any]) -> dict[str, Any]:
@@ -20,17 +20,14 @@ async def _handle_software_install(params: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("Не указано, какую программу установить.")
 
     if package_map.resolve(app) is None:
-        return {"app": app, "known": False, "message": f"Не знаю, как поставить «{app}». {_MANUAL_HINT}"}
+        return {"app": app, "known": False, "message": t(msg.UNKNOWN_APP, app=app, hint=t(msg.MANUAL_HINT))}
 
     plan = await asyncio.to_thread(installer.plan_install, app)
     if plan is None:
         return {
             "app": app,
             "known": True,
-            "message": (
-                f"«{app}» знаю, но на этой системе нет подходящего пакетного менеджера "
-                f"(нужен apt/dnf/pacman, flatpak, snap или winget). {_MANUAL_HINT}"
-            ),
+            "message": t(msg.NO_PACKAGE_MANAGER, app=app, hint=t(msg.MANUAL_HINT)),
         }
 
     installer.start_background_install(plan)
@@ -38,7 +35,7 @@ async def _handle_software_install(params: dict[str, Any]) -> dict[str, Any]:
         "app": plan.app,
         "known": True,
         "backend": plan.backend,
-        "message": f"Устанавливаю «{plan.app}» через {plan.backend} в фоне — скажу, когда закончу.",
+        "message": t(msg.INSTALLING, app=plan.app, backend=plan.backend),
     }
 
 

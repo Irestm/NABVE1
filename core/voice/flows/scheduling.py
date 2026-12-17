@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+from core.voice import messages as msg
 from core.voice.flows.turn import FlowResult, VoiceTurn
 from core.voice.intent import Command
 from modules.calendar import extraction
+from modules.delayed_execution import messages as delayed_msg
 from modules.delayed_execution import resolver as delayed_resolver
 from modules.delayed_execution import service_layer as delayed_service_layer
 from modules.delayed_execution.command_parser import DelaySpec
@@ -17,7 +19,7 @@ def schedule_event(command: Command, turn: VoiceTurn) -> FlowResult:
     nothing usable came back: an event needs a real title and time."""
     raw_text: str | None = command.params.get("raw_text", "").strip()
     if not raw_text:
-        raw_text = turn.ask_free_text("Что и на какое время записать?", detail="Жду детали")
+        raw_text = turn.ask_free_text(turn.text(msg.WHAT_AND_WHEN), detail="Жду детали")
         if raw_text is None:
             return None, True
         if not raw_text:
@@ -44,18 +46,23 @@ def schedule_delayed_command(delay: DelaySpec, original_text: str, turn: VoiceTu
     the timer elapses. Returns True on a stop-word barge-in."""
     command = delayed_resolver.resolve_command(delay.remainder, turn.spoken_language)
     if command is None:
-        return turn.say(f"Не понял, что именно отложить: «{delay.remainder}».")
+        return turn.say(turn.text(delayed_msg.NOT_UNDERSTOOD, command=delay.remainder))
 
     dangerous = turn.dispatcher.is_dangerous(command.name)
     if dangerous:
         approved = turn.ask_yes_no(
-            f"Отложить «{delay.remainder}» на {delay.spoken_delay}? Это действие требует подтверждения.",
+            turn.text(
+                delayed_msg.CONFIRM_DANGEROUS,
+                command=delay.remainder,
+                when=delayed_msg.postpone_text(delay, turn.response_language),
+            ),
             turn.spoken_language,
         )
         if approved is None:
             return True
         if not approved:
-            return turn.say("Хорошо, не откладываю.")
+            return turn.say(turn.text(delayed_msg.NOT_POSTPONING))
 
     delayed_service_layer.schedule(DelayedExecutionUnitOfWork(), command, delay.run_at, original_text, dangerous)
-    return turn.say(f"Хорошо, «{delay.remainder}» — через {delay.spoken_delay}.")
+    when = delayed_msg.when_text(delay, turn.response_language)
+    return turn.say(turn.text(delayed_msg.SCHEDULED, command=delay.remainder, when=when))

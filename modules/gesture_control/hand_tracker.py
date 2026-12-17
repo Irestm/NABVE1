@@ -8,7 +8,9 @@ import urllib.request
 from dataclasses import dataclass
 from types import ModuleType
 
+from core.i18n import announcement_language, t
 from core.logger import get_logger
+from modules.gesture_control import messages as msg
 from modules.gesture_control.config import (
     CAMERA_ADAPT_BAD_WINDOWS,
     CAMERA_ADAPT_CHECK_SECONDS,
@@ -200,10 +202,7 @@ class _CameraReader:
                     now = time.monotonic()
                     if not self._ever_ok:
                         if now - self._start_t > CAMERA_NO_FRAMES_FAIL_SECONDS:
-                            self._fatal = (
-                                "камера открылась, но не отдаёт кадры — вероятно занята "
-                                "другим приложением (Zoom, OBS, браузер)"
-                            )
+                            self._fatal = t(msg.CAMERA_NO_FRAMES, announcement_language())
                             logger.warning("Gesture camera: %s", self._fatal)
                             break
                     elif now - self._last_ok > CAMERA_STALL_REOPEN_SECONDS:
@@ -213,7 +212,7 @@ class _CameraReader:
                         else:
                             self._reopen_fail_streak += 1
                             if self._reopen_fail_streak >= CAMERA_REOPEN_MAX_ATTEMPTS:
-                                self._fatal = "камера отключилась и не переоткрывается"
+                                self._fatal = t(msg.CAMERA_DISCONNECTED, announcement_language())
                                 logger.warning("Gesture camera: %s", self._fatal)
                                 break
         finally:

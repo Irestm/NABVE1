@@ -6,8 +6,10 @@ import threading
 from typing import Any
 
 from core.dispatcher import CommandDispatcher
+from core.i18n import t
 from core.logger import get_logger
 from core.os_adapter import get_os_adapter
+from modules.custom_commands import messages as msg
 from modules.custom_commands.domain import ActionType, CustomCommand, validate_link_url
 from modules.custom_commands.service_layer import get_all_commands
 from modules.custom_commands.uow import CustomCommandsUnitOfWork
@@ -62,7 +64,7 @@ async def execute_custom_command(command: CustomCommand) -> dict[str, Any]:
     success = await asyncio.to_thread(adapter.open_application, target)
     if not success:
         raise RuntimeError(f"Не удалось выполнить свою команду «{command.trigger_phrase}» (цель: {target!r}).")
-    return {"message": f"Выполняю: {command.trigger_phrase}."}
+    return {"message": t(msg.RUNNING, phrase=command.trigger_phrase)}
 
 
 class CustomCommandRegistry:

@@ -9,6 +9,8 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from core import system_messages
+from core.i18n import t
 from core.logger import get_logger
 from core.os_adapter import screen
 from core.os_adapter.base import ActiveWindow, OSAdapter, log_privileged_action
@@ -253,7 +255,7 @@ class WindowsAdapter(OSAdapter):
     def create_folder(self, path: str) -> dict[str, Any]:
         target = Path(path).expanduser()
         if target.exists():
-            return {"path": str(target), "created": False, "message": f"Папка уже существует: {target}"}
+            return {"path": str(target), "created": False, "message": t(system_messages.FOLDER_EXISTS, path=target)}
         target.mkdir(parents=True, exist_ok=True)
         return {"path": str(target), "created": True}
 
@@ -380,11 +382,7 @@ class WindowsAdapter(OSAdapter):
         return {
             "locale": locale_tag,
             "elevation_mechanism": "uac_runas",
-            "message": (
-                "Смена языка системы запущена с правами администратора. Это подтверждает только "
-                "запуск, а не завершение операции. Изменения полностью вступят в силу после выхода "
-                "из системы и повторного входа, иногда — после перезагрузки."
-            ),
+            "message": t(system_messages.LOCALE_CHANGE_STARTED),
         }
 
     def get_battery_status(self) -> dict[str, Any]:
@@ -396,7 +394,7 @@ class WindowsAdapter(OSAdapter):
                 "percent": None,
                 "time_remaining_minutes": None,
                 "is_charging": None,
-                "message": "На этом устройстве нет батареи.",
+                "message": t(system_messages.NO_BATTERY),
             }
         time_remaining: int | None = None
         if battery.secsleft not in (psutil.POWER_TIME_UNLIMITED, psutil.POWER_TIME_UNKNOWN):
@@ -425,5 +423,5 @@ class WindowsAdapter(OSAdapter):
         return {
             "updates_available": bool(count),
             "count": count,
-            "details": f"Доступно обновлений: {count}." if count else "Обновлений нет.",
+            "details": t(system_messages.UPDATES_AVAILABLE, count=count) if count else t(system_messages.NO_UPDATES),
         }

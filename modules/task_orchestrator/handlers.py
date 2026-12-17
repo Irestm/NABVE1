@@ -3,8 +3,10 @@ from __future__ import annotations
 from typing import Any
 
 from core.dispatcher import CommandDispatcher
+from core.i18n import t
 from core.logger import get_logger
 from core.models import CommandStatus
+from modules.task_orchestrator import messages as msg
 
 logger = get_logger(__name__)
 
@@ -52,9 +54,9 @@ def register_commands(dispatcher: CommandDispatcher) -> None:
                     command,
                     response.status,
                 )
-                return {"steps": results, "message": f"Не всё выполнилось: {response.message}"}
+                return {"steps": results, "message": t(msg.PARTLY_DONE, reason=response.message)}
 
-        return {"steps": results, "message": params.get("announcement") or "Готово, всё выполнено."}
+        return {"steps": results, "message": params.get("announcement") or t(msg.ALL_DONE)}
 
     dispatcher.register(
         "run_task_plan",

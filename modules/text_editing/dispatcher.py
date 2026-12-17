@@ -3,8 +3,10 @@ from __future__ import annotations
 from typing import Any
 
 from core.dispatcher import CommandDispatcher
+from core.i18n import t
 from modules.messaging import service_layer as messaging_service_layer
 from modules.messaging.uow import MessagingUnitOfWork
+from modules.text_editing import messages as msg
 from modules.text_editing import service_layer
 
 COMMAND_EDIT_TEXT = "edit_text"
@@ -33,7 +35,7 @@ async def _edit_pending_message(params: dict[str, Any]) -> dict[str, Any]:
     if pending is None:
         raise ValueError(f"Нет ожидающего сообщения с id {message_id}.")
     edited = await service_layer.edit_text(pending.text, instruction)
-    return {"message": f"Вот что получилось: {edited}", "edited_text": edited, "message_id": pending.id}
+    return {"message": t(msg.RESULT, text=edited), "edited_text": edited, "message_id": pending.id}
 
 
 def register_commands(dispatcher: CommandDispatcher) -> None:

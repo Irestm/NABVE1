@@ -5,6 +5,8 @@ from datetime import datetime
 from typing import Any
 
 from core.dispatcher import CommandDispatcher
+from core.i18n import t
+from modules.calendar import messages as msg
 from modules.calendar import service_layer
 from modules.calendar.domain import RecurrenceRule
 from modules.calendar.uow import CalendarUnitOfWork
@@ -14,15 +16,6 @@ def _parse_bool(value: Any) -> bool:
     if isinstance(value, bool):
         return value
     return str(value).strip().lower() in ("true", "1", "yes", "да")
-
-
-_RECURRENCE_LABELS: dict[RecurrenceRule, str] = {
-    RecurrenceRule.NONE: "не повторяется",
-    RecurrenceRule.DAILY: "каждый день",
-    RecurrenceRule.WEEKLY: "каждую неделю",
-    RecurrenceRule.MONTHLY: "каждый месяц",
-    RecurrenceRule.YEARLY: "каждый год",
-}
 
 
 async def _handle_calendar_create_event(params: dict[str, Any]) -> dict[str, Any]:
@@ -53,11 +46,11 @@ async def _handle_calendar_create_event(params: dict[str, Any]) -> dict[str, Any
         recurrence,
         critical,
     )
-    message = f"Событие «{title}» добавлено на {event_time.strftime('%d.%m.%Y %H:%M')}."
+    message = t(msg.EVENT_ADDED, title=title, time=event_time.strftime("%d.%m.%Y %H:%M"))
     if recurrence != RecurrenceRule.NONE:
-        message += f" Повтор: {_RECURRENCE_LABELS[recurrence]}."
+        message += " " + t(msg.REPEATS, rule=t(msg.RECURRENCE[recurrence]))
     if critical:
-        message += " Критическое напоминание."
+        message += " " + t(msg.CRITICAL)
     return {
         "id": event_id,
         "title": title,
@@ -76,9 +69,9 @@ async def _handle_calendar_list_upcoming(params: dict[str, Any]) -> dict[str, An
     events = await asyncio.to_thread(service_layer.list_upcoming, CalendarUnitOfWork(), limit)
     if events:
         listed = "; ".join(f"{e.title} — {e.event_time.strftime('%d.%m %H:%M')}" for e in events)
-        message = f"Ближайшие события: {listed}."
+        message = t(msg.UPCOMING, events=listed)
     else:
-        message = "Ближайших событий нет."
+        message = t(msg.NO_UPCOMING)
     return {
         "events": [
             {
