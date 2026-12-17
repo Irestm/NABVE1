@@ -5,9 +5,13 @@ import time
 
 import pytest
 
-import modules.gesture_control.dispatcher as gd
 from core.message_bus import MessageBus
-from modules.gesture_control.hand_tracker import FrameResult
+from modules.gesture_control import calibration, clicks, worker
+from modules.gesture_control import controller as controller_module
+from modules.gesture_control.controller import GestureController
+from modules.gesture_control.cursor_zoom import cursor_zoom
+from modules.gesture_control.hand_tracker import CameraUnavailable, FrameResult
+from modules.gesture_control.overlay_state import overlay_state
 
 _STRAIGHT_INDEX = {5: (-0.05, -0.13), 6: (-0.06, -0.22), 7: (-0.07, -0.28), 8: (-0.10, -0.34)}
 _STRAIGHT_MIDDLE = {9: (0.00, -0.15), 10: (0.01, -0.24), 11: (0.02, -0.30), 12: (0.04, -0.36)}
@@ -141,21 +145,21 @@ class _RecordingCursor:
 
 @pytest.fixture(autouse=True)
 def _stub_env(monkeypatch):
-    monkeypatch.setattr(gd.calibration, "load_min_cutoff", lambda: 1.0)
-    monkeypatch.setattr(gd.calibration, "load_deadzone_px", lambda: 2)
-    monkeypatch.setattr(gd.calibration, "load_click_gap_thresholds", lambda: (0.55, 0.75))
-    monkeypatch.setattr(gd.calibration, "load_zone_bounds", lambda: None)
-    monkeypatch.setattr(gd.cursor_zoom, "enlarge", lambda: None)
-    monkeypatch.setattr(gd.cursor_zoom, "restore", lambda: None)
+    monkeypatch.setattr(calibration, "load_min_cutoff", lambda: 1.0)
+    monkeypatch.setattr(calibration, "load_deadzone_px", lambda: 2)
+    monkeypatch.setattr(calibration, "load_click_gap_thresholds", lambda: (0.55, 0.75))
+    monkeypatch.setattr(calibration, "load_zone_bounds", lambda: None)
+    monkeypatch.setattr(cursor_zoom, "enlarge", lambda: None)
+    monkeypatch.setattr(cursor_zoom, "restore", lambda: None)
 
 
 def _make(monkeypatch, *, fps: int = 500):
-    monkeypatch.setattr(gd, "PROCESSING_FPS", fps)
+    monkeypatch.setattr(worker, "PROCESSING_FPS", fps)
     tracker = _ScriptedTracker()
     cursor = _RecordingCursor()
-    monkeypatch.setattr(gd, "HandTracker", lambda *a, **k: tracker)
-    monkeypatch.setattr(gd, "CursorController", lambda *a, **k: cursor)
-    controller = gd.GestureController(bus=MessageBus())
+    monkeypatch.setattr(controller_module, "HandTracker", lambda *a, **k: tracker)
+    monkeypatch.setattr(controller_module, "CursorController", lambda *a, **k: cursor)
+    controller = GestureController(bus=MessageBus())
     return tracker, cursor, controller
 
 
@@ -168,7 +172,7 @@ def _pump(tracker: _ScriptedTracker, n: int, timeout: float = 4.0) -> None:
     raise AssertionError(f"worker consumed {tracker.consumed}/{n} frames")
 
 
-def _wait_stopped(controller: gd.GestureController, timeout: float = 4.0) -> None:
+def _wait_stopped(controller: GestureController, timeout: float = 4.0) -> None:
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         if not controller.is_active():
@@ -354,8 +358,8 @@ def test_thumbs_up_is_a_right_click(monkeypatch) -> None:
 
 
 def test_held_click_does_not_machine_gun(monkeypatch) -> None:
-    monkeypatch.setattr(gd, "CLICK_TAP_SECONDS", 0.05)
-    monkeypatch.setattr(gd, "CLICK_REPEAT_LOCKOUT_S", 0.2)
+    monkeypatch.setattr(clicks, "CLICK_TAP_SECONDS", 0.05)
+    monkeypatch.setattr(clicks, "CLICK_REPEAT_LOCKOUT_S", 0.2)
     tracker, cursor, controller = _make(monkeypatch, fps=200)
     for _ in range(100):
         tracker.feed([_hand(0.5, 0.55, "click")])
@@ -388,19 +392,19 @@ def test_worker_shuts_down_cleanly_on_camera_fault_mid_stream(monkeypatch) -> No
     tracker, _cursor, controller = _make(monkeypatch)
     for _ in range(5):
         tracker.feed([_hand(0.5, 0.55, "point")])
-    tracker.raise_after(gd.CameraUnavailable("камера пропала во время работы"))
+    tracker.raise_after(CameraUnavailable("камера пропала во время работы"))
     controller.start()
     _wait_stopped(controller)
     assert "камера пропала" in (controller.last_error() or "")
 
 
 def test_sustained_hand_loss_pulses_cursor_and_announces_once(monkeypatch) -> None:
-    monkeypatch.setattr(gd, "HAND_LOST_ALERT_FRAMES", 20)
+    monkeypatch.setattr(worker, "HAND_LOST_ALERT_FRAMES", 20)
     tracker, _cursor, controller = _make(monkeypatch)
     pulses: list[int] = []
     says: list[str] = []
-    monkeypatch.setattr(gd.cursor_zoom, "pulse", lambda *a, **k: pulses.append(1))
-    controller._announce = says.append
+    monkeypatch.setattr(cursor_zoom, "pulse", lambda *a, **k: pulses.append(1))
+    controller.announce = says.append
     for _ in range(6):
         tracker.feed([_hand(0.5, 0.55, "point")])
     for _ in range(60):
@@ -415,7 +419,7 @@ def test_sustained_hand_loss_pulses_cursor_and_announces_once(monkeypatch) -> No
 
 
 def test_physical_mouse_override_does_not_lurch_on_resume(monkeypatch) -> None:
-    monkeypatch.setattr(gd, "PHYSICAL_MOUSE_OVERRIDE_SECONDS", 0.05)
+    monkeypatch.setattr(worker, "PHYSICAL_MOUSE_OVERRIDE_SECONDS", 0.05)
     tracker, cursor, controller = _make(monkeypatch, fps=200)
     for _ in range(20):
         tracker.feed([_hand(0.5, 0.55, "point")])
@@ -441,10 +445,10 @@ def test_calibration_can_be_cancelled_mid_run(monkeypatch) -> None:
         assert controller.request_recalibration() is True
         for _ in range(120):
             tracker.feed([_hand(0.5, 0.55, "point")])
-        _wait_for(lambda: gd.overlay_state.calibration is not None)
+        _wait_for(lambda: overlay_state.calibration is not None)
         assert controller.cancel_calibration() is True
         for _ in range(120):
             tracker.feed([_hand(0.5, 0.55, "point")])
-        _wait_for(lambda: gd.overlay_state.calibration is None)
+        _wait_for(lambda: overlay_state.calibration is None)
     finally:
         controller.stop()

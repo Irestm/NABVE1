@@ -6,9 +6,15 @@ import time
 
 import pytest
 
-import modules.gesture_control.dispatcher as gd
 from core.dispatcher import CommandDispatcher
 from core.message_bus import MessageBus
+from modules.gesture_control import calibration, handlers
+from modules.gesture_control import controller as controller_module
+from modules.gesture_control.controller import GestureController
+from modules.gesture_control.cursor_zoom import cursor_zoom
+from modules.gesture_control.events import GestureAnnouncement
+from modules.gesture_control.hand_tracker import CameraUnavailable
+from modules.gesture_control.overlay_state import overlay_state
 
 
 class _FakeTracker:
@@ -70,28 +76,28 @@ class _FakeCursor:
 
 @pytest.fixture(autouse=True)
 def _no_profile_db(monkeypatch):
-    monkeypatch.setattr(gd.calibration, "load_min_cutoff", lambda: 1.2)
-    monkeypatch.setattr(gd.calibration, "load_deadzone_px", lambda: 4)
-    monkeypatch.setattr(gd.calibration, "load_click_gap_thresholds", lambda: (0.22, 0.40))
-    monkeypatch.setattr(gd.calibration, "load_zone_bounds", lambda: None)
-    monkeypatch.setattr(gd.cursor_zoom, "enlarge", lambda: None)
-    monkeypatch.setattr(gd.cursor_zoom, "restore", lambda: None)
+    monkeypatch.setattr(calibration, "load_min_cutoff", lambda: 1.2)
+    monkeypatch.setattr(calibration, "load_deadzone_px", lambda: 4)
+    monkeypatch.setattr(calibration, "load_click_gap_thresholds", lambda: (0.22, 0.40))
+    monkeypatch.setattr(calibration, "load_zone_bounds", lambda: None)
+    monkeypatch.setattr(cursor_zoom, "enlarge", lambda: None)
+    monkeypatch.setattr(cursor_zoom, "restore", lambda: None)
 
 
-def _make_controller(monkeypatch) -> tuple[gd.GestureController, _FakeTracker]:
+def _make_controller(monkeypatch) -> tuple[GestureController, _FakeTracker]:
     holder: dict[str, _FakeTracker] = {}
 
     def _tracker_factory(*a, **k):
         holder["t"] = _FakeTracker()
         return holder["t"]
 
-    monkeypatch.setattr(gd, "HandTracker", _tracker_factory)
-    monkeypatch.setattr(gd, "CursorController", _FakeCursor)
-    controller = gd.GestureController(bus=MessageBus())
+    monkeypatch.setattr(controller_module, "HandTracker", _tracker_factory)
+    monkeypatch.setattr(controller_module, "CursorController", _FakeCursor)
+    controller = GestureController(bus=MessageBus())
     return controller, holder  # type: ignore[return-value]
 
 
-def _wait_active(controller: gd.GestureController, want: bool, timeout: float = 3.0) -> None:
+def _wait_active(controller: GestureController, want: bool, timeout: float = 3.0) -> None:
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         if controller.is_active() == want:
@@ -121,9 +127,9 @@ def test_worker_failure_to_open_camera_is_surfaced(monkeypatch) -> None:
 
         return _T()
 
-    monkeypatch.setattr(gd, "HandTracker", _boom)
-    monkeypatch.setattr(gd, "CursorController", _FakeCursor)
-    controller = gd.GestureController(bus=MessageBus())
+    monkeypatch.setattr(controller_module, "HandTracker", _boom)
+    monkeypatch.setattr(controller_module, "CursorController", _FakeCursor)
+    controller = GestureController(bus=MessageBus())
 
     controller.start()
     _wait_active(controller, False)
@@ -131,7 +137,7 @@ def test_worker_failure_to_open_camera_is_surfaced(monkeypatch) -> None:
 
 
 def test_stop_that_times_out_keeps_handle_and_blocks_restart(monkeypatch) -> None:
-    monkeypatch.setattr(gd, "_STOP_JOIN_TIMEOUT_S", 0.2)
+    monkeypatch.setattr(controller_module, "_STOP_JOIN_TIMEOUT_S", 0.2)
     release = threading.Event()
 
     class _SlowCloseTracker(_FakeTracker):
@@ -139,9 +145,9 @@ def test_stop_that_times_out_keeps_handle_and_blocks_restart(monkeypatch) -> Non
             release.wait(3.0)
             super().close()
 
-    monkeypatch.setattr(gd, "HandTracker", _SlowCloseTracker)
-    monkeypatch.setattr(gd, "CursorController", _FakeCursor)
-    controller = gd.GestureController(bus=MessageBus())
+    monkeypatch.setattr(controller_module, "HandTracker", _SlowCloseTracker)
+    monkeypatch.setattr(controller_module, "CursorController", _FakeCursor)
+    controller = GestureController(bus=MessageBus())
 
     controller.start()
     _wait_active(controller, True)
@@ -164,17 +170,17 @@ def test_camera_unavailable_is_surfaced_and_shuts_down(monkeypatch) -> None:
         def read(self):
             self._n += 1
             if self._n >= 2:
-                raise gd.CameraUnavailable("камера не отдаёт кадры")
+                raise CameraUnavailable("камера не отдаёт кадры")
             return None
 
-    monkeypatch.setattr(gd, "HandTracker", _FatalTracker)
-    monkeypatch.setattr(gd, "CursorController", _FakeCursor)
-    controller = gd.GestureController(bus=MessageBus())
+    monkeypatch.setattr(controller_module, "HandTracker", _FatalTracker)
+    monkeypatch.setattr(controller_module, "CursorController", _FakeCursor)
+    controller = GestureController(bus=MessageBus())
 
     controller.start()
     _wait_active(controller, False)
     assert "не отдаёт кадры" in (controller.last_error() or "")
-    assert gd.overlay_state.active is False
+    assert overlay_state.active is False
 
 
 def test_overlay_inactive_until_first_frame(monkeypatch) -> None:
@@ -182,7 +188,7 @@ def test_overlay_inactive_until_first_frame(monkeypatch) -> None:
     controller.start()
     _wait_active(controller, True)
     try:
-        assert gd.overlay_state.active is False
+        assert overlay_state.active is False
     finally:
         controller.stop()
 
@@ -199,7 +205,7 @@ def test_recalibration_needs_an_active_session(monkeypatch) -> None:
 def test_start_recovers_a_stale_cursor_zoom_before_enlarging(monkeypatch) -> None:
     controller, _ = _make_controller(monkeypatch)
     calls: list[str] = []
-    monkeypatch.setattr(gd.cursor_zoom, "recover_if_stale", lambda: calls.append("recover"))
+    monkeypatch.setattr(cursor_zoom, "recover_if_stale", lambda: calls.append("recover"))
 
     assert controller.start() is True
     _wait_active(controller, True)
@@ -213,9 +219,9 @@ def test_start_recovers_a_stale_cursor_zoom_before_enlarging(monkeypatch) -> Non
 
 
 def test_stop_timeout_still_restores_the_cursor_zoom(monkeypatch) -> None:
-    monkeypatch.setattr(gd, "_STOP_JOIN_TIMEOUT_S", 0.2)
+    monkeypatch.setattr(controller_module, "_STOP_JOIN_TIMEOUT_S", 0.2)
     restores: list[str] = []
-    monkeypatch.setattr(gd.cursor_zoom, "restore", lambda: restores.append("restore"))
+    monkeypatch.setattr(cursor_zoom, "restore", lambda: restores.append("restore"))
     release = threading.Event()
 
     class _SlowCloseTracker(_FakeTracker):
@@ -223,9 +229,9 @@ def test_stop_timeout_still_restores_the_cursor_zoom(monkeypatch) -> None:
             release.wait(3.0)
             super().close()
 
-    monkeypatch.setattr(gd, "HandTracker", _SlowCloseTracker)
-    monkeypatch.setattr(gd, "CursorController", _FakeCursor)
-    controller = gd.GestureController(bus=MessageBus())
+    monkeypatch.setattr(controller_module, "HandTracker", _SlowCloseTracker)
+    monkeypatch.setattr(controller_module, "CursorController", _FakeCursor)
+    controller = GestureController(bus=MessageBus())
 
     controller.start()
     _wait_active(controller, True)
@@ -239,7 +245,7 @@ def test_stop_timeout_still_restores_the_cursor_zoom(monkeypatch) -> None:
 
 def test_stop_after_self_termination_restores_the_cursor_zoom(monkeypatch) -> None:
     restores: list[str] = []
-    monkeypatch.setattr(gd.cursor_zoom, "restore", lambda: restores.append("restore"))
+    monkeypatch.setattr(cursor_zoom, "restore", lambda: restores.append("restore"))
 
     class _FatalTracker(_FakeTracker):
         def __init__(self, *a, **k) -> None:
@@ -249,12 +255,12 @@ def test_stop_after_self_termination_restores_the_cursor_zoom(monkeypatch) -> No
         def read(self):
             self._n += 1
             if self._n >= 2:
-                raise gd.CameraUnavailable("камера занята")
+                raise CameraUnavailable("камера занята")
             return None
 
-    monkeypatch.setattr(gd, "HandTracker", _FatalTracker)
-    monkeypatch.setattr(gd, "CursorController", _FakeCursor)
-    controller = gd.GestureController(bus=MessageBus())
+    monkeypatch.setattr(controller_module, "HandTracker", _FatalTracker)
+    monkeypatch.setattr(controller_module, "CursorController", _FakeCursor)
+    controller = GestureController(bus=MessageBus())
 
     controller.start()
     _wait_active(controller, False)
@@ -291,19 +297,19 @@ class _FakeController:
 
 def test_gesture_command_handlers(monkeypatch) -> None:
     fake = _FakeController()
-    monkeypatch.setattr(gd, "gesture_controller", fake)
+    monkeypatch.setattr(handlers, "gesture_controller", fake)
 
-    r1 = asyncio.run(gd._handle_gesture_start({}))
+    r1 = asyncio.run(handlers._handle_gesture_start({}))
     assert fake.calls == ["start"] and r1["active"] is True
 
-    r2 = asyncio.run(gd._handle_gesture_start({}))
+    r2 = asyncio.run(handlers._handle_gesture_start({}))
     assert "уже включён" in r2["message"]
 
-    r3 = asyncio.run(gd._handle_gesture_stop({}))
+    r3 = asyncio.run(handlers._handle_gesture_stop({}))
     assert r3["active"] is False
 
     fake._active = True
-    r4 = asyncio.run(gd._handle_gesture_calibrate({}))
+    r4 = asyncio.run(handlers._handle_gesture_calibrate({}))
     assert "обучени" in r4["message"].lower()
 
 
@@ -318,8 +324,8 @@ def test_gesture_stop_reports_a_wedged_worker_instead_of_claiming_off(monkeypatc
         def last_error(self) -> str:
             return "Не удалось остановить режим жестов вовремя — попробуйте ещё раз."
 
-    monkeypatch.setattr(gd, "gesture_controller", _WedgedController())
-    r = asyncio.run(gd._handle_gesture_stop({}))
+    monkeypatch.setattr(handlers, "gesture_controller", _WedgedController())
+    r = asyncio.run(handlers._handle_gesture_stop({}))
     assert r["active"] is True
     assert "не удалось остановить" in r["message"].lower()
 
@@ -335,25 +341,25 @@ def test_gesture_stop_still_says_already_off_when_truly_idle(monkeypatch) -> Non
         def last_error(self):
             return None
 
-    monkeypatch.setattr(gd, "gesture_controller", _IdleController())
-    r = asyncio.run(gd._handle_gesture_stop({}))
+    monkeypatch.setattr(handlers, "gesture_controller", _IdleController())
+    r = asyncio.run(handlers._handle_gesture_stop({}))
     assert r["active"] is False
     assert "и так выключен" in r["message"]
 
 
 def test_gesture_calibrate_fails_when_inactive(monkeypatch) -> None:
-    monkeypatch.setattr(gd, "gesture_controller", _FakeController())
+    monkeypatch.setattr(handlers, "gesture_controller", _FakeController())
     with pytest.raises(RuntimeError):
-        asyncio.run(gd._handle_gesture_calibrate({}))
+        asyncio.run(handlers._handle_gesture_calibrate({}))
 
 
 def test_gesture_calibrate_cancel_handler(monkeypatch) -> None:
     fake = _FakeController()
-    monkeypatch.setattr(gd, "gesture_controller", fake)
-    r_off = asyncio.run(gd._handle_gesture_calibrate_cancel({}))
+    monkeypatch.setattr(handlers, "gesture_controller", fake)
+    r_off = asyncio.run(handlers._handle_gesture_calibrate_cancel({}))
     assert "не запущено" in r_off["message"]
     fake._active = True
-    r_on = asyncio.run(gd._handle_gesture_calibrate_cancel({}))
+    r_on = asyncio.run(handlers._handle_gesture_calibrate_cancel({}))
     assert "акрываю" in r_on["message"] and "cancel_cal" in fake.calls
 
 
@@ -367,12 +373,12 @@ def test_announce_is_non_blocking_and_delivered_via_the_bound_loop() -> None:
         async def _handler(evt) -> None:
             delivered.append(evt.message)
 
-        bus.subscribe(gd.GestureAnnouncement, _handler)
-        ctrl = gd.GestureController(bus=bus)
+        bus.subscribe(GestureAnnouncement, _handler)
+        ctrl = GestureController(bus=bus)
         ctrl.bind_loop(loop)
 
         t0 = time.monotonic()
-        ctrl._announce("проверка связи")
+        ctrl.announce("проверка связи")
         assert time.monotonic() - t0 < 0.2
 
         deadline = time.monotonic() + 3.0
@@ -385,6 +391,6 @@ def test_announce_is_non_blocking_and_delivered_via_the_bound_loop() -> None:
 
 def test_commands_register() -> None:
     dispatcher = CommandDispatcher()
-    gd.register_commands(dispatcher)
+    handlers.register_commands(dispatcher)
     names = {c.name for c in dispatcher.list_commands()}
     assert {"gesture_start", "gesture_stop", "gesture_calibrate", "gesture_calibrate_cancel"} <= names
