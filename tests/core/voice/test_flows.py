@@ -11,6 +11,8 @@ import numpy as np
 import pytest
 
 from core.dispatcher import CommandDispatcher
+from core.models import AssistantState
+from core.state import state_manager
 from core.voice.config import voice_settings
 from core.voice.flows import board_games, discussion, fitness, messaging, os_agent, utterance
 from core.voice.flows import turn as turn_module
@@ -258,3 +260,12 @@ def test_os_agent_mode_ends_when_the_stop_word_cuts_off_a_later_step(
             Command(name="os_agent_run_task", params={"raw_text": "x"}), _turn(_Conversation(*answers), dispatcher)
         )
     assert os_agent_session.is_active() is False
+
+
+def test_stop_word_while_a_board_move_is_being_resolved_pauses_the_turn(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(board_games.ui_session, "current", lambda: SimpleNamespace())
+    monkeypatch.setattr(turn_module, "run_cancellable", _cancel)
+    state_manager.set_state(AssistantState.PROCESSING)
+
+    assert utterance.run("пешка е4", _turn(_Conversation())) is True
+    assert state_manager.state == AssistantState.IDLE

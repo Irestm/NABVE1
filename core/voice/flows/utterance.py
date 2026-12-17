@@ -36,7 +36,13 @@ def run(text: str, turn: VoiceTurn) -> bool:
 
 
 def _run_one(text: str, turn: VoiceTurn, *, part_of_multi: bool) -> bool:
-    interrupted = _resolve_and_execute(text, turn, part_of_multi=part_of_multi)
+    """A stop word that cancels any awaited step, from recognising the
+    command to running it, interrupts the turn like one heard during a
+    reply."""
+    try:
+        interrupted = _resolve_and_execute(text, turn, part_of_multi=part_of_multi)
+    except TurnCancelled:
+        interrupted = True
     state_manager.set_state(AssistantState.IDLE)
     return interrupted
 
@@ -79,10 +85,7 @@ def _resolve_and_execute(text: str, turn: VoiceTurn, *, part_of_multi: bool) -> 
     )
     if confirmation_phrase.is_enabled() and turn.say(confirmation_phrase.get_confirmation_phrase()):
         return True
-    try:
-        return _execute(command, turn)
-    except TurnCancelled:
-        return True
+    return _execute(command, turn)
 
 
 def _interpret(text: str, turn: VoiceTurn) -> FlowResult:
@@ -102,10 +105,7 @@ def _interpret(text: str, turn: VoiceTurn) -> FlowResult:
         command = command_classifier.match_system_command(text)
     if command is not None:
         return command, False
-    try:
-        return free_text.ask(text, turn)
-    except TurnCancelled:
-        return None, True
+    return free_text.ask(text, turn)
 
 
 def _execute(command: Command, turn: VoiceTurn) -> bool:
