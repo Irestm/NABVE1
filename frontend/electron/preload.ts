@@ -15,6 +15,9 @@ contextBridge.exposeInMainWorld("assistantAPI", {
   setRecordingActive: (active: boolean) => {
     ipcRenderer.send("meeting-recording-active-changed", active);
   },
+  setInterfaceLanguage: (language: string) => {
+    ipcRenderer.send("interface-language-changed", language);
+  },
   pickExecutablePath: () => ipcRenderer.invoke("pick-executable") as Promise<string | null>,
   pickVideoPath: () => ipcRenderer.invoke("pick-video") as Promise<string | null>,
   getAutostart: () => ipcRenderer.invoke("autostart-get") as Promise<boolean>,

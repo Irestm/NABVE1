@@ -31,7 +31,7 @@ import { ConfirmDialog } from "./ConfirmDialog";
 import { DiscussionEndButton } from "./DiscussionEndButton";
 import { GestureModeControl } from "./GestureModeControl";
 import "./CommandPanel.css";
-import { phrase, show, t } from "../i18n";
+import { phrase, serverText, show, t } from "../i18n";
 import type { Phrase } from "../i18n";
 
 const ICONS: Record<string, (props: { size?: number }) => ReactNode> = {
@@ -317,12 +317,12 @@ function ParamFields({
     <div className="command-panel__form-fields">
       {schema.map((field) => (
         <label key={field.name} className="command-panel__form-field">
-          <span>{field.label}</span>
+          <span>{serverText(field.label)}</span>
           {field.type === "select" && field.options ? (
             <select value={values[field.name] ?? ""} onChange={(event) => onChange(field.name, event.target.value)}>
               {field.options.map((option) => (
                 <option key={option} value={option}>
-                  {option}
+                  {serverText(option)}
                 </option>
               ))}
             </select>
@@ -400,9 +400,9 @@ export function CommandPanel({ onNavigateToGames }: CommandPanelProps): JSX.Elem
         response = await confirmCommand(response.token, true);
       }
       if (response.status === "failed") {
-        setResultError(response.message || t("Не удалось выполнить «{label}».", { label: command.label }));
+        setResultError(response.message || t("Не удалось выполнить «{label}».", { label: serverText(command.label) }));
       } else {
-        setResultMessage(response.message || t("Команда «{label}» выполнена.", { label: command.label }));
+        setResultMessage(response.message || t("Команда «{label}» выполнена.", { label: serverText(command.label) }));
         if (NAVIGATE_TO_GAMES_ON.has(command.name) && onNavigateToGames) {
           onNavigateToGames();
           setTimeout(() => {
@@ -414,7 +414,7 @@ export function CommandPanel({ onNavigateToGames }: CommandPanelProps): JSX.Elem
       }
     } catch (error) {
       console.error(`Command ${command.name} failed:`, error);
-      setResultError(t("Не удалось выполнить «{label}».", { label: command.label }));
+      setResultError(t("Не удалось выполнить «{label}».", { label: serverText(command.label) }));
     } finally {
       setBusyCommand(null);
       setOpenCommand(null);
@@ -492,7 +492,7 @@ export function CommandPanel({ onNavigateToGames }: CommandPanelProps): JSX.Elem
                   title={command.description}
                 >
                   {Icon && <Icon size={22} />}
-                  <span>{command.label}</span>
+                  <span>{serverText(command.label)}</span>
                 </button>
               );
             })}
@@ -502,7 +502,7 @@ export function CommandPanel({ onNavigateToGames }: CommandPanelProps): JSX.Elem
 
       {openCommand && (
         <ConfirmDialog
-          title={openCommand.dangerous ? t("Вы уверены? — {label}", { label: openCommand.label }) : openCommand.label}
+          title={openCommand.dangerous ? t("Вы уверены? — {label}", { label: serverText(openCommand.label) }) : serverText(openCommand.label)}
           message={
             openCommand.dangerous
               ? t("Это действие необратимо. Подтвердите, что хотите его выполнить.")

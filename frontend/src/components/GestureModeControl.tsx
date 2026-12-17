@@ -6,7 +6,7 @@ import { isPageActive, usePageActive } from "../hooks/usePageActive";
 import type { GestureCalibration } from "../types";
 import { GestureTraining } from "./GestureTraining";
 import "./GestureModeControl.css";
-import { t } from "../i18n";
+import { serverText, t } from "../i18n";
 
 const POLL_INTERVAL_MS = 2000;
 const POLL_INTERVAL_CALIBRATING_MS = 500;
@@ -109,12 +109,12 @@ export function GestureModeControl({ accent }: GestureModeControlProps): JSX.Ele
         <div className="gesture-cal">
           <div className="gesture-cal__step">
             {t("Обучение ")}{Math.min(calibration.phase_index, calibration.total_phases)}{t(" из")}{" "}
-            {calibration.total_phases}: <b>{calibration.label}</b>
+            {calibration.total_phases}: <b>{serverText(calibration.label)}</b>
           </div>
           <p className="gesture-cal__instruction">
             {calibration.done
               ? t("Обучение пройдено — жесты подстроены под вас.")
-              : t("{instruction}. Следите за кружками.", { instruction: calibration.instruction })}
+              : t("{instruction}. Следите за кружками.", { instruction: serverText(calibration.instruction) })}
           </p>
           <div className="gesture-cal__dots">
             {Array.from({ length: calibration.reps_target }).map((_, i) => (

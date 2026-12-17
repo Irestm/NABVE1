@@ -34,7 +34,7 @@ import { FilterOverrideDialog } from "./FilterOverrideDialog";
 import { LearnSettingsDialog } from "./LearnSettingsDialog";
 import { formatTime } from "./format";
 import { ITEM_KINDS, KIND_LABELS, applyFilter, filterSummary, isFilterEmpty, sensesByLemma } from "./levelFilter";
-import { t } from "../../i18n";
+import { serverText, t } from "../../i18n";
 
 const JOB_POLL_MS = 2000;
 
@@ -269,7 +269,7 @@ export function EpisodeView({
           </div>
         </div>
       )}
-      {job?.state === "failed" && <p className="ql-error">{t("Генерация остановилась: ")}{job.error}</p>}
+      {job?.state === "failed" && <p className="ql-error">{t("Генерация остановилась: ")}{serverText(job.error ?? "")}</p>}
       {!running && pendingWords > 0 && cards !== null && (
         <button type="button" className="ql-button ql-button--ghost" onClick={() => void generate()}>
           <Sparkles size={18} />{t(" Создать карточки для оставшихся слов (")}{pendingWords})

@@ -5,9 +5,11 @@ from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass, field
 from typing import Any, Final, Literal
 
+from core.i18n import ANSWER_LANGUAGE_PROMPTS, reply_language, t
 from core.logger import get_logger
 from modules.ai_bridge.providers.base import AllProvidersFailed, ChatMessage
 from modules.english_learning import assistant_engine, difficulty, service_layer
+from modules.english_learning import messages as msg
 from modules.english_learning.assistant_engine import AnswerGuard, sse
 from modules.english_learning.domain import CEFR_LEVELS, Card
 from modules.english_learning.repository import AssistantMessage
@@ -19,11 +21,14 @@ MODULE: Final = "english"
 HISTORY_LIMIT = 12
 CONTEXT_CARD_LIMIT = 80
 MAX_TOKENS = 1200
-GENERAL_KNOWLEDGE_NOTE = "Оценка по общим знаниям, без анализа субтитров — может быть неточной."
 
 Screen = Literal["library", "episode", "learn"]
 UowFactory = Callable[[], EnglishUnitOfWork]
 StreamFn = Callable[[list[ChatMessage], int], AsyncIterator[str]]
+
+
+def _answer_language() -> str:
+    return ANSWER_LANGUAGE_PROMPTS[reply_language()]
 
 
 @dataclass(frozen=True)
@@ -142,7 +147,7 @@ def system_prompt(context_text: str, *, hide_answer: bool) -> str:
     )
     return (
         "Ты — ассистент по изучению английского языка в приложении NABVE (Jarvis), раздел «Английский по сериалам и "
-        "фильмам». Отвечай по-русски, английские слова, примеры и термины пиши по-английски. Используй Markdown "
+        f"фильмам». Отвечай {_answer_language()}, английские слова, примеры и термины пиши по-английски. Используй Markdown "
         "(списки, таблицы, выделение), будь краток и конкретен. Отвечай только в рамках изучения английского и "
         "контекста ниже; на посторонние темы вежливо верни разговор к английскому.\n\n"
         f"{hint_rule}\n\n"
@@ -182,8 +187,8 @@ def _verdict_prompt(report: difficulty.DifficultyReport) -> str:
     )
     return (
         "Ты честно оцениваешь, подходит ли тайтл пользователю для просмотра на английском. Используй ТОЛЬКО данные "
-        "ниже, ничего не додумывай и не приукрашивай. Ответ по-русски, английские слова — по-английски, Markdown.\n"
-        f"Первая строка — ровно «**{report.verdict}** — » и одна фраза почему.\n"
+        f"ниже, ничего не додумывай и не приукрашивай. Ответ {_answer_language()}, английские слова — по-английски, Markdown.\n"
+        f"Первая строка — ровно «**{t(msg.VERDICTS[report.verdict])}** — » и одна фраза почему.\n"
         f"Затем конкретика: покрытие {report.coverage * 100:.1f}% (доля слов, которые пользователь уровня "
         f"{report.user_level} скорее всего знает), темп речи, сколько слов выше его уровня, 3–5 примеров таких слов "
         "из examples, особенности из factors (сленг, скорость, реплики на другом языке, специальная лексика).\n"
@@ -201,13 +206,14 @@ def _verdict_prompt(report: difficulty.DifficultyReport) -> str:
 
 
 def _general_prompt(action: TurnAction, user_level: str) -> str:
+    fits, with_effort, too_early = (t(message) for message in msg.VERDICTS.values())
     what = action.title + (f" ({action.year})" if action.year else "")
     return (
         "Пользователь спрашивает, справится ли он с тайтлом на английском. Субтитры НЕ анализировались. Оцени по "
-        f"общим знаниям о «{what}» для уровня {user_level}: первая строка — «**Подходит**», «**Подходит с усилием**» "
-        "или «**Пока рано**» и одна фраза почему; затем особенности речи (сленг, акцент, темп, жанровая лексика) и "
+        f"общим знаниям о «{what}» для уровня {user_level}: первая строка — «**{fits}**», «**{with_effort}**» "
+        f"или «**{too_early}**» и одна фраза почему; затем особенности речи (сленг, акцент, темп, жанровая лексика) и "
         "практичный совет. Не утверждай, что анализ субтитров был. Не повторяй пометку про общие знания — она уже "
-        "выведена. Ответ по-русски, английские слова — по-английски, Markdown."
+        f"выведена. Ответ {_answer_language()}, английские слова — по-английски, Markdown."
     )
 
 
@@ -291,12 +297,12 @@ class EnglishAssistant:
         if action.get("action") == "set_level":
             level = str(action.get("level") or "").upper()
             if level not in CEFR_LEVELS:
-                async for event in self._emit_text("Не понял уровень — укажите от A1 до C2.", output):
+                async for event in self._emit_text(t(msg.LEVEL_NOT_UNDERSTOOD), output):
                     yield event
                 return
             service_layer.save_module_settings(user_level=level, uow_factory=self._uow_factory)
             output.meta["user_level"] = level
-            async for event in self._emit_text(f"Запомнил: ваш уровень английского — **{level}**.", output):
+            async for event in self._emit_text(t(msg.LEVEL_SAVED, level=level), output):
                 yield event
             return
         title = str(action.get("title") or "").strip()
@@ -318,7 +324,7 @@ class EnglishAssistant:
                 yield event
             return
         if not action.title and action.title_id is None:
-            async for event in self._emit_text("О каком сериале или фильме речь? Напишите название.", output):
+            async for event in self._emit_text(t(msg.WHICH_TITLE), output):
                 yield event
             return
         report = difficulty.title_report(
@@ -328,15 +334,11 @@ class EnglishAssistant:
             offer = {"title": action.title, "year": action.year, "kind": action.kind or "unknown"}
             output.meta["offer"] = offer
             yield sse("offer", offer)
-            text = (
-                f"«{action.title}» ещё нет в вашей библиотеке, поэтому честно посчитать сложность пока не по чему.\n\n"
-                "Могу **проанализировать** субтитры (первую серию сериала или фильм целиком) — это как импорт, но без "
-                "создания карточек. Учтите: скачивание тратит одну загрузку из дневного лимита OpenSubtitles.\n\n"
-                "Или отвечу **по общим знаниям** — это будет менее точно."
-            )
+            text = t(msg.OFFER_ANALYSIS, title=action.title)
             async for event in self._emit_text(text, output):
                 yield event
             return
+        verdict = t(msg.VERDICTS[report.verdict])
         card = report.as_dict()
         output.meta["difficulty"] = card
         yield sse("difficulty", card)
@@ -355,21 +357,21 @@ class EnglishAssistant:
             if "\n" not in head and len(head) < 80:
                 continue
             checked = True
-            if report.verdict not in head.split("\n", 1)[0]:
-                prefix = f"**{report.verdict}**\n\n"
+            if verdict not in head.split("\n", 1)[0]:
+                prefix = f"**{verdict}**\n\n"
                 output.text += prefix
                 yield sse("delta", {"text": prefix})
             output.text += head
             yield sse("delta", {"text": head})
         if not checked:
-            if report.verdict not in head:
-                head = f"**{report.verdict}**\n\n{head}"
+            if verdict not in head:
+                head = f"**{verdict}**\n\n{head}"
             output.text += head
             yield sse("delta", {"text": head})
 
     async def general_answer(self, action: TurnAction, user_level: str, output: TurnOutput) -> AsyncIterator[str]:
         output.meta["source"] = "general_knowledge"
-        async for event in self._emit_text(f"_{GENERAL_KNOWLEDGE_NOTE}_\n\n", output):
+        async for event in self._emit_text(f"_{t(msg.GENERAL_KNOWLEDGE_NOTE)}_\n\n", output):
             yield event
         messages: list[ChatMessage] = [
             {"role": "system", "content": _general_prompt(action, user_level)},
@@ -381,5 +383,5 @@ class EnglishAssistant:
 
 def safe_error(exc: BaseException) -> str:
     if isinstance(exc, AllProvidersFailed):
-        return "Ни один ИИ-провайдер не ответил — проверьте раздел «Провайдеры ИИ»."
-    return "Не удалось получить ответ ассистента."
+        return t(msg.NO_PROVIDER)
+    return t(msg.NO_ANSWER)

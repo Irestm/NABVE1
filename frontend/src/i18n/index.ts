@@ -6,9 +6,10 @@ import { gamesPhrases } from "./phrases/games";
 import { gesturesPhrases } from "./phrases/gestures";
 import { integrationsPhrases } from "./phrases/integrations";
 import { learningPhrases } from "./phrases/learning";
+import { serverPhrases } from "./phrases/server";
 import { settingsPhrases } from "./phrases/settings";
 
-export { interfaceLocale, INTERFACE_LANGUAGES, setInterfaceLanguage, useInterfaceLanguage } from "./language";
+export { interfaceLanguage, interfaceLocale, INTERFACE_LANGUAGES, setInterfaceLanguage, useInterfaceLanguage } from "./language";
 export type { InterfaceLanguage } from "./types";
 
 export const PHRASES = {
@@ -19,6 +20,7 @@ export const PHRASES = {
   ...gesturesPhrases,
   ...integrationsPhrases,
   ...learningPhrases,
+  ...serverPhrases,
   ...settingsPhrases,
 };
 
@@ -66,4 +68,42 @@ export function pluralIndex(count: number): 0 | 1 | 2 {
 
 export function show(text: Phrase | string): string {
   return typeof text === "string" ? text : t(text);
+}
+
+function isPhraseKey(text: string): text is PhraseKey {
+  return Object.hasOwn(PHRASES, text);
+}
+
+interface ServerTemplate {
+  key: PhraseKey;
+  names: string[];
+  pattern: RegExp;
+}
+
+function toServerTemplate(key: PhraseKey): ServerTemplate {
+  const parts = key.split(/\{(\w+)\}/);
+  const source = parts
+    .map((part, index) => (index % 2 === 1 ? "(.*?)" : part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")))
+    .join("");
+  return { key, names: parts.filter((_, index) => index % 2 === 1), pattern: new RegExp(`^${source}$`, "s") };
+}
+
+const SERVER_TEMPLATES: ServerTemplate[] = (Object.keys(serverPhrases) as (keyof typeof serverPhrases)[])
+  .filter((key) => key.includes("{"))
+  .map(toServerTemplate);
+
+export function serverText(text: string): string {
+  if (interfaceLanguage() === "ru" || !text) {
+    return text;
+  }
+  if (isPhraseKey(text)) {
+    return translate(text);
+  }
+  for (const { key, names, pattern } of SERVER_TEMPLATES) {
+    const values = pattern.exec(text)?.slice(1);
+    if (values) {
+      return translate(key, Object.fromEntries(names.map((name, index) => [name, serverText(values[index] ?? "")])));
+    }
+  }
+  return text;
 }

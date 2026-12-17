@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url";
 import { registerAutostartIpc } from "./autostart";
 import { startBackend, stopBackend } from "./backend";
 import { startPowerSourceSync } from "./powerSource";
+import { isDesktopLanguage, message, setDesktopLanguage } from "./messages";
 import { getSetupLogPath, needsSetup, runSetup } from "./setup";
 import { createSetupWindow, sendSetupError, sendSetupProgress } from "./setupWindow";
 import { createTray, TrayHandle } from "./tray";
@@ -44,6 +45,13 @@ if (!app.requestSingleInstanceLock()) {
     }
   });
 
+  ipcMain.on("interface-language-changed", (_event, language: unknown) => {
+    if (isDesktopLanguage(language)) {
+      setDesktopLanguage(language);
+      trayHandle?.refreshLabels();
+    }
+  });
+
   ipcMain.handle("pick-executable", async () => {
     const options: Electron.OpenDialogOptions = { properties: ["openFile"] };
     const result = mainWindow
@@ -58,7 +66,7 @@ if (!app.requestSingleInstanceLock()) {
   ipcMain.handle("pick-video", async () => {
     const options: Electron.OpenDialogOptions = {
       properties: ["openFile"],
-      filters: [{ name: "Видео", extensions: ["mkv", "mp4", "avi", "mov", "webm", "m4v", "ts", "wmv", "flv"] }],
+      filters: [{ name: message("videoFiles"), extensions: ["mkv", "mp4", "avi", "mov", "webm", "m4v", "ts", "wmv", "flv"] }],
     };
     const result = mainWindow
       ? await dialog.showOpenDialog(mainWindow, options)
@@ -74,12 +82,11 @@ if (!app.requestSingleInstanceLock()) {
   function confirmQuitDuringActiveRecording(): boolean {
     const options: Electron.MessageBoxSyncOptions = {
       type: "warning",
-      buttons: ["Отмена", "Всё равно закрыть"],
+      buttons: [message("cancel"), message("closeAnyway")],
       defaultId: 0,
       cancelId: 0,
-      title: "Идёт запись встречи",
-      message:
-        "Сейчас записывается встреча. Если закрыть приложение сейчас, несохранённая часть записи будет потеряна.",
+      title: message("recordingTitle"),
+      message: message("recordingMessage"),
     };
     const choice = mainWindow
       ? dialog.showMessageBoxSync(mainWindow, options)
@@ -90,13 +97,11 @@ if (!app.requestSingleInstanceLock()) {
   async function confirmScreenAndAudioCapture(): Promise<boolean> {
     const options: Electron.MessageBoxOptions = {
       type: "question",
-      buttons: ["Отмена", "Разрешить"],
+      buttons: [message("cancel"), message("allow")],
       defaultId: 1,
       cancelId: 0,
-      title: "Захват экрана и звука встречи",
-      message:
-        "Приложение запрашивает захват окна/экрана и системного звука для записи встречи. " +
-        "Сохраняется только звук — изображение никуда не записывается и не передаётся. Разрешить?",
+      title: message("captureTitle"),
+      message: message("captureMessage"),
     };
     const { response } = mainWindow
       ? await dialog.showMessageBox(mainWindow, options)

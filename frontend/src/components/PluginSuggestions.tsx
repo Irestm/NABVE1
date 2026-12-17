@@ -7,7 +7,7 @@ import {
 } from "../api/client";
 import { isPageActive } from "../hooks/usePageActive";
 import type { PluginSuggestion } from "../types";
-import { t } from "../i18n";
+import { serverText, t } from "../i18n";
 
 const POLL_INTERVAL_MS = 15000;
 
@@ -118,7 +118,7 @@ export function PluginSuggestions(): JSX.Element | null {
         const isBusy = busyId === suggestion.id;
         return (
           <div key={suggestion.id} className="plugin-suggestion-card">
-            <p className="plugin-suggestion-message">{suggestion.message}</p>
+            <p className="plugin-suggestion-message">{serverText(suggestion.message)}</p>
 
             {suggestion.requires_manual_review && (
               <div className="plugin-suggestion-warning">

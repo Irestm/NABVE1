@@ -3,8 +3,8 @@
 A reply is a `Message` constant in the `messages.py` of the module that owns
 it; a missing translation is a type error, not a surprise at run time. `t`
 renders it in the language of the current turn, which the voice and text
-pipelines set with `language_scope`. Outside a turn (a button in the desktop
-UI, a background job) replies are Russian."""
+pipelines set with `language_scope`; a button in the UI takes it from the
+interface (core/api/language.py). Outside both, replies are Russian."""
 
 from __future__ import annotations
 

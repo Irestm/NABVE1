@@ -54,7 +54,7 @@ describe("токен API", () => {
     nextResponse = () => jsonResponse({ ok: true });
     await expect(client.requestJson<{ ok: boolean }>("/api/status")).resolves.toEqual({ ok: true });
     expect(calls[0]?.url).toBe("http://127.0.0.1:8756/api/status");
-    expect(headersOf(calls[0])).toEqual({ "Content-Type": "application/json", "X-Assistant-Token": "electron-token" });
+    expect(headersOf(calls[0])).toEqual({ "Content-Type": "application/json", "X-Assistant-Token": "electron-token", "X-Assistant-Language": "ru" });
   });
 
   it("в браузере читает ?token=, сохраняет его и убирает из адресной строки", async () => {
@@ -126,7 +126,7 @@ describe("requestJson", () => {
     await client.requestJson("/api/x", { method: "POST", body: "{}", headers: { "X-Extra": "1" } });
     expect(calls[0]?.init.method).toBe("POST");
     expect(calls[0]?.init.body).toBe("{}");
-    expect(headersOf(calls[0])).toEqual({ "Content-Type": "application/json", "X-Assistant-Token": "", "X-Extra": "1" });
+    expect(headersOf(calls[0])).toEqual({ "Content-Type": "application/json", "X-Assistant-Token": "", "X-Assistant-Language": "ru", "X-Extra": "1" });
   });
 
   it("на 401 бросает detail из ответа FastAPI", async () => {
@@ -182,6 +182,7 @@ describe("requestStream", () => {
       "Content-Type": "application/json",
       Accept: "text/event-stream",
       "X-Assistant-Token": "t",
+      "X-Assistant-Language": "ru",
     });
   });
 
@@ -210,7 +211,7 @@ describe("requestForm", () => {
     nextResponse = () => jsonResponse({ id: 1 });
     await expect(client.requestForm<{ id: number }>("/api/upload", form)).resolves.toEqual({ id: 1 });
     expect(calls[0]?.init.body).toBe(form);
-    expect(headersOf(calls[0])).toEqual({ "X-Assistant-Token": "" });
+    expect(headersOf(calls[0])).toEqual({ "X-Assistant-Token": "", "X-Assistant-Language": "ru" });
   });
 
   it("на ошибку бросает detail", async () => {

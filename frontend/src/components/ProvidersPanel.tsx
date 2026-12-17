@@ -17,7 +17,7 @@ import type {
 } from "../api/providers";
 import { ApiKeyField } from "./ApiKeyField";
 import "./ProvidersPanel.css";
-import { phrase, show, t } from "../i18n";
+import { phrase, serverText, show, t } from "../i18n";
 import type { Phrase } from "../i18n";
 
 interface ProviderMeta {
@@ -130,7 +130,7 @@ function StatusBadge({ health, checking }: StatusBadgeProps): JSX.Element {
   }
   const latency = health.status === "ok" && health.latency_ms !== null ? t(" · {latency_ms} мс", { latency_ms: health.latency_ms }) : "";
   return (
-    <span className={`providers__badge providers__badge--${health.status}`} title={health.detail ?? undefined}>
+    <span className={`providers__badge providers__badge--${health.status}`} title={health.detail ? serverText(health.detail) : undefined}>
       {t(STATUS_LABELS[health.status])}
       {latency}
     </span>

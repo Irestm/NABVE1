@@ -57,7 +57,7 @@ import "./theme.css";
 import "./design/themes.css";
 import "./App.css";
 import "./pageActivity.css";
-import { phrase, t, useInterfaceLanguage } from "./i18n";
+import { phrase, serverText, t, useInterfaceLanguage } from "./i18n";
 import type { Phrase } from "./i18n";
 
 const STATUS_POLL_INTERVAL_MS = 1500;
@@ -173,7 +173,7 @@ export function App(): JSX.Element {
             {gestureModeActive && (
               <div className="app-shell__module-context">{t("✋ Режим жестов")}</div>
             )}
-            {detail && <p className="status-detail">{detail}</p>}
+            {detail && <p className="status-detail">{serverText(detail)}</p>}
             {connectionError && <p className="status-error">{connectionError}</p>}
           </div>
 
@@ -186,7 +186,7 @@ export function App(): JSX.Element {
                   onRecordingChange={setVoiceRecording}
                   onSpeakingChange={setVoiceSpeaking}
                   assistantState={assistantState}
-                  detail={detail}
+                  detail={serverText(detail)}
                 />
 
                 <CollapsibleCard title={t("Текстовый ввод")} icon={<MessageCircle size={16} />} accent="blue" defaultOpen>

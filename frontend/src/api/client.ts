@@ -41,6 +41,7 @@ import type {
   VoiceQueryResponse,
   YouTubeStatus,
 } from "../types";
+import { interfaceLanguage, serverText } from "../i18n";
 import { jsonBody } from "./schema";
 import type { Schema } from "./schema";
 
@@ -81,7 +82,7 @@ function resolveApiToken(): string {
 const API_TOKEN: string = resolveApiToken();
 
 function authHeaders(extra?: HeadersInit): Record<string, string> {
-  return { "X-Assistant-Token": API_TOKEN, ...(extra as Record<string, string> | undefined) };
+  return { "X-Assistant-Token": API_TOKEN, "X-Assistant-Language": interfaceLanguage(), ...(extra as Record<string, string> | undefined) };
 }
 
 function withTokenParam(url: string): string {
@@ -98,7 +99,7 @@ async function responseError(path: string, response: Response): Promise<Error> {
         : null,
     )
     .catch(() => null);
-  return new Error(detail ?? `Request to ${path} failed with status ${response.status}`);
+  return new Error(detail === null ? `Request to ${path} failed with status ${response.status}` : serverText(detail));
 }
 
 export async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
@@ -184,6 +185,10 @@ export function listCommandButtons(): Promise<CommandButtonDescriptor[]> {
   return requestJson<CommandButtonDescriptor[]>("/api/commands/ui");
 }
 
+function withTranslatedMessage(response: CommandResponse): CommandResponse {
+  return { ...response, message: serverText(response.message) };
+}
+
 export function runCommand(
   command: string,
   params: Record<string, unknown> = {},
@@ -191,14 +196,14 @@ export function runCommand(
   return requestJson<CommandResponse>("/api/command", {
     method: "POST",
     body: jsonBody<"CommandRequest">({ command, params }),
-  });
+  }).then(withTranslatedMessage);
 }
 
 export function confirmCommand(token: string, approved: boolean): Promise<CommandResponse> {
   return requestJson<CommandResponse>("/api/command/confirm", {
     method: "POST",
     body: jsonBody<"ConfirmRequest">({ token, approved }),
-  });
+  }).then(withTranslatedMessage);
 }
 
 export function startBoardGame(kind: BoardGameKind, difficulty: BoardGameDifficulty | null): Promise<BoardGameState> {

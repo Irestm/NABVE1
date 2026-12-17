@@ -3,7 +3,7 @@ import { BookOpenCheck, Download, ListTree, Microscope, Sparkles } from "lucide-
 import { analyzeTitle, generateTitleCards, wordsAboveLevel } from "../../api/english";
 import type { AboveLevelWord, AnalysisOffer, DifficultyResult } from "../../api/english";
 import type { AssistantActions, ChatMessage } from "../../components/assistant/types";
-import { t } from "../../i18n";
+import { serverText, t } from "../../i18n";
 
 const LEVEL_ORDER = ["A1", "A2", "B1", "B2", "C1", "C2", "none"] as const;
 const LEVEL_COLORS: Record<(typeof LEVEL_ORDER)[number], string> = {
@@ -97,7 +97,7 @@ export function DifficultyCard({ result }: { result: DifficultyResult }): JSX.El
   return (
     <div className="ql-difficulty">
       <div className="ql-difficulty__head">
-        <span className={`ql-verdict ${VERDICT_CLASS[result.verdict]}`}>{result.verdict}</span>
+        <span className={`ql-verdict ${VERDICT_CLASS[result.verdict]}`}>{serverText(result.verdict)}</span>
         <span className="ql-muted">
           {result.title}
           {result.year ? ` (${result.year})` : ""}{t(" · уровень ")}{result.user_level}

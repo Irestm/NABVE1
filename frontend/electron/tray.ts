@@ -1,9 +1,11 @@
 import { app, BrowserWindow, Menu, Tray } from "electron";
 import path from "node:path";
+import { message } from "./messages";
 
 export interface TrayHandle {
   tray: Tray;
   setHiddenIndicator: (hidden: boolean) => void;
+  refreshLabels: () => void;
 }
 
 const ICONS_DIR = path.join(__dirname, "..", "assets", "icons");
@@ -20,42 +22,45 @@ export function createTray(window: BrowserWindow, setAlwaysOnTop: (enabled: bool
 
   let alwaysOnTop = false;
 
-  const contextMenu = Menu.buildFromTemplate([
-    {
-      label: "Показать окно",
-      click: () => {
-        window.show();
-        window.focus();
-        setHiddenIndicator(false);
+  function refreshLabels(): void {
+    const contextMenu = Menu.buildFromTemplate([
+      {
+        label: message("trayShow"),
+        click: () => {
+          window.show();
+          window.focus();
+          setHiddenIndicator(false);
+        },
       },
-    },
-    {
-      label: "Скрыть окно",
-      click: () => {
-        window.hide();
-        setHiddenIndicator(true);
+      {
+        label: message("trayHide"),
+        click: () => {
+          window.hide();
+          setHiddenIndicator(true);
+        },
       },
-    },
-    { type: "separator" },
-    {
-      label: "Поверх всех окон",
-      type: "checkbox",
-      checked: alwaysOnTop,
-      click: (menuItem) => {
-        alwaysOnTop = menuItem.checked;
-        setAlwaysOnTop(alwaysOnTop);
+      { type: "separator" },
+      {
+        label: message("trayOnTop"),
+        type: "checkbox",
+        checked: alwaysOnTop,
+        click: (menuItem) => {
+          alwaysOnTop = menuItem.checked;
+          setAlwaysOnTop(alwaysOnTop);
+        },
       },
-    },
-    { type: "separator" },
-    {
-      label: "Выход",
-      click: () => {
-        app.quit();
+      { type: "separator" },
+      {
+        label: message("trayQuit"),
+        click: () => {
+          app.quit();
+        },
       },
-    },
-  ]);
+    ]);
+    tray.setContextMenu(contextMenu);
+  }
 
-  tray.setContextMenu(contextMenu);
+  refreshLabels();
   tray.on("click", () => {
     if (window.isVisible()) {
       window.hide();
@@ -67,5 +72,5 @@ export function createTray(window: BrowserWindow, setAlwaysOnTop: (enabled: bool
     }
   });
 
-  return { tray, setHiddenIndicator };
+  return { tray, setHiddenIndicator, refreshLabels };
 }

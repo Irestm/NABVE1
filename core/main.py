@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from core.api.auth import require_api_token
 from core.api.commands import router as commands_router
 from core.api.conversation import router as conversation_router
+from core.api.language import InterfaceLanguageMiddleware
 from core.api.system import router as system_router
 from core.api.voice import router as voice_router
 from core.bootstrap import TELEGRAM_OUTBOUND_SERVICE, VOICE_LOOP_SERVICE, compose
@@ -145,6 +146,7 @@ app.state.background_services = background_services
 for _router in _ROUTERS:
     app.include_router(_router)
 
+app.add_middleware(InterfaceLanguageMiddleware)
 app.add_middleware(RequestIdMiddleware)
 app.add_middleware(
     CORSMiddleware,

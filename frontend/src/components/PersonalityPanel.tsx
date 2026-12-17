@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { getProfileFact, listCommunicationStyles, setProfileFact } from "../api/client";
 import type { CommunicationStyle } from "../types";
 import "./PersonalityPanel.css";
-import { t } from "../i18n";
+import { serverText, t } from "../i18n";
 
 const COMMUNICATION_STYLE_KEY = "communication_style";
 const BREATH_EFFECT_KEY = "breath_effect_enabled";
@@ -220,7 +220,7 @@ export function PersonalityPanel(): JSX.Element {
                 disabled={savingStyles || atCap}
                 title={t("Интонация: {describeIntonation}", { describeIntonation: describeIntonation(style.prosody_rate) })}
               >
-                {style.label}
+                {serverText(style.label)}
               </button>
             );
           })}

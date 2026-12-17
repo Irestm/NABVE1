@@ -13,13 +13,13 @@ from modules.english_learning import assistant_http, cefr, difficulty, link_impo
 from modules.english_learning.assistant_engine import AnswerGuard, parse_action
 from modules.english_learning.domain import Card, EpisodeStats, ReviewEntry, Title
 from modules.english_learning.english_assistant import (
-    GENERAL_KNOWLEDGE_NOTE,
     EnglishAssistant,
     ScreenContext,
     TurnAction,
     TurnOutput,
     build_context,
 )
+from modules.english_learning.messages import GENERAL_KNOWLEDGE_NOTE
 from modules.english_learning.repository import LemmaRecord
 from modules.english_learning.uow import EnglishUnitOfWork
 from tests.modules.english_learning.conftest import CEFR_CSV, FakeLemmatizer
@@ -182,7 +182,7 @@ def test_general_knowledge_answer_is_labelled(uow_factory: Callable[[], EnglishU
 
     events = _collect(EnglishAssistant(uow_factory, stream).difficulty(action, TurnOutput()))
 
-    assert _text(events).startswith(f"_{GENERAL_KNOWLEDGE_NOTE}_")
+    assert _text(events).startswith(f"_{GENERAL_KNOWLEDGE_NOTE.ru}_")
 
 
 def test_set_level_action(uow_factory: Callable[[], EnglishUnitOfWork]) -> None:
