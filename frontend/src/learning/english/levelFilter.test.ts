@@ -84,7 +84,7 @@ describe("filterSummary", () => {
 
 describe("справочники", () => {
   it("у каждого вида есть подпись", () => {
-    expect(ITEM_KINDS.every((kind) => KIND_LABELS[kind].length > 0)).toBe(true);
+    expect(ITEM_KINDS.every((kind) => KIND_LABELS[kind].key.length > 0)).toBe(true);
     expect(new Set(ITEM_KINDS).size).toBe(ITEM_KINDS.length);
   });
 

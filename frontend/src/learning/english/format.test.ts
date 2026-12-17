@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { formatTime, phrasesLabel, pluralRu, wordsLabel } from "./format";
+import { formatTime, phrasesLabel, countLabel, wordsLabel } from "./format";
 
-describe("pluralRu", () => {
+describe("countLabel", () => {
   it.each([
     [0, "0 слов"],
     [1, "1 слово"],
@@ -26,7 +26,7 @@ describe("pluralRu", () => {
     expect(phrasesLabel(1)).toBe("1 фраза");
     expect(phrasesLabel(3)).toBe("3 фразы");
     expect(phrasesLabel(25)).toBe("25 фраз");
-    expect(pluralRu(2, "a", "b", "c")).toBe("2 b");
+    expect(countLabel(2, "a", "b", "c")).toBe("2 b");
   });
 });
 

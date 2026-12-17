@@ -4,6 +4,7 @@ import type { AIBridgeStatus, ProviderName } from "../types";
 import { ProviderCard } from "./ProviderCard";
 import { usePolling } from "../hooks/usePolling";
 import "./StatusPanel.css";
+import { t } from "../i18n";
 
 const STATUS_POLL_INTERVAL_MS = 5000;
 
@@ -31,7 +32,7 @@ export function StatusPanel(): JSX.Element {
       await runCommand("ai_bridge_show_provider");
     } catch (err) {
       console.error("Failed to reveal the active AI provider's window:", err);
-      setError("Не удалось показать окно провайдера.");
+      setError(t("Не удалось показать окно провайдера."));
     } finally {
       setRevealing(false);
     }
@@ -44,7 +45,7 @@ export function StatusPanel(): JSX.Element {
       await runCommand("ai_bridge_provider_login", { provider });
     } catch (err) {
       console.error(`Failed to open the login window for ${provider}:`, err);
-      setError("Не удалось открыть окно входа.");
+      setError(t("Не удалось открыть окно входа."));
     } finally {
       setBusyProvider(null);
     }
@@ -58,7 +59,7 @@ export function StatusPanel(): JSX.Element {
       setStatus((prev) => (prev ? { ...prev, logged_in: { ...prev.logged_in, [provider]: false } } : prev));
     } catch (err) {
       console.error(`Failed to log out of ${provider}:`, err);
-      setError("Не удалось выйти из провайдера.");
+      setError(t("Не удалось выйти из провайдера."));
     } finally {
       setBusyProvider(null);
     }
@@ -70,13 +71,13 @@ export function StatusPanel(): JSX.Element {
     try {
       const response = await runCommand("ai_bridge_provider_import_session", { provider });
       if (response.status === "failed") {
-        setError(response.message || "Не удалось импортировать сессию.");
+        setError(response.message || t("Не удалось импортировать сессию."));
         return;
       }
       setStatus((prev) => (prev ? { ...prev, logged_in: { ...prev.logged_in, [provider]: true } } : prev));
     } catch (err) {
       console.error(`Failed to import a browser session for ${provider}:`, err);
-      setError("Не удалось импортировать сессию.");
+      setError(t("Не удалось импортировать сессию."));
     } finally {
       setBusyProvider(null);
     }
@@ -85,14 +86,14 @@ export function StatusPanel(): JSX.Element {
   return (
     <div className="status-panel">
       <div className="status-panel__row status-panel__row--header">
-        <span className="status-panel__label">ИИ-провайдер</span>
+        <span className="status-panel__label">{t("ИИ-провайдер")}</span>
         <button
           className="status-panel__reveal"
           onClick={() => void handleReveal()}
           disabled={revealing}
-          title="Показать вкладку провайдера"
+          title={t("Показать вкладку провайдера")}
         >
-          {revealing ? "…" : "показать"}
+          {revealing ? "…" : t("показать")}
         </button>
       </div>
 

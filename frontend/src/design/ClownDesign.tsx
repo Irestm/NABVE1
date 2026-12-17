@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { DesignComponentProps } from "./types";
 import "./ClownDesign.css";
+import { t } from "../i18n";
 
 const HONK_DURATION_MS = 2600;
 
@@ -167,8 +168,8 @@ export function ClownDesign({ state }: DesignComponentProps): JSX.Element {
         type="button"
         className="clown-design__nose"
         onClick={handleHonk}
-        aria-label="Нос клоуна — нажми, чтобы пискнул"
-        title="Нажми на нос!"
+        aria-label={t("Нос клоуна — нажми, чтобы пискнул")}
+        title={t("Нажми на нос!")}
       >
         <span className="clown-design__nose-shine" aria-hidden="true" />
       </button>

@@ -4,23 +4,25 @@ import type { CalendarEvent, RecurrenceRule } from "../types";
 import { DelayedTasksPanel } from "./DelayedTasksPanel";
 import { usePolling } from "../hooks/usePolling";
 import "./PlannerView.css";
+import { phrase, t } from "../i18n";
+import type { Phrase } from "../i18n";
 
-const WEEKDAY_LABELS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+const WEEKDAY_LABELS = [phrase("Пн"), phrase("Вт"), phrase("Ср"), phrase("Чт"), phrase("Пт"), phrase("Сб"), phrase("Вс")];
 const MONTH_LABELS = [
-  "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
-  "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь",
+  phrase("Январь"), phrase("Февраль"), phrase("Март"), phrase("Апрель"), phrase("Май"), phrase("Июнь"),
+  phrase("Июль"), phrase("Август"), phrase("Сентябрь"), phrase("Октябрь"), phrase("Ноябрь"), phrase("Декабрь"),
 ];
 
 const POLL_INTERVAL_MS = 30000;
 
 const BASIC_COLORS = ["#2ad8ff", "#a371f7", "#3fb950", "#d29922", "#f85149"];
 
-const RECURRENCE_LABELS: Record<RecurrenceRule, string> = {
-  none: "Не повторяется",
-  daily: "Каждый день",
-  weekly: "Каждую неделю",
-  monthly: "Каждый месяц",
-  yearly: "Каждый год",
+const RECURRENCE_LABELS: Record<RecurrenceRule, Phrase> = {
+  none: phrase("Не повторяется"),
+  daily: phrase("Каждый день"),
+  weekly: phrase("Каждую неделю"),
+  monthly: phrase("Каждый месяц"),
+  yearly: phrase("Каждый год"),
 };
 
 const RECURRENCE_OPTIONS = Object.keys(RECURRENCE_LABELS) as RecurrenceRule[];
@@ -110,7 +112,7 @@ export function PlannerView(): JSX.Element {
       setError("");
     } catch (error) {
       console.error("Failed to load upcoming events:", error);
-      setError("Не удалось загрузить события");
+      setError(t("Не удалось загрузить события"));
     }
   }
 
@@ -179,7 +181,7 @@ export function PlannerView(): JSX.Element {
       await refresh();
     } catch (error) {
       console.error("Failed to create a calendar event:", error);
-      setError("Не удалось создать событие");
+      setError(t("Не удалось создать событие"));
     } finally {
       setSubmitting(false);
     }
@@ -191,7 +193,7 @@ export function PlannerView(): JSX.Element {
       await refresh();
     } catch (error) {
       console.error("Failed to delete a calendar event:", error);
-      setError("Не удалось удалить событие");
+      setError(t("Не удалось удалить событие"));
     }
   }
 
@@ -203,14 +205,14 @@ export function PlannerView(): JSX.Element {
         <div className="planner__month-nav">
           <button onClick={goToPrevMonth}>‹</button>
           <span className="planner__month-label">
-            {MONTH_LABELS[viewMonth]} {viewYear}
+            {t(MONTH_LABELS[viewMonth])} {viewYear}
           </span>
           <button onClick={goToNextMonth}>›</button>
         </div>
 
         <div className="planner__weekdays">
           {WEEKDAY_LABELS.map((label) => (
-            <span key={label}>{label}</span>
+            <span key={label.key}>{t(label)}</span>
           ))}
         </div>
 
@@ -240,13 +242,13 @@ export function PlannerView(): JSX.Element {
       {error && <p className="status-error">{error}</p>}
 
       <div className="section">
-        <h3>Новое событие</h3>
+        <h3>{t("Новое событие")}</h3>
         <div className="planner__form">
           <input
             type="text"
             value={title}
             onChange={(event) => setTitle(event.target.value)}
-            placeholder="Что нужно сделать"
+            placeholder={t("Что нужно сделать")}
           />
           <div className="row">
             <input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
@@ -258,12 +260,12 @@ export function PlannerView(): JSX.Element {
               min={0}
               value={remindBefore}
               onChange={(event) => setRemindBefore(Number(event.target.value))}
-              title="Напомнить за, минут"
+              title={t("Напомнить за, минут")}
             />
             <select value={recurrence} onChange={(event) => setRecurrence(event.target.value as RecurrenceRule)}>
               {RECURRENCE_OPTIONS.map((option) => (
                 <option key={option} value={option}>
-                  {RECURRENCE_LABELS[option]}
+                  {t(RECURRENCE_LABELS[option])}
                 </option>
               ))}
             </select>
@@ -272,7 +274,7 @@ export function PlannerView(): JSX.Element {
             type="text"
             value={category}
             onChange={(event) => setCategory(event.target.value)}
-            placeholder="Категория (например, Дни рождения)"
+            placeholder={t("Категория (например, Дни рождения)")}
             list="planner-category-suggestions"
           />
           <datalist id="planner-category-suggestions">
@@ -281,7 +283,7 @@ export function PlannerView(): JSX.Element {
             ))}
           </datalist>
           <div className="planner__color-row">
-            <span className="planner__color-row-label">Цвет:</span>
+            <span className="planner__color-row-label">{t("Цвет:")}</span>
             {BASIC_COLORS.map((swatch) => (
               <button
                 key={swatch}
@@ -297,7 +299,7 @@ export function PlannerView(): JSX.Element {
               className="planner__color-wheel"
               value={color}
               onChange={(event) => setColor(event.target.value)}
-              title="Свой цвет"
+              title={t("Свой цвет")}
             />
           </div>
           <label className="planner__critical-toggle">
@@ -307,29 +309,29 @@ export function PlannerView(): JSX.Element {
               onChange={(event) => setCritical(event.target.checked)}
             />
             <span>
-              Критическое напоминание
+              {t("Критическое напоминание")}
               <span className="planner__critical-hint">
-                поставит медиа на паузу и потребует голосового подтверждения
+                {t("поставит медиа на паузу и потребует голосового подтверждения")}
               </span>
             </span>
           </label>
           <div className="row">
             <button disabled={submitting} onClick={() => void handleCreate()}>
-              Добавить
+              {t("Добавить")}
             </button>
           </div>
         </div>
       </div>
 
       <div className="section">
-        <h3>{selectedDateKey ? `События на ${formatDateKeyRu(selectedDateKey)}` : "Ближайшие события"}</h3>
+        <h3>{selectedDateKey ? t("События на {formatDateKeyRu}", { formatDateKeyRu: formatDateKeyRu(selectedDateKey) }) : t("Ближайшие события")}</h3>
         {selectedDateKey && (
           <button className="planner__clear-filter" onClick={() => setSelectedDateKey(null)}>
-            Показать все ближайшие
+            {t("Показать все ближайшие")}
           </button>
         )}
         <div className="planner__events">
-          {visibleEvents.length === 0 && <p className="last-message">Событий нет.</p>}
+          {visibleEvents.length === 0 && <p className="last-message">{t("Событий нет.")}</p>}
           {visibleEvents.map((event) => (
             <div
               key={event.id}
@@ -340,16 +342,16 @@ export function PlannerView(): JSX.Element {
                 <span className="planner__event-title">
                   {event.title}
                   {event.category && <span className="planner__event-category">{event.category}</span>}
-                  {event.critical && <span className="planner__event-critical">критическое</span>}
+                  {event.critical && <span className="planner__event-critical">{t("критическое")}</span>}
                 </span>
                 <span className="planner__event-time">
                   {formatEventTime(event.event_time)}
-                  {event.remind_before_minutes > 0 ? ` · напомнить за ${event.remind_before_minutes} мин` : ""}
-                  {event.recurrence !== "none" ? ` · ${RECURRENCE_LABELS[event.recurrence].toLowerCase()}` : ""}
+                  {event.remind_before_minutes > 0 ? t(" · напомнить за {remind_before_minutes} мин", { remind_before_minutes: event.remind_before_minutes }) : ""}
+                  {event.recurrence !== "none" ? ` · ${t(RECURRENCE_LABELS[event.recurrence]).toLowerCase()}` : ""}
                 </span>
               </div>
               <button className="danger" onClick={() => void handleDelete(event.id)}>
-                Удалить
+                {t("Удалить")}
               </button>
             </div>
           ))}

@@ -2,6 +2,8 @@ import { Bomb, Flag, PartyPopper, Skull, Smile } from "lucide-react";
 import { useEffect, useState } from "react";
 import "./GameWindowChrome.css";
 import "./MinesweeperGame.css";
+import { phrase, t } from "../i18n";
+import type { Phrase } from "../i18n";
 
 
 interface Cell {
@@ -14,10 +16,10 @@ interface Cell {
 type Status = "idle" | "playing" | "won" | "lost";
 type DifficultyKey = "easy" | "medium" | "hard";
 
-const DIFFICULTIES: Record<DifficultyKey, { rows: number; cols: number; mines: number; label: string }> = {
-  easy: { rows: 9, cols: 9, mines: 10, label: "Лёгкий" },
-  medium: { rows: 12, cols: 12, mines: 20, label: "Средний" },
-  hard: { rows: 16, cols: 16, mines: 40, label: "Сложный" },
+const DIFFICULTIES: Record<DifficultyKey, { rows: number; cols: number; mines: number; label: Phrase }> = {
+  easy: { rows: 9, cols: 9, mines: 10, label: phrase("Лёгкий") },
+  medium: { rows: 12, cols: 12, mines: 20, label: phrase("Средний") },
+  hard: { rows: 16, cols: 16, mines: 40, label: phrase("Сложный") },
 };
 
 const NUMBER_COLOR: Record<number, string> = {
@@ -189,7 +191,7 @@ export function MinesweeperGame(): JSX.Element {
   return (
     <div className="minesweeper-window">
       <div className="game-window__titlebar">
-        <span className="game-window__title">Сапёр</span>
+        <span className="game-window__title">{t("Сапёр")}</span>
         <div className="game-window__dots">
           <span className="game-window__dot game-window__dot--min" />
           <span className="game-window__dot game-window__dot--max" />
@@ -205,14 +207,14 @@ export function MinesweeperGame(): JSX.Element {
             className={`minesweeper-window__diff-btn${key === difficulty ? " minesweeper-window__diff-btn--active" : ""}`}
             onClick={() => newGame(key)}
           >
-            {DIFFICULTIES[key].label}
+            {t(DIFFICULTIES[key].label)}
           </button>
         ))}
         <button
           type="button"
           className={`minesweeper-window__flag-btn${flagMode ? " minesweeper-window__flag-btn--active" : ""}`}
           onClick={() => setFlagMode((v) => !v)}
-          title="Режим расстановки флажков (для сенсорного экрана)"
+          title={t("Режим расстановки флажков (для сенсорного экрана)")}
         >
           <Flag size={16} />
         </button>
@@ -220,14 +222,14 @@ export function MinesweeperGame(): JSX.Element {
 
       <div className="minesweeper-window__scoreboard">
         <div className="game-window__score-block">
-          <span className="game-window__score-label">Мины</span>
+          <span className="game-window__score-label">{t("Мины")}</span>
           <span className="game-window__score-value">{String(Math.max(0, remaining)).padStart(3, "0")}</span>
         </div>
         <button type="button" className="minesweeper-window__face" onClick={() => newGame(difficulty)}>
           <FaceIcon size={20} />
         </button>
         <div className="game-window__score-block">
-          <span className="game-window__score-label">Время</span>
+          <span className="game-window__score-label">{t("Время")}</span>
           <span className="game-window__score-value">{String(elapsed).padStart(3, "0")}</span>
         </div>
       </div>
@@ -272,18 +274,18 @@ export function MinesweeperGame(): JSX.Element {
 
       {status === "won" && (
         <div className="game-window__overlay">
-          <p className="game-window__overlay-title">Победа!</p>
-          <p className="game-window__overlay-score">Время: {elapsed} с</p>
+          <p className="game-window__overlay-title">{t("Победа!")}</p>
+          <p className="game-window__overlay-score">{t("Время: ")}{elapsed}{t(" с")}</p>
           <button type="button" className="minesweeper-window__diff-btn" onClick={() => newGame(difficulty)}>
-            Новая игра
+            {t("Новая игра")}
           </button>
         </div>
       )}
       {status === "lost" && (
         <div className="game-window__overlay">
-          <p className="game-window__overlay-title">Подрыв!</p>
+          <p className="game-window__overlay-title">{t("Подрыв!")}</p>
           <button type="button" className="minesweeper-window__diff-btn" onClick={() => newGame(difficulty)}>
-            Новая игра
+            {t("Новая игра")}
           </button>
         </div>
       )}

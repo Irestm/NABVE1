@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import "./ConfirmDialog.css";
+import { t } from "../i18n";
 
 interface ConfirmDialogProps {
   title: string;
@@ -16,7 +17,7 @@ interface ConfirmDialogProps {
 export function ConfirmDialog({
   title,
   message,
-  confirmLabel = "Подтвердить",
+  confirmLabel = t("Подтвердить"),
   busy = false,
   confirmDisabled = false,
   tone = "danger",
@@ -38,7 +39,7 @@ export function ConfirmDialog({
         {children}
         <div className="confirm-panel__actions">
           <button type="button" className="confirm-panel__cancel" onClick={onCancel} disabled={busy}>
-            Отмена
+            {t("Отмена")}
           </button>
           <button
             type="button"

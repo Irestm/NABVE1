@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { confirmCommand, pauseVoiceLoop, sendVoiceConfirmation, sendVoiceQuery, speak, triggerVoiceLoop } from "../api/client";
 import { isElectron } from "../platform/electronAdapter";
 import type { AssistantState, VoiceQueryResponse } from "../types";
+import { phrase, t, useInterfaceLanguage } from "../i18n";
 
 interface VoiceRecorderProps {
   onRecordingChange?: (recording: boolean) => void;
@@ -33,11 +34,11 @@ function ElectronVoiceRecorder({ assistantState, detail }: VoiceRecorderProps): 
     try {
       const result = conversationActive ? await pauseVoiceLoop() : await triggerVoiceLoop();
       if (!result.accepted) {
-        setError("Голосовой цикл ассистента сейчас не запущен.");
+        setError(t("Голосовой цикл ассистента сейчас не запущен."));
       }
     } catch (error) {
       console.error("Failed to signal the voice loop:", error);
-      setError("Нет связи с ядром ассистента.");
+      setError(t("Нет связи с ядром ассистента."));
     } finally {
       setBusy(false);
     }
@@ -45,11 +46,11 @@ function ElectronVoiceRecorder({ assistantState, detail }: VoiceRecorderProps): 
 
   return (
     <div className="section voice-recorder">
-      <h3>Голосовой ввод</h3>
+      <h3>{t("Голосовой ввод")}</h3>
 
       <div className="row">
         <button className={conversationActive ? "danger" : ""} disabled={busy} onClick={() => void handleClick()}>
-          {conversationActive ? "Завершить разговор" : "Начать разговор"}
+          {conversationActive ? t("Завершить разговор") : t("Начать разговор")}
         </button>
       </div>
 
@@ -66,7 +67,7 @@ const MAX_RECORDING_MS = 30000;
 const CONFIRM_MAX_SPEECH_MS = 2500;
 const CONFIRM_SILENCE_MS = 800;
 
-const FILLER_PHRASES = ["Секунду, обрабатываю…", "Сейчас посмотрю…", "Одну минуту…", "Думаю…"];
+const FILLER_PHRASES = [phrase("Секунду, обрабатываю…"), phrase("Сейчас посмотрю…"), phrase("Одну минуту…"), phrase("Думаю…")];
 
 export const VOICE_LANGUAGE_STORAGE_KEY = "voiceLanguage";
 
@@ -107,6 +108,7 @@ function BrowserVoiceRecorder({ onRecordingChange, onSpeakingChange }: VoiceReco
   const currentAudioRef = useRef<HTMLAudioElement | null>(null);
   const hadSpeechRef = useRef(false);
   const pendingConfirmTokenRef = useRef<string | null>(null);
+  const language = useInterfaceLanguage();
   const fillerCacheRef = useRef<string[]>([]);
   const fillerAudioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -114,7 +116,7 @@ function BrowserVoiceRecorder({ onRecordingChange, onSpeakingChange }: VoiceReco
     let cancelled = false;
     (async () => {
       try {
-        const clips = await Promise.all(FILLER_PHRASES.map((text) => speak(text, "ru")));
+        const clips = await Promise.all(FILLER_PHRASES.map((filler) => speak(t(filler), language)));
         if (!cancelled) {
           fillerCacheRef.current = clips
             .map((clip) => clip.audio_wav_base64)
@@ -127,7 +129,7 @@ function BrowserVoiceRecorder({ onRecordingChange, onSpeakingChange }: VoiceReco
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [language]);
 
   useEffect(() => {
     onRecordingChange?.(recording);
@@ -264,7 +266,7 @@ function BrowserVoiceRecorder({ onRecordingChange, onSpeakingChange }: VoiceReco
       return streamRef.current;
     }
     if (!navigator.mediaDevices?.getUserMedia) {
-      setError("Микрофон недоступен в этом браузере.");
+      setError(t("Микрофон недоступен в этом браузере."));
       return null;
     }
     try {
@@ -273,7 +275,7 @@ function BrowserVoiceRecorder({ onRecordingChange, onSpeakingChange }: VoiceReco
       return stream;
     } catch (error) {
       console.error("Failed to acquire the microphone stream:", error);
-      setError("Не удалось получить доступ к микрофону.");
+      setError(t("Не удалось получить доступ к микрофону."));
       return null;
     }
   }
@@ -344,7 +346,7 @@ function BrowserVoiceRecorder({ onRecordingChange, onSpeakingChange }: VoiceReco
     activeRef.current = false;
     setActive(false);
     releaseStream();
-    setNote("Не услышал речь — разговор на паузе.");
+    setNote(t("Не услышал речь — разговор на паузе."));
   }
 
   async function handleRecordingComplete(blob: Blob): Promise<void> {
@@ -370,7 +372,7 @@ function BrowserVoiceRecorder({ onRecordingChange, onSpeakingChange }: VoiceReco
     } catch (error) {
       console.error("Failed to process a voice turn:", error);
       stopFiller();
-      setError("Нет связи с ядром ассистента.");
+      setError(t("Нет связи с ядром ассистента."));
       endConversation();
     } finally {
       setBusy(false);
@@ -392,7 +394,7 @@ function BrowserVoiceRecorder({ onRecordingChange, onSpeakingChange }: VoiceReco
       }
     } catch (error) {
       console.error("Failed to confirm a pending voice command:", error);
-      setError("Нет связи с ядром ассистента.");
+      setError(t("Нет связи с ядром ассистента."));
     } finally {
       setBusy(false);
     }
@@ -402,7 +404,7 @@ function BrowserVoiceRecorder({ onRecordingChange, onSpeakingChange }: VoiceReco
 
   return (
     <div className="section voice-recorder">
-      <h3>Голосовой ввод</h3>
+      <h3>{t("Голосовой ввод")}</h3>
 
       {recording && (
         <div className="voice-level" aria-hidden="true">
@@ -413,13 +415,13 @@ function BrowserVoiceRecorder({ onRecordingChange, onSpeakingChange }: VoiceReco
 
       <div className="row">
         <button className={active ? "danger" : ""} onClick={() => (active ? endConversation() : startConversation())}>
-          {active ? "Завершить разговор" : "Начать разговор"}
+          {active ? t("Завершить разговор") : t("Начать разговор")}
         </button>
       </div>
 
-      {recording && <p className="status-detail">Слушаю — отправлю, как только вы замолчите</p>}
-      {busy && <p className="status-detail">Обрабатываю…</p>}
-      {speaking && <p className="status-detail">Ассистент отвечает…</p>}
+      {recording && <p className="status-detail">{t("Слушаю — отправлю, как только вы замолчите")}</p>}
+      {busy && <p className="status-detail">{t("Обрабатываю…")}</p>}
+      {speaking && <p className="status-detail">{t("Ассистент отвечает…")}</p>}
       {note && <p className="status-detail">{note}</p>}
 
       {error && <p className="status-error">{error}</p>}
@@ -430,10 +432,10 @@ function BrowserVoiceRecorder({ onRecordingChange, onSpeakingChange }: VoiceReco
           {result.status === "confirmation_required" && result.token && (
             <div className="row">
               <button className="danger" disabled={busy} onClick={() => void handleConfirm(true)}>
-                Подтвердить
+                {t("Подтвердить")}
               </button>
               <button disabled={busy} onClick={() => void handleConfirm(false)}>
-                Отмена
+                {t("Отмена")}
               </button>
             </div>
           )}

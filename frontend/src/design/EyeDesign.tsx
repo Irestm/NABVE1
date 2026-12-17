@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import type { AssistantState } from "../types";
 import type { DesignComponentProps } from "./types";
 import "./EyeDesign.css";
+import { t } from "../i18n";
 
 const BLINK_MIN_MS = 3000;
 const BLINK_MAX_MS = 6000;
@@ -69,7 +70,7 @@ export function EyeDesign({ state }: DesignComponentProps): JSX.Element {
       <div className="eye-design__nerve eye-design__nerve--2" aria-hidden="true" />
       <div className="eye-design__nerve eye-design__nerve--3" aria-hidden="true" />
       <div className="eye-design__nerve eye-design__nerve--4" aria-hidden="true" />
-      <button type="button" className="eye-design__socket" onClick={handleClick} aria-label="Моргнуть">
+      <button type="button" className="eye-design__socket" onClick={handleClick} aria-label={t("Моргнуть")}>
         <div className="eye-design__eyeball">
           <div className="eye-design__sclera" />
           <div className="eye-design__vein eye-design__vein--1" />

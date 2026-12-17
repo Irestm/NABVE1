@@ -1,3 +1,4 @@
+import type { InterfaceLanguage } from "../i18n/types";
 import type { Schema } from "../api/schema";
 
 export type AssistantState = Schema<"AssistantState">;
@@ -75,6 +76,7 @@ export interface AssistantWindowAPI {
   pickVideoPath?: () => Promise<string | null>;
   onWindowActiveChanged?: (callback: (active: boolean) => void) => () => void;
   getAutostart?: () => Promise<boolean>;
+  setInterfaceLanguage?: (language: InterfaceLanguage) => void;
   setAutostart?: (enabled: boolean) => Promise<boolean>;
 }
 

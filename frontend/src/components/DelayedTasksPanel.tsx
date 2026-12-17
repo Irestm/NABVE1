@@ -3,6 +3,7 @@ import { cancelDelayedTask, listDelayedTasks } from "../api/client";
 import type { DelayedTask } from "../types";
 import { usePolling } from "../hooks/usePolling";
 import "./DelayedTasksPanel.css";
+import { t } from "../i18n";
 
 const POLL_INTERVAL_MS = 15000;
 
@@ -22,7 +23,7 @@ export function DelayedTasksPanel() {
       setError("");
     } catch (err) {
       console.error("Failed to load delayed tasks:", err);
-      setError("Не удалось загрузить отложенные задачи");
+      setError(t("Не удалось загрузить отложенные задачи"));
     }
   }
 
@@ -39,10 +40,10 @@ export function DelayedTasksPanel() {
 
   return (
     <div className="delayed-tasks">
-      <h3 className="delayed-tasks__heading">Отложенные задачи</h3>
+      <h3 className="delayed-tasks__heading">{t("Отложенные задачи")}</h3>
       {error && <p className="delayed-tasks__error">{error}</p>}
       {!error && tasks.length === 0 && (
-        <p className="delayed-tasks__empty">Ничего не запланировано на потом.</p>
+        <p className="delayed-tasks__empty">{t("Ничего не запланировано на потом.")}</p>
       )}
       <ul className="delayed-tasks__list">
         {tasks.map((task) => (
@@ -56,7 +57,7 @@ export function DelayedTasksPanel() {
               onClick={() => void onCancel(task.id)}
               type="button"
             >
-              Отменить
+              {t("Отменить")}
             </button>
           </li>
         ))}

@@ -4,6 +4,8 @@ import { Line, LineChart, ResponsiveContainer, Tooltip } from "recharts";
 import { addFitnessMeasurement, listFitnessMeasurements } from "../api/client";
 import type { FitnessMeasurement } from "../types";
 import "./FitnessMeasurementsSection.css";
+import { phrase, show, t } from "../i18n";
+import type { Phrase } from "../i18n";
 
 const ACCENT_CYCLE = [
   "var(--accent-green)",
@@ -14,17 +16,17 @@ const ACCENT_CYCLE = [
   "var(--glow-listening)",
 ];
 
-const BODY_PARTS: { value: string; label: string }[] = [
-  { value: "bicep", label: "Бицепс" },
-  { value: "waist", label: "Талия" },
-  { value: "chest", label: "Грудь" },
-  { value: "thigh", label: "Бедро" },
-  { value: "shoulder", label: "Плечо" },
-  { value: "calf", label: "Икра" },
+const BODY_PARTS: { value: string; label: Phrase }[] = [
+  { value: "bicep", label: phrase("Бицепс") },
+  { value: "waist", label: phrase("Талия") },
+  { value: "chest", label: phrase("Грудь") },
+  { value: "thigh", label: phrase("Бедро") },
+  { value: "shoulder", label: phrase("Плечо") },
+  { value: "calf", label: phrase("Икра") },
 ];
 
 function bodyPartLabel(value: string): string {
-  return BODY_PARTS.find((part) => part.value === value)?.label ?? value;
+  return show(BODY_PARTS.find((part) => part.value === value)?.label ?? value);
 }
 
 function groupByBodyPart(measurements: FitnessMeasurement[]): Map<string, FitnessMeasurement[]> {
@@ -53,7 +55,7 @@ export function FitnessMeasurementsSection(): JSX.Element {
       setError("");
     } catch (err) {
       console.error("Failed to load measurements:", err);
-      setError("Не удалось загрузить замеры.");
+      setError(t("Не удалось загрузить замеры."));
     }
   }
 
@@ -73,7 +75,7 @@ export function FitnessMeasurementsSection(): JSX.Element {
       await refresh();
     } catch (err) {
       console.error("Failed to add a measurement:", err);
-      setError("Не удалось сохранить замер.");
+      setError(t("Не удалось сохранить замер."));
     } finally {
       setSaving(false);
     }
@@ -89,13 +91,13 @@ export function FitnessMeasurementsSection(): JSX.Element {
         <select value={bodyPart} onChange={(event) => setBodyPart(event.target.value)}>
           {BODY_PARTS.map((part) => (
             <option key={part.value} value={part.value}>
-              {part.label}
+              {t(part.label)}
             </option>
           ))}
         </select>
-        <input type="number" placeholder="см" value={value} onChange={(event) => setValue(event.target.value)} />
+        <input type="number" placeholder={t("см")} value={value} onChange={(event) => setValue(event.target.value)} />
         <button type="button" onClick={() => void handleAdd()} disabled={saving}>
-          {saving ? "…" : "Добавить"}
+          {saving ? "…" : t("Добавить")}
         </button>
       </div>
 
@@ -112,11 +114,11 @@ export function FitnessMeasurementsSection(): JSX.Element {
                 {delta != null && Math.abs(delta) > 0.01 && (
                   <span className="fitness-measurements__card-delta">
                     {delta > 0 ? "+" : ""}
-                    {delta.toFixed(1)} см
+                    {delta.toFixed(1)}{t(" см")}
                   </span>
                 )}
               </div>
-              <span className="fitness-measurements__card-value">{latest.value_cm} см</span>
+              <span className="fitness-measurements__card-value">{latest.value_cm}{t(" см")}</span>
               {entries.length >= 2 && (
                 <ResponsiveContainer width="100%" height={44}>
                   <LineChart data={entries.map((entry) => ({ value: entry.value_cm }))}>

@@ -57,6 +57,8 @@ import "./theme.css";
 import "./design/themes.css";
 import "./App.css";
 import "./pageActivity.css";
+import { phrase, t, useInterfaceLanguage } from "./i18n";
+import type { Phrase } from "./i18n";
 
 const STATUS_POLL_INTERVAL_MS = 1500;
 const IDLE_STATES: ReadonlySet<AssistantState> = new Set<AssistantState>(["idle", "background_listening", "paused"]);
@@ -72,25 +74,26 @@ function readStoredDesign(): DesignId {
   }
 }
 
-const STATE_LABELS: Record<AssistantState, string> = {
-  idle: "Ожидание",
-  background_listening: "Жду «привет»",
-  listening: "Слушаю",
-  processing: "Обработка",
-  thinking: "Думаю",
-  speaking: "Говорю",
-  error: "Ошибка",
-  paused: "На паузе",
-  onboarding: "Знакомимся",
-  critical_reminder: "Критическое напоминание",
-  discussion: "Дискуссия",
+const STATE_LABELS: Record<AssistantState, Phrase> = {
+  idle: phrase("Ожидание"),
+  background_listening: phrase("Жду «привет»"),
+  listening: phrase("Слушаю"),
+  processing: phrase("Обработка"),
+  thinking: phrase("Думаю"),
+  speaking: phrase("Говорю"),
+  error: phrase("Ошибка"),
+  paused: phrase("На паузе"),
+  onboarding: phrase("Знакомимся"),
+  critical_reminder: phrase("Критическое напоминание"),
+  discussion: phrase("Дискуссия"),
 };
 
-const MODULE_CONTEXT_LABELS: Record<string, string> = {
-  fitness: "Режим: Фитнес",
+const MODULE_CONTEXT_LABELS: Record<string, Phrase> = {
+  fitness: phrase("Режим: Фитнес"),
 };
 
 export function App(): JSX.Element {
+  useInterfaceLanguage();
   const [activePage, setActivePage] = useState<Page>("assistant");
   const [assistantState, setAssistantState] = useState<AssistantState>("idle");
   const [detail, setDetail] = useState<string>("");
@@ -139,7 +142,7 @@ export function App(): JSX.Element {
       setConnectionError("");
     } catch (error) {
       console.error("Failed to poll /api/status:", error);
-      setConnectionError("Нет связи с ядром ассистента");
+      setConnectionError(t("Нет связи с ядром ассистента"));
     }
   }
 
@@ -163,12 +166,12 @@ export function App(): JSX.Element {
               <VoiceWaveform mode="listening" active={displayState === "listening"} />
               <VoiceWaveform mode="speaking" active={displayState === "speaking"} />
             </div>
-            <div className="app-shell__state-label">{STATE_LABELS[displayState]}</div>
+            <div className="app-shell__state-label">{t(STATE_LABELS[displayState])}</div>
             {activeModuleContext && MODULE_CONTEXT_LABELS[activeModuleContext] && (
-              <div className="app-shell__module-context">{MODULE_CONTEXT_LABELS[activeModuleContext]}</div>
+              <div className="app-shell__module-context">{t(MODULE_CONTEXT_LABELS[activeModuleContext])}</div>
             )}
             {gestureModeActive && (
-              <div className="app-shell__module-context">✋ Режим жестов</div>
+              <div className="app-shell__module-context">{t("✋ Режим жестов")}</div>
             )}
             {detail && <p className="status-detail">{detail}</p>}
             {connectionError && <p className="status-error">{connectionError}</p>}
@@ -176,7 +179,7 @@ export function App(): JSX.Element {
 
           {activePage === "assistant" ? (
             <div key="assistant" className="app-page">
-              <ErrorBoundary label="Ассистент">
+              <ErrorBoundary label={t("Ассистент")}>
                 <MessagingPanel />
 
                 <VoiceRecorder
@@ -186,28 +189,28 @@ export function App(): JSX.Element {
                   detail={detail}
                 />
 
-                <CollapsibleCard title="Текстовый ввод" icon={<MessageCircle size={16} />} accent="blue" defaultOpen>
+                <CollapsibleCard title={t("Текстовый ввод")} icon={<MessageCircle size={16} />} accent="blue" defaultOpen>
                   <TextChat />
                 </CollapsibleCard>
 
-                <CollapsibleCard title="Редактирование текста" icon={<Edit3 size={16} />} accent="purple">
+                <CollapsibleCard title={t("Редактирование текста")} icon={<Edit3 size={16} />} accent="purple">
                   <TextEditingPanel />
                 </CollapsibleCard>
 
-                <CollapsibleCard title="Анализ кода" icon={<Code2 size={16} />} accent="blue">
+                <CollapsibleCard title={t("Анализ кода")} icon={<Code2 size={16} />} accent="blue">
                   <CodeAnalysisPanel />
                 </CollapsibleCard>
 
-                <CollapsibleCard title="Планировщик" icon={<CalendarDays size={16} />} accent="amber">
+                <CollapsibleCard title={t("Планировщик")} icon={<CalendarDays size={16} />} accent="amber">
                   <PlannerView />
                 </CollapsibleCard>
 
-                <CollapsibleCard title="Генерация изображений" icon={<ImageIcon size={16} />} accent="green">
+                <CollapsibleCard title={t("Генерация изображений")} icon={<ImageIcon size={16} />} accent="green">
                   <ImageGenerationPanel />
                 </CollapsibleCard>
 
                 <CollapsibleCard
-                  title="Настольные игры"
+                  title={t("Настольные игры")}
                   icon={<Gamepad2 size={16} />}
                   accent="red"
                   openSignal={gamesOpenSignal}
@@ -216,12 +219,12 @@ export function App(): JSX.Element {
                 </CollapsibleCard>
 
                 {isElectron() && (
-                  <CollapsibleCard title="Подключить телефон" icon={<QrCode size={16} />} accent="cyan">
+                  <CollapsibleCard title={t("Подключить телефон")} icon={<QrCode size={16} />} accent="cyan">
                     <LanQrPanel />
                   </CollapsibleCard>
                 )}
 
-                <CollapsibleCard title="Управление жестами" icon={<Hand size={16} />} accent="green">
+                <CollapsibleCard title={t("Управление жестами")} icon={<Hand size={16} />} accent="green">
                   <GestureInfo />
                 </CollapsibleCard>
 
@@ -230,7 +233,7 @@ export function App(): JSX.Element {
             </div>
           ) : activePage === "commands" ? (
             <div key="commands" className="app-page">
-              <ErrorBoundary label="Системные команды">
+              <ErrorBoundary label={t("Системные команды")}>
                 <CommandPanel
                   onNavigateToGames={() => {
                     setActivePage("assistant");
@@ -241,47 +244,47 @@ export function App(): JSX.Element {
             </div>
           ) : activePage === "fitness" ? (
             <div key="fitness" className="app-page">
-              <ErrorBoundary label="Фитнес">
-                <CollapsibleCard title="Профиль" icon={<User size={16} />} accent="green" defaultOpen>
+              <ErrorBoundary label={t("Фитнес")}>
+                <CollapsibleCard title={t("Профиль")} icon={<User size={16} />} accent="green" defaultOpen>
                   <FitnessPanel />
                 </CollapsibleCard>
 
-                <CollapsibleCard title="Замеры" icon={<Ruler size={16} />} accent="blue">
+                <CollapsibleCard title={t("Замеры")} icon={<Ruler size={16} />} accent="blue">
                   <FitnessMeasurementsSection />
                 </CollapsibleCard>
 
-                <CollapsibleCard title="Цели" icon={<Target size={16} />} accent="purple">
+                <CollapsibleCard title={t("Цели")} icon={<Target size={16} />} accent="purple">
                   <FitnessGoalsSection />
                 </CollapsibleCard>
 
-                <CollapsibleCard title="Дневник питания" icon={<Utensils size={16} />} accent="amber">
+                <CollapsibleCard title={t("Дневник питания")} icon={<Utensils size={16} />} accent="amber">
                   <FitnessMealDiary />
                 </CollapsibleCard>
 
-                <CollapsibleCard title="Прогресс-фото" icon={<Camera size={16} />} accent="red">
+                <CollapsibleCard title={t("Прогресс-фото")} icon={<Camera size={16} />} accent="red">
                   <FitnessProgressPhotoGallery />
                 </CollapsibleCard>
 
-                <CollapsibleCard title="Чат с помощником" icon={<MessageCircle size={16} />} accent="cyan">
+                <CollapsibleCard title={t("Чат с помощником")} icon={<MessageCircle size={16} />} accent="cyan">
                   <FitnessChatWidget />
                 </CollapsibleCard>
               </ErrorBoundary>
             </div>
           ) : activePage === "learning" ? (
             <div key="learning" className="app-page">
-              <ErrorBoundary label="Обучение">
+              <ErrorBoundary label={t("Обучение")}>
                 <LearningPage />
               </ErrorBoundary>
             </div>
           ) : activePage === "providers" ? (
             <div key="providers" className="app-page">
-              <ErrorBoundary label="Провайдеры ИИ">
+              <ErrorBoundary label={t("Провайдеры ИИ")}>
                 <ProvidersPanel />
               </ErrorBoundary>
             </div>
           ) : (
             <div key="integrations" className="app-page">
-              <ErrorBoundary label="Интеграции">
+              <ErrorBoundary label={t("Интеграции")}>
                 <IntegrationsPanel />
               </ErrorBoundary>
             </div>

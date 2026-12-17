@@ -1,14 +1,16 @@
 import type { EnglishCard, ItemKind, LevelFilter, StoredLevel } from "../../api/english";
+import { phrase, t } from "../../i18n";
+import type { Phrase } from "../../i18n";
 
 export const STORED_LEVELS: StoredLevel[] = ["A1", "A2", "B1", "B2"];
 export const DEFAULT_FILTER: LevelFilter = { levels: ["A2", "B1", "B2"], include_unleveled: false, mwe_mode: "always" };
 
-export const KIND_LABELS: Record<ItemKind, string> = {
-  word: "слово",
-  phrasal_verb: "фразовый глагол",
-  idiom: "идиома",
-  collocation: "коллокация",
-  slang: "сленг",
+export const KIND_LABELS: Record<ItemKind, Phrase> = {
+  word: phrase("слово"),
+  phrasal_verb: phrase("фразовый глагол"),
+  idiom: phrase("идиома"),
+  collocation: phrase("коллокация"),
+  slang: phrase("сленг"),
 };
 
 export const ITEM_KINDS: ItemKind[] = ["word", "phrasal_verb", "idiom", "collocation", "slang"];
@@ -36,13 +38,13 @@ export function applyFilter<T extends Pick<EnglishCard, "kind" | "cefr">>(cards:
 
 export function filterSummary(filter: LevelFilter): string {
   if (isFilterEmpty(filter)) {
-    return "уровни не выбраны";
+    return t("уровни не выбраны");
   }
   const parts: string[] = STORED_LEVELS.filter((level) => filter.levels.includes(level));
   if (filter.include_unleveled) {
-    parts.push("без уровня");
+    parts.push(t("без уровня"));
   }
-  const mwe = filter.mwe_mode === "always" ? "выражения — все" : "выражения — по уровням";
+  const mwe = filter.mwe_mode === "always" ? t("выражения — все") : t("выражения — по уровням");
   return `${parts.join(" · ")} · ${mwe}`;
 }
 

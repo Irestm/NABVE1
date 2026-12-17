@@ -10,19 +10,21 @@ import {
 } from "../api/power";
 import { usePolling } from "../hooks/usePolling";
 import "./PowerSettingsPanel.css";
+import { phrase, t } from "../i18n";
+import type { Phrase } from "../i18n";
 
 const STATUS_POLL_INTERVAL_MS = 5000;
 
-const MODE_OPTIONS: ReadonlyArray<{ mode: PowerMode; label: string }> = [
-  { mode: "auto", label: "Авто" },
-  { mode: "always", label: "Всегда" },
-  { mode: "off", label: "Выкл" },
+const MODE_OPTIONS: ReadonlyArray<{ mode: PowerMode; label: Phrase }> = [
+  { mode: "auto", label: phrase("Авто") },
+  { mode: "always", label: phrase("Всегда") },
+  { mode: "off", label: phrase("Выкл") },
 ];
 
-const MODE_HINTS: Record<PowerMode, string> = {
-  auto: "Экономия включается, когда ноутбук работает от батареи.",
-  always: "Экономия включена всегда, даже от сети.",
-  off: "Экономия выключена: ведёт себя как при работе от сети.",
+const MODE_HINTS: Record<PowerMode, Phrase> = {
+  auto: phrase("Экономия включается, когда ноутбук работает от батареи."),
+  always: phrase("Экономия включена всегда, даже от сети."),
+  off: phrase("Экономия выключена: ведёт себя как при работе от сети."),
 };
 
 interface TimeoutDrafts {
@@ -45,15 +47,15 @@ function draftsFrom(status: PowerStatus): TimeoutDrafts {
 
 function describeWorker(status: PowerStatus): string {
   if (!status.worker_running) {
-    return "остановлен";
+    return t("остановлен");
   }
   if (status.worker_device === "cuda") {
-    return "запущен (видеокарта)";
+    return t("запущен (видеокарта)");
   }
   if (status.worker_device === "cpu") {
-    return "запущен (процессор)";
+    return t("запущен (процессор)");
   }
-  return "запущен";
+  return t("запущен");
 }
 
 export function PowerSettingsPanel(): JSX.Element {
@@ -75,7 +77,7 @@ export function PowerSettingsPanel(): JSX.Element {
       setDrafts((current) => current ?? draftsFrom(next));
     } catch (err) {
       console.error("Failed to load power settings:", err);
-      setError("Не удалось загрузить настройки питания.");
+      setError(t("Не удалось загрузить настройки питания."));
     }
   }
 
@@ -96,7 +98,7 @@ export function PowerSettingsPanel(): JSX.Element {
       .catch((err: unknown) => {
         console.error("Failed to read the autostart setting:", err);
         if (!cancelled) {
-          setError("Не удалось узнать состояние автозапуска.");
+          setError(t("Не удалось узнать состояние автозапуска."));
         }
       });
     return () => {
@@ -115,7 +117,7 @@ export function PowerSettingsPanel(): JSX.Element {
       setNotice(successNotice);
     } catch (err) {
       console.error("Failed to save power settings:", err);
-      setError(err instanceof Error ? err.message : "Не удалось сохранить настройки питания.");
+      setError(err instanceof Error ? err.message : t("Не удалось сохранить настройки питания."));
     } finally {
       setSaving(false);
     }
@@ -132,7 +134,7 @@ export function PowerSettingsPanel(): JSX.Element {
       setAutostart(await setter(enabled));
     } catch (err) {
       console.error("Failed to change the autostart setting:", err);
-      setError("Не удалось изменить автозапуск.");
+      setError(t("Не удалось изменить автозапуск."));
     } finally {
       setAutostartBusy(false);
     }
@@ -149,27 +151,27 @@ export function PowerSettingsPanel(): JSX.Element {
   return (
     <div className="settings-panel__profile power-settings">
       {error && <p className="status-error">{error}</p>}
-      {!status && !error && <p className="status-detail">Загрузка…</p>}
+      {!status && !error && <p className="status-detail">{t("Загрузка…")}</p>}
 
       {status && (
         <>
           <div className="settings-panel__field">
-            <span className="settings-panel__label">Состояние</span>
+            <span className="settings-panel__label">{t("Состояние")}</span>
             <dl className="power-settings__status">
-              <dt>Питание</dt>
-              <dd>{status.on_battery ? "от батареи" : "от сети"}</dd>
-              <dt>Энергосбережение</dt>
+              <dt>{t("Питание")}</dt>
+              <dd>{status.on_battery ? t("от батареи") : t("от сети")}</dd>
+              <dt>{t("Энергосбережение")}</dt>
               <dd className={status.saving_active ? "power-settings__on" : undefined}>
-                {status.saving_active ? "активно" : "не активно"}
+                {status.saving_active ? t("активно") : t("не активно")}
               </dd>
-              <dt>Воркер нейросетей</dt>
+              <dt>{t("Воркер нейросетей")}</dt>
               <dd>{describeWorker(status)}</dd>
             </dl>
           </div>
 
           <div className="settings-panel__field">
-            <span className="settings-panel__label">Энергосбережение</span>
-            <div className="row voice-lang-toggle" role="radiogroup" aria-label="Режим энергосбережения">
+            <span className="settings-panel__label">{t("Энергосбережение")}</span>
+            <div className="row voice-lang-toggle" role="radiogroup" aria-label={t("Режим энергосбережения")}>
               {MODE_OPTIONS.map((option) => (
                 <button
                   key={option.mode}
@@ -180,22 +182,22 @@ export function PowerSettingsPanel(): JSX.Element {
                   disabled={saving}
                   onClick={() => {
                     if (status.mode !== option.mode) {
-                      void save({ mode: option.mode }, "Режим сохранён.");
+                      void save({ mode: option.mode }, t("Режим сохранён."));
                     }
                   }}
                 >
-                  {option.label}
+                  {t(option.label)}
                 </button>
               ))}
             </div>
-            <p className="status-detail">{MODE_HINTS[status.mode]}</p>
+            <p className="status-detail">{t(MODE_HINTS[status.mode])}</p>
           </div>
 
           <div className="settings-panel__field">
-            <span className="settings-panel__label">Выгружать модели после простоя, секунд</span>
+            <span className="settings-panel__label">{t("Выгружать модели после простоя, секунд")}</span>
             <div className="power-settings__timeouts">
               <label className="power-settings__timeout">
-                <span>При экономии</span>
+                <span>{t("При экономии")}</span>
                 <input
                   type="number"
                   min={IDLE_TIMEOUT_MIN_S}
@@ -206,7 +208,7 @@ export function PowerSettingsPanel(): JSX.Element {
                 />
               </label>
               <label className="power-settings__timeout">
-                <span>От сети</span>
+                <span>{t("От сети")}</span>
                 <input
                   type="number"
                   min={IDLE_TIMEOUT_MIN_S}
@@ -219,7 +221,7 @@ export function PowerSettingsPanel(): JSX.Element {
             </div>
             {!timeoutsValid && (
               <p className="status-error">
-                Допустимо от {IDLE_TIMEOUT_MIN_S} до {IDLE_TIMEOUT_MAX_S} секунд.
+                {t("Допустимо от ")}{IDLE_TIMEOUT_MIN_S}{t(" до ")}{IDLE_TIMEOUT_MAX_S}{t(" секунд.")}
               </p>
             )}
             <div className="row">
@@ -230,12 +232,12 @@ export function PowerSettingsPanel(): JSX.Element {
                   if (batteryTimeout !== null && acTimeout !== null) {
                     void save(
                       { idle_timeout_battery_s: batteryTimeout, idle_timeout_ac_s: acTimeout },
-                      "Таймауты сохранены.",
+                      t("Таймауты сохранены."),
                     );
                   }
                 }}
               >
-                Сохранить
+                {t("Сохранить")}
               </button>
             </div>
           </div>
@@ -246,9 +248,9 @@ export function PowerSettingsPanel(): JSX.Element {
                 type="checkbox"
                 checked={status.gpu_on_battery}
                 disabled={saving}
-                onChange={(event) => void save({ gpu_on_battery: event.target.checked }, "Сохранено.")}
+                onChange={(event) => void save({ gpu_on_battery: event.target.checked }, t("Сохранено."))}
               />
-              Использовать видеокарту на батарее
+              {t("Использовать видеокарту на батарее")}
             </label>
           </div>
         </>
@@ -263,7 +265,7 @@ export function PowerSettingsPanel(): JSX.Element {
               disabled={autostart === null || autostartBusy}
               onChange={(event) => void handleAutostartChange(event.target.checked)}
             />
-            Запускать при входе в систему
+            {t("Запускать при входе в систему")}
           </label>
         </div>
       )}

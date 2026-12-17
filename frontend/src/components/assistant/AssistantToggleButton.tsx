@@ -1,5 +1,6 @@
 import { PanelRightOpen, Sparkles } from "lucide-react";
 import { useAssistantHost } from "./AssistantHost";
+import { t } from "../../i18n";
 
 interface AssistantToggleButtonProps {
   className?: string;
@@ -10,7 +11,7 @@ export function AssistantToggleButton({ className }: AssistantToggleButtonProps)
   if (!host) {
     return null;
   }
-  const label = host.open ? "Скрыть ассистента" : "Спросить ассистента об этом разделе";
+  const label = host.open ? t("Скрыть ассистента") : t("Спросить ассистента об этом разделе");
   return (
     <button
       type="button"

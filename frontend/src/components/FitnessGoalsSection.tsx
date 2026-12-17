@@ -3,11 +3,13 @@ import { useEffect, useState } from "react";
 import { addFitnessGoal, deleteFitnessGoal, listFitnessGoals } from "../api/client";
 import type { FitnessGoal, FitnessGoalType } from "../types";
 import "./FitnessGoalsSection.css";
+import { phrase, t } from "../i18n";
+import type { Phrase } from "../i18n";
 
-const GOAL_TYPE_LABELS: Record<FitnessGoalType, string> = {
-  weight: "Вес",
-  strength: "Сила",
-  volume: "Объём",
+const GOAL_TYPE_LABELS: Record<FitnessGoalType, Phrase> = {
+  weight: phrase("Вес"),
+  strength: phrase("Сила"),
+  volume: phrase("Объём"),
 };
 
 const GOAL_TYPE_ICONS: Record<FitnessGoalType, LucideIcon> = {
@@ -31,7 +33,7 @@ export function FitnessGoalsSection(): JSX.Element {
       setError("");
     } catch (err) {
       console.error("Failed to load goals:", err);
-      setError("Не удалось загрузить цели.");
+      setError(t("Не удалось загрузить цели."));
     }
   }
 
@@ -51,7 +53,7 @@ export function FitnessGoalsSection(): JSX.Element {
       await refresh();
     } catch (err) {
       console.error("Failed to add a goal:", err);
-      setError("Не удалось сохранить цель.");
+      setError(t("Не удалось сохранить цель."));
     } finally {
       setSaving(false);
     }
@@ -64,7 +66,7 @@ export function FitnessGoalsSection(): JSX.Element {
       setGoals((current) => current.filter((goal) => goal.id !== goalId));
     } catch (err) {
       console.error("Failed to delete a goal:", err);
-      setError("Не удалось удалить цель.");
+      setError(t("Не удалось удалить цель."));
     } finally {
       setDeletingId(null);
     }
@@ -76,13 +78,13 @@ export function FitnessGoalsSection(): JSX.Element {
 
       <div className="row">
         <select value={goalType} onChange={(event) => setGoalType(event.target.value as FitnessGoalType)}>
-          <option value="weight">Вес</option>
-          <option value="strength">Сила</option>
-          <option value="volume">Объём</option>
+          <option value="weight">{t("Вес")}</option>
+          <option value="strength">{t("Сила")}</option>
+          <option value="volume">{t("Объём")}</option>
         </select>
         <input
           type="text"
-          placeholder="Описание цели"
+          placeholder={t("Описание цели")}
           value={description}
           onChange={(event) => setDescription(event.target.value)}
         />
@@ -90,12 +92,12 @@ export function FitnessGoalsSection(): JSX.Element {
       <div className="row">
         <input
           type="number"
-          placeholder="Целевое значение (необязательно)"
+          placeholder={t("Целевое значение (необязательно)")}
           value={targetValue}
           onChange={(event) => setTargetValue(event.target.value)}
         />
         <button type="button" onClick={() => void handleAdd()} disabled={saving || !description.trim()}>
-          {saving ? "…" : "Добавить"}
+          {saving ? "…" : t("Добавить")}
         </button>
       </div>
 
@@ -113,16 +115,16 @@ export function FitnessGoalsSection(): JSX.Element {
               <div className="fitness-goals__body">
                 <p className="fitness-goals__description">{goal.description}</p>
                 <div className="fitness-goals__chips">
-                  <span className="fitness-goals__chip">{GOAL_TYPE_LABELS[goal.goal_type]}</span>
+                  <span className="fitness-goals__chip">{t(GOAL_TYPE_LABELS[goal.goal_type])}</span>
                   {goal.target_value != null && (
                     <span className="fitness-goals__chip">
-                      цель: {goal.target_value}
+                      {t("цель: ")}{goal.target_value}
                       {goal.unit ? ` ${goal.unit}` : ""}
                     </span>
                   )}
                   {goal.achieved_at && (
                     <span className="fitness-goals__chip fitness-goals__chip--achieved">
-                      <CheckCircle2 size={12} /> достигнута
+                      <CheckCircle2 size={12} />{t(" достигнута")}
                     </span>
                   )}
                 </div>
@@ -132,7 +134,7 @@ export function FitnessGoalsSection(): JSX.Element {
                 className="fitness-goals__delete"
                 onClick={() => void handleDelete(goal.id)}
                 disabled={deletingId === goal.id}
-                title="Удалить цель"
+                title={t("Удалить цель")}
               >
                 <Trash2 size={16} />
               </button>

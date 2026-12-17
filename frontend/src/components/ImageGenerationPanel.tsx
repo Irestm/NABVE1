@@ -9,6 +9,7 @@ import type { GeneratedImage } from "../types";
 import { usePolling } from "../hooks/usePolling";
 import { ImageLightbox } from "./ImageLightbox";
 import "./ImageGenerationPanel.css";
+import { t } from "../i18n";
 
 const POLL_INTERVAL_MS = 5000;
 
@@ -40,7 +41,7 @@ export function ImageGenerationPanel(): JSX.Element {
       setError("");
     } catch (err) {
       console.error("Failed to load generated images:", err);
-      setError("Не удалось загрузить сгенерированные изображения.");
+      setError(t("Не удалось загрузить сгенерированные изображения."));
     }
   }
 
@@ -54,7 +55,7 @@ export function ImageGenerationPanel(): JSX.Element {
       setViewing((current) => (current?.id === imageId ? null : current));
     } catch (err) {
       console.error("Failed to delete generated image:", err);
-      setError("Не удалось удалить изображение.");
+      setError(t("Не удалось удалить изображение."));
     } finally {
       setDeletingId(null);
     }
@@ -64,12 +65,12 @@ export function ImageGenerationPanel(): JSX.Element {
     <div className="image-generation-panel">
       <div className="image-generation-panel__header">
         {images.length === 0 && !error ? (
-          <p className="status-detail">Пока ничего не сгенерировано.</p>
+          <p className="status-detail">{t("Пока ничего не сгенерировано.")}</p>
         ) : (
           <span />
         )}
         <button type="button" className="api-key-field__toggle" onClick={() => void refresh()}>
-          Обновить
+          {t("Обновить")}
         </button>
       </div>
       {error && <p className="status-error">{error}</p>}
@@ -83,7 +84,7 @@ export function ImageGenerationPanel(): JSX.Element {
               type="button"
               className="image-generation-panel__open"
               onClick={() => setViewing(image)}
-              aria-label={`Открыть: ${image.prompt}`}
+              aria-label={t("Открыть: {prompt}", { prompt: image.prompt })}
             >
               <img
                 className="image-generation-panel__thumb"
@@ -100,14 +101,14 @@ export function ImageGenerationPanel(): JSX.Element {
                 href={getGeneratedImageFileUrl(image.id)}
                 download={`nabve-${image.id}.png`}
               >
-                Скачать
+                {t("Скачать")}
               </a>
               <button
                 type="button"
                 onClick={() => void handleDelete(image.id)}
                 disabled={deletingId === image.id}
               >
-                {deletingId === image.id ? "…" : "Удалить"}
+                {deletingId === image.id ? "…" : t("Удалить")}
               </button>
             </div>
           </div>

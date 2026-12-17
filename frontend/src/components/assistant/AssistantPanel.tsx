@@ -4,6 +4,7 @@ import { ArrowDown, Bot, Check, Copy, PanelRightClose, RotateCcw, Send, Square, 
 import { ChatMarkdown } from "./ChatMarkdown";
 import { useAssistantChat } from "./useAssistantChat";
 import type { AssistantActions, AssistantContextProvider, ChatMessage } from "./types";
+import { t } from "../../i18n";
 
 interface AssistantPanelProps {
   provider: AssistantContextProvider;
@@ -28,8 +29,8 @@ function CopyButton({ text }: { text: string }): JSX.Element {
           })
           .catch((error: unknown) => console.error("Failed to copy assistant reply:", error));
       }}
-      aria-label="Копировать ответ"
-      title="Копировать"
+      aria-label={t("Копировать ответ")}
+      title={t("Копировать")}
     >
       {copied ? <Check size={15} /> : <Copy size={15} />}
     </button>
@@ -65,7 +66,7 @@ function MessageItem({
       <div className="asst-msg__body">
         {provider.renderMeta?.(message, actions)}
         {typing ? (
-          <div className="asst-typing" aria-label="Ассистент печатает">
+          <div className="asst-typing" aria-label={t("Ассистент печатает")}>
             <span />
             <span />
             <span />
@@ -83,8 +84,8 @@ function MessageItem({
                 className="asst-icon"
                 onClick={onRegenerate}
                 disabled={actions.busy}
-                aria-label="Повторить ответ"
-                title="Повторить"
+                aria-label={t("Повторить ответ")}
+                title={t("Повторить")}
               >
                 <RotateCcw size={15} />
               </button>
@@ -140,19 +141,19 @@ export function AssistantPanel({ provider, onHide }: AssistantPanelProps): JSX.E
   const lastAssistant = chat.messages.map((message) => message.role).lastIndexOf("assistant");
 
   return (
-    <section className="asst-panel" aria-label="Ассистент">
+    <section className="asst-panel" aria-label={t("Ассистент")}>
       <header className="asst-panel__head">
         <span className="asst-avatar" aria-hidden="true">
           <Bot size={16} />
         </span>
         <div className="asst-panel__title">
-          <span>Ассистент</span>
+          <span>{t("Ассистент")}</span>
           <span className="asst-panel__subtitle">{provider.title}</span>
         </div>
-        <button type="button" className="asst-icon" onClick={chat.newChat} aria-label="Новый чат" title="Новый чат">
+        <button type="button" className="asst-icon" onClick={chat.newChat} aria-label={t("Новый чат")} title={t("Новый чат")}>
           <SquarePen size={17} />
         </button>
-        <button type="button" className="asst-icon" onClick={onHide} aria-label="Скрыть панель" title="Скрыть панель">
+        <button type="button" className="asst-icon" onClick={onHide} aria-label={t("Скрыть панель")} title={t("Скрыть панель")}>
           <PanelRightClose size={17} />
         </button>
       </header>
@@ -166,10 +167,10 @@ export function AssistantPanel({ provider, onHide }: AssistantPanelProps): JSX.E
         }}
       >
         {chat.loading ? (
-          <p className="asst-muted">Загрузка…</p>
+          <p className="asst-muted">{t("Загрузка…")}</p>
         ) : chat.messages.length === 0 ? (
           <div className="asst-empty">
-            <p className="asst-muted">Спросите о словах, идиомах или о том, подойдёт ли вам сериал или фильм.</p>
+            <p className="asst-muted">{t("Спросите о словах, идиомах или о том, подойдёт ли вам сериал или фильм.")}</p>
             <div className="asst-chips">
               {provider.suggestions.map((suggestion) => (
                 <button key={suggestion} type="button" className="asst-chip" onClick={() => chat.send(suggestion)}>
@@ -206,9 +207,9 @@ export function AssistantPanel({ provider, onHide }: AssistantPanelProps): JSX.E
               node.scrollTop = node.scrollHeight;
             }
           }}
-          aria-label="Прокрутить вниз"
+          aria-label={t("Прокрутить вниз")}
         >
-          <ArrowDown size={16} /> Вниз
+          <ArrowDown size={16} />{t(" Вниз")}
         </button>
       )}
 
@@ -225,15 +226,15 @@ export function AssistantPanel({ provider, onHide }: AssistantPanelProps): JSX.E
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={onKeyDown}
-          placeholder="Спросите ассистента…"
-          aria-label="Сообщение ассистенту"
+          placeholder={t("Спросите ассистента…")}
+          aria-label={t("Сообщение ассистенту")}
         />
         {chat.streaming ? (
-          <button type="button" className="asst-send asst-send--stop" onClick={chat.stop} aria-label="Остановить">
+          <button type="button" className="asst-send asst-send--stop" onClick={chat.stop} aria-label={t("Остановить")}>
             <Square size={16} />
           </button>
         ) : (
-          <button type="submit" className="asst-send" disabled={!draft.trim()} aria-label="Отправить">
+          <button type="submit" className="asst-send" disabled={!draft.trim()} aria-label={t("Отправить")}>
             <Send size={16} />
           </button>
         )}

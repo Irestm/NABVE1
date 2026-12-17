@@ -34,6 +34,7 @@ import { FilterOverrideDialog } from "./FilterOverrideDialog";
 import { LearnSettingsDialog } from "./LearnSettingsDialog";
 import { formatTime } from "./format";
 import { ITEM_KINDS, KIND_LABELS, applyFilter, filterSummary, isFilterEmpty, sensesByLemma } from "./levelFilter";
+import { t } from "../../i18n";
 
 const JOB_POLL_MS = 2000;
 
@@ -54,19 +55,19 @@ interface EpisodeViewProps {
 type KindFilter = ItemKind | "all";
 
 function LevelBadge({ card }: { card: EnglishCard }): JSX.Element {
-  const label = card.cefr ?? "без уровня";
+  const label = card.cefr ?? t("без уровня");
   return (
-    <span className="ql-badge ql-badge--level" title={card.cefr_source === "ai" ? "Уровень оценён ИИ" : undefined}>
+    <span className="ql-badge ql-badge--level" title={card.cefr_source === "ai" ? t("Уровень оценён ИИ") : undefined}>
       {label}
-      {card.cefr_source === "ai" ? " · ИИ" : ""}
+      {card.cefr_source === "ai" ? t(" · ИИ") : ""}
     </span>
   );
 }
 
 function jobLabel(job: CardJob): string {
   return job.phase === "expressions"
-    ? `Ищу идиомы и выражения: ${job.done} из ${job.total}`
-    : `Создаю карточки: ${job.done} из ${job.total}`;
+    ? t("Ищу идиомы и выражения: {done} из {total}", { done: job.done, total: job.total })
+    : t("Создаю карточки: {done} из {total}", { done: job.done, total: job.total });
 }
 
 export function EpisodeView({
@@ -99,7 +100,7 @@ export function EpisodeView({
       setCards(all.filter((card) => !card.archived));
       setArchived(all.filter((card) => card.archived));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Не удалось загрузить карточки.");
+      setError(err instanceof Error ? err.message : t("Не удалось загрузить карточки."));
     }
   }, [episode.id]);
 
@@ -107,7 +108,7 @@ export function EpisodeView({
     try {
       setFilterView(await getLevelFilter("episode", episode.id));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Не удалось загрузить фильтр уровней.");
+      setError(err instanceof Error ? err.message : t("Не удалось загрузить фильтр уровней."));
     }
   }, [episode.id]);
 
@@ -129,7 +130,7 @@ export function EpisodeView({
             onChanged();
           }
         })
-        .catch((err: unknown) => setError(err instanceof Error ? err.message : "Не удалось узнать прогресс."));
+        .catch((err: unknown) => setError(err instanceof Error ? err.message : t("Не удалось узнать прогресс.")));
     }, JOB_POLL_MS);
     return () => window.clearTimeout(timer);
   }, [job, loadCards, onChanged]);
@@ -161,7 +162,7 @@ export function EpisodeView({
     try {
       setJob(await startCardGeneration(episode.id));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Не удалось запустить генерацию.");
+      setError(err instanceof Error ? err.message : t("Не удалось запустить генерацию."));
     }
   }
 
@@ -170,14 +171,14 @@ export function EpisodeView({
     setNotice("");
     try {
       const result = await reanalyzeEpisode(episode.id);
-      setNotice(`Переанализировано: ${result.candidates} кандидатов, в архив ${result.archived}, вернулось ${result.restored}.`);
+      setNotice(t("Переанализировано: {candidates} кандидатов, в архив {archived}, вернулось {restored}.", { candidates: result.candidates, archived: result.archived, restored: result.restored }));
       if (result.job) {
         setJob(result.job);
       }
       await loadCards();
       onChanged();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Не удалось переанализировать.");
+      setError(err instanceof Error ? err.message : t("Не удалось переанализировать."));
     }
   }
 
@@ -187,7 +188,7 @@ export function EpisodeView({
       setCards((previous) => previous?.filter((item) => item.id !== card.id) ?? null);
       onChanged();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Не удалось удалить карточку.");
+      setError(err instanceof Error ? err.message : t("Не удалось удалить карточку."));
     }
   }
 
@@ -200,7 +201,7 @@ export function EpisodeView({
   return (
     <div className="ql-episode">
       <div className="ql-learn__top">
-        <button type="button" className="ql-icon-button" onClick={onBack} aria-label="Назад к библиотеке">
+        <button type="button" className="ql-icon-button" onClick={onBack} aria-label={t("Назад к библиотеке")}>
           <ArrowLeft size={20} />
         </button>
         <div className="ql-episode__heading">
@@ -212,8 +213,8 @@ export function EpisodeView({
             type="button"
             className={filterView?.source === "episode" ? "ql-icon-button ql-icon-button--marked" : "ql-icon-button"}
             onClick={() => setOverrideOpen(true)}
-            aria-label="Свои настройки уровней для эпизода"
-            title="Свои настройки уровней"
+            aria-label={t("Свои настройки уровней для эпизода")}
+            title={t("Свои настройки уровней")}
           >
             <SlidersHorizontal size={20} />
           </button>
@@ -223,16 +224,15 @@ export function EpisodeView({
 
       {episode.source === "ai_guess" && (
         <p className="ql-banner ql-banner--warn">
-          <TriangleAlert size={18} /> Неточно: субтитры не нашлись, слова подобраны ИИ по знаниям о серии. Примеры
-          могут не совпадать с реальными репликами.
+          <TriangleAlert size={18} />{t(" Неточно: субтитры не нашлись, слова подобраны ИИ по знаниям о серии. Примеры могут не совпадать с реальными репликами.")}
         </p>
       )}
 
       {filter && (
         <p className="ql-active-levels">
-          Уровни: {filterSummary(filter)}
+          {t("Уровни: ")}{filterSummary(filter)}
           {filterView && filterView.source !== "global" && (
-            <span className="ql-badge">{filterView.source === "episode" ? "свои для эпизода" : "свои для тайтла"}</span>
+            <span className="ql-badge">{filterView.source === "episode" ? t("свои для эпизода") : t("свои для тайтла")}</span>
           )}
         </p>
       )}
@@ -244,19 +244,19 @@ export function EpisodeView({
           onClick={() => filter && onLearn(leveled, filter)}
           disabled={empty || leveled.length === 0}
         >
-          <GraduationCap size={20} /> Заучивание
+          <GraduationCap size={20} />{t(" Заучивание")}
         </button>
         <div className="ql-row">
           {episode.source !== "ai_guess" && (
             <button type="button" className="ql-button ql-button--ghost" onClick={onListening}>
-              <Headphones size={18} /> Аудирование
+              <Headphones size={18} />{t(" Аудирование")}
             </button>
           )}
           <button type="button" className="ql-button ql-button--ghost" onClick={() => void reanalyze()} disabled={running}>
-            <RefreshCw size={18} /> Переанализировать
+            <RefreshCw size={18} />{t(" Переанализировать")}
           </button>
           <button type="button" className="ql-button ql-button--ghost" onClick={() => setSettingsOpen(true)}>
-            <Settings2 size={18} /> Настройки
+            <Settings2 size={18} />{t(" Настройки")}
           </button>
         </div>
       </div>
@@ -269,19 +269,19 @@ export function EpisodeView({
           </div>
         </div>
       )}
-      {job?.state === "failed" && <p className="ql-error">Генерация остановилась: {job.error}</p>}
+      {job?.state === "failed" && <p className="ql-error">{t("Генерация остановилась: ")}{job.error}</p>}
       {!running && pendingWords > 0 && cards !== null && (
         <button type="button" className="ql-button ql-button--ghost" onClick={() => void generate()}>
-          <Sparkles size={18} /> Создать карточки для оставшихся слов ({pendingWords})
+          <Sparkles size={18} />{t(" Создать карточки для оставшихся слов (")}{pendingWords})
         </button>
       )}
       {error && <p className="ql-error">{error}</p>}
       {notice && <p className="ql-muted">{notice}</p>}
 
       <div className="ql-row ql-row--spread">
-        <h3 className="ql-section-title">Термины ({visible.length})</h3>
+        <h3 className="ql-section-title">{t("Термины (")}{visible.length})</h3>
         {presentKinds.length > 1 && (
-          <div className="ql-kind-filter" role="group" aria-label="Фильтр по типу">
+          <div className="ql-kind-filter" role="group" aria-label={t("Фильтр по типу")}>
             {(["all", ...presentKinds] as KindFilter[]).map((kind) => (
               <button
                 key={kind}
@@ -290,7 +290,7 @@ export function EpisodeView({
                 aria-pressed={kindFilter === kind}
                 onClick={() => setKindFilter(kind)}
               >
-                {kind === "all" ? "все" : KIND_LABELS[kind]}
+                {kind === "all" ? t("все") : t(KIND_LABELS[kind])}
               </button>
             ))}
           </div>
@@ -298,15 +298,15 @@ export function EpisodeView({
       </div>
 
       {cards === null || filter === null ? (
-        <p className="ql-muted">Загрузка…</p>
+        <p className="ql-muted">{t("Загрузка…")}</p>
       ) : empty ? (
         <div className="ql-card ql-empty">
-          <p className="ql-empty__title">Не выбран ни один уровень</p>
-          <p className="ql-muted">Отметьте хотя бы один уровень в настройках модуля или «своих настройках» эпизода.</p>
+          <p className="ql-empty__title">{t("Не выбран ни один уровень")}</p>
+          <p className="ql-muted">{t("Отметьте хотя бы один уровень в настройках модуля или «своих настройках» эпизода.")}</p>
         </div>
       ) : visible.length === 0 ? (
         <p className="ql-muted">
-          {running ? "Карточки появятся здесь по мере готовности." : "Под выбранные уровни карточек нет."}
+          {running ? t("Карточки появятся здесь по мере готовности.") : t("Под выбранные уровни карточек нет.")}
         </p>
       ) : (
         <ul className="ql-term-list">
@@ -320,14 +320,14 @@ export function EpisodeView({
                   )}
                 </span>
                 <span className="ql-term__badges">
-                  <span className={`ql-badge ql-badge--kind ql-badge--${card.kind}`}>{KIND_LABELS[card.kind]}</span>
+                  <span className={`ql-badge ql-badge--kind ql-badge--${card.kind}`}>{t(KIND_LABELS[card.kind])}</span>
                   <LevelBadge card={card} />
                   <span className="ql-term__meta">{formatTime(card.timestamp_ms)}</span>
                 </span>
               </div>
               <div className="ql-term__definition">
                 <span>{card.translations_ru.join(", ")}</span>
-                {card.literal_translation && <span className="ql-muted">дословно: {card.literal_translation}</span>}
+                {card.literal_translation && <span className="ql-muted">{t("дословно: ")}{card.literal_translation}</span>}
                 <span className="ql-term__example" lang="en">
                   {card.example}
                 </span>
@@ -336,8 +336,8 @@ export function EpisodeView({
                 type="button"
                 className="ql-icon-button ql-term__delete"
                 onClick={() => void remove(card)}
-                aria-label={`Удалить «${card.word}»`}
-                title="Удалить карточку"
+                aria-label={t("Удалить «{word}»", { word: card.word })}
+                title={t("Удалить карточку")}
               >
                 <Trash2 size={16} />
               </button>
@@ -349,7 +349,7 @@ export function EpisodeView({
       {archived.length > 0 && (
         <div className="ql-archive">
           <button type="button" className="ql-button ql-button--ghost" onClick={() => setShowArchive(!showArchive)}>
-            <Archive size={16} /> Архив ({archived.length}) — слова, вошедшие в выражения
+            <Archive size={16} />{t(" Архив (")}{archived.length}{t(") — слова, вошедшие в выражения")}
           </button>
           {showArchive && (
             <ul className="ql-term-list ql-term-list--archived">

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { transcribeAudio } from "../api/client";
+import { t } from "../i18n";
 
 const SILENCE_RMS_THRESHOLD = 0.02;
 const SILENCE_DURATION_MS = 1200;
@@ -82,7 +83,7 @@ export function useOneShotVoiceInput(
       .catch((err) => {
         console.error("Failed to transcribe one-shot voice input:", err);
         if (mountedRef.current) {
-          setError("Не удалось распознать речь.");
+          setError(t("Не удалось распознать речь."));
         }
       });
   }
@@ -146,7 +147,7 @@ export function useOneShotVoiceInput(
         if (!mountedRef.current) {
           return;
         }
-        setError("Не удалось получить доступ к микрофону.");
+        setError(t("Не удалось получить доступ к микрофону."));
         setRecording(false);
       });
   }

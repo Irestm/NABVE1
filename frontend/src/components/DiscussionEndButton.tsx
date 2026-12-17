@@ -4,6 +4,7 @@ import { MessagesSquare, X } from "lucide-react";
 import { usePolling } from "../hooks/usePolling";
 import { getStatus, runCommand } from "../api/client";
 import "./DiscussionEndButton.css";
+import { t } from "../i18n";
 
 const POLL_INTERVAL_MS = 2000;
 
@@ -39,8 +40,8 @@ export function DiscussionEndButton({ accent }: DiscussionEndButtonProps): JSX.E
     <div className="discussion-end" style={style}>
       <div className="discussion-end__header">
         <MessagesSquare size={18} />
-        <span className="discussion-end__title">Режим дискуссии</span>
-        <span className="discussion-end__badge">идёт</span>
+        <span className="discussion-end__title">{t("Режим дискуссии")}</span>
+        <span className="discussion-end__badge">{t("идёт")}</span>
       </div>
       <button
         type="button"
@@ -61,7 +62,7 @@ export function DiscussionEndButton({ accent }: DiscussionEndButtonProps): JSX.E
         }}
       >
         <X size={15} />
-        Закончить дискуссию
+        {t("Закончить дискуссию")}
       </button>
     </div>
   );

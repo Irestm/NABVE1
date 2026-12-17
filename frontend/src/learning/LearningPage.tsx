@@ -1,21 +1,23 @@
 import { useState } from "react";
 import { EnglishCourse } from "./english/EnglishCourse";
 import "./LearningPage.css";
+import { phrase, t } from "../i18n";
+import type { Phrase } from "../i18n";
 
 interface Course {
   id: string;
   title: string;
-  subtitle: string;
+  subtitle: Phrase;
 }
 
-const COURSES: Course[] = [{ id: "english", title: "English", subtitle: "Сериалы и фильмы" }];
+const COURSES: Course[] = [{ id: "english", title: "English", subtitle: phrase("Сериалы и фильмы") }];
 
 export function LearningPage(): JSX.Element {
   const [courseId, setCourseId] = useState(COURSES[0]?.id ?? "english");
 
   return (
     <div className="ql">
-      <nav className="ql-courses" aria-label="Курсы">
+      <nav className="ql-courses" aria-label={t("Курсы")}>
         {COURSES.map((course) => (
           <button
             key={course.id}
@@ -25,7 +27,7 @@ export function LearningPage(): JSX.Element {
             aria-current={course.id === courseId}
           >
             <span className="ql-course__title">{course.title}</span>
-            <span className="ql-course__subtitle">{course.subtitle}</span>
+            <span className="ql-course__subtitle">{t(course.subtitle)}</span>
           </button>
         ))}
       </nav>

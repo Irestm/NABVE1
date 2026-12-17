@@ -3,6 +3,8 @@ import { getLevelFilter, resetLevelFilter, saveLevelFilter } from "../../api/eng
 import type { FilterScope, LevelFilter, LevelFilterView } from "../../api/english";
 import { Dialog } from "./Dialog";
 import { LevelFilterEditor } from "./LevelFilterEditor";
+import { phrase, t } from "../../i18n";
+import type { Phrase } from "../../i18n";
 
 interface FilterOverrideDialogProps {
   scope: Exclude<FilterScope, "global">;
@@ -12,10 +14,10 @@ interface FilterOverrideDialogProps {
   onChanged: (view: LevelFilterView) => void;
 }
 
-const SOURCE_LABELS: Record<FilterScope, string> = {
-  global: "сейчас действуют глобальные настройки модуля",
-  title: "сейчас действуют настройки тайтла",
-  episode: "сейчас действуют настройки этого эпизода",
+const SOURCE_LABELS: Record<FilterScope, Phrase> = {
+  global: phrase("сейчас действуют глобальные настройки модуля"),
+  title: phrase("сейчас действуют настройки тайтла"),
+  episode: phrase("сейчас действуют настройки этого эпизода"),
 };
 
 export function FilterOverrideDialog({ scope, scopeId, label, onClose, onChanged }: FilterOverrideDialogProps): JSX.Element {
@@ -29,7 +31,7 @@ export function FilterOverrideDialog({ scope, scopeId, label, onClose, onChanged
         setView(loaded);
         setDraft({ levels: loaded.levels, include_unleveled: loaded.include_unleveled, mwe_mode: loaded.mwe_mode });
       })
-      .catch((err: unknown) => setError(err instanceof Error ? err.message : "Не удалось загрузить настройки."));
+      .catch((err: unknown) => setError(err instanceof Error ? err.message : t("Не удалось загрузить настройки.")));
   }, [scope, scopeId]);
 
   async function save(): Promise<void> {
@@ -40,7 +42,7 @@ export function FilterOverrideDialog({ scope, scopeId, label, onClose, onChanged
       onChanged(await saveLevelFilter(scope, draft, scopeId));
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Не удалось сохранить.");
+      setError(err instanceof Error ? err.message : t("Не удалось сохранить."));
     }
   }
 
@@ -49,26 +51,26 @@ export function FilterOverrideDialog({ scope, scopeId, label, onClose, onChanged
       onChanged(await resetLevelFilter(scope, scopeId));
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Не удалось сбросить.");
+      setError(err instanceof Error ? err.message : t("Не удалось сбросить."));
     }
   }
 
   return (
-    <Dialog title={`Свои настройки: ${label}`} onClose={onClose}>
-      {view && <p className="ql-muted">Источник: {SOURCE_LABELS[view.source]}.</p>}
-      {draft ? <LevelFilterEditor value={draft} onChange={setDraft} /> : <p className="ql-muted">Загрузка…</p>}
+    <Dialog title={t("Свои настройки: {label}", { label })} onClose={onClose}>
+      {view && <p className="ql-muted">{t("Источник: ")}{t(SOURCE_LABELS[view.source])}.</p>}
+      {draft ? <LevelFilterEditor value={draft} onChange={setDraft} /> : <p className="ql-muted">{t("Загрузка…")}</p>}
       {error && <p className="ql-error">{error}</p>}
       <div className="ql-row ql-row--end">
         {view?.source === scope && (
           <button type="button" className="ql-button ql-button--ghost" onClick={() => void reset()}>
-            Сбросить к общим
+            {t("Сбросить к общим")}
           </button>
         )}
         <button type="button" className="ql-button ql-button--ghost" onClick={onClose}>
-          Отмена
+          {t("Отмена")}
         </button>
         <button type="button" className="ql-button ql-button--primary" onClick={() => void save()} disabled={!draft}>
-          Сохранить
+          {t("Сохранить")}
         </button>
       </div>
     </Dialog>

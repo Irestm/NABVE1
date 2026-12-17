@@ -1,16 +1,15 @@
-export function pluralRu(count: number, one: string, few: string, many: string): string {
-  const tail = count % 100;
-  const last = count % 10;
-  const noun = tail >= 11 && tail <= 14 ? many : last === 1 ? one : last >= 2 && last <= 4 ? few : many;
-  return `${count} ${noun}`;
+import { pluralIndex, t } from "../../i18n";
+
+export function countLabel(count: number, one: string, few: string, many: string): string {
+  return `${count} ${[one, few, many][pluralIndex(count)]}`;
 }
 
 export function wordsLabel(count: number): string {
-  return pluralRu(count, "слово", "слова", "слов");
+  return countLabel(count, t("слово"), t("слова"), t("слов"));
 }
 
 export function phrasesLabel(count: number): string {
-  return pluralRu(count, "фраза", "фразы", "фраз");
+  return countLabel(count, t("фраза"), t("фразы"), t("фраз"));
 }
 
 export function formatTime(ms: number): string {

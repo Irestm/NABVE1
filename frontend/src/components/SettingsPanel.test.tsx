@@ -3,10 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DesignDefinition } from "../design/types";
 import { SettingsPanel } from "./SettingsPanel";
 
-vi.mock("../design/registry", () => {
+vi.mock("../design/registry", async () => {
+  const { phrase } = await import("../i18n");
   const designs: DesignDefinition[] = [
-    { id: "standard", name: "Стандарт", tagline: "классика", description: "d1", Component: () => <span>orb-standard</span> },
-    { id: "sun", name: "Солнце", tagline: "тёплый", description: "d2", Component: () => <span>orb-sun</span> },
+    { id: "standard", name: phrase("Классика"), tagline: phrase("Оригинальный HUD-шар"), description: phrase("Классика"), Component: () => <span>orb-standard</span> },
+    { id: "sun", name: phrase("Живое Солнце"), tagline: phrase("Клоун-Пищалка"), description: phrase("Живое Солнце"), Component: () => <span>orb-sun</span> },
   ];
   return { DESIGNS: designs };
 });
@@ -117,9 +118,9 @@ describe("SettingsPanel", () => {
   it("вкладка дизайна: выделяет текущий и меняет по клику и клавиатуре", () => {
     const onDesignChange = vi.fn();
     openPanel(onDesignChange);
-    const cards = within(settingsDialog()).getAllByRole("button", { name: /классика|тёплый/ });
+    const cards = within(settingsDialog()).getAllByRole("button", { name: /HUD-шар|Клоун-Пищалка/ });
     expect(cards.map((card) => card.className.includes("design-card--active"))).toEqual([true, false]);
-    fireEvent.click(within(settingsDialog()).getByText("Солнце"));
+    fireEvent.click(within(settingsDialog()).getByText("Живое Солнце"));
     fireEvent.keyDown(cards[0] as HTMLElement, { key: "Enter" });
     fireEvent.keyDown(cards[1] as HTMLElement, { key: " " });
     fireEvent.keyDown(cards[1] as HTMLElement, { key: "a" });

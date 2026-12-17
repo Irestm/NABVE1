@@ -3,6 +3,8 @@ import type { CSSProperties } from "react";
 import { Check, RefreshCw, X } from "lucide-react";
 import type { GestureCalibration } from "../types";
 import "./GestureTraining.css";
+import { phrase, show, t } from "../i18n";
+import type { Phrase } from "../i18n";
 
 
 interface GestureTrainingProps {
@@ -16,13 +18,13 @@ type Step = "intro" | "steady" | "corners" | "click" | "rightclick" | "scroll" |
 
 const BACKEND_STEPS: Step[] = ["steady", "corners", "click"];
 
-const POSE: Record<Step, { glyph: string; pose: string }> = {
-  intro: { glyph: "🖐️", pose: "Режим включён. Раскрой ладонь к камере — так система тебя увидит" },
-  steady: { glyph: "☝️", pose: "Один указательный палец, ладонь к камере" },
-  corners: { glyph: "☝️", pose: "Тот же указательный — тянемся им до краёв экрана" },
-  click: { glyph: "✊", pose: "Наводишься указательным, потом сжимаешь всё в кулак" },
-  rightclick: { glyph: "👍", pose: "Кулак + большой палец в сторону (жест «класс»)" },
-  scroll: { glyph: "✌️", pose: "Указательный и средний вместе, ведёшь кистью вниз" },
+const POSE: Record<Step, { glyph: string; pose: Phrase | string }> = {
+  intro: { glyph: "🖐️", pose: phrase("Режим включён. Раскрой ладонь к камере — так система тебя увидит") },
+  steady: { glyph: "☝️", pose: phrase("Один указательный палец, ладонь к камере") },
+  corners: { glyph: "☝️", pose: phrase("Тот же указательный — тянемся им до краёв экрана") },
+  click: { glyph: "✊", pose: phrase("Наводишься указательным, потом сжимаешь всё в кулак") },
+  rightclick: { glyph: "👍", pose: phrase("Кулак + большой палец в сторону (жест «класс»)") },
+  scroll: { glyph: "✌️", pose: phrase("Указательный и средний вместе, ведёшь кистью вниз") },
   finished: { glyph: "✅", pose: "" },
 };
 
@@ -52,7 +54,7 @@ const CORNER_LAYOUT: Array<[number, number]> = [
 ];
 
 const BALL_COLOURS = ["#ff4d4f", "#4d79ff", "#ffd24d"];
-const BALL_NAMES = ["красный", "синий", "жёлтый"];
+const BALL_NAMES = [phrase("красный"), phrase("синий"), phrase("жёлтый")];
 
 export function GestureTraining({
   calibration,
@@ -147,10 +149,10 @@ export function GestureTraining({
   const repsTarget = calibration?.reps_target ?? 3;
 
   return (
-    <div className="gtrain" ref={rootRef} role="dialog" aria-label="Обучение жестам">
+    <div className="gtrain" ref={rootRef} role="dialog" aria-label={t("Обучение жестам")}>
       <div className="gtrain__top">
         <div className="gtrain__crumbs">
-          {["Наведись", "Края", "Кулак", "Правый клик", "Скролл"].map((name, i) => (
+          {[t("Наведись"), t("Края"), t("Кулак"), t("Правый клик"), t("Скролл")].map((name, i) => (
             <span
               key={name}
               className={
@@ -172,34 +174,33 @@ export function GestureTraining({
             onExit();
           }}
         >
-          <X size={16} /> Прервать обучение
+          <X size={16} />{t(" Прервать обучение")}
         </button>
       </div>
 
       {step !== "finished" ? (
         <div className="gtrain__pose">
           <span className="gtrain__glyph">{POSE[step].glyph}</span>
-          <span className="gtrain__posetext">{POSE[step].pose}</span>
+          <span className="gtrain__posetext">{show(POSE[step].pose)}</span>
         </div>
       ) : null}
 
       {step === "intro" ? (
         <div className="gtrain__stage">
           <p className="gtrain__task">
-            Режим жестов включён. Раскрой ладонь к камере, потом наведись указательным на шар и
-            сожми кулак — так мы убедимся, что руку видно, и начнём.
+            {t("Режим жестов включён. Раскрой ладонь к камере, потом наведись указательным на шар и сожми кулак — так мы убедимся, что руку видно, и начнём.")}
           </p>
           <div className="gtrain__center">
             <Ball colour="#5ad1a5" big onClick={() => setStarted(true)} />
           </div>
-          {started ? <p className="gtrain__hint">Отлично! Ждём камеру…</p> : null}
+          {started ? <p className="gtrain__hint">{t("Отлично! Ждём камеру…")}</p> : null}
         </div>
       ) : null}
 
       {step === "steady" ? (
         <div className="gtrain__stage">
           <p className="gtrain__task">
-            Наведись указательным на шар в центре и держи руку спокойно пару секунд.
+            {t("Наведись указательным на шар в центре и держи руку спокойно пару секунд.")}
           </p>
           <div className="gtrain__center">
             <Ball colour="#5ad1a5" filled={repsTarget > 0 ? repsDone / repsTarget : 0} big />
@@ -211,8 +212,7 @@ export function GestureTraining({
       {step === "corners" ? (
         <div className="gtrain__stage">
           <p className="gtrain__task">
-            Разведи руку ШИРОКО: тянись указательным к каждому шару у самого края —
-            вправо до предела, влево, вверх, вниз. Двигай всю руку, не только палец.
+            {t("Разведи руку ШИРОКО: тянись указательным к каждому шару у самого края — вправо до предела, влево, вверх, вниз. Двигай всю руку, не только палец.")}
           </p>
           {CORNER_LAYOUT.map(([x, y], i) => {
             const lit = Math.round((repsDone / Math.max(repsTarget, 1)) * CORNER_LAYOUT.length);
@@ -233,8 +233,7 @@ export function GestureTraining({
       {step === "click" ? (
         <div className="gtrain__stage">
           <p className="gtrain__task">
-            Наведись на {BALL_NAMES[Math.min(repsDone, 2)]} шар и сожми кулак — он лопнет.
-            Повтори с каждым.
+            {t("Наведись на ")}{show(BALL_NAMES[Math.min(repsDone, 2)] ?? "")}{t(" шар и сожми кулак — он лопнет. Повтори с каждым.")}
           </p>
           {layout.map(([x, y], i) => (
             <div
@@ -251,7 +250,7 @@ export function GestureTraining({
           ))}
           <div className="gtrain__actions">
             <button type="button" className="gtrain__refresh" onClick={refreshBalls}>
-              <RefreshCw size={14} /> Обновить шарики
+              <RefreshCw size={14} />{t(" Обновить шарики")}
             </button>
           </div>
           <Progress done={repsDone} target={repsTarget} />
@@ -261,7 +260,7 @@ export function GestureTraining({
       {step === "rightclick" ? (
         <div className="gtrain__stage">
           <p className="gtrain__task">
-            Покажи «класс» (👍), наведясь на шар — правый клик его лопнет. Лопни все три.
+            {t("Покажи «класс» (👍), наведясь на шар — правый клик его лопнет. Лопни все три.")}
           </p>
           {layout.map(([x, y], i) => (
             <div
@@ -282,7 +281,7 @@ export function GestureTraining({
           ))}
           <div className="gtrain__actions">
             <button type="button" className="gtrain__refresh" onClick={refreshBalls}>
-              <RefreshCw size={14} /> Обновить шарики
+              <RefreshCw size={14} />{t(" Обновить шарики")}
             </button>
           </div>
           <Progress done={popped.length} target={3} />
@@ -292,16 +291,16 @@ export function GestureTraining({
       {step === "scroll" ? (
         <div className="gtrain__stage">
           <p className="gtrain__task">
-            Подними указательный и средний вместе, веди кистью вниз — долистай список до конца.
+            {t("Подними указательный и средний вместе, веди кистью вниз — долистай список до конца.")}
           </p>
           <div className="gtrain__scrollbox" onScroll={onScrollArea}>
             {Array.from({ length: 40 }).map((_, i) => (
               <div key={i} className="gtrain__scrollrow">
-                Строка {i + 1}
+                {t("Строка ")}{i + 1}
               </div>
             ))}
             <div className="gtrain__scrollend">
-              {scrollFrac >= 0.98 ? "Отлично, долистал!" : "…листай сюда…"}
+              {scrollFrac >= 0.98 ? t("Отлично, долистал!") : t("…листай сюда…")}
             </div>
           </div>
           <div className="gtrain__scrollbar">
@@ -313,7 +312,7 @@ export function GestureTraining({
       {step === "finished" ? (
         <div className="gtrain__stage gtrain__stage--finish">
           <span className="gtrain__glyph gtrain__glyph--big">🎉</span>
-          <p className="gtrain__task">Обучение пройдено. Управление подстроено под тебя.</p>
+          <p className="gtrain__task">{t("Обучение пройдено. Управление подстроено под тебя.")}</p>
         </div>
       ) : null}
     </div>
@@ -352,7 +351,7 @@ function Ball({ colour, popped, filled, big, onClick, onContextMenu }: BallProps
       style={{ "--ball": colour, "--fill": String(f) } as CSSProperties}
       onClick={onClick}
       onContextMenu={onContextMenu}
-      aria-label="шар"
+      aria-label={t("шар")}
     />
   );
 }

@@ -17,86 +17,88 @@ import type {
 } from "../api/providers";
 import { ApiKeyField } from "./ApiKeyField";
 import "./ProvidersPanel.css";
+import { phrase, show, t } from "../i18n";
+import type { Phrase } from "../i18n";
 
 interface ProviderMeta {
-  title: string;
-  description: string;
-  guideSteps?: string[];
+  title: Phrase | string;
+  description: Phrase;
+  guideSteps?: Phrase[];
 }
 
 const PROVIDER_META: Record<string, ProviderMeta> = {
   ollama: {
-    title: "Локальная модель (Ollama)",
-    description: "Бесплатно и офлайн, на вашей видеокарте. Ключ не нужен — Ollama ставится автоустановщиком.",
+    title: phrase("Локальная модель (Ollama)"),
+    description: phrase("Бесплатно и офлайн, на вашей видеокарте. Ключ не нужен — Ollama ставится автоустановщиком."),
   },
   anthropic_api: {
-    title: "Claude — API-ключ",
-    description: "Оплата по использованию через console.anthropic.com. Сильнее всего на сложных запросах.",
+    title: phrase("Claude — API-ключ"),
+    description: phrase("Оплата по использованию через console.anthropic.com. Сильнее всего на сложных запросах."),
     guideSteps: [
-      "Откройте console.anthropic.com и зарегистрируйтесь (нужно подтвердить телефон).",
-      "В разделе «API Keys» нажмите «Create Key».",
-      "Пополните баланс — платно, но недорого при обычном использовании; минимум на пополнение смотрите в консоли.",
-      "Скопируйте ключ и вставьте его в поле ниже.",
+      phrase("Откройте console.anthropic.com и зарегистрируйтесь (нужно подтвердить телефон)."),
+      phrase("В разделе «API Keys» нажмите «Create Key»."),
+      phrase("Пополните баланс — платно, но недорого при обычном использовании; минимум на пополнение смотрите в консоли."),
+      phrase("Скопируйте ключ и вставьте его в поле ниже."),
     ],
   },
   anthropic_subscription: {
-    title: "Claude — подписка",
-    description: "Через ваш собственный установленный Claude CLI, под вашим аккаунтом. NABVE не хранит и не читает ваши данные входа.",
+    title: phrase("Claude — подписка"),
+    description: phrase("Через ваш собственный установленный Claude CLI, под вашим аккаунтом. NABVE не хранит и не читает ваши данные входа."),
   },
   openai_api: {
     title: "OpenAI API",
-    description: "Модели OpenAI по вашему ключу, оплата по использованию.",
+    description: phrase("Модели OpenAI по вашему ключу, оплата по использованию."),
     guideSteps: [
-      "Откройте platform.openai.com и войдите.",
-      "В разделе «API keys» нажмите «Create new secret key».",
-      "Пополните баланс в «Billing» и вставьте ключ в поле ниже.",
+      phrase("Откройте platform.openai.com и войдите."),
+      phrase("В разделе «API keys» нажмите «Create new secret key»."),
+      phrase("Пополните баланс в «Billing» и вставьте ключ в поле ниже."),
     ],
   },
   gemini_api: {
     title: "Gemini API",
-    description: "Бесплатный тариф с лимитом — ассистент сам переключится дальше по цепочке, когда лимит близко.",
+    description: phrase("Бесплатный тариф с лимитом — ассистент сам переключится дальше по цепочке, когда лимит близко."),
     guideSteps: [
-      "Откройте aistudio.google.com и войдите с обычным Google-аккаунтом.",
-      "Нажмите «Get API key» → «Create API key».",
-      "Скопируйте ключ и вставьте его в поле ниже.",
+      phrase("Откройте aistudio.google.com и войдите с обычным Google-аккаунтом."),
+      phrase("Нажмите «Get API key» → «Create API key»."),
+      phrase("Скопируйте ключ и вставьте его в поле ниже."),
     ],
   },
   deepseek_api: {
     title: "DeepSeek API",
-    description: "Недорогой облачный вариант по вашему ключу.",
+    description: phrase("Недорогой облачный вариант по вашему ключу."),
     guideSteps: [
-      "Откройте platform.deepseek.com и зарегистрируйтесь.",
-      "В разделе «API keys» создайте ключ и пополните баланс.",
-      "Вставьте ключ в поле ниже.",
+      phrase("Откройте platform.deepseek.com и зарегистрируйтесь."),
+      phrase("В разделе «API keys» создайте ключ и пополните баланс."),
+      phrase("Вставьте ключ в поле ниже."),
     ],
   },
   groq_api: {
     title: "Groq API",
-    description: "Очень быстрый бесплатный тариф с поминутным лимитом.",
+    description: phrase("Очень быстрый бесплатный тариф с поминутным лимитом."),
     guideSteps: [
-      "Откройте console.groq.com и войдите.",
-      "В разделе «API Keys» нажмите «Create API Key».",
-      "Вставьте ключ в поле ниже.",
+      phrase("Откройте console.groq.com и войдите."),
+      phrase("В разделе «API Keys» нажмите «Create API Key»."),
+      phrase("Вставьте ключ в поле ниже."),
     ],
   },
   browser_chain: {
-    title: "ИИ через браузер",
-    description: "Вход в аккаунты этих сервисов — на вкладке «Интеграции», плитка «ИИ через браузер».",
+    title: phrase("ИИ через браузер"),
+    description: phrase("Вход в аккаунты этих сервисов — на вкладке «Интеграции», плитка «ИИ через браузер»."),
   },
 };
 
-const STATUS_LABELS: Record<ProviderHealthStatus, string> = {
-  ok: "работает",
-  not_configured: "нет ключа",
-  disabled: "выключен",
-  auth_error: "ключ отклонён",
-  rate_limited: "лимит",
-  unavailable: "недоступен",
+const STATUS_LABELS: Record<ProviderHealthStatus, Phrase> = {
+  ok: phrase("работает"),
+  not_configured: phrase("нет ключа"),
+  disabled: phrase("выключен"),
+  auth_error: phrase("ключ отклонён"),
+  rate_limited: phrase("лимит"),
+  unavailable: phrase("недоступен"),
 };
 
-const CHAIN_LABELS: Record<ChainKind, string> = {
-  default: "Обычные запросы",
-  complex: "Сложные запросы (свежие данные, поиск)",
+const CHAIN_LABELS: Record<ChainKind, Phrase> = {
+  default: phrase("Обычные запросы"),
+  complex: phrase("Сложные запросы (свежие данные, поиск)"),
 };
 
 const CLAUDE_PROVIDERS = new Set(["anthropic_api", "anthropic_subscription"]);
@@ -104,7 +106,7 @@ const CLAUDE_CLI_SETUP_URL = "https://code.claude.com/docs/en/setup";
 const ANTHROPIC_USAGE_POLICY_URL = "https://www.anthropic.com/legal/aup";
 
 function titleOf(name: string): string {
-  return PROVIDER_META[name]?.title ?? name;
+  return show(PROVIDER_META[name]?.title ?? name);
 }
 
 function moveItem(items: string[], index: number, offset: number): string[] {
@@ -124,12 +126,12 @@ interface StatusBadgeProps {
 
 function StatusBadge({ health, checking }: StatusBadgeProps): JSX.Element {
   if (!health) {
-    return <span className="providers__badge providers__badge--pending">{checking ? "проверка…" : "—"}</span>;
+    return <span className="providers__badge providers__badge--pending">{checking ? t("проверка…") : "—"}</span>;
   }
-  const latency = health.status === "ok" && health.latency_ms !== null ? ` · ${health.latency_ms} мс` : "";
+  const latency = health.status === "ok" && health.latency_ms !== null ? t(" · {latency_ms} мс", { latency_ms: health.latency_ms }) : "";
   return (
     <span className={`providers__badge providers__badge--${health.status}`} title={health.detail ?? undefined}>
-      {STATUS_LABELS[health.status]}
+      {t(STATUS_LABELS[health.status])}
       {latency}
     </span>
   );
@@ -174,13 +176,13 @@ function ProviderRow({
           {provider.model && <span className="providers__model">{provider.model}</span>}
         </div>
         <StatusBadge health={health} checking={checking} />
-        <label className="providers__switch" title={provider.enabled ? "Выключить" : "Включить"}>
+        <label className="providers__switch" title={provider.enabled ? t("Выключить") : t("Включить")}>
           <input type="checkbox" checked={provider.enabled} disabled={busy} onChange={() => void handleToggle()} />
           <span className="providers__switch-track" aria-hidden="true" />
-          <span className="visually-hidden">{provider.enabled ? "Выключить" : "Включить"}</span>
+          <span className="visually-hidden">{provider.enabled ? t("Выключить") : t("Включить")}</span>
         </label>
       </div>
-      {meta && <p className="status-detail">{meta.description}</p>}
+      {meta && <p className="status-detail">{t(meta.description)}</p>}
       {provider.experimental && (
         <p className="providers__warning">
           <TriangleAlert size={16} aria-hidden="true" />
@@ -189,11 +191,11 @@ function ProviderRow({
       )}
       {provider.needs_key && (
         <ApiKeyField
-          label="API-ключ"
+          label={t("API-ключ")}
           configured={provider.key_configured}
-          configuredText="Ключ сохранён в системном хранилище секретов."
-          notConfiguredText="Ключ не задан — провайдер пропускается в цепочке."
-          guideTitle="Где взять ключ"
+          configuredText={t("Ключ сохранён в системном хранилище секретов.")}
+          notConfiguredText={t("Ключ не задан — провайдер пропускается в цепочке.")}
+          guideTitle={t("Где взять ключ")}
           guideSteps={meta?.guideSteps ?? []}
           onSave={onSaveKey}
           onDelete={onDeleteKey}
@@ -224,7 +226,7 @@ function ChainEditor({ kind, names, providers, onChange }: ChainEditorProps): JS
 
   return (
     <div className="providers__chain">
-      <span className="providers__chain-title">{CHAIN_LABELS[kind]}</span>
+      <span className="providers__chain-title">{t(CHAIN_LABELS[kind])}</span>
       <ol className="providers__chain-list">
         {names.map((name, index) => {
           const info = providers.get(name);
@@ -238,7 +240,7 @@ function ChainEditor({ kind, names, providers, onChange }: ChainEditorProps): JS
                 className="providers__icon-button"
                 onClick={() => void move(index, -1)}
                 disabled={busy || index === 0}
-                aria-label={`Поднять «${titleOf(name)}» выше`}
+                aria-label={t("Поднять «{titleOf}» выше", { titleOf: titleOf(name) })}
               >
                 <ArrowUp size={16} />
               </button>
@@ -247,7 +249,7 @@ function ChainEditor({ kind, names, providers, onChange }: ChainEditorProps): JS
                 className="providers__icon-button"
                 onClick={() => void move(index, 1)}
                 disabled={busy || index === names.length - 1}
-                aria-label={`Опустить «${titleOf(name)}» ниже`}
+                aria-label={t("Опустить «{titleOf}» ниже", { titleOf: titleOf(name) })}
               >
                 <ArrowDown size={16} />
               </button>
@@ -272,7 +274,7 @@ export function ProvidersPanel(): JSX.Element {
       setHealth(new Map(results.map((item) => [item.name, item])));
     } catch (err) {
       console.error("Failed to check AI provider health:", err);
-      setError("Не удалось проверить провайдеров.");
+      setError(t("Не удалось проверить провайдеров."));
     } finally {
       setChecking(false);
     }
@@ -283,7 +285,7 @@ export function ProvidersPanel(): JSX.Element {
       .then(setOverview)
       .catch((err) => {
         console.error("Failed to load AI providers:", err);
-        setError("Не удалось загрузить список провайдеров.");
+        setError(t("Не удалось загрузить список провайдеров."));
       });
     void refreshHealth();
   }, [refreshHealth]);
@@ -301,7 +303,7 @@ export function ProvidersPanel(): JSX.Element {
         void refreshHealth();
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Не удалось сохранить изменения.");
+      setError(err instanceof Error ? err.message : t("Не удалось сохранить изменения."));
       throw err;
     }
   }
@@ -313,8 +315,8 @@ export function ProvidersPanel(): JSX.Element {
   if (!overview) {
     return (
       <div className="section providers">
-        <h3>Провайдеры ИИ</h3>
-        {error ? <p className="status-error">{error}</p> : <p className="status-detail">Загрузка…</p>}
+        <h3>{t("Провайдеры ИИ")}</h3>
+        {error ? <p className="status-error">{error}</p> : <p className="status-detail">{t("Загрузка…")}</p>}
       </div>
     );
   }
@@ -326,15 +328,14 @@ export function ProvidersPanel(): JSX.Element {
     <div className="section providers">
       <div className="providers__header">
         <div>
-          <h3>Провайдеры ИИ</h3>
+          <h3>{t("Провайдеры ИИ")}</h3>
           <p className="status-detail">
-            Ассистент идёт по цепочке сверху вниз и переключается на следующего, если провайдер недоступен, упёрся в
-            лимит или отклонил ключ.
+            {t("Ассистент идёт по цепочке сверху вниз и переключается на следующего, если провайдер недоступен, упёрся в лимит или отклонил ключ.")}
           </p>
         </div>
         <button type="button" className="providers__refresh" onClick={() => void refreshHealth()} disabled={checking}>
           <RefreshCw size={16} className={checking ? "providers__spin" : undefined} />
-          Проверить
+          {t("Проверить")}
         </button>
       </div>
 
@@ -348,7 +349,7 @@ export function ProvidersPanel(): JSX.Element {
             checking={checking}
           />
         </div>
-        <div className="providers__segmented" role="radiogroup" aria-label="Способ подключения Claude">
+        <div className="providers__segmented" role="radiogroup" aria-label={t("Способ подключения Claude")}>
           <button
             type="button"
             role="radio"
@@ -357,7 +358,7 @@ export function ProvidersPanel(): JSX.Element {
             disabled={!overview.subscription_available}
             onClick={() => void setConnection("subscription")}
           >
-            Подписка (через свой Claude CLI)
+            {t("Подписка (через свой Claude CLI)")}
           </button>
           <button
             type="button"
@@ -366,33 +367,32 @@ export function ProvidersPanel(): JSX.Element {
             className={overview.claude_connection === "api_key" ? "providers__segment--active" : undefined}
             onClick={() => void setConnection("api_key")}
           >
-            API-ключ
+            {t("API-ключ")}
           </button>
         </div>
         {!overview.subscription_available && (
-          <p className="status-detail">Подключение через подписку недоступно в этой сборке.</p>
+          <p className="status-detail">{t("Подключение через подписку недоступно в этой сборке.")}</p>
         )}
         {overview.claude_connection === "subscription" && overview.subscription_available && (
           <div className="providers__subscription">
-            <p className="status-detail">{PROVIDER_META.anthropic_subscription?.description}</p>
+            <p className="status-detail">{show(PROVIDER_META.anthropic_subscription?.description ?? "")}</p>
             <ol className="providers__steps">
               <li>
-                Установите Claude CLI по официальной инструкции:{" "}
+                {t("Установите Claude CLI по официальной инструкции:")}{" "}
                 <a href={CLAUDE_CLI_SETUP_URL} target="_blank" rel="noreferrer">
                   {CLAUDE_CLI_SETUP_URL}
                 </a>{" "}
                 (Linux/macOS: <code>curl -fsSL https://claude.ai/install.sh | bash</code>).
               </li>
               <li>
-                В терминале выполните <code>claude</code> и войдите своим аккаунтом Claude — вход происходит только в
-                CLI, NABVE не видит и не хранит ваши данные входа.
+                {t("В терминале выполните ")}<code>claude</code>{t(" и войдите своим аккаунтом Claude — вход происходит только в CLI, NABVE не видит и не хранит ваши данные входа.")}
               </li>
-              <li>Нажмите «Проверить» — статус должен стать «работает».</li>
+              <li>{t("Нажмите «Проверить» — статус должен стать «работает».")}</li>
             </ol>
           </div>
         )}
         <p className="status-detail providers__terms">
-          Только некоммерческое использование. Нельзя применять Claude для действий, нарушающих закон, — см.{" "}
+          {t("Только некоммерческое использование. Нельзя применять Claude для действий, нарушающих закон, — см.")}{" "}
           <a href={ANTHROPIC_USAGE_POLICY_URL} target="_blank" rel="noreferrer">
             Usage Policy Anthropic
           </a>

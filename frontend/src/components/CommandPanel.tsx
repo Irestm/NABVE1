@@ -31,6 +31,8 @@ import { ConfirmDialog } from "./ConfirmDialog";
 import { DiscussionEndButton } from "./DiscussionEndButton";
 import { GestureModeControl } from "./GestureModeControl";
 import "./CommandPanel.css";
+import { phrase, show, t } from "../i18n";
+import type { Phrase } from "../i18n";
 
 const ICONS: Record<string, (props: { size?: number }) => ReactNode> = {
   Power,
@@ -57,13 +59,13 @@ const ICONS: Record<string, (props: { size?: number }) => ReactNode> = {
   CircleStop,
 };
 
-const GROUP_LABELS: Record<string, string> = {
-  power: "Питание и система",
-  sound: "Звук",
-  windows: "Окна и вкладки",
-  files: "Файлы",
-  time_lang: "Время и язык",
-  modes: "Режимы",
+const GROUP_LABELS: Record<string, Phrase> = {
+  power: phrase("Питание и система"),
+  sound: phrase("Звук"),
+  windows: phrase("Окна и вкладки"),
+  files: phrase("Файлы"),
+  time_lang: phrase("Время и язык"),
+  modes: phrase("Режимы"),
 };
 const GROUP_ORDER = ["power", "sound", "windows", "files", "time_lang", "modes"];
 const GROUP_ACCENT: Record<string, string> = {
@@ -150,9 +152,9 @@ function TimerFields({
   onChange: (name: string, value: string) => void;
 }): JSX.Element {
   const parts = [
-    { name: "h", label: "ч", max: 23 },
-    { name: "m", label: "мин", max: 59 },
-    { name: "s", label: "сек", max: 59 },
+    { name: "h", label: t("ч"), max: 23 },
+    { name: "m", label: t("мин"), max: 59 },
+    { name: "s", label: t("сек"), max: 59 },
   ] as const;
   return (
     <div className="command-panel__timer">
@@ -185,7 +187,7 @@ function TimerFields({
               onChange("s", "0");
             }}
           >
-            {minutes} мин
+            {minutes}{t(" мин")}
           </button>
         ))}
       </div>
@@ -266,10 +268,10 @@ function StopwatchControl({ accent }: { accent: string }): JSX.Element {
         className="command-panel__button"
         style={{ "--item-accent": accent } as CSSProperties}
         onClick={() => setExpanded(true)}
-        title="Секундомер"
+        title={t("Секундомер")}
       >
         <Watch size={22} />
-        <span>Секундомер</span>
+        <span>{t("Секундомер")}</span>
       </button>
     );
   }
@@ -281,21 +283,21 @@ function StopwatchControl({ accent }: { accent: string }): JSX.Element {
       style={{ "--item-accent": accent } as CSSProperties}
     >
       <span className="command-panel__stopwatch-label">
-        <Watch size={16} /> Секундомер
+        <Watch size={16} />{t(" Секундомер")}
       </span>
       <span className="command-panel__stopwatch-display">{formatStopwatch(shownMs)}</span>
       <span className="command-panel__stopwatch-actions">
         {running ? (
           <button type="button" onClick={stop}>
-            Стоп
+            {t("Стоп")}
           </button>
         ) : (
           <button type="button" onClick={start}>
-            Старт
+            {t("Старт")}
           </button>
         )}
         <button type="button" onClick={reset} disabled={running || shownMs === 0}>
-          Сброс
+          {t("Сброс")}
         </button>
       </span>
     </div>
@@ -381,7 +383,7 @@ export function CommandPanel({ onNavigateToGames }: CommandPanelProps): JSX.Elem
       .catch((error) => {
         console.error("Failed to load command buttons:", error);
         if (!cancelled) {
-          setLoadError("Не удалось загрузить список команд.");
+          setLoadError(t("Не удалось загрузить список команд."));
         }
       });
     return () => {
@@ -398,9 +400,9 @@ export function CommandPanel({ onNavigateToGames }: CommandPanelProps): JSX.Elem
         response = await confirmCommand(response.token, true);
       }
       if (response.status === "failed") {
-        setResultError(response.message || `Не удалось выполнить «${command.label}».`);
+        setResultError(response.message || t("Не удалось выполнить «{label}».", { label: command.label }));
       } else {
-        setResultMessage(response.message || `Команда «${command.label}» выполнена.`);
+        setResultMessage(response.message || t("Команда «{label}» выполнена.", { label: command.label }));
         if (NAVIGATE_TO_GAMES_ON.has(command.name) && onNavigateToGames) {
           onNavigateToGames();
           setTimeout(() => {
@@ -412,7 +414,7 @@ export function CommandPanel({ onNavigateToGames }: CommandPanelProps): JSX.Elem
       }
     } catch (error) {
       console.error(`Command ${command.name} failed:`, error);
-      setResultError(`Не удалось выполнить «${command.label}».`);
+      setResultError(t("Не удалось выполнить «{label}».", { label: command.label }));
     } finally {
       setBusyCommand(null);
       setOpenCommand(null);
@@ -440,7 +442,7 @@ export function CommandPanel({ onNavigateToGames }: CommandPanelProps): JSX.Elem
 
   return (
     <div className="section command-panel">
-      <h3>Команды</h3>
+      <h3>{t("Команды")}</h3>
       {loadError && <p className="status-error">{loadError}</p>}
 
       {(resultMessage || resultError) && (
@@ -462,7 +464,7 @@ export function CommandPanel({ onNavigateToGames }: CommandPanelProps): JSX.Elem
             className="command-panel__group-label"
             style={{ "--item-accent": GROUP_ACCENT[group] ?? DEFAULT_GROUP_ACCENT } as CSSProperties}
           >
-            {GROUP_LABELS[group] ?? group}
+            {show(GROUP_LABELS[group] ?? group)}
           </span>
           <div className="command-panel__grid">
             {group === "modes" && (
@@ -500,16 +502,16 @@ export function CommandPanel({ onNavigateToGames }: CommandPanelProps): JSX.Elem
 
       {openCommand && (
         <ConfirmDialog
-          title={openCommand.dangerous ? `Вы уверены? — ${openCommand.label}` : openCommand.label}
+          title={openCommand.dangerous ? t("Вы уверены? — {label}", { label: openCommand.label }) : openCommand.label}
           message={
             openCommand.dangerous
-              ? "Это действие необратимо. Подтвердите, что хотите его выполнить."
+              ? t("Это действие необратимо. Подтвердите, что хотите его выполнить.")
               : openCommand.name === "toggle_timer"
-                ? "Введите время. Пусто (0:00:00) — отменить все активные таймеры."
-                : "Заполните параметры и подтвердите выполнение."
+                ? t("Введите время. Пусто (0:00:00) — отменить все активные таймеры.")
+                : t("Заполните параметры и подтвердите выполнение.")
           }
           tone={openCommand.dangerous ? "danger" : "neutral"}
-          confirmLabel={openCommand.dangerous ? "Да, выполнить" : "Выполнить"}
+          confirmLabel={openCommand.dangerous ? t("Да, выполнить") : t("Выполнить")}
           busy={busyCommand === openCommand.name}
           confirmDisabled={!formReady}
           onCancel={() => setOpenCommand(null)}

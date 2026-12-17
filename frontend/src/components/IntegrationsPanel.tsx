@@ -38,129 +38,131 @@ import { TelegramIntegrationPanel } from "./TelegramIntegrationPanel";
 import type { GithubStatus, SpotifyStatus, YouTubeStatus } from "../types";
 import "./IntegrationTile.css";
 import "./IntegrationsPanel.css";
+import { phrase, t } from "../i18n";
+import type { Phrase } from "../i18n";
 
 const GITHUB_TILE_COLOR = "#c9d1d9";
 
 const OFFICE_TILE_COLOR = "#2b7de9";
 
 const OFFICE_GUIDE_STEPS = [
-  "Нужен уже установленный LibreOffice (Linux) или Microsoft Office (Windows) — NABVE использует его напрямую, свой редактор не ставит и ничего скачивать не нужно.",
-  "Word: скажите или напишите «Открой Word» либо «Создай документ».",
-  "Excel: «Открой Excel» либо «Создай таблицу».",
-  "PowerPoint: «Открой презентацию» либо «Создай PowerPoint».",
-  "Access: «Открой базу данных <имя>».",
-  "OneNote: «Открой блокнот <имя>».",
-  "Дальше — голосом или текстом прямо в открытом документе: «напиши текст…», «вставь строку», «перейди на слайд 3» и т.д.",
+  phrase("Нужен уже установленный LibreOffice (Linux) или Microsoft Office (Windows) — NABVE использует его напрямую, свой редактор не ставит и ничего скачивать не нужно."),
+  phrase("Word: скажите или напишите «Открой Word» либо «Создай документ»."),
+  phrase("Excel: «Открой Excel» либо «Создай таблицу»."),
+  phrase("PowerPoint: «Открой презентацию» либо «Создай PowerPoint»."),
+  phrase("Access: «Открой базу данных <имя>»."),
+  phrase("OneNote: «Открой блокнот <имя>»."),
+  phrase("Дальше — голосом или текстом прямо в открытом документе: «напиши текст…», «вставь строку», «перейди на слайд 3» и т.д."),
 ];
 
 const SPOTIFY_LOGIN_POLL_MS = 3000;
 const SPOTIFY_LOGIN_POLL_MAX_ATTEMPTS = 40;
 
 const YOUTUBE_API_KEY_GUIDE_STEPS = [
-  "Откройте console.cloud.google.com и создайте проект (или выберите существующий).",
-  "В разделе «APIs & Services» → «Library» найдите «YouTube Data API v3» и нажмите «Enable».",
-  "В «APIs & Services» → «Credentials» нажмите «Create Credentials» → «API key».",
-  "Скопируйте полученный ключ и вставьте его в поле ниже.",
+  phrase("Откройте console.cloud.google.com и создайте проект (или выберите существующий)."),
+  phrase("В разделе «APIs & Services» → «Library» найдите «YouTube Data API v3» и нажмите «Enable»."),
+  phrase("В «APIs & Services» → «Credentials» нажмите «Create Credentials» → «API key»."),
+  phrase("Скопируйте полученный ключ и вставьте его в поле ниже."),
 ];
 
 const SPOTIFY_SETUP_GUIDE_STEPS = [
-  "Откройте developer.spotify.com/dashboard и войдите со своим аккаунтом Spotify.",
-  "Нажмите «Create app», укажите любое имя/описание.",
-  "В Redirect URIs добавьте адрес ниже (скопируйте его целиком) и сохраните.",
-  "Скопируйте Client ID со страницы приложения и вставьте его в поле ниже — Client Secret не нужен.",
+  phrase("Откройте developer.spotify.com/dashboard и войдите со своим аккаунтом Spotify."),
+  phrase("Нажмите «Create app», укажите любое имя/описание."),
+  phrase("В Redirect URIs добавьте адрес ниже (скопируйте его целиком) и сохраните."),
+  phrase("Скопируйте Client ID со страницы приложения и вставьте его в поле ниже — Client Secret не нужен."),
 ];
 
 const GITHUB_PAT_GUIDE_STEPS = [
-  "Откройте github.com/settings/tokens и нажмите «Generate new token» (classic хватит).",
-  "Для приватных репозиториев отметьте scope «repo»; для только публичных можно вообще без токена.",
-  "Скопируйте токен (виден только один раз) и вставьте его в поле ниже.",
+  phrase("Откройте github.com/settings/tokens и нажмите «Generate new token» (classic хватит)."),
+  phrase("Для приватных репозиториев отметьте scope «repo»; для только публичных можно вообще без токена."),
+  phrase("Скопируйте токен (виден только один раз) и вставьте его в поле ниже."),
 ];
 
 const TELEGRAM_GUIDE_STEPS = [
-  "Получите свои api_id/api_hash на my.telegram.org/apps — бесплатно, один раз на всё приложение.",
-  "Введите их в форму выше и нажмите «Сохранить».",
-  "Нажмите «+ Добавить аккаунт», укажите метку и номер телефона в международном формате.",
-  "Введите код, который придёт в само приложение Telegram.",
-  "Если включена двухфакторная аутентификация — введите облачный пароль на последнем шаге.",
+  phrase("Получите свои api_id/api_hash на my.telegram.org/apps — бесплатно, один раз на всё приложение."),
+  phrase("Введите их в форму выше и нажмите «Сохранить»."),
+  phrase("Нажмите «+ Добавить аккаунт», укажите метку и номер телефона в международном формате."),
+  phrase("Введите код, который придёт в само приложение Telegram."),
+  phrase("Если включена двухфакторная аутентификация — введите облачный пароль на последнем шаге."),
 ];
 
 const AI_SESSIONS_GUIDE_STEPS = [
-  "Ниже — список браузерных ИИ-провайдеров (Gemini/ChatGPT/DeepSeek/Grok).",
-  "Нажмите «Войти» у нужного провайдера — откроется окно браузера с обычной страницей входа.",
-  "Войдите в свой аккаунт как обычно и закройте окно — статус обновится на «подключено».",
-  "Цепочка участвует в ответах, только если включена на странице «Провайдеры ИИ».",
+  phrase("Ниже — список браузерных ИИ-провайдеров (Gemini/ChatGPT/DeepSeek/Grok)."),
+  phrase("Нажмите «Войти» у нужного провайдера — откроется окно браузера с обычной страницей входа."),
+  phrase("Войдите в свой аккаунт как обычно и закройте окно — статус обновится на «подключено»."),
+  phrase("Цепочка участвует в ответах, только если включена на странице «Провайдеры ИИ»."),
 ];
 
 interface DownloadableIntegration {
   id: string;
-  tagline: string;
+  tagline: Phrase;
   downloadUrl: string;
   downloadFilename: string;
-  afterDownloadSteps: string[];
-  manualSteps: string[];
+  afterDownloadSteps: Phrase[];
+  manualSteps: Phrase[];
 }
 
 const DOWNLOADABLE: Record<string, DownloadableIntegration> = {
   wordpress: {
     id: "wordpress",
-    tagline: "Загружаете docx/PDF/картинку в админке — NABVE готовит из неё черновик поста",
+    tagline: phrase("Загружаете docx/PDF/картинку в админке — NABVE готовит из неё черновик поста"),
     downloadUrl: getWordpressPluginDownloadUrl(),
     downloadFilename: "nabve-wordpress-plugin.zip",
     afterDownloadSteps: [
-      "В админке сайта: Плагины → Добавить новый → Загрузить плагин → выберите скачанный файл → Установить → Активировать.",
-      "В меню слева появится пункт «NABVE» — адрес и токен там уже подставлены, ничего вводить не нужно.",
-      "Дальше можно загружать файлы — NABVE сам сделает черновик поста. Публикует его только человек, из обычного редактора WordPress.",
+      phrase("В админке сайта: Плагины → Добавить новый → Загрузить плагин → выберите скачанный файл → Установить → Активировать."),
+      phrase("В меню слева появится пункт «NABVE» — адрес и токен там уже подставлены, ничего вводить не нужно."),
+      phrase("Дальше можно загружать файлы — NABVE сам сделает черновик поста. Публикует его только человек, из обычного редактора WordPress."),
     ],
     manualSteps: [
-      "Скопируйте папку wordpress-plugin в wp-content/plugins/ вашего сайта на WordPress.",
-      "В админке: Плагины → найдите «NABVE Bridge» → Активировать.",
-      "В меню слева откройте «NABVE» и укажите вручную: адрес backend NABVE (например http://<IP этого компьютера в локальной сети>:8756) и API-токен из файла data/api_token.txt в папке проекта.",
+      phrase("Скопируйте папку wordpress-plugin в wp-content/plugins/ вашего сайта на WordPress."),
+      phrase("В админке: Плагины → найдите «NABVE Bridge» → Активировать."),
+      phrase("В меню слева откройте «NABVE» и укажите вручную: адрес backend NABVE (например http://<IP этого компьютера в локальной сети>:8756) и API-токен из файла data/api_token.txt в папке проекта."),
     ],
   },
   figma: {
     id: "figma",
-    tagline: "Голосовые команды рисуют/двигают/красят слои прямо в открытом документе",
+    tagline: phrase("Голосовые команды рисуют/двигают/красят слои прямо в открытом документе"),
     downloadUrl: getFigmaPluginDownloadUrl(),
     downloadFilename: "nabve-figma-plugin.zip",
     afterDownloadSteps: [
-      "Распакуйте скачанный архив в любую папку.",
-      "В Figma Desktop: Plugins → Development → Import plugin from manifest… → выберите manifest.json из распакованной папки.",
-      "Раз за сессию запускайте: Plugins → Development → NABVE Voice Control — токен уже вписан, дальше плагин работает в фоне, пока открыта Figma.",
+      phrase("Распакуйте скачанный архив в любую папку."),
+      phrase("В Figma Desktop: Plugins → Development → Import plugin from manifest… → выберите manifest.json из распакованной папки."),
+      phrase("Раз за сессию запускайте: Plugins → Development → NABVE Voice Control — токен уже вписан, дальше плагин работает в фоне, пока открыта Figma."),
     ],
     manualSteps: [
-      "В папке figma_plugin выполните: npm install, затем npm run build.",
-      "Откройте ui.html в текстовом редакторе и впишите в WS_TOKEN значение из файла data/api_token.txt.",
-      "В Figma Desktop: Plugins → Development → Import plugin from manifest… → выберите manifest.json из этой же папки.",
+      phrase("В папке figma_plugin выполните: npm install, затем npm run build."),
+      phrase("Откройте ui.html в текстовом редакторе и впишите в WS_TOKEN значение из файла data/api_token.txt."),
+      phrase("В Figma Desktop: Plugins → Development → Import plugin from manifest… → выберите manifest.json из этой же папки."),
     ],
   },
   blender: {
     id: "blender",
-    tagline: "Голосом — объекты, модификаторы, материалы, рендер",
+    tagline: phrase("Голосом — объекты, модификаторы, материалы, рендер"),
     downloadUrl: getBlenderAddonDownloadUrl(),
     downloadFilename: "nabve-blender-addon.zip",
     afterDownloadSteps: [
-      "В Blender: Edit → Preferences → Add-ons → Install… → выберите скачанный .zip.",
-      "Включите галочку у аддона «NABVE Voice Control» в списке.",
-      "Больше ничего настраивать не нужно — свой локальный сервер аддон поднимает сам и начинает слушать команды сразу после включения.",
+      phrase("В Blender: Edit → Preferences → Add-ons → Install… → выберите скачанный .zip."),
+      phrase("Включите галочку у аддона «NABVE Voice Control» в списке."),
+      phrase("Больше ничего настраивать не нужно — свой локальный сервер аддон поднимает сам и начинает слушать команды сразу после включения."),
     ],
     manualSteps: [
-      "В Blender: Edit → Preferences → Add-ons → Install… → укажите папку blender_addon (или сначала заархивируйте её в .zip сами).",
-      "Включите галочку у аддона «NABVE Voice Control» в списке.",
+      phrase("В Blender: Edit → Preferences → Add-ons → Install… → укажите папку blender_addon (или сначала заархивируйте её в .zip сами)."),
+      phrase("Включите галочку у аддона «NABVE Voice Control» в списке."),
     ],
   },
 };
 
-function InstructionToggle({ steps }: { steps: string[] }): JSX.Element {
+function InstructionToggle({ steps }: { steps: Phrase[] }): JSX.Element {
   const [open, setOpen] = useState(false);
   return (
     <>
       <button type="button" className="api-key-field__toggle" onClick={() => setOpen((v) => !v)}>
-        {open ? "Скрыть инструкцию" : "Инструкция"}
+        {open ? t("Скрыть инструкцию") : t("Инструкция")}
       </button>
       {open && (
         <ol className="api-key-field__steps">
           {steps.map((step, index) => (
-            <li key={index}>{step}</li>
+            <li key={index}>{t(step)}</li>
           ))}
         </ol>
       )}
@@ -173,19 +175,19 @@ function DownloadableDetail({ integration }: { integration: DownloadableIntegrat
   const [manualOpen, setManualOpen] = useState(false);
   return (
     <>
-      <p className="status-detail">{integration.tagline}</p>
+      <p className="status-detail">{t(integration.tagline)}</p>
       <div className="row">
         <a className="integration-detail__download" href={integration.downloadUrl} download={integration.downloadFilename}>
-          Скачать
+          {t("Скачать")}
         </a>
       </div>
       <button type="button" className="api-key-field__toggle" onClick={() => setAfterOpen((v) => !v)}>
-        {afterOpen ? "Скрыть инструкцию" : "Инструкция"}
+        {afterOpen ? t("Скрыть инструкцию") : t("Инструкция")}
       </button>
       {afterOpen && (
         <ol className="api-key-field__steps">
           {integration.afterDownloadSteps.map((step, index) => (
-            <li key={index}>{step}</li>
+            <li key={index}>{t(step)}</li>
           ))}
         </ol>
       )}
@@ -194,12 +196,12 @@ function DownloadableDetail({ integration }: { integration: DownloadableIntegrat
         className="api-key-field__toggle api-key-field__toggle--secondary"
         onClick={() => setManualOpen((v) => !v)}
       >
-        {manualOpen ? "Скрыть" : "Кнопка не сработала — установить вручную"}
+        {manualOpen ? t("Скрыть") : t("Кнопка не сработала — установить вручную")}
       </button>
       {manualOpen && (
         <ol className="api-key-field__steps">
           {integration.manualSteps.map((step, index) => (
-            <li key={index}>{step}</li>
+            <li key={index}>{t(step)}</li>
           ))}
         </ol>
       )}
@@ -229,7 +231,7 @@ export function IntegrationsPanel(): JSX.Element {
       .then(setYoutubeStatus)
       .catch((error) => {
         console.error("Failed to load YouTube integration status:", error);
-        setYoutubeError("Не удалось загрузить статус интеграции с YouTube.");
+        setYoutubeError(t("Не удалось загрузить статус интеграции с YouTube."));
       });
   }, []);
 
@@ -238,7 +240,7 @@ export function IntegrationsPanel(): JSX.Element {
       .then(setSpotifyStatus)
       .catch((error) => {
         console.error("Failed to load Spotify status:", error);
-        setSpotifyError("Не удалось загрузить статус Spotify.");
+        setSpotifyError(t("Не удалось загрузить статус Spotify."));
       });
   }, []);
 
@@ -247,7 +249,7 @@ export function IntegrationsPanel(): JSX.Element {
       .then(setGithubStatus)
       .catch((error) => {
         console.error("Failed to load GitHub status:", error);
-        setGithubError("Не удалось загрузить статус GitHub.");
+        setGithubError(t("Не удалось загрузить статус GitHub."));
       });
   }, []);
 
@@ -287,7 +289,7 @@ export function IntegrationsPanel(): JSX.Element {
       pollSpotifyStatusUntilConnected();
     } catch (error) {
       console.error("Failed to start Spotify login:", error);
-      setSpotifyError("Не удалось начать вход в Spotify.");
+      setSpotifyError(t("Не удалось начать вход в Spotify."));
       setSpotifyLoggingIn(false);
     }
   }
@@ -303,7 +305,7 @@ export function IntegrationsPanel(): JSX.Element {
       setSpotifyClientIdInput("");
     } catch (error) {
       console.error("Failed to save the Spotify Client ID:", error);
-      setSpotifyError("Не удалось сохранить Client ID.");
+      setSpotifyError(t("Не удалось сохранить Client ID."));
     }
   }
 
@@ -313,7 +315,7 @@ export function IntegrationsPanel(): JSX.Element {
       setSpotifyStatus(await disconnectSpotify());
     } catch (error) {
       console.error("Failed to disconnect Spotify:", error);
-      setSpotifyError("Не удалось отключить Spotify.");
+      setSpotifyError(t("Не удалось отключить Spotify."));
     }
   }
 
@@ -329,16 +331,16 @@ export function IntegrationsPanel(): JSX.Element {
     { id: "spotify", name: "Spotify", icon: <SiSpotify size={20} color={SiSpotifyHex} />, color: SiSpotifyHex },
     { id: "github", name: "GitHub", icon: <SiGithub size={20} color={GITHUB_TILE_COLOR} />, color: GITHUB_TILE_COLOR },
     { id: "telegram", name: "Telegram", icon: <SiTelegram size={20} color={SiTelegramHex} />, color: SiTelegramHex },
-    { id: "ai_sessions", name: "ИИ через браузер", icon: <Globe size={20} />, color: "var(--accent-blue)" },
-    { id: "office", name: "Офисный пакет", icon: <Briefcase size={20} color={OFFICE_TILE_COLOR} />, color: OFFICE_TILE_COLOR },
+    { id: "ai_sessions", name: t("ИИ через браузер"), icon: <Globe size={20} />, color: "var(--accent-blue)" },
+    { id: "office", name: t("Офисный пакет"), icon: <Briefcase size={20} color={OFFICE_TILE_COLOR} />, color: OFFICE_TILE_COLOR },
   ];
 
   const openTile = TILES.find((tile) => tile.id === openId) ?? null;
 
   return (
     <div className="section integrations-panel">
-      <h3>Интеграции</h3>
-      <p className="status-detail">Нажмите на плитку, чтобы подключить или настроить.</p>
+      <h3>{t("Интеграции")}</h3>
+      <p className="status-detail">{t("Нажмите на плитку, чтобы подключить или настроить.")}</p>
 
       <div className="integration-tile-grid">
         {TILES.map((tile) => (
@@ -370,17 +372,16 @@ export function IntegrationsPanel(): JSX.Element {
               {openTile.id === "youtube" && (
                 <>
                   <p className="status-detail">
-                    Поиск и управление видео: через браузер — работает из коробки, ничего не нужно вводить. Свой
-                    ключ — необязательный апгрейд: бесплатно, но не безлимитно (~100 поисков в день).
+                    {t("Поиск и управление видео: через браузер — работает из коробки, ничего не нужно вводить. Свой ключ — необязательный апгрейд: бесплатно, но не безлимитно (~100 поисков в день).")}
                   </p>
                   {youtubeError && <p className="status-error">{youtubeError}</p>}
                   {youtubeStatus && (
                     <ApiKeyField
-                      label="Свой YouTube API-ключ"
+                      label={t("Свой YouTube API-ключ")}
                       configured={youtubeStatus.key_configured}
-                      configuredText={`Ключ активен — использовано ${youtubeStatus.units_used} из ${youtubeStatus.daily_limit} units сегодня.`}
-                      notConfiguredText="Ключ не задан — используется браузер."
-                      guideTitle="Как получить бесплатный ключ"
+                      configuredText={t("Ключ активен — использовано {units_used} из {daily_limit} units сегодня.", { units_used: youtubeStatus.units_used, daily_limit: youtubeStatus.daily_limit })}
+                      notConfiguredText={t("Ключ не задан — используется браузер.")}
+                      guideTitle={t("Как получить бесплатный ключ")}
                       guideSteps={YOUTUBE_API_KEY_GUIDE_STEPS}
                       onSave={async (apiKey) => setYoutubeStatus(await saveYoutubeApiKey(apiKey))}
                       onDelete={async () => setYoutubeStatus(await deleteYoutubeApiKey())}
@@ -392,18 +393,17 @@ export function IntegrationsPanel(): JSX.Element {
               {openTile.id === "spotify" && (
                 <>
                   <p className="status-detail">
-                    Официальный API Spotify + вход через браузер. Нужен бесплатный Client ID из своего приложения в
-                    Spotify — Client Secret не требуется.
+                    {t("Официальный API Spotify + вход через браузер. Нужен бесплатный Client ID из своего приложения в Spotify — Client Secret не требуется.")}
                   </p>
                   {spotifyError && <p className="status-error">{spotifyError}</p>}
                   {spotifyStatus && (
                     <>
                       <p className={spotifyStatus.connected ? "api-key-field__success" : "status-detail"}>
                         {spotifyStatus.connected
-                          ? "Spotify подключён."
+                          ? t("Spotify подключён.")
                           : spotifyStatus.client_id_configured
-                            ? "Client ID задан — осталось войти."
-                            : "Не настроено."}
+                            ? t("Client ID задан — осталось войти.")
+                            : t("Не настроено.")}
                       </p>
                       {!spotifyStatus.client_id_configured && (
                         <div className="row">
@@ -418,21 +418,21 @@ export function IntegrationsPanel(): JSX.Element {
                             onClick={() => void handleSaveSpotifyClientId()}
                             disabled={!spotifyClientIdInput.trim()}
                           >
-                            Сохранить
+                            {t("Сохранить")}
                           </button>
                         </div>
                       )}
                       {spotifyStatus.client_id_configured && !spotifyStatus.connected && (
                         <div className="row">
                           <button type="button" onClick={() => void handleSpotifyLogin()} disabled={spotifyLoggingIn}>
-                            {spotifyLoggingIn ? "Ожидаю вход в браузере…" : "Войти в Spotify"}
+                            {spotifyLoggingIn ? t("Ожидаю вход в браузере…") : t("Войти в Spotify")}
                           </button>
                         </div>
                       )}
                       {spotifyStatus.client_id_configured && (
                         <div className="row">
                           <button type="button" onClick={() => void handleSpotifyDisconnect()}>
-                            {spotifyStatus.connected ? "Отключить" : "Сбросить Client ID"}
+                            {spotifyStatus.connected ? t("Отключить") : t("Сбросить Client ID")}
                           </button>
                         </div>
                       )}
@@ -441,18 +441,18 @@ export function IntegrationsPanel(): JSX.Element {
                         className="api-key-field__toggle"
                         onClick={() => setSpotifySetupOpen((open) => !open)}
                       >
-                        {spotifySetupOpen ? "Скрыть инструкцию" : "Как получить Client ID"}
+                        {spotifySetupOpen ? t("Скрыть инструкцию") : t("Как получить Client ID")}
                       </button>
                       {spotifySetupOpen && (
                         <ol className="api-key-field__steps">
-                          <li>{SPOTIFY_SETUP_GUIDE_STEPS[0]}</li>
-                          <li>{SPOTIFY_SETUP_GUIDE_STEPS[1]}</li>
+                          <li>{t(SPOTIFY_SETUP_GUIDE_STEPS[0])}</li>
+                          <li>{t(SPOTIFY_SETUP_GUIDE_STEPS[1])}</li>
                           <li>
-                            {SPOTIFY_SETUP_GUIDE_STEPS[2]}
+                            {t(SPOTIFY_SETUP_GUIDE_STEPS[2])}
                             <br />
                             <code>{spotifyStatus.redirect_uri}</code>
                           </li>
-                          <li>{SPOTIFY_SETUP_GUIDE_STEPS[3]}</li>
+                          <li>{t(SPOTIFY_SETUP_GUIDE_STEPS[3])}</li>
                         </ol>
                       )}
                     </>
@@ -467,10 +467,10 @@ export function IntegrationsPanel(): JSX.Element {
                     <ApiKeyField
                       label="GitHub Personal Access Token"
                       configured={githubStatus.pat_configured}
-                      helperText="Нужен только для анализа файлов из приватных репозиториев — публичные и так доступны без токена."
-                      configuredText="Токен активен."
-                      notConfiguredText="Токен не задан — публичные репозитории всё равно доступны."
-                      guideTitle="Как получить токен"
+                      helperText={t("Нужен только для анализа файлов из приватных репозиториев — публичные и так доступны без токена.")}
+                      configuredText={t("Токен активен.")}
+                      notConfiguredText={t("Токен не задан — публичные репозитории всё равно доступны.")}
+                      guideTitle={t("Как получить токен")}
                       guideSteps={GITHUB_PAT_GUIDE_STEPS}
                       onSave={async (pat) => setGithubStatus(await saveGithubPat(pat))}
                       onDelete={async () => setGithubStatus(await deleteGithubPat())}
@@ -489,12 +489,10 @@ export function IntegrationsPanel(): JSX.Element {
               {openTile.id === "ai_sessions" && (
                 <>
                   <p className="status-detail">
-                    Экспериментальная браузерная цепочка (Gemini/ChatGPT/DeepSeek/Grok). По умолчанию выключена —
-                    включается на странице «Провайдеры ИИ». Здесь можно войти в аккаунт или импортировать уже
-                    открытую сессию браузера.
+                    {t("Экспериментальная браузерная цепочка (Gemini/ChatGPT/DeepSeek/Grok). По умолчанию выключена — включается на странице «Провайдеры ИИ». Здесь можно войти в аккаунт или импортировать уже открытую сессию браузера.")}
                   </p>
                   <p className="status-error">
-                    На свой риск: автоматизация веб-интерфейсов может нарушать условия использования этих сервисов.
+                    {t("На свой риск: автоматизация веб-интерфейсов может нарушать условия использования этих сервисов.")}
                   </p>
                   <StatusPanel />
                   <InstructionToggle steps={AI_SESSIONS_GUIDE_STEPS} />
@@ -504,8 +502,7 @@ export function IntegrationsPanel(): JSX.Element {
               {openTile.id === "office" && (
                 <>
                   <p className="status-detail">
-                    Word, Excel, PowerPoint, Access, OneNote — голосом или текстом, без API-ключей и без скачивания:
-                    NABVE управляет уже установленным на этом компьютере офисным пакетом напрямую.
+                    {t("Word, Excel, PowerPoint, Access, OneNote — голосом или текстом, без API-ключей и без скачивания: NABVE управляет уже установленным на этом компьютере офисным пакетом напрямую.")}
                   </p>
                   <InstructionToggle steps={OFFICE_GUIDE_STEPS} />
                 </>

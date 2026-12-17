@@ -3,6 +3,8 @@ import { ArrowLeft, Check, Film, Headphones, RotateCcw, Volume2, X } from "lucid
 import { createListeningQuiz, getListeningClip, getListeningQuiz } from "../../api/english";
 import type { ListeningQuiz } from "../../api/english";
 import { playBase64 } from "./audio";
+import { phrase, t } from "../../i18n";
+import type { Phrase } from "../../i18n";
 
 interface ListeningViewProps {
   episodeId: number;
@@ -12,10 +14,10 @@ interface ListeningViewProps {
 
 type Phase = "loading" | "setup" | "generating" | "ready" | "quiz" | "done";
 
-const KIND_LABELS: Record<string, string> = {
-  who: "Кто сказал",
-  meaning: "Смысл",
-  next: "Что дальше",
+const KIND_LABELS: Record<string, Phrase> = {
+  who: phrase("Кто сказал"),
+  meaning: phrase("Смысл"),
+  next: phrase("Что дальше"),
 };
 
 export function ListeningView({ episodeId, title, onExit }: ListeningViewProps): JSX.Element {
@@ -49,7 +51,7 @@ export function ListeningView({ episodeId, title, onExit }: ListeningViewProps):
       const clip = await getListeningClip(episodeId, question.cue_index);
       await playBase64(clip.audio_base64, clip.mime);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Не удалось воспроизвести реплику.");
+      setError(err instanceof Error ? err.message : t("Не удалось воспроизвести реплику."));
     } finally {
       setPlaying(false);
     }
@@ -72,7 +74,7 @@ export function ListeningView({ episodeId, title, onExit }: ListeningViewProps):
       setQuiz(await createListeningQuiz(episodeId, path));
       setPhase("ready");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Не удалось составить квиз.");
+      setError(err instanceof Error ? err.message : t("Не удалось составить квиз."));
       setPhase("setup");
     }
   }
@@ -108,10 +110,10 @@ export function ListeningView({ episodeId, title, onExit }: ListeningViewProps):
 
   const header = (
     <div className="ql-learn__top">
-      <button type="button" className="ql-icon-button" onClick={onExit} aria-label="Назад к эпизоду">
+      <button type="button" className="ql-icon-button" onClick={onExit} aria-label={t("Назад к эпизоду")}>
         <ArrowLeft size={20} />
       </button>
-      <span className="ql-learn__title">Аудирование · {title}</span>
+      <span className="ql-learn__title">{t("Аудирование · ")}{title}</span>
       {phase === "quiz" && quiz && (
         <span className="ql-muted">
           {index + 1} / {quiz.questions.length}
@@ -125,8 +127,8 @@ export function ListeningView({ episodeId, title, onExit }: ListeningViewProps):
       <div className="ql-learn">
         {header}
         <section className="ql-card ql-empty">
-          <p className="ql-empty__title">{phase === "loading" ? "Загрузка…" : "Составляю вопросы по сериалу…"}</p>
-          {phase === "generating" && <p className="ql-muted">Это может занять до минуты на локальной модели.</p>}
+          <p className="ql-empty__title">{phase === "loading" ? t("Загрузка…") : t("Составляю вопросы по сериалу…")}</p>
+          {phase === "generating" && <p className="ql-muted">{t("Это может занять до минуты на локальной модели.")}</p>}
         </section>
       </div>
     );
@@ -138,21 +140,20 @@ export function ListeningView({ episodeId, title, onExit }: ListeningViewProps):
         {header}
         <section className="ql-card ql-listening-intro">
           <Headphones size={40} className="ql-listening-intro__icon" />
-          <h2 className="ql-summary__title">Квиз на понимание на слух</h2>
+          <h2 className="ql-summary__title">{t("Квиз на понимание на слух")}</h2>
           <p className="ql-muted">
-            Реплики вырезаются прямо из вашего видеофайла серии: слушаете фразу и отвечаете, кто её сказал, что
-            имелось в виду или что произошло дальше.
+            {t("Реплики вырезаются прямо из вашего видеофайла серии: слушаете фразу и отвечаете, кто её сказал, что имелось в виду или что произошло дальше.")}
           </p>
           {phase === "ready" && quiz && (
             <p className="ql-chip">
-              <Film size={14} /> {quiz.video_name} · {quiz.questions.length} вопросов
+              <Film size={14} /> {quiz.video_name} · {quiz.questions.length}{t(" вопросов")}
             </p>
           )}
           {error && <p className="ql-error">{error}</p>}
           <div className="ql-row">
             {phase === "ready" && (
               <button type="button" className="ql-button ql-button--primary ql-button--large" onClick={start}>
-                <Headphones size={20} /> Начать
+                <Headphones size={20} />{t(" Начать")}
               </button>
             )}
             {canPickVideo ? (
@@ -161,11 +162,11 @@ export function ListeningView({ episodeId, title, onExit }: ListeningViewProps):
                 className={phase === "ready" ? "ql-button ql-button--ghost" : "ql-button ql-button--primary ql-button--large"}
                 onClick={() => void pickVideo()}
               >
-                <Film size={18} /> {phase === "ready" ? "Другое видео" : "Выбрать видеофайл серии"}
+                <Film size={18} /> {phase === "ready" ? t("Другое видео") : t("Выбрать видеофайл серии")}
               </button>
             ) : (
               phase === "setup" && (
-                <p className="ql-muted">Выбор видеофайла доступен только в приложении NABVE на компьютере.</p>
+                <p className="ql-muted">{t("Выбор видеофайла доступен только в приложении NABVE на компьютере.")}</p>
               )
             )}
           </div>
@@ -181,11 +182,11 @@ export function ListeningView({ episodeId, title, onExit }: ListeningViewProps):
         {header}
         <section className="ql-card ql-summary">
           <h2 className="ql-summary__title">
-            Правильно: {correct} из {quiz.questions.length}
+            {t("Правильно: ")}{correct}{t(" из ")}{quiz.questions.length}
           </h2>
           {missed.length > 0 ? (
             <>
-              <h3 className="ql-section-title">Стоит переслушать</h3>
+              <h3 className="ql-section-title">{t("Стоит переслушать")}</h3>
               <ul className="ql-term-list">
                 {missed.map((missedIndex) => {
                   const item = quiz.questions[missedIndex];
@@ -204,14 +205,14 @@ export function ListeningView({ episodeId, title, onExit }: ListeningViewProps):
               </ul>
             </>
           ) : (
-            <p className="ql-muted">Всё на слух — отлично!</p>
+            <p className="ql-muted">{t("Всё на слух — отлично!")}</p>
           )}
           <div className="ql-row">
             <button type="button" className="ql-button ql-button--primary" onClick={start}>
-              <RotateCcw size={18} /> Ещё раз
+              <RotateCcw size={18} />{t(" Ещё раз")}
             </button>
             <button type="button" className="ql-button ql-button--ghost" onClick={onExit}>
-              К эпизоду
+              {t("К эпизоду")}
             </button>
           </div>
         </section>
@@ -236,9 +237,9 @@ export function ListeningView({ episodeId, title, onExit }: ListeningViewProps):
           }`}
         >
           <div className="ql-question__meta">
-            <span className="ql-chip">{KIND_LABELS[question.kind] ?? "Вопрос"}</span>
+            <span className="ql-chip">{t(KIND_LABELS[question.kind] ?? phrase("Вопрос"))}</span>
             <button type="button" className="ql-button ql-button--ghost" onClick={() => void play()} disabled={playing}>
-              <Volume2 size={18} /> {playing ? "Играет…" : "Прослушать ещё раз"}
+              <Volume2 size={18} /> {playing ? t("Играет…") : t("Прослушать ещё раз")}
             </button>
           </div>
           <p className="ql-question__prompt">{question.question}</p>
@@ -280,7 +281,7 @@ export function ListeningView({ episodeId, title, onExit }: ListeningViewProps):
           </div>
           {answered && (
             <button type="button" className="ql-button ql-button--primary" onClick={next}>
-              {quiz && index + 1 >= quiz.questions.length ? "Итоги" : "Дальше"}
+              {quiz && index + 1 >= quiz.questions.length ? t("Итоги") : t("Дальше")}
             </button>
           )}
         </section>

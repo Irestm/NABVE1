@@ -9,8 +9,10 @@ import {
 } from "../api/client";
 import type { FitnessMeal } from "../types";
 import "./FitnessMealDiary.css";
+import { phrase, show, t } from "../i18n";
+import type { Phrase } from "../i18n";
 
-const CONFIDENCE_LABELS: Record<string, string> = { high: "высокая", medium: "средняя", low: "низкая" };
+const CONFIDENCE_LABELS: Record<string, Phrase> = { high: phrase("высокая"), medium: phrase("средняя"), low: phrase("низкая") };
 
 export function FitnessMealDiary(): JSX.Element {
   const [meals, setMeals] = useState<FitnessMeal[]>([]);
@@ -27,7 +29,7 @@ export function FitnessMealDiary(): JSX.Element {
       setError("");
     } catch (err) {
       console.error("Failed to load meals:", err);
-      setError("Не удалось загрузить дневник питания.");
+      setError(t("Не удалось загрузить дневник питания."));
     }
   }
 
@@ -48,7 +50,7 @@ export function FitnessMealDiary(): JSX.Element {
       await refresh();
     } catch (err) {
       console.error("Failed to log a meal:", err);
-      setError("Не удалось оценить и записать приём пищи.");
+      setError(t("Не удалось оценить и записать приём пищи."));
     } finally {
       setSaving(false);
     }
@@ -65,7 +67,7 @@ export function FitnessMealDiary(): JSX.Element {
       await refresh();
     } catch (err) {
       console.error("Failed to log a meal photo:", err);
-      setError("Не удалось проанализировать фото еды.");
+      setError(t("Не удалось проанализировать фото еды."));
     } finally {
       setSaving(false);
       if (fileInputRef.current) {
@@ -81,7 +83,7 @@ export function FitnessMealDiary(): JSX.Element {
       setMeals((current) => current.filter((meal) => meal.id !== mealId));
     } catch (err) {
       console.error("Failed to delete a meal:", err);
-      setError("Не удалось удалить запись.");
+      setError(t("Не удалось удалить запись."));
     } finally {
       setDeletingId(null);
     }
@@ -94,23 +96,23 @@ export function FitnessMealDiary(): JSX.Element {
       <div className="row">
         <input
           type="text"
-          placeholder="Что съели?"
+          placeholder={t("Что съели?")}
           value={description}
           onChange={(event) => setDescription(event.target.value)}
         />
         <input
           type="number"
-          placeholder="грамм (необязательно)"
+          placeholder={t("грамм (необязательно)")}
           value={grams}
           onChange={(event) => setGrams(event.target.value)}
         />
       </div>
       <div className="row">
         <button type="button" onClick={() => void handleAddText()} disabled={saving || !description.trim()}>
-          {saving ? "…" : "Записать"}
+          {saving ? "…" : t("Записать")}
         </button>
         <label className="fitness-meal-diary__photo-button">
-          Добавить по фото
+          {t("Добавить по фото")}
           <input
             ref={fileInputRef}
             type="file"
@@ -137,27 +139,27 @@ export function FitnessMealDiary(): JSX.Element {
                 {meal.estimated_calories != null && (
                   <span className="fitness-meal-diary__calories">
                     <Flame size={12} />
-                    {meal.estimated_calories.toFixed(0)} ккал
+                    {meal.estimated_calories.toFixed(0)}{t(" ккал")}
                   </span>
                 )}
               </div>
               <div className="fitness-meal-diary__macros">
                 {meal.protein_g != null && (
                   <span className="fitness-meal-diary__macro fitness-meal-diary__macro--protein">
-                    <Beef size={12} /> {meal.protein_g.toFixed(0)} г
+                    <Beef size={12} /> {meal.protein_g.toFixed(0)}{t(" г")}
                   </span>
                 )}
                 {meal.carbs_g != null && (
                   <span className="fitness-meal-diary__macro fitness-meal-diary__macro--carbs">
-                    <Wheat size={12} /> {meal.carbs_g.toFixed(0)} г
+                    <Wheat size={12} /> {meal.carbs_g.toFixed(0)}{t(" г")}
                   </span>
                 )}
                 {meal.fat_g != null && (
                   <span className="fitness-meal-diary__macro fitness-meal-diary__macro--fat">
-                    <Droplet size={12} /> {meal.fat_g.toFixed(0)} г
+                    <Droplet size={12} /> {meal.fat_g.toFixed(0)}{t(" г")}
                   </span>
                 )}
-                <span className="fitness-meal-diary__meta">оценка: {CONFIDENCE_LABELS[meal.confidence] ?? meal.confidence}</span>
+                <span className="fitness-meal-diary__meta">{t("оценка: ")}{show(CONFIDENCE_LABELS[meal.confidence] ?? meal.confidence)}</span>
               </div>
             </div>
             <button
@@ -165,7 +167,7 @@ export function FitnessMealDiary(): JSX.Element {
               className="fitness-meal-diary__delete"
               onClick={() => void handleDelete(meal.id)}
               disabled={deletingId === meal.id}
-              title="Удалить запись"
+              title={t("Удалить запись")}
             >
               <Trash2 size={16} />
             </button>

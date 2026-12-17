@@ -6,6 +6,7 @@ import { DEFAULT_PANEL_STATE, DEFAULT_PANEL_WIDTH, clampWidth, isNarrow } from "
 import type { PanelState, PanelStore } from "./panelState";
 import type { AssistantContextProvider } from "./types";
 import "./AssistantPanel.css";
+import { t } from "../../i18n";
 
 interface AssistantLayoutProps {
   provider: AssistantContextProvider;
@@ -112,7 +113,7 @@ export function AssistantLayout({ provider, store, children }: AssistantLayoutPr
             className="asst-divider"
             role="separator"
             aria-orientation="vertical"
-            aria-label="Изменить ширину панели ассистента"
+            aria-label={t("Изменить ширину панели ассистента")}
             aria-valuenow={width}
             tabIndex={0}
             onPointerDown={onPointerDown}

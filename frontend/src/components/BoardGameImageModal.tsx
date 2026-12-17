@@ -2,6 +2,7 @@ import { useState } from "react";
 import { getImageRequest } from "../api/client";
 import { usePolling } from "../hooks/usePolling";
 import "./BoardGameImageModal.css";
+import { t } from "../i18n";
 
 const POLL_INTERVAL_MS = 1500;
 
@@ -33,7 +34,7 @@ export function BoardGameImageModal(): JSX.Element | null {
           type="button"
           className="board-game-panel__close"
           onClick={() => setSvg(null)}
-          aria-label="Закрыть"
+          aria-label={t("Закрыть")}
         >
           ✕
         </button>

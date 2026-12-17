@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createThread, listMessages, listThreads, streamMessage } from "./assistantApi";
 import { readEvents } from "./sse";
 import type { AssistantContextProvider, ChatMessage, SendOptions } from "./types";
+import { t } from "../../i18n";
 
 export interface AssistantChat {
   messages: ChatMessage[];
@@ -53,7 +54,7 @@ export function useAssistantChat(provider: AssistantContextProvider): AssistantC
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Не удалось загрузить чат.");
+          setError(err instanceof Error ? err.message : t("Не удалось загрузить чат."));
         }
       })
       .finally(() => {
@@ -109,7 +110,7 @@ export function useAssistantChat(provider: AssistantContextProvider): AssistantC
           } else if (event.event === "difficulty" || event.event === "offer") {
             patch((message) => ({ ...message, meta: { ...(message.meta ?? {}), [event.event]: event.data } }));
           } else if (event.event === "error") {
-            patch((message) => ({ ...message, error: String(event.data.message ?? "Ошибка ассистента") }));
+            patch((message) => ({ ...message, error: String(event.data.message ?? t("Ошибка ассистента")) }));
           } else if (event.event === "done" && typeof event.data.message_id === "number") {
             const serverId = event.data.message_id;
             patch((message) => ({ ...message, id: serverId }));
@@ -117,7 +118,7 @@ export function useAssistantChat(provider: AssistantContextProvider): AssistantC
         }
       } catch (err) {
         if (!(err instanceof DOMException && err.name === "AbortError")) {
-          patch((message) => ({ ...message, error: err instanceof Error ? err.message : "Нет ответа." }));
+          patch((message) => ({ ...message, error: err instanceof Error ? err.message : t("Нет ответа.") }));
         }
       } finally {
         setMessages((previous) =>
@@ -163,7 +164,7 @@ export function useAssistantChat(provider: AssistantContextProvider): AssistantC
         setMessages([]);
         setError("");
       })
-      .catch((err: unknown) => setError(err instanceof Error ? err.message : "Не удалось начать новый чат."));
+      .catch((err: unknown) => setError(err instanceof Error ? err.message : t("Не удалось начать новый чат.")));
   }, [apiBase, module, scope, scopeId]);
 
   return { messages, streaming, loading, error, send, stop, regenerate, newChat };

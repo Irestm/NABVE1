@@ -3,6 +3,7 @@ import { confirmCommand, listPendingMessages, runCommand, speak } from "../api/c
 import type { PendingMessage } from "../types";
 import { usePolling } from "../hooks/usePolling";
 import "./MessagingPanel.css";
+import { t } from "../i18n";
 
 const POLL_INTERVAL_MS = 8000;
 
@@ -18,7 +19,7 @@ export function MessagingPanel(): JSX.Element {
       setError("");
     } catch (err) {
       console.error("Failed to load pending messages:", err);
-      setError("Не удалось загрузить сообщения.");
+      setError(t("Не удалось загрузить сообщения."));
     }
   }
 
@@ -33,7 +34,7 @@ export function MessagingPanel(): JSX.Element {
       }
     } catch (err) {
       console.error("Failed to read the message aloud:", err);
-      setError("Не удалось прочитать вслух.");
+      setError(t("Не удалось прочитать вслух."));
     }
   }
 
@@ -61,7 +62,7 @@ export function MessagingPanel(): JSX.Element {
       });
     } catch (err) {
       console.error("Failed to send the reply:", err);
-      setError(err instanceof Error ? err.message : "Не удалось отправить ответ.");
+      setError(err instanceof Error ? err.message : t("Не удалось отправить ответ."));
     } finally {
       setBusyId(null);
     }
@@ -73,15 +74,15 @@ export function MessagingPanel(): JSX.Element {
 
   return (
     <div className="section messaging-panel">
-      <h3>Сообщения</h3>
+      <h3>{t("Сообщения")}</h3>
       {error && <p className="status-error">{error}</p>}
       {messages.map((message) => (
         <div key={message.id} className="messaging-panel__card">
-          <p className="messaging-panel__from">Пришло сообщение от {message.sender_label} — прочитать вслух?</p>
+          <p className="messaging-panel__from">{t("Пришло сообщение от ")}{message.sender_label}{t(" — прочитать вслух?")}</p>
           <p className="messaging-panel__text">{message.text}</p>
           <div className="row">
             <button type="button" onClick={() => void handleReadAloud(message)}>
-              Прочитать вслух
+              {t("Прочитать вслух")}
             </button>
           </div>
           <div className="row">
@@ -91,14 +92,14 @@ export function MessagingPanel(): JSX.Element {
               onChange={(event) =>
                 setReplyDrafts((current) => ({ ...current, [message.id]: event.target.value }))
               }
-              placeholder="Ответить..."
+              placeholder={t("Ответить...")}
             />
             <button
               type="button"
               onClick={() => void handleReply(message)}
               disabled={busyId === message.id || !(replyDrafts[message.id] ?? "").trim()}
             >
-              {busyId === message.id ? "…" : "Отправить"}
+              {busyId === message.id ? "…" : t("Отправить")}
             </button>
           </div>
         </div>

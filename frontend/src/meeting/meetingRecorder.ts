@@ -6,6 +6,7 @@ import {
 } from "../api/client";
 import type { MeetingRecording } from "../types";
 import type { MeetingCaptureSnapshot, MeetingCaptureState } from "./types";
+import { t } from "../i18n";
 
 const MAX_DURATION_MS = (2 * 3600 + 30 * 60) * 1000;
 const DURATION_WARNING_LEAD_MS = 5 * 60 * 1000;
@@ -22,13 +23,13 @@ interface MixResult {
 
 async function acquireMicStream(): Promise<MediaStream> {
   if (!navigator.mediaDevices?.getUserMedia) {
-    throw new MicrophoneAccessError("Микрофон недоступен в этом окружении.");
+    throw new MicrophoneAccessError(t("Микрофон недоступен в этом окружении."));
   }
   try {
     return await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch (error) {
     console.error("Failed to acquire the microphone stream:", error);
-    throw new MicrophoneAccessError("Доступ к микрофону не предоставлен.");
+    throw new MicrophoneAccessError(t("Доступ к микрофону не предоставлен."));
   }
 }
 
@@ -129,7 +130,7 @@ export class MeetingRecorderController {
       this.errorMessage =
         error instanceof MicrophoneAccessError
           ? error.message
-          : "Не удалось получить доступ к микрофону.";
+          : t("Не удалось получить доступ к микрофону.");
       this.setState("error");
       return;
     }
@@ -139,7 +140,7 @@ export class MeetingRecorderController {
     this.systemStream = systemStream;
     if (!systemStream) {
       this.audioSourceWarning =
-        "Не удалось захватить звук встречи — запись продолжится только с микрофона.";
+        t("Не удалось захватить звук встречи — запись продолжится только с микрофона.");
     }
 
     let recordingId: number;
@@ -147,7 +148,7 @@ export class MeetingRecorderController {
       recordingId = await createMeetingRecording(contextLabel);
     } catch (error) {
       console.error("Failed to create a meeting recording:", error);
-      this.errorMessage = "Нет связи с ядром ассистента — не удалось начать запись.";
+      this.errorMessage = t("Нет связи с ядром ассистента — не удалось начать запись.");
       this.cleanupStreams();
       this.setState("error");
       return;
@@ -208,7 +209,7 @@ export class MeetingRecorderController {
       })
       .catch((error: unknown) => {
         console.error("Meeting recording chunk upload failed:", error);
-        this.errorMessage = "Не удалось передать часть записи на сервер.";
+        this.errorMessage = t("Не удалось передать часть записи на сервер.");
         this.forceStopIntoError();
       });
   }
@@ -221,7 +222,7 @@ export class MeetingRecorderController {
         return;
       }
       if (elapsed >= MAX_DURATION_MS - DURATION_WARNING_LEAD_MS) {
-        this.durationWarning = "До достижения максимальной длительности записи осталось 5 минут.";
+        this.durationWarning = t("До достижения максимальной длительности записи осталось 5 минут.");
       }
       this.emit();
     }, 1000);
@@ -244,7 +245,7 @@ export class MeetingRecorderController {
       return;
     }
     if (this.recordingId === null) {
-      this.errorMessage = "Внутренняя ошибка: у записи нет идентификатора.";
+      this.errorMessage = t("Внутренняя ошибка: у записи нет идентификатора.");
       this.setState("error");
       return;
     }
@@ -254,7 +255,7 @@ export class MeetingRecorderController {
       await finishMeetingRecording(this.recordingId, this.micOnly);
     } catch (error) {
       console.error("Failed to finish a meeting recording:", error);
-      this.errorMessage = "Не удалось завершить запись на сервере.";
+      this.errorMessage = t("Не удалось завершить запись на сервере.");
       this.setState("error");
       return;
     }
@@ -275,7 +276,7 @@ export class MeetingRecorderController {
           this.setState("done");
         } else if (recording.status === "error") {
           this.stopStatusPolling();
-          this.errorMessage = recording.error ?? "Не удалось обработать запись.";
+          this.errorMessage = recording.error ?? t("Не удалось обработать запись.");
           this.setState("error");
         }
       })();

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import "./ApiKeyField.css";
+import { t } from "../i18n";
+import type { Phrase } from "../i18n";
 
 interface ApiKeyFieldProps {
   label: string;
@@ -8,7 +10,7 @@ interface ApiKeyFieldProps {
   configuredText?: string;
   notConfiguredText?: string;
   guideTitle?: string;
-  guideSteps?: string[];
+  guideSteps?: Phrase[];
   onSave: (apiKey: string) => Promise<void>;
   onDelete: () => Promise<void>;
 }
@@ -17,8 +19,8 @@ export function ApiKeyField({
   label,
   configured,
   helperText,
-  configuredText = "Ключ активен.",
-  notConfiguredText = "Ключ не задан.",
+  configuredText = t("Ключ активен."),
+  notConfiguredText = t("Ключ не задан."),
   guideTitle,
   guideSteps,
   onSave,
@@ -41,7 +43,7 @@ export function ApiKeyField({
       await onSave(trimmed);
       setInput("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Не удалось сохранить ключ.");
+      setError(err instanceof Error ? err.message : t("Не удалось сохранить ключ."));
     } finally {
       setBusy(false);
     }
@@ -53,7 +55,7 @@ export function ApiKeyField({
     try {
       await onDelete();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Не удалось удалить ключ.");
+      setError(err instanceof Error ? err.message : t("Не удалось удалить ключ."));
     } finally {
       setBusy(false);
     }
@@ -71,7 +73,7 @@ export function ApiKeyField({
           type={revealed ? "text" : "password"}
           value={input}
           onChange={(event) => setInput(event.target.value)}
-          placeholder="Вставьте свой API-ключ"
+          placeholder={t("Вставьте свой API-ключ")}
           disabled={busy}
         />
         <button
@@ -79,17 +81,17 @@ export function ApiKeyField({
           className="api-key-field__eye"
           onClick={() => setRevealed((show) => !show)}
           disabled={busy}
-          aria-label={revealed ? "Скрыть ключ" : "Показать ключ"}
-          title={revealed ? "Скрыть ключ" : "Показать ключ"}
+          aria-label={revealed ? t("Скрыть ключ") : t("Показать ключ")}
+          title={revealed ? t("Скрыть ключ") : t("Показать ключ")}
         >
           {revealed ? "🙈" : "👁"}
         </button>
         <button type="button" onClick={() => void handleSave()} disabled={busy || !input.trim()}>
-          {busy ? "…" : "Сохранить"}
+          {busy ? "…" : t("Сохранить")}
         </button>
         {configured && (
           <button type="button" onClick={() => void handleDelete()} disabled={busy}>
-            Удалить
+            {t("Удалить")}
           </button>
         )}
       </div>
@@ -101,12 +103,12 @@ export function ApiKeyField({
             className="api-key-field__toggle"
             onClick={() => setGuideOpen((open) => !open)}
           >
-            {guideOpen ? "Скрыть инструкцию" : guideTitle}
+            {guideOpen ? t("Скрыть инструкцию") : guideTitle}
           </button>
           {guideOpen && (
             <ol className="api-key-field__steps">
               {guideSteps.map((step, index) => (
-                <li key={index}>{step}</li>
+                <li key={index}>{t(step)}</li>
               ))}
             </ol>
           )}

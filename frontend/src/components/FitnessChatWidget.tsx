@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { sendFitnessChatMessage } from "../api/client";
 import "./FitnessChatWidget.css";
+import { t } from "../i18n";
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -32,7 +33,7 @@ export function FitnessChatWidget(): JSX.Element {
       setMessages((prev) => [...prev, { role: "assistant", text: reply }]);
     } catch (err) {
       console.error("Failed to send a fitness chat message:", err);
-      setError("Не удалось получить ответ.");
+      setError(t("Не удалось получить ответ."));
     } finally {
       setSending(false);
     }
@@ -44,7 +45,7 @@ export function FitnessChatWidget(): JSX.Element {
 
       <div className="fitness-chat-widget__log" ref={logRef}>
         {messages.length === 0 ? (
-          <p className="status-detail">Спросите о питании, тренировках или своих показателях.</p>
+          <p className="status-detail">{t("Спросите о питании, тренировках или своих показателях.")}</p>
         ) : (
           messages.map((message, index) => (
             <p key={index} className={`fitness-chat-widget__message fitness-chat-widget__message--${message.role}`}>
@@ -59,7 +60,7 @@ export function FitnessChatWidget(): JSX.Element {
           type="text"
           value={input}
           onChange={(event) => setInput(event.target.value)}
-          placeholder="Вопрос о питании, тренировках или показателях"
+          placeholder={t("Вопрос о питании, тренировках или показателях")}
           onKeyDown={(event) => {
             if (event.key === "Enter") {
               void handleSend();
@@ -67,7 +68,7 @@ export function FitnessChatWidget(): JSX.Element {
           }}
         />
         <button type="button" onClick={() => void handleSend()} disabled={sending || !input.trim()}>
-          {sending ? "…" : "Отправить"}
+          {sending ? "…" : t("Отправить")}
         </button>
       </div>
     </div>

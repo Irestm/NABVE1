@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import "./GameWindowChrome.css";
 import "./SolitaireGame.css";
+import { t } from "../i18n";
 
 
 type Suit = "spades" | "hearts" | "diamonds" | "clubs";
@@ -245,7 +246,7 @@ export function SolitaireGame(): JSX.Element {
   return (
     <div className="solitaire-window">
       <div className="game-window__titlebar">
-        <span className="game-window__title">Пасьянс «Косынка»</span>
+        <span className="game-window__title">{t("Пасьянс «Косынка»")}</span>
         <div className="game-window__dots">
           <span className="game-window__dot game-window__dot--min" />
           <span className="game-window__dot game-window__dot--max" />
@@ -255,9 +256,9 @@ export function SolitaireGame(): JSX.Element {
 
       <div className="solitaire-window__toolbar">
         <button type="button" className="solitaire-window__new-btn" onClick={newGame}>
-          Новая игра
+          {t("Новая игра")}
         </button>
-        <span className="solitaire-window__moves">Ходов: {moves}</span>
+        <span className="solitaire-window__moves">{t("Ходов: ")}{moves}</span>
       </div>
 
       <div className="solitaire-window__table">
@@ -320,10 +321,10 @@ export function SolitaireGame(): JSX.Element {
 
       {won && (
         <div className="game-window__overlay">
-          <p className="game-window__overlay-title">Победа!</p>
-          <p className="game-window__overlay-score">Ходов: {moves}</p>
+          <p className="game-window__overlay-title">{t("Победа!")}</p>
+          <p className="game-window__overlay-score">{t("Ходов: ")}{moves}</p>
           <button type="button" className="solitaire-window__new-btn" onClick={newGame}>
-            Новая игра
+            {t("Новая игра")}
           </button>
         </div>
       )}

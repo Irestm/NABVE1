@@ -2,6 +2,7 @@ import { useState } from "react";
 import { runCommand } from "../api/client";
 import { useOneShotVoiceInput } from "../hooks/useOneShotVoiceInput";
 import "./TextEditingPanel.css";
+import { t } from "../i18n";
 
 export function TextEditingPanel(): JSX.Element {
   const [text, setText] = useState("");
@@ -28,7 +29,7 @@ export function TextEditingPanel(): JSX.Element {
       setEdited(typeof response.result?.edited_text === "string" ? response.result.edited_text : response.message);
     } catch (err) {
       console.error("Failed to edit text:", err);
-      setError(err instanceof Error ? err.message : "Не удалось отредактировать текст.");
+      setError(err instanceof Error ? err.message : t("Не удалось отредактировать текст."));
     } finally {
       setBusy(false);
     }
@@ -51,14 +52,13 @@ export function TextEditingPanel(): JSX.Element {
   return (
     <div className="text-editing-panel">
       <p className="status-detail">
-        Вставьте текст, опишите, что с ним сделать («сделай короче», «исправь грамматику», «переведи на
-        английский») — и нажмите «Применить».
+        {t("Вставьте текст, опишите, что с ним сделать («сделай короче», «исправь грамматику», «переведи на английский») — и нажмите «Применить».")}
       </p>
       <textarea
         className="text-editing-panel__textarea"
         value={text}
         onChange={(event) => setText(event.target.value)}
-        placeholder="Вставьте текст сюда"
+        placeholder={t("Вставьте текст сюда")}
         rows={6}
       />
       <div className="row">
@@ -66,15 +66,15 @@ export function TextEditingPanel(): JSX.Element {
           type="text"
           value={instruction}
           onChange={(event) => setInstruction(event.target.value)}
-          placeholder="Что сделать с текстом?"
+          placeholder={t("Что сделать с текстом?")}
         />
         <button
           type="button"
           className="api-key-field__eye"
           onClick={voiceInput.start}
           disabled={voiceInput.recording}
-          aria-label="Надиктовать инструкцию"
-          title="Надиктовать инструкцию"
+          aria-label={t("Надиктовать инструкцию")}
+          title={t("Надиктовать инструкцию")}
         >
           {voiceInput.recording ? "🔴" : "🎤"}
         </button>
@@ -83,21 +83,21 @@ export function TextEditingPanel(): JSX.Element {
           onClick={() => void handleApply()}
           disabled={busy || !text.trim() || !instruction.trim()}
         >
-          {busy ? "…" : "Применить"}
+          {busy ? "…" : t("Применить")}
         </button>
       </div>
       {voiceInput.error && <p className="status-error">{voiceInput.error}</p>}
       {error && <p className="status-error">{error}</p>}
       {edited && (
         <div className="text-editing-panel__result">
-          <p className="settings-panel__label">Результат</p>
+          <p className="settings-panel__label">{t("Результат")}</p>
           <textarea className="text-editing-panel__textarea" value={edited} readOnly rows={6} />
           <div className="row">
             <button type="button" onClick={() => void handleCopy()}>
-              {copied ? "Скопировано" : "Скопировать"}
+              {copied ? t("Скопировано") : t("Скопировать")}
             </button>
             <button type="button" onClick={handleReplace}>
-              Заменить исходный текст
+              {t("Заменить исходный текст")}
             </button>
           </div>
         </div>

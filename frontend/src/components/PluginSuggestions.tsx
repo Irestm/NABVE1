@@ -7,6 +7,7 @@ import {
 } from "../api/client";
 import { isPageActive } from "../hooks/usePageActive";
 import type { PluginSuggestion } from "../types";
+import { t } from "../i18n";
 
 const POLL_INTERVAL_MS = 15000;
 
@@ -43,7 +44,7 @@ export function PluginSuggestions(): JSX.Element | null {
           return;
         }
         console.error("Failed to poll plugin suggestions:", error);
-        setError("Не удалось получить предложения плагинов");
+        setError(t("Не удалось получить предложения плагинов"));
       }
     }
 
@@ -71,7 +72,7 @@ export function PluginSuggestions(): JSX.Element | null {
         setCodeById((prev) => ({ ...prev, [suggestion.id]: code }));
       } catch (error) {
         console.error("Failed to load plugin suggestion code:", error);
-        setError("Не удалось загрузить код плагина");
+        setError(t("Не удалось загрузить код плагина"));
         return;
       }
     }
@@ -85,7 +86,7 @@ export function PluginSuggestions(): JSX.Element | null {
       setSuggestions((prev) => prev.filter((item) => item.id !== suggestion.id));
     } catch (error) {
       console.error("Failed to approve a plugin suggestion:", error);
-      setError("Не удалось включить плагин");
+      setError(t("Не удалось включить плагин"));
     } finally {
       setBusyId(null);
     }
@@ -98,7 +99,7 @@ export function PluginSuggestions(): JSX.Element | null {
       setSuggestions((prev) => prev.filter((item) => item.id !== suggestion.id));
     } catch (error) {
       console.error("Failed to reject a plugin suggestion:", error);
-      setError("Не удалось отклонить плагин");
+      setError(t("Не удалось отклонить плагин"));
     } finally {
       setBusyId(null);
     }
@@ -110,7 +111,7 @@ export function PluginSuggestions(): JSX.Element | null {
 
   return (
     <div className="plugin-suggestions">
-      <h3>Предложенные плагины</h3>
+      <h3>{t("Предложенные плагины")}</h3>
       {error && <p className="status-error">{error}</p>}
       {suggestions.map((suggestion) => {
         const canQuickApprove = !suggestion.requires_manual_review || viewedIds.has(suggestion.id);
@@ -121,7 +122,7 @@ export function PluginSuggestions(): JSX.Element | null {
 
             {suggestion.requires_manual_review && (
               <div className="plugin-suggestion-warning">
-                Требует ручного просмотра кода перед включением
+                {t("Требует ручного просмотра кода перед включением")}
                 <ul>
                   {suggestion.safety_flags.map((flag) => (
                     <li key={flag}>{flag}</li>
@@ -132,26 +133,26 @@ export function PluginSuggestions(): JSX.Element | null {
 
             <div className="row">
               <button onClick={() => void handleShowCode(suggestion)}>
-                {expandedId === suggestion.id ? "Скрыть код" : "Показать код"}
+                {expandedId === suggestion.id ? t("Скрыть код") : t("Показать код")}
               </button>
               <button
                 disabled={!canQuickApprove || isBusy}
                 title={
                   canQuickApprove
                     ? undefined
-                    : "Сначала откройте код, чтобы включить этот плагин"
+                    : t("Сначала откройте код, чтобы включить этот плагин")
                 }
                 onClick={() => void handleApprove(suggestion)}
               >
-                Включить
+                {t("Включить")}
               </button>
               <button className="danger" disabled={isBusy} onClick={() => void handleReject(suggestion)}>
-                Отклонить
+                {t("Отклонить")}
               </button>
             </div>
 
             {expandedId === suggestion.id && (
-              <pre className="plugin-suggestion-code">{codeById[suggestion.id] ?? "Загрузка..."}</pre>
+              <pre className="plugin-suggestion-code">{codeById[suggestion.id] ?? t("Загрузка...")}</pre>
             )}
           </div>
         );

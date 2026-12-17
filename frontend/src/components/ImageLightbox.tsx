@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "./ImageLightbox.css";
+import { t } from "../i18n";
 
 export interface ImageLightboxProps {
   loadImage: () => Promise<Blob>;
@@ -50,12 +51,12 @@ export function ImageLightbox({ loadImage, alt, onClose }: ImageLightboxProps): 
     <div className="image-lightbox">
       <div className="image-lightbox__backdrop" onClick={onClose} />
       <div className="image-lightbox__panel" role="dialog" aria-modal="true" aria-label={alt}>
-        <button type="button" className="image-lightbox__close" onClick={onClose} aria-label="Закрыть">
+        <button type="button" className="image-lightbox__close" onClick={onClose} aria-label={t("Закрыть")}>
           ✕
         </button>
         {objectUrl !== null && <img className="image-lightbox__image" src={objectUrl} alt={alt} />}
-        {objectUrl === null && !failed && <p className="status-detail">Загрузка…</p>}
-        {failed && <p className="status-error">Не удалось открыть изображение.</p>}
+        {objectUrl === null && !failed && <p className="status-detail">{t("Загрузка…")}</p>}
+        {failed && <p className="status-error">{t("Не удалось открыть изображение.")}</p>}
       </div>
     </div>
   );

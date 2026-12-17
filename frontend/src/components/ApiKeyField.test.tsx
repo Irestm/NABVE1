@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { phrase } from "../i18n";
 import { ApiKeyField } from "./ApiKeyField";
 
 afterEach(() => {
@@ -99,13 +100,16 @@ describe("ApiKeyField", () => {
         label="Ключ"
         configured={false}
         guideTitle="Где взять ключ"
-        guideSteps={["Шаг один", "Шаг два"]}
+        guideSteps={[phrase("Вставьте ключ в поле ниже."), phrase("Скопируйте ключ и вставьте его в поле ниже.")]}
         onSave={vi.fn()}
         onDelete={vi.fn()}
       />,
     );
     fireEvent.click(screen.getByText("Где взять ключ"));
-    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual(["Шаг один", "Шаг два"]);
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "Вставьте ключ в поле ниже.",
+      "Скопируйте ключ и вставьте его в поле ниже.",
+    ]);
     fireEvent.click(screen.getByText("Скрыть инструкцию"));
     expect(screen.queryByRole("listitem")).toBeNull();
   });

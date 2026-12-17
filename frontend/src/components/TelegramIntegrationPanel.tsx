@@ -13,6 +13,7 @@ import {
 } from "../api/client";
 import type { TelegramAccount, TelegramContact, TelegramCredentialsStatus } from "../types";
 import "./TelegramIntegrationPanel.css";
+import { t } from "../i18n";
 
 type LoginStep = "idle" | "phone" | "code" | "password";
 
@@ -48,7 +49,7 @@ export function TelegramIntegrationPanel(): JSX.Element {
       setContacts(cts);
     } catch (err) {
       console.error("Failed to load Telegram integration state:", err);
-      setError("Не удалось загрузить статус Telegram.");
+      setError(t("Не удалось загрузить статус Telegram."));
     }
   }
 
@@ -69,7 +70,7 @@ export function TelegramIntegrationPanel(): JSX.Element {
       setApiHashInput("");
     } catch (err) {
       console.error("Failed to save Telegram app credentials:", err);
-      setError(err instanceof Error ? err.message : "Не удалось сохранить api_id/api_hash.");
+      setError(err instanceof Error ? err.message : t("Не удалось сохранить api_id/api_hash."));
     } finally {
       setBusy(false);
     }
@@ -96,7 +97,7 @@ export function TelegramIntegrationPanel(): JSX.Element {
       setLoginStep("code");
     } catch (err) {
       console.error("Failed to start Telegram login:", err);
-      setError(err instanceof Error ? err.message : "Не удалось начать вход.");
+      setError(err instanceof Error ? err.message : t("Не удалось начать вход."));
     } finally {
       setBusy(false);
     }
@@ -118,7 +119,7 @@ export function TelegramIntegrationPanel(): JSX.Element {
       }
     } catch (err) {
       console.error("Failed to submit Telegram login code:", err);
-      setError(err instanceof Error ? err.message : "Не удалось подтвердить код.");
+      setError(err instanceof Error ? err.message : t("Не удалось подтвердить код."));
     } finally {
       setBusy(false);
     }
@@ -136,7 +137,7 @@ export function TelegramIntegrationPanel(): JSX.Element {
       await refresh();
     } catch (err) {
       console.error("Failed to submit Telegram 2FA password:", err);
-      setError(err instanceof Error ? err.message : "Не удалось подтвердить пароль.");
+      setError(err instanceof Error ? err.message : t("Не удалось подтвердить пароль."));
     } finally {
       setBusy(false);
     }
@@ -150,7 +151,7 @@ export function TelegramIntegrationPanel(): JSX.Element {
       setAccounts((current) => current.filter((a) => a.id !== accountId));
     } catch (err) {
       console.error("Failed to delete Telegram account:", err);
-      setError(err instanceof Error ? err.message : "Не удалось удалить аккаунт.");
+      setError(err instanceof Error ? err.message : t("Не удалось удалить аккаунт."));
     } finally {
       setBusy(false);
     }
@@ -168,7 +169,7 @@ export function TelegramIntegrationPanel(): JSX.Element {
       setContactInput("");
     } catch (err) {
       console.error("Failed to add a watched Telegram contact:", err);
-      setError(err instanceof Error ? err.message : "Не удалось добавить контакт.");
+      setError(err instanceof Error ? err.message : t("Не удалось добавить контакт."));
     } finally {
       setBusy(false);
     }
@@ -182,7 +183,7 @@ export function TelegramIntegrationPanel(): JSX.Element {
       setContacts((current) => current.filter((c) => c.id !== contactId));
     } catch (err) {
       console.error("Failed to delete a watched Telegram contact:", err);
-      setError(err instanceof Error ? err.message : "Не удалось удалить контакт.");
+      setError(err instanceof Error ? err.message : t("Не удалось удалить контакт."));
     } finally {
       setBusy(false);
     }
@@ -194,18 +195,16 @@ export function TelegramIntegrationPanel(): JSX.Element {
 
   return (
     <div className="settings-panel__field telegram-integration">
-      <span className="settings-panel__label">Telegram (личный аккаунт)</span>
+      <span className="settings-panel__label">{t("Telegram (личный аккаунт)")}</span>
       <p className="status-detail">
-        Вход как в обычный Telegram, не через бота — доступ к вашим личным перепискам, относитесь к нему как к
-        паролю от аккаунта. До {MAX_ACCOUNTS} аккаунтов, до {MAX_CONTACTS} избранных контактов (общий список на
-        все аккаунты).
+        {t("Вход как в обычный Telegram, не через бота — доступ к вашим личным перепискам, относитесь к нему как к паролю от аккаунта. До ")}{MAX_ACCOUNTS}{t(" аккаунтов, до ")}{MAX_CONTACTS}{t(" избранных контактов (общий список на все аккаунты).")}
       </p>
       {error && <p className="status-error">{error}</p>}
 
       {!credentials.configured ? (
         <>
           <p className="status-detail">
-            Сначала свои api_id/api_hash с my.telegram.org/apps — бесплатно, один раз на всё приложение.
+            {t("Сначала свои api_id/api_hash с my.telegram.org/apps — бесплатно, один раз на всё приложение.")}
           </p>
           <div className="row">
             <input
@@ -221,21 +220,21 @@ export function TelegramIntegrationPanel(): JSX.Element {
               placeholder="api_hash"
             />
             <button type="button" onClick={() => void handleSaveCredentials()} disabled={busy}>
-              Сохранить
+              {t("Сохранить")}
             </button>
           </div>
         </>
       ) : (
         <>
-          <p className="settings-panel__success">api_id/api_hash заданы.</p>
+          <p className="settings-panel__success">{t("api_id/api_hash заданы.")}</p>
 
           {accounts.map((account) => (
             <div key={account.id} className="telegram-integration__account row">
               <span>
-                {account.label} ({account.phone_number}) — {account.connected ? "подключён" : "не подключён"}
+                {account.label} ({account.phone_number}) — {account.connected ? t("подключён") : t("не подключён")}
               </span>
               <button type="button" onClick={() => void handleDeleteAccount(account.id)} disabled={busy}>
-                Отключить
+                {t("Отключить")}
               </button>
             </div>
           ))}
@@ -243,7 +242,7 @@ export function TelegramIntegrationPanel(): JSX.Element {
           {accounts.length < MAX_ACCOUNTS && loginStep === "idle" && (
             <div className="row">
               <button type="button" onClick={() => setLoginStep("phone")} disabled={busy}>
-                + Добавить аккаунт
+                {t("+ Добавить аккаунт")}
               </button>
             </div>
           )}
@@ -253,7 +252,7 @@ export function TelegramIntegrationPanel(): JSX.Element {
                 type="text"
                 value={labelInput}
                 onChange={(event) => setLabelInput(event.target.value)}
-                placeholder="Метка (например, Личный)"
+                placeholder={t("Метка (например, Личный)")}
               />
               <input
                 type="text"
@@ -262,7 +261,7 @@ export function TelegramIntegrationPanel(): JSX.Element {
                 placeholder="+380..."
               />
               <button type="button" onClick={() => void handleStartLogin()} disabled={busy}>
-                Отправить код
+                {t("Отправить код")}
               </button>
             </div>
           )}
@@ -272,10 +271,10 @@ export function TelegramIntegrationPanel(): JSX.Element {
                 type="text"
                 value={codeInput}
                 onChange={(event) => setCodeInput(event.target.value)}
-                placeholder="Код из Telegram"
+                placeholder={t("Код из Telegram")}
               />
               <button type="button" onClick={() => void handleSubmitCode()} disabled={busy}>
-                Подтвердить
+                {t("Подтвердить")}
               </button>
             </div>
           )}
@@ -285,22 +284,22 @@ export function TelegramIntegrationPanel(): JSX.Element {
                 type="password"
                 value={passwordInput}
                 onChange={(event) => setPasswordInput(event.target.value)}
-                placeholder="Облачный пароль (2FA)"
+                placeholder={t("Облачный пароль (2FA)")}
               />
               <button type="button" onClick={() => void handleSubmitPassword()} disabled={busy}>
-                Подтвердить
+                {t("Подтвердить")}
               </button>
             </div>
           )}
 
           <span className="settings-panel__label">
-            Избранные контакты ({contacts.length}/{MAX_CONTACTS})
+            {t("Избранные контакты (")}{contacts.length}/{MAX_CONTACTS})
           </span>
           {contacts.map((contact) => (
             <div key={contact.id} className="row">
               <span>{contact.identifier}</span>
               <button type="button" onClick={() => void handleDeleteContact(contact.id)} disabled={busy}>
-                Удалить
+                {t("Удалить")}
               </button>
             </div>
           ))}
@@ -313,7 +312,7 @@ export function TelegramIntegrationPanel(): JSX.Element {
                 placeholder="@username"
               />
               <button type="button" onClick={() => void handleAddContact()} disabled={busy}>
-                Добавить
+                {t("Добавить")}
               </button>
             </div>
           )}

@@ -3,6 +3,7 @@ import QRCode from "qrcode";
 import { getLanUrl } from "../api/client";
 import { getLanAccess, setLanAccess, type LanAccessState } from "../api/network";
 import { isElectron } from "../platform/electronAdapter";
+import { t } from "../i18n";
 
 const MAX_ATTEMPTS = 5;
 const RETRY_DELAY_MS = 1000;
@@ -50,7 +51,7 @@ export function LanQrPanel(): JSX.Element | null {
           return;
         }
         console.error("Failed to build the LAN QR code:", loadError);
-        setError("Не удалось определить адрес в локальной сети.");
+        setError(t("Не удалось определить адрес в локальной сети."));
       }
     }
 
@@ -67,7 +68,7 @@ export function LanQrPanel(): JSX.Element | null {
       setAccess(await setLanAccess(enabled));
     } catch (toggleError) {
       console.error("Failed to change LAN access:", toggleError);
-      setError("Не удалось изменить доступ из локальной сети.");
+      setError(t("Не удалось изменить доступ из локальной сети."));
     } finally {
       setBusy(false);
     }
@@ -87,21 +88,21 @@ export function LanQrPanel(): JSX.Element | null {
             disabled={busy || access.env_override}
             onChange={(event) => void handleToggle(event.target.checked)}
           />
-          Доступ с телефона по локальной сети
+          {t("Доступ с телефона по локальной сети")}
         </label>
       )}
       {access && !access.active && !access.restart_required && (
-        <p className="lan-url">Ассистент доступен только на этом компьютере.</p>
+        <p className="lan-url">{t("Ассистент доступен только на этом компьютере.")}</p>
       )}
       {access?.enabled && (
-        <p className="lan-url">Включайте только в доверенной сети: соединение не шифруется.</p>
+        <p className="lan-url">{t("Включайте только в доверенной сети: соединение не шифруется.")}</p>
       )}
       {access?.restart_required && (
-        <p className="status-warning">Перезапустите приложение, чтобы изменение вступило в силу.</p>
+        <p className="status-warning">{t("Перезапустите приложение, чтобы изменение вступило в силу.")}</p>
       )}
-      {access?.env_override && <p className="lan-url">Адрес задан переменной ASSISTANT_BIND_HOST.</p>}
+      {access?.env_override && <p className="lan-url">{t("Адрес задан переменной ASSISTANT_BIND_HOST.")}</p>}
       {error && <p className="status-error">{error}</p>}
-      {access?.active && qrDataUrl && <img src={qrDataUrl} alt={`QR-код для ${url}`} width={160} height={160} />}
+      {access?.active && qrDataUrl && <img src={qrDataUrl} alt={t("QR-код для {url}", { url })} width={160} height={160} />}
       {access?.active && url && <p className="lan-url">{url}</p>}
     </div>
   );

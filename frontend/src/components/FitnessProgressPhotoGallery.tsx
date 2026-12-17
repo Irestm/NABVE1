@@ -8,6 +8,7 @@ import {
 } from "../api/client";
 import type { FitnessProgressPhoto } from "../types";
 import "./FitnessProgressPhotoGallery.css";
+import { interfaceLocale, t } from "../i18n";
 
 const HIDE_STORAGE_KEY = "fitnessHideProgressPhotos";
 
@@ -35,7 +36,7 @@ export function FitnessProgressPhotoGallery(): JSX.Element {
       setError("");
     } catch (err) {
       console.error("Failed to load progress photos:", err);
-      setError("Не удалось загрузить прогресс-фото.");
+      setError(t("Не удалось загрузить прогресс-фото."));
     }
   }
 
@@ -67,7 +68,7 @@ export function FitnessProgressPhotoGallery(): JSX.Element {
       await refresh();
     } catch (err) {
       console.error("Failed to upload a progress photo:", err);
-      setError("Не удалось сохранить фото.");
+      setError(t("Не удалось сохранить фото."));
     } finally {
       setSaving(false);
       if (fileInputRef.current) {
@@ -83,7 +84,7 @@ export function FitnessProgressPhotoGallery(): JSX.Element {
       setPhotos((current) => current.filter((photo) => photo.id !== photoId));
     } catch (err) {
       console.error("Failed to delete a progress photo:", err);
-      setError("Не удалось удалить фото.");
+      setError(t("Не удалось удалить фото."));
     } finally {
       setDeletingId(null);
     }
@@ -94,19 +95,19 @@ export function FitnessProgressPhotoGallery(): JSX.Element {
       <div className="fitness-progress-photos__toolbar">
         <label className="fitness-progress-photos__hide-toggle">
           <input type="checkbox" checked={hidden} onChange={toggleHidden} />
-          Скрыть эту секцию
+          {t("Скрыть эту секцию")}
         </label>
       </div>
 
       {hidden ? (
-        <p className="status-detail">Секция скрыта в настройках этого браузера.</p>
+        <p className="status-detail">{t("Секция скрыта в настройках этого браузера.")}</p>
       ) : (
         <>
           {error && <p className="status-error">{error}</p>}
           <div className="row">
-            <input type="text" placeholder="Заметка (необязательно)" value={note} onChange={(event) => setNote(event.target.value)} />
+            <input type="text" placeholder={t("Заметка (необязательно)")} value={note} onChange={(event) => setNote(event.target.value)} />
             <label className="fitness-progress-photos__upload-button">
-              Добавить фото
+              {t("Добавить фото")}
               <input
                 ref={fileInputRef}
                 type="file"
@@ -124,19 +125,19 @@ export function FitnessProgressPhotoGallery(): JSX.Element {
                   <img
                     className="fitness-progress-photos__thumb"
                     src={getFitnessProgressPhotoFileUrl(photo.id)}
-                    alt={photo.note ?? "Прогресс-фото"}
+                    alt={photo.note ?? t("Прогресс-фото")}
                   />
                   <button
                     type="button"
                     className="fitness-progress-photos__delete"
                     onClick={() => void handleDelete(photo.id)}
                     disabled={deletingId === photo.id}
-                    title="Удалить фото"
+                    title={t("Удалить фото")}
                   >
                     <Trash2 size={14} />
                   </button>
                   <span className="fitness-progress-photos__date">
-                    {new Date(photo.taken_at).toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" })}
+                    {new Date(photo.taken_at).toLocaleDateString(interfaceLocale(), { day: "2-digit", month: "2-digit" })}
                   </span>
                 </div>
                 {photo.note && <p className="fitness-progress-photos__note">{photo.note}</p>}

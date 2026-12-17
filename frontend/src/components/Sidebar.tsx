@@ -4,6 +4,8 @@ import type { CollapsibleCardAccent } from "./CollapsibleCard";
 import { SettingsPanel } from "./SettingsPanel";
 import type { DesignId } from "../design/types";
 import "./Sidebar.css";
+import { phrase, t } from "../i18n";
+import type { Phrase } from "../i18n";
 
 export type Page = "assistant" | "commands" | "fitness" | "learning" | "integrations" | "providers";
 
@@ -18,18 +20,18 @@ const ACCENT_VARS: Record<CollapsibleCardAccent, string> = {
 
 interface SidebarItem {
   id: Page;
-  label: string;
+  label: Phrase;
   icon: ReactNode;
   accent: CollapsibleCardAccent;
 }
 
 const ITEMS: SidebarItem[] = [
-  { id: "assistant", label: "Ассистент", icon: <MessageCircle size={26} />, accent: "blue" },
-  { id: "commands", label: "Системные команды", icon: <Terminal size={26} />, accent: "purple" },
-  { id: "fitness", label: "Фитнес", icon: <Dumbbell size={26} />, accent: "green" },
-  { id: "learning", label: "Обучение", icon: <GraduationCap size={26} />, accent: "blue" },
-  { id: "integrations", label: "Интеграции", icon: <Plug size={26} />, accent: "red" },
-  { id: "providers", label: "Провайдеры ИИ", icon: <Cpu size={26} />, accent: "amber" },
+  { id: "assistant", label: phrase("Ассистент"), icon: <MessageCircle size={26} />, accent: "blue" },
+  { id: "commands", label: phrase("Системные команды"), icon: <Terminal size={26} />, accent: "purple" },
+  { id: "fitness", label: phrase("Фитнес"), icon: <Dumbbell size={26} />, accent: "green" },
+  { id: "learning", label: phrase("Обучение"), icon: <GraduationCap size={26} />, accent: "blue" },
+  { id: "integrations", label: phrase("Интеграции"), icon: <Plug size={26} />, accent: "red" },
+  { id: "providers", label: phrase("Провайдеры ИИ"), icon: <Cpu size={26} />, accent: "amber" },
 ];
 
 interface SidebarProps {
@@ -41,7 +43,7 @@ interface SidebarProps {
 
 export function Sidebar({ activePage, onSelect, designId, onDesignChange }: SidebarProps): JSX.Element {
   return (
-    <nav className="sidebar" aria-label="Разделы NABVE">
+    <nav className="sidebar" aria-label={t("Разделы NABVE")}>
       <div className="sidebar__items">
         {ITEMS.map((item) => (
           <button
@@ -55,7 +57,7 @@ export function Sidebar({ activePage, onSelect, designId, onDesignChange }: Side
             <span className="sidebar__item-icon" aria-hidden="true">
               {item.icon}
             </span>
-            <span className="sidebar__item-label">{item.label}</span>
+            <span className="sidebar__item-label">{t(item.label)}</span>
           </button>
         ))}
       </div>

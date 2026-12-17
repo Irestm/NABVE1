@@ -12,6 +12,8 @@ import { PowerSettingsPanel } from "./PowerSettingsPanel";
 import { VoiceSettingsPanel } from "./VoiceSettingsPanel";
 import type { DesignId } from "../design/types";
 import "./SettingsPanel.css";
+import { INTERFACE_LANGUAGES, setInterfaceLanguage, t, useInterfaceLanguage } from "../i18n";
+import type { InterfaceLanguage } from "../i18n";
 
 const ASSISTANT_NAME_KEY = "assistant_name";
 const ABOUT_ME_KEY = "about_me";
@@ -36,6 +38,7 @@ interface SettingsPanelProps {
 }
 
 export function SettingsPanel({ designId, onDesignChange }: SettingsPanelProps): JSX.Element {
+  const language = useInterfaceLanguage();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<SettingsTab>("design");
   const [loaded, setLoaded] = useState(false);
@@ -90,7 +93,7 @@ export function SettingsPanel({ designId, onDesignChange }: SettingsPanelProps):
       } catch (error) {
         if (!cancelled) {
           console.error("Failed to load profile settings:", error);
-          setError("Не удалось загрузить настройки профиля.");
+          setError(t("Не удалось загрузить настройки профиля."));
         }
       }
     }
@@ -121,7 +124,7 @@ export function SettingsPanel({ designId, onDesignChange }: SettingsPanelProps):
     checkClaudeStatus()
       .catch((error) => {
         console.error("Failed to check Claude Code CLI status:", error);
-        setClaudeStatus({ loggedIn: false, email: undefined, error: "Не удалось проверить статус." });
+        setClaudeStatus({ loggedIn: false, email: undefined, error: t("Не удалось проверить статус.") });
       })
       .finally(() => setClaudeChecking(false));
   }, [open, tab, claudeStatus]);
@@ -172,10 +175,10 @@ export function SettingsPanel({ designId, onDesignChange }: SettingsPanelProps):
     try {
       await setProfileFact(ASSISTANT_NAME_KEY, trimmed);
       setSavedName(trimmed);
-      setNameStatus("Сохранено.");
+      setNameStatus(t("Сохранено."));
     } catch (error) {
       console.error("Failed to save the assistant name:", error);
-      setNameStatus("Не удалось сохранить имя.");
+      setNameStatus(t("Не удалось сохранить имя."));
     }
   }
 
@@ -189,10 +192,10 @@ export function SettingsPanel({ designId, onDesignChange }: SettingsPanelProps):
       await setProfileFact(STOP_WORD_KEY, normalized);
       setSavedStopWord(normalized);
       setStopWordInput(normalized);
-      setStopWordStatus("Сохранено.");
+      setStopWordStatus(t("Сохранено."));
     } catch (error) {
       console.error("Failed to save the stop word:", error);
-      setStopWordStatus("Не удалось сохранить стоп-слово.");
+      setStopWordStatus(t("Не удалось сохранить стоп-слово."));
     }
   }
 
@@ -208,12 +211,12 @@ export function SettingsPanel({ designId, onDesignChange }: SettingsPanelProps):
       setSavedAbout(trimmed);
       setAboutStatus(
         extractedKeys.length > 0
-          ? `Запомнил (выделил ${extractedKeys.length} факт(а/ов): ${extractedKeys.join(", ")}).`
-          : "Запомнил дословно.",
+          ? t("Запомнил (выделил {length} факт(а/ов): {extractedKeys}).", { length: extractedKeys.length, extractedKeys: extractedKeys.join(", ") })
+          : t("Запомнил дословно."),
       );
     } catch (error) {
       console.error("Failed to save the about-me text:", error);
-      setAboutStatus("Не удалось сохранить.");
+      setAboutStatus(t("Не удалось сохранить."));
     } finally {
       setSavingAbout(false);
     }
@@ -227,7 +230,7 @@ export function SettingsPanel({ designId, onDesignChange }: SettingsPanelProps):
       setGender(next);
     } catch (error) {
       console.error("Failed to save the gender setting:", error);
-      setError("Не удалось сохранить обращение.");
+      setError(t("Не удалось сохранить обращение."));
     } finally {
       setSavingGender(false);
     }
@@ -244,21 +247,21 @@ export function SettingsPanel({ designId, onDesignChange }: SettingsPanelProps):
         <span className="sidebar__item-icon" aria-hidden="true">
           <SettingsIcon size={20} />
         </span>
-        <span className="sidebar__item-label">Настройки ассистента</span>
+        <span className="sidebar__item-label">{t("Настройки ассистента")}</span>
       </button>
 
       {open &&
         createPortal(
-          <div className="settings-overlay" role="dialog" aria-modal="true" aria-label="Настройки">
+          <div className="settings-overlay" role="dialog" aria-modal="true" aria-label={t("Настройки")}>
             <div className="settings-overlay__backdrop" onClick={() => setOpen(false)} />
           <div className="settings-panel">
             <div className="settings-panel__header">
-              <h2>Настройки</h2>
+              <h2>{t("Настройки")}</h2>
               <button
                 type="button"
                 className="settings-panel__close"
                 onClick={() => setOpen(false)}
-                aria-label="Закрыть настройки"
+                aria-label={t("Закрыть настройки")}
               >
                 ×
               </button>
@@ -270,49 +273,49 @@ export function SettingsPanel({ designId, onDesignChange }: SettingsPanelProps):
                 className={`settings-panel__tab${tab === "design" ? " settings-panel__tab--active" : ""}`}
                 onClick={() => setTab("design")}
               >
-                Дизайн
+                {t("Дизайн")}
               </button>
               <button
                 type="button"
                 className={`settings-panel__tab${tab === "profile" ? " settings-panel__tab--active" : ""}`}
                 onClick={() => setTab("profile")}
               >
-                Профиль
+                {t("Профиль")}
               </button>
               <button
                 type="button"
                 className={`settings-panel__tab${tab === "voice" ? " settings-panel__tab--active" : ""}`}
                 onClick={() => setTab("voice")}
               >
-                Голос
+                {t("Голос")}
               </button>
               <button
                 type="button"
                 className={`settings-panel__tab${tab === "personality" ? " settings-panel__tab--active" : ""}`}
                 onClick={() => setTab("personality")}
               >
-                Личность
+                {t("Личность")}
               </button>
               <button
                 type="button"
                 className={`settings-panel__tab${tab === "power" ? " settings-panel__tab--active" : ""}`}
                 onClick={() => setTab("power")}
               >
-                Питание
+                {t("Питание")}
               </button>
               <button
                 type="button"
                 className={`settings-panel__tab${tab === "code" ? " settings-panel__tab--active" : ""}`}
                 onClick={() => setTab("code")}
               >
-                Генерация кода
+                {t("Генерация кода")}
               </button>
               <button
                 type="button"
                 className={`settings-panel__tab${tab === "diagnostics" ? " settings-panel__tab--active" : ""}`}
                 onClick={() => setTab("diagnostics")}
               >
-                Диагностика
+                {t("Диагностика")}
               </button>
             </div>
 
@@ -336,48 +339,62 @@ export function SettingsPanel({ designId, onDesignChange }: SettingsPanelProps):
                           onDesignChange(design.id);
                         }
                       }}
-                      title={design.description}
+                      title={t(design.description)}
                     >
                       <span className="design-card__preview" aria-hidden="true">
                         <Component state="idle" />
                       </span>
-                      <span className="design-card__name">{design.name}</span>
-                      <span className="design-card__tagline">{design.tagline}</span>
+                      <span className="design-card__name">{t(design.name)}</span>
+                      <span className="design-card__tagline">{t(design.tagline)}</span>
                     </div>
                   );
                 })}
               </div>
             ) : tab === "profile" ? (
               <div className="settings-panel__profile">
-                {!loaded && !error && <p className="status-detail">Загрузка…</p>}
+                {!loaded && !error && <p className="status-detail">{t("Загрузка…")}</p>}
+
+                <label className="settings-panel__field">
+                  <span className="settings-panel__label">{t("Язык интерфейса")}</span>
+                  <select
+                    value={language}
+                    onChange={(event) => setInterfaceLanguage(event.target.value as InterfaceLanguage)}
+                  >
+                    {INTERFACE_LANGUAGES.map(({ code, label }) => (
+                      <option key={code} value={code}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
 
                 <div className="settings-panel__field">
-                  <span className="settings-panel__label">Имя ассистента</span>
+                  <span className="settings-panel__label">{t("Имя ассистента")}</span>
                   <div className="row">
                     <input
                       type="text"
                       value={nameInput}
                       onChange={(event) => setNameInput(event.target.value)}
-                      placeholder="Как называть себя"
+                      placeholder={t("Как называть себя")}
                     />
                     <button
                       type="button"
                       onClick={() => void handleSaveName()}
                       disabled={!nameInput.trim() || nameInput.trim() === savedName}
                     >
-                      Сохранить
+                      {t("Сохранить")}
                     </button>
                   </div>
                   {nameStatus && <p className="status-detail">{nameStatus}</p>}
                 </div>
 
                 <div className="settings-panel__field">
-                  <span className="settings-panel__label">О себе</span>
+                  <span className="settings-panel__label">{t("О себе")}</span>
                   <textarea
                     className="settings-panel__about-input"
                     value={aboutInput}
                     onChange={(event) => setAboutInput(event.target.value)}
-                    placeholder="Расскажи о себе — ассистент запомнит это"
+                    placeholder={t("Расскажи о себе — ассистент запомнит это")}
                     rows={5}
                   />
                   <div className="row">
@@ -386,14 +403,14 @@ export function SettingsPanel({ designId, onDesignChange }: SettingsPanelProps):
                       onClick={() => void handleSaveAbout()}
                       disabled={savingAbout || !aboutInput.trim() || aboutInput.trim() === savedAbout}
                     >
-                      {savingAbout ? "Запоминаю…" : "Запомнить"}
+                      {savingAbout ? t("Запоминаю…") : t("Запомнить")}
                     </button>
                   </div>
                   {aboutStatus && <p className="status-detail">{aboutStatus}</p>}
                 </div>
 
                 <div className="settings-panel__field">
-                  <span className="settings-panel__label">Обращение</span>
+                  <span className="settings-panel__label">{t("Обращение")}</span>
                   <div className="row">
                     <label className="settings-panel__radio">
                       <input
@@ -403,7 +420,7 @@ export function SettingsPanel({ designId, onDesignChange }: SettingsPanelProps):
                         disabled={savingGender}
                         onChange={() => void handleGenderChange("male")}
                       />
-                      Сэр (мужской)
+                      {t("Сэр (мужской)")}
                     </label>
                     <label className="settings-panel__radio">
                       <input
@@ -413,30 +430,29 @@ export function SettingsPanel({ designId, onDesignChange }: SettingsPanelProps):
                         disabled={savingGender}
                         onChange={() => void handleGenderChange("female")}
                       />
-                      Мэм (женский)
+                      {t("Мэм (женский)")}
                     </label>
                   </div>
                 </div>
 
                 <div className="settings-panel__field">
-                  <span className="settings-panel__label">Стоп-слово</span>
+                  <span className="settings-panel__label">{t("Стоп-слово")}</span>
                   <p className="status-detail">
-                    Скажите его в любой момент, чтобы ассистент перестал реагировать на что-либо, и повторите то же
-                    слово ещё раз, чтобы он снова начал вас слушать.
+                    {t("Скажите его в любой момент, чтобы ассистент перестал реагировать на что-либо, и повторите то же слово ещё раз, чтобы он снова начал вас слушать.")}
                   </p>
                   <div className="row">
                     <input
                       type="text"
                       value={stopWordInput}
                       onChange={(event) => setStopWordInput(event.target.value)}
-                      placeholder="Например: стоп"
+                      placeholder={t("Например: стоп")}
                     />
                     <button
                       type="button"
                       onClick={() => void handleSaveStopWord()}
                       disabled={!stopWordInput.trim() || stopWordInput.trim() === savedStopWord}
                     >
-                      Сохранить
+                      {t("Сохранить")}
                     </button>
                   </div>
                   {stopWordStatus && <p className="status-detail">{stopWordStatus}</p>}
@@ -458,23 +474,22 @@ export function SettingsPanel({ designId, onDesignChange }: SettingsPanelProps):
             ) : tab === "code" ? (
               <div className="settings-panel__profile">
                 <div className="settings-panel__field">
-                  <span className="settings-panel__label">Подключение Claude для генерации кода</span>
+                  <span className="settings-panel__label">{t("Подключение Claude для генерации кода")}</span>
                   <p className="status-detail">
-                    Единая точка правды для генерации кода в проекте (плагины, PHP-фиксы и т.д.) — Claude Code CLI.
-                    Если он уже авторизован на этой машине (например, из сессии PyCharm), отдельный вход не нужен.
+                    {t("Единая точка правды для генерации кода в проекте (плагины, PHP-фиксы и т.д.) — Claude Code CLI. Если он уже авторизован на этой машине (например, из сессии PyCharm), отдельный вход не нужен.")}
                   </p>
-                  {claudeChecking && !claudeStatus && <p className="status-detail">Проверяю статус…</p>}
+                  {claudeChecking && !claudeStatus && <p className="status-detail">{t("Проверяю статус…")}</p>}
                   {claudeStatus && (
                     <p className={claudeStatus.loggedIn ? "settings-panel__success" : "status-error"}>
                       {claudeStatus.loggedIn
-                        ? `Claude подключён${claudeStatus.email ? ` (${claudeStatus.email})` : ""}`
-                        : `Claude не подключён — генерация кода недоступна${claudeStatus.error ? ` (${claudeStatus.error})` : ""}`}
+                        ? t("Claude подключён{value}", { value: claudeStatus.email ? ` (${claudeStatus.email})` : "" })
+                        : t("Claude не подключён — генерация кода недоступна{value}", { value: claudeStatus.error ? ` (${claudeStatus.error})` : "" })}
                     </p>
                   )}
                   {claudeStatus && !claudeStatus.loggedIn && (
                     <div className="row">
                       <button type="button" onClick={() => void handleClaudeLogin()} disabled={claudeLoggingIn}>
-                        {claudeLoggingIn ? "Ожидаю вход в браузере…" : "Войти в Claude"}
+                        {claudeLoggingIn ? t("Ожидаю вход в браузере…") : t("Войти в Claude")}
                       </button>
                     </div>
                   )}

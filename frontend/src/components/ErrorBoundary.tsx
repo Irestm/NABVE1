@@ -1,6 +1,7 @@
 import { Component } from "react";
 import type { ErrorInfo, ReactNode } from "react";
 import "./ErrorBoundary.css";
+import { t } from "../i18n";
 
 interface ErrorBoundaryProps {
   label: string;
@@ -33,10 +34,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     }
     return (
       <div className="error-boundary" role="alert">
-        <p className="error-boundary__title">Раздел «{this.props.label}» не загрузился</p>
-        <p className="error-boundary__message">{error.message || "Неизвестная ошибка"}</p>
+        <p className="error-boundary__title">{t("Раздел «")}{this.props.label}{t("» не загрузился")}</p>
+        <p className="error-boundary__message">{error.message || t("Неизвестная ошибка")}</p>
         <button type="button" className="error-boundary__retry" onClick={this.handleRetry}>
-          Повторить
+          {t("Повторить")}
         </button>
       </div>
     );

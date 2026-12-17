@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { Clapperboard, FileUp, Link2, Sparkles, Tv } from "lucide-react";
 import { importFromLink, importSrt } from "../../api/english";
 import type { ImportedEpisode, LinkImportRequest, NeedsInput, ShowOption, TitleKind } from "../../api/english";
+import { t } from "../../i18n";
 
 interface ImportPanelProps {
   onImported: (imported: ImportedEpisode) => void;
@@ -42,7 +43,7 @@ function OptionCard({ option, onPick, disabled }: { option: ShowOption; onPick: 
       <span className="ql-title-option__text">
         <span>{option.name}</span>
         <span className="ql-muted">
-          {option.kind === "movie" ? "фильм" : "сериал"}
+          {option.kind === "movie" ? t("фильм") : t("сериал")}
           {option.year ? ` · ${option.year}` : ""}
         </span>
       </span>
@@ -93,7 +94,7 @@ export function ImportPanel({ onImported }: ImportPanelProps): JSX.Element {
         }));
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Не удалось импортировать.");
+      setError(err instanceof Error ? err.message : t("Не удалось импортировать."));
     } finally {
       setBusy(false);
     }
@@ -126,11 +127,11 @@ export function ImportPanel({ onImported }: ImportPanelProps): JSX.Element {
     const episode = toNumber(details.episode);
     const year = toNumber(details.year);
     if (!details.title.trim()) {
-      setError(details.kind === "movie" ? "Укажите название фильма." : "Укажите сериал.");
+      setError(details.kind === "movie" ? t("Укажите название фильма.") : t("Укажите сериал."));
       return;
     }
     if (details.kind === "series" && (season === null || episode === null)) {
-      setError("Укажите сезон и серию.");
+      setError(t("Укажите сезон и серию."));
       return;
     }
     setBusy(true);
@@ -150,7 +151,7 @@ export function ImportPanel({ onImported }: ImportPanelProps): JSX.Element {
       reset();
       onImported(imported);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Не удалось загрузить файл.");
+      setError(err instanceof Error ? err.message : t("Не удалось загрузить файл."));
     } finally {
       setBusy(false);
       if (fileRef.current) {
@@ -160,7 +161,7 @@ export function ImportPanel({ onImported }: ImportPanelProps): JSX.Element {
   }
 
   const kindSwitch = (
-    <div className="ql-segmented" role="group" aria-label="Что импортируем">
+    <div className="ql-segmented" role="group" aria-label={t("Что импортируем")}>
       {(["series", "movie"] as TitleKind[]).map((kind) => (
         <button
           key={kind}
@@ -169,7 +170,7 @@ export function ImportPanel({ onImported }: ImportPanelProps): JSX.Element {
           aria-pressed={details.kind === kind}
           onClick={() => setDetails({ ...details, kind })}
         >
-          {kind === "series" ? <Tv size={16} /> : <Clapperboard size={16} />} {kind === "series" ? "Сериал" : "Фильм"}
+          {kind === "series" ? <Tv size={16} /> : <Clapperboard size={16} />} {kind === "series" ? t("Сериал") : t("Фильм")}
         </button>
       ))}
     </div>
@@ -180,7 +181,7 @@ export function ImportPanel({ onImported }: ImportPanelProps): JSX.Element {
       {kindSwitch}
       <div className="ql-details">
         <label className="ql-field ql-details__title">
-          <span className="ql-field__label">{details.kind === "movie" ? "Фильм" : "Сериал"}</span>
+          <span className="ql-field__label">{details.kind === "movie" ? t("Фильм") : t("Сериал")}</span>
           <input
             className="ql-input"
             value={details.title}
@@ -191,7 +192,7 @@ export function ImportPanel({ onImported }: ImportPanelProps): JSX.Element {
         {details.kind === "series" ? (
           <>
             <label className="ql-field">
-              <span className="ql-field__label">Сезон</span>
+              <span className="ql-field__label">{t("Сезон")}</span>
               <input
                 className="ql-input"
                 inputMode="numeric"
@@ -201,7 +202,7 @@ export function ImportPanel({ onImported }: ImportPanelProps): JSX.Element {
               />
             </label>
             <label className="ql-field">
-              <span className="ql-field__label">Серия</span>
+              <span className="ql-field__label">{t("Серия")}</span>
               <input
                 className="ql-input"
                 inputMode="numeric"
@@ -213,7 +214,7 @@ export function ImportPanel({ onImported }: ImportPanelProps): JSX.Element {
           </>
         ) : (
           <label className="ql-field">
-            <span className="ql-field__label">Год</span>
+            <span className="ql-field__label">{t("Год")}</span>
             <input
               className="ql-input"
               inputMode="numeric"
@@ -235,11 +236,11 @@ export function ImportPanel({ onImported }: ImportPanelProps): JSX.Element {
           checked={details.split}
           onChange={(event) => setDetails({ ...details, split: event.target.checked })}
         />
-        <span>Разбить фильм на части</span>
+        <span>{t("Разбить фильм на части")}</span>
       </label>
       {details.split && (
         <label className="ql-split-row__minutes">
-          <span>по</span>
+          <span>{t("по")}</span>
           <input
             className="ql-input ql-input--narrow"
             type="number"
@@ -252,9 +253,9 @@ export function ImportPanel({ onImported }: ImportPanelProps): JSX.Element {
                 partMinutes: Math.min(MAX_PART, Math.max(MIN_PART, Number(event.target.value) || MIN_PART)),
               })
             }
-            aria-label="Длительность части в минутах"
+            aria-label={t("Длительность части в минутах")}
           />
-          <span>мин</span>
+          <span>{t("мин")}</span>
         </label>
       )}
     </div>
@@ -276,7 +277,7 @@ export function ImportPanel({ onImported }: ImportPanelProps): JSX.Element {
   );
 
   return (
-    <section className="ql-card ql-import" aria-label="Добавить серию или фильм">
+    <section className="ql-card ql-import" aria-label={t("Добавить серию или фильм")}>
       <div className="ql-tabs" role="tablist">
         <button
           type="button"
@@ -285,7 +286,7 @@ export function ImportPanel({ onImported }: ImportPanelProps): JSX.Element {
           className={tab === "link" ? "ql-tabs__tab ql-tabs__tab--active" : "ql-tabs__tab"}
           onClick={() => setTab("link")}
         >
-          <Link2 size={16} /> По ссылке
+          <Link2 size={16} />{t(" По ссылке")}
         </button>
         <button
           type="button"
@@ -297,7 +298,7 @@ export function ImportPanel({ onImported }: ImportPanelProps): JSX.Element {
             reset();
           }}
         >
-          <FileUp size={16} /> Файл .srt
+          <FileUp size={16} />{t(" Файл .srt")}
         </button>
       </div>
 
@@ -309,11 +310,11 @@ export function ImportPanel({ onImported }: ImportPanelProps): JSX.Element {
               type="url"
               value={url}
               onChange={(event) => setUrl(event.target.value)}
-              placeholder="Ссылка на серию или фильм: YouTube, стриминг, IMDb…"
+              placeholder={t("Ссылка на серию или фильм: YouTube, стриминг, IMDb…")}
               disabled={busy}
             />
             <button type="submit" className="ql-button ql-button--primary" disabled={busy || !url.trim()}>
-              {busy ? "Ищу…" : "Создать квиз"}
+              {busy ? t("Ищу…") : t("Создать квиз")}
             </button>
           </form>
           {movieSplit}
@@ -326,7 +327,7 @@ export function ImportPanel({ onImported }: ImportPanelProps): JSX.Element {
                 <>
                   {detailsFields}
                   {needs.alternatives.length > 0 && (
-                    <p className="ql-muted">Возможно: {needs.alternatives.join(", ")}</p>
+                    <p className="ql-muted">{t("Возможно: ")}{needs.alternatives.join(", ")}</p>
                   )}
                   <button
                     type="button"
@@ -334,7 +335,7 @@ export function ImportPanel({ onImported }: ImportPanelProps): JSX.Element {
                     onClick={() => void run(withDetails(request))}
                     disabled={busy}
                   >
-                    Продолжить
+                    {t("Продолжить")}
                   </button>
                 </>
               )}
@@ -377,7 +378,7 @@ export function ImportPanel({ onImported }: ImportPanelProps): JSX.Element {
                       onClick={() => fileRef.current?.click()}
                       disabled={busy}
                     >
-                      <FileUp size={18} /> Загрузить .srt
+                      <FileUp size={18} />{t(" Загрузить .srt")}
                     </button>
                     <button
                       type="button"
@@ -385,7 +386,7 @@ export function ImportPanel({ onImported }: ImportPanelProps): JSX.Element {
                       onClick={() => void run({ ...withDetails(request), allow_ai_guess: true })}
                       disabled={busy}
                     >
-                      <Sparkles size={18} /> Примерный вариант от ИИ
+                      <Sparkles size={18} />{t(" Примерный вариант от ИИ")}
                     </button>
                   </div>
                 </>
@@ -403,7 +404,7 @@ export function ImportPanel({ onImported }: ImportPanelProps): JSX.Element {
             onClick={() => fileRef.current?.click()}
             disabled={busy}
           >
-            <FileUp size={18} /> {busy ? "Обрабатываю…" : "Выбрать файл .srt"}
+            <FileUp size={18} /> {busy ? t("Обрабатываю…") : t("Выбрать файл .srt")}
           </button>
         </>
       )}

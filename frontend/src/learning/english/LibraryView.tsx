@@ -5,7 +5,8 @@ import type { EnglishEpisode, EnglishLibrary, EnglishTitle, ImportedEpisode } fr
 import { CredentialsDialog } from "./CredentialsDialog";
 import { FilterOverrideDialog } from "./FilterOverrideDialog";
 import { ImportPanel } from "./ImportPanel";
-import { phrasesLabel, pluralRu, wordsLabel } from "./format";
+import { phrasesLabel, countLabel, wordsLabel } from "./format";
+import { t } from "../../i18n";
 
 interface LibraryViewProps {
   library: EnglishLibrary | null;
@@ -35,11 +36,11 @@ function EpisodeTile({
         <span className="ql-set__footer">
           {episode.source === "ai_guess" && (
             <span className="ql-badge ql-badge--warn">
-              <TriangleAlert size={12} /> неточно
+              <TriangleAlert size={12} />{t(" неточно")}
             </span>
           )}
-          {!hasCards && episode.word_count > 0 && <span className="ql-badge">карточки не созданы</span>}
-          {episode.has_override && <span className="ql-badge">свои уровни</span>}
+          {!hasCards && episode.word_count > 0 && <span className="ql-badge">{t("карточки не созданы")}</span>}
+          {episode.has_override && <span className="ql-badge">{t("свои уровни")}</span>}
         </span>
       </button>
     </li>
@@ -60,9 +61,9 @@ function TitleFolder({
   const meta =
     title.kind === "movie"
       ? title.episodes.length > 1
-        ? pluralRu(title.episodes.length, "часть", "части", "частей")
-        : "целиком"
-      : `${title.episodes.length} эп. · ${wordsLabel(title.words)}, ${phrasesLabel(title.phrases)}`;
+        ? countLabel(title.episodes.length, t("часть"), t("части"), t("частей"))
+        : t("целиком")
+      : t("{length} эп. · {wordsLabel}, {phrasesLabel}", { length: title.episodes.length, wordsLabel: wordsLabel(title.words), phrasesLabel: phrasesLabel(title.phrases) });
 
   return (
     <li className="ql-folder">
@@ -77,8 +78,8 @@ function TitleFolder({
           type="button"
           className={title.has_override ? "ql-icon-button ql-icon-button--marked" : "ql-icon-button"}
           onClick={() => onOverride(title)}
-          aria-label={`Свои настройки уровней для «${title.name}»`}
-          title="Свои настройки уровней"
+          aria-label={t("Свои настройки уровней для «{name}»", { name: title.name })}
+          title={t("Свои настройки уровней")}
         >
           <SlidersHorizontal size={18} />
         </button>
@@ -109,17 +110,17 @@ export function LibraryView({
   return (
     <div className="ql-library">
       <div className="ql-row ql-row--spread">
-        <h2 className="ql-page-title">Английский по сериалам и фильмам</h2>
+        <h2 className="ql-page-title">{t("Английский по сериалам и фильмам")}</h2>
         <div className="ql-row">
           <button type="button" className="ql-button ql-button--ghost" onClick={() => setCredentialsOpen(true)}>
-            <KeyRound size={18} /> Источники субтитров
+            <KeyRound size={18} />{t(" Источники субтитров")}
           </button>
           <button
             type="button"
             className="ql-icon-button"
             onClick={onOpenSettings}
-            aria-label="Настройки английского"
-            title="Настройки английского"
+            aria-label={t("Настройки английского")}
+            title={t("Настройки английского")}
           >
             <Settings size={20} />
           </button>
@@ -127,18 +128,18 @@ export function LibraryView({
         </div>
       </div>
       <p className="ql-muted">
-        Вставьте ссылку на серию или фильм — NABVE найдёт английские субтитры, выберет слова и выражения и соберёт квиз.
+        {t("Вставьте ссылку на серию или фильм — NABVE найдёт английские субтитры, выберет слова и выражения и соберёт квиз.")}
       </p>
 
       <ImportPanel onImported={onImported} />
 
       {error && <p className="ql-error">{error}</p>}
       {library === null ? (
-        <p className="ql-muted">Загрузка библиотеки…</p>
+        <p className="ql-muted">{t("Загрузка библиотеки…")}</p>
       ) : library.titles.length === 0 ? (
         <div className="ql-card ql-empty">
-          <p className="ql-empty__title">Пока пусто</p>
-          <p className="ql-muted">Добавьте первую серию или фильм по ссылке или загрузите файл .srt.</p>
+          <p className="ql-empty__title">{t("Пока пусто")}</p>
+          <p className="ql-muted">{t("Добавьте первую серию или фильм по ссылке или загрузите файл .srt.")}</p>
         </div>
       ) : (
         <ul className="ql-folders">
@@ -149,7 +150,7 @@ export function LibraryView({
       )}
       {library && (
         <p className="ql-attribution">
-          Уровни слов: {library.cefr_attribution}. Выражения: {library.lexicon_attribution}.
+          {t("Уровни слов: ")}{library.cefr_attribution}{t(". Выражения: ")}{library.lexicon_attribution}.
         </p>
       )}
 

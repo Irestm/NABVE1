@@ -8,15 +8,17 @@ import { MinesweeperGame } from "./MinesweeperGame";
 import { SolitaireGame } from "./SolitaireGame";
 import { SolitaireIcon } from "./SolitaireIcon";
 import "./BoardGamesPanel.css";
+import { phrase, t } from "../i18n";
+import type { Phrase } from "../i18n";
 
 const KIND_ICON: Record<BoardGameKind, (props: { size?: number }) => ReactNode> = {
   chess: Crown,
   checkers: CheckersIcon,
 };
 
-const KIND_LABEL: Record<BoardGameKind, string> = {
-  chess: "Шахматы",
-  checkers: "Шашки",
+const KIND_LABEL: Record<BoardGameKind, Phrase> = {
+  chess: phrase("Шахматы"),
+  checkers: phrase("Шашки"),
 };
 
 const DIFFICULTY_OPTIONS: BoardGameDifficulty[] = [
@@ -32,17 +34,17 @@ const DIFFICULTY_OPTIONS: BoardGameDifficulty[] = [
   "impossible",
 ];
 
-const DIFFICULTY_LABEL: Record<BoardGameDifficulty, string> = {
-  very_easy: "Очень легко",
-  easy: "Легко",
-  easy_plus: "Чуть выше лёгкого",
-  medium: "Средне",
-  medium_plus: "Чуть выше среднего",
-  hard: "Сложно",
-  hard_plus: "Чуть выше сложного",
-  very_hard: "Очень сложно",
-  very_hard_plus: "На грани невозможного",
-  impossible: "Невозможно",
+const DIFFICULTY_LABEL: Record<BoardGameDifficulty, Phrase> = {
+  very_easy: phrase("Очень легко"),
+  easy: phrase("Легко"),
+  easy_plus: phrase("Чуть выше лёгкого"),
+  medium: phrase("Средне"),
+  medium_plus: phrase("Чуть выше среднего"),
+  hard: phrase("Сложно"),
+  hard_plus: phrase("Чуть выше сложного"),
+  very_hard: phrase("Очень сложно"),
+  very_hard_plus: phrase("На грани невозможного"),
+  impossible: phrase("Невозможно"),
 };
 
 const DIFFICULTY_CHESS_ELO: Record<BoardGameDifficulty, number> = {
@@ -193,12 +195,12 @@ function resultText(result: string | null): string {
     return "";
   }
   if (result === "1-0") {
-    return "Вы выиграли!";
+    return t("Вы выиграли!");
   }
   if (result === "0-1") {
-    return "Победа за движком.";
+    return t("Победа за движком.");
   }
-  return "Ничья.";
+  return t("Ничья.");
 }
 
 export function BoardGamesPanel(): JSX.Element {
@@ -342,7 +344,7 @@ export function BoardGamesPanel(): JSX.Element {
       setMoveSeq((n) => n + 1);
     } catch (err) {
       console.error(`Failed to start a ${kind} game:`, err);
-      setError("Не удалось начать игру.");
+      setError(t("Не удалось начать игру."));
     } finally {
       setStarting(null);
     }
@@ -376,7 +378,7 @@ export function BoardGamesPanel(): JSX.Element {
       }
     } catch (err) {
       console.error("Failed to play a board game move:", err);
-      setError("Не удалось сделать ход.");
+      setError(t("Не удалось сделать ход."));
       clearHeldTokens();
     } finally {
       setMovePending(false);
@@ -432,7 +434,7 @@ export function BoardGamesPanel(): JSX.Element {
       setState(null);
     } catch (err) {
       console.error("Failed to finish the board game:", err);
-      setError("Не удалось завершить игру.");
+      setError(t("Не удалось завершить игру."));
     } finally {
       setMovePending(false);
     }
@@ -441,7 +443,7 @@ export function BoardGamesPanel(): JSX.Element {
   if (!loaded) {
     return (
       <div className="board-games-panel">
-        <p className="status-detail">Загрузка…</p>
+        <p className="status-detail">{t("Загрузка…")}</p>
       </div>
     );
   }
@@ -451,7 +453,7 @@ export function BoardGamesPanel(): JSX.Element {
       <div className="board-games-panel">
         <SolitaireGame />
         <button type="button" className="board-games-panel__back" onClick={() => setSolitaireOpen(false)}>
-          ← Выбрать другую игру
+          {t("← Выбрать другую игру")}
         </button>
       </div>
     );
@@ -462,7 +464,7 @@ export function BoardGamesPanel(): JSX.Element {
       <div className="board-games-panel">
         <MinesweeperGame />
         <button type="button" className="board-games-panel__back" onClick={() => setMinesweeperOpen(false)}>
-          ← Выбрать другую игру
+          {t("← Выбрать другую игру")}
         </button>
       </div>
     );
@@ -474,9 +476,9 @@ export function BoardGamesPanel(): JSX.Element {
 
       {!state ? (
         <>
-          <p className="status-detail">Сыграйте в шахматы или шашки против движка — голосом или здесь, ходы кликом.</p>
+          <p className="status-detail">{t("Сыграйте в шахматы или шашки против движка — голосом или здесь, ходы кликом.")}</p>
 
-          <span className="board-games-panel__label">Сложность: {DIFFICULTY_LABEL[selectedDifficulty]}</span>
+          <span className="board-games-panel__label">{t("Сложность: ")}{t(DIFFICULTY_LABEL[selectedDifficulty])}</span>
           <input
             type="range"
             className="board-games-panel__difficulty-slider"
@@ -491,7 +493,7 @@ export function BoardGamesPanel(): JSX.Element {
             disabled={starting !== null}
           />
           <p className="status-detail">
-            Шахматы: сила движка растёт с уровнем (ELO). Шашки: растёт глубина поиска движка.
+            {t("Шахматы: сила движка растёт с уровнем (ELO). Шашки: растёт глубина поиска движка.")}
           </p>
 
           <div className="board-games-panel__start-row">
@@ -506,7 +508,7 @@ export function BoardGamesPanel(): JSX.Element {
                   disabled={starting !== null}
                 >
                   <Icon size={26} />
-                  <span>{starting === kind ? "…" : KIND_LABEL[kind]}</span>
+                  <span>{starting === kind ? "…" : t(KIND_LABEL[kind])}</span>
                 </button>
               );
             })}
@@ -517,7 +519,7 @@ export function BoardGamesPanel(): JSX.Element {
               disabled={starting !== null}
             >
               <SolitaireIcon size={26} />
-              <span>Пасьянс</span>
+              <span>{t("Пасьянс")}</span>
             </button>
             <button
               type="button"
@@ -526,7 +528,7 @@ export function BoardGamesPanel(): JSX.Element {
               disabled={starting !== null}
             >
               <Bomb size={26} />
-              <span>Сапёр</span>
+              <span>{t("Сапёр")}</span>
             </button>
           </div>
         </>
@@ -653,13 +655,13 @@ export function BoardGamesPanel(): JSX.Element {
           </div>
 
           <p className="status-detail">
-            {KIND_LABEL[state.kind]}
-            {state.difficulty && ` · сложность: ${DIFFICULTY_LABEL[state.difficulty]}`}
+            {t(KIND_LABEL[state.kind])}
+            {state.difficulty && t(" · сложность: {value}", { value: t(DIFFICULTY_LABEL[state.difficulty]) })}
             {state.difficulty && state.kind === "chess" && ` (≈${DIFFICULTY_CHESS_ELO[state.difficulty]} ELO)`}
-            {state.last_player_move && ` · вы: ${state.last_player_move}`}
-            {state.last_engine_move && ` · движок: ${state.last_engine_move}`}
+            {state.last_player_move && t(" · вы: {last_player_move}", { last_player_move: state.last_player_move })}
+            {state.last_engine_move && t(" · движок: {last_engine_move}", { last_engine_move: state.last_engine_move })}
           </p>
-          {state.is_check && !state.is_over && <p className="status-error">Шах!</p>}
+          {state.is_check && !state.is_over && <p className="status-error">{t("Шах!")}</p>}
           {state.mistake_message && <p className="board-games-panel__mistake">{state.mistake_message}</p>}
 
           {state.is_over ? (
@@ -667,10 +669,10 @@ export function BoardGamesPanel(): JSX.Element {
               <p className={`board-games-panel__result ${resultClass(state.result)}`}>{resultText(state.result)}</p>
               <div className="board-games-panel__start-row">
                 <button type="button" onClick={() => void handleStart(state.kind)} disabled={starting !== null}>
-                  Играть ещё раз
+                  {t("Играть ещё раз")}
                 </button>
                 <button type="button" onClick={() => setState(null)}>
-                  Выбрать игру
+                  {t("Выбрать игру")}
                 </button>
               </div>
             </>
@@ -678,8 +680,8 @@ export function BoardGamesPanel(): JSX.Element {
             <>
               <p className="board-games-panel__hint">
                 {selectedOrigin === null
-                  ? "Нажмите на свою фигуру на доске."
-                  : `Фигура ${selectedOrigin} — нажмите на подсвеченное поле или на неё саму, чтобы отменить.`}
+                  ? t("Нажмите на свою фигуру на доске.")
+                  : t("Фигура {selectedOrigin} — нажмите на подсвеченное поле или на неё саму, чтобы отменить.", { selectedOrigin })}
               </p>
               <button
                 type="button"
@@ -687,7 +689,7 @@ export function BoardGamesPanel(): JSX.Element {
                 onClick={() => void handleFinish()}
                 disabled={movePending}
               >
-                Сдаться
+                {t("Сдаться")}
               </button>
             </>
           )}

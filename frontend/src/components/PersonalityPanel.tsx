@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getProfileFact, listCommunicationStyles, setProfileFact } from "../api/client";
 import type { CommunicationStyle } from "../types";
 import "./PersonalityPanel.css";
+import { t } from "../i18n";
 
 const COMMUNICATION_STYLE_KEY = "communication_style";
 const BREATH_EFFECT_KEY = "breath_effect_enabled";
@@ -16,12 +17,12 @@ const MAX_SELECTED_STYLES = 3;
 
 function describeIntonation(rate: number): string {
   if (rate > 1.02) {
-    return "быстрее и выше";
+    return t("быстрее и выше");
   }
   if (rate < 0.98) {
-    return "медленнее и ниже";
+    return t("медленнее и ниже");
   }
-  return "обычный темп";
+  return t("обычный темп");
 }
 
 function parseStyleKeys(raw: string | null): string[] {
@@ -95,7 +96,7 @@ export function PersonalityPanel(): JSX.Element {
           return;
         }
         console.error("Failed to load personality settings:", error);
-        setError("Не удалось загрузить настройки личности.");
+        setError(t("Не удалось загрузить настройки личности."));
       }
     }
 
@@ -120,7 +121,7 @@ export function PersonalityPanel(): JSX.Element {
       setSelectedStyles(toSave);
     } catch (error) {
       console.error("Failed to save the communication style:", error);
-      setError("Не удалось сохранить стиль общения.");
+      setError(t("Не удалось сохранить стиль общения."));
     } finally {
       setSavingStyles(false);
     }
@@ -135,7 +136,7 @@ export function PersonalityPanel(): JSX.Element {
       setBreathEffect(next);
     } catch (error) {
       console.error("Failed to save the breath-effect setting:", error);
-      setError("Не удалось сохранить настройку звука.");
+      setError(t("Не удалось сохранить настройку звука."));
     } finally {
       setSavingBreathEffect(false);
     }
@@ -150,7 +151,7 @@ export function PersonalityPanel(): JSX.Element {
       setDelayEffect(next);
     } catch (error) {
       console.error("Failed to save the delay-effect setting:", error);
-      setError("Не удалось сохранить настройку задержки.");
+      setError(t("Не удалось сохранить настройку задержки."));
     } finally {
       setSavingDelayEffect(false);
     }
@@ -164,7 +165,7 @@ export function PersonalityPanel(): JSX.Element {
       await setProfileFact(DELAY_SECONDS_KEY, value);
     } catch (error) {
       console.error("Failed to save the delay duration:", error);
-      setError("Не удалось сохранить длительность задержки.");
+      setError(t("Не удалось сохранить длительность задержки."));
     }
   }
 
@@ -177,7 +178,7 @@ export function PersonalityPanel(): JSX.Element {
       setConfirmationPhrase(next);
     } catch (error) {
       console.error("Failed to save the confirmation-phrase setting:", error);
-      setError("Не удалось сохранить настройку подтверждения.");
+      setError(t("Не удалось сохранить настройку подтверждения."));
     } finally {
       setSavingConfirmationPhrase(false);
     }
@@ -191,7 +192,7 @@ export function PersonalityPanel(): JSX.Element {
       setVoiceFxMode(mode);
     } catch (error) {
       console.error("Failed to save the voice-fx setting:", error);
-      setError("Не удалось сохранить голосовой эффект.");
+      setError(t("Не удалось сохранить голосовой эффект."));
     } finally {
       setSavingVoiceFxMode(false);
     }
@@ -200,11 +201,11 @@ export function PersonalityPanel(): JSX.Element {
   return (
     <div className="personality-panel">
       {error && <p className="status-error">{error}</p>}
-      {!loaded && !error && <p className="status-detail">Загрузка…</p>}
+      {!loaded && !error && <p className="status-detail">{t("Загрузка…")}</p>}
 
       <div className="personality-panel__field">
         <span className="personality-panel__label">
-          Стиль общения — можно смешать до {MAX_SELECTED_STYLES} черт ({selectedStyles.length}/{MAX_SELECTED_STYLES})
+          {t("Стиль общения — можно смешать до ")}{MAX_SELECTED_STYLES}{t(" черт (")}{selectedStyles.length}/{MAX_SELECTED_STYLES})
         </span>
         <div className="personality-panel__styles">
           {styles.map((style) => {
@@ -217,7 +218,7 @@ export function PersonalityPanel(): JSX.Element {
                 className={`personality-panel__style${isActive ? " personality-panel__style--active" : ""}`}
                 onClick={() => void handleToggleStyle(style.key)}
                 disabled={savingStyles || atCap}
-                title={`Интонация: ${describeIntonation(style.prosody_rate)}`}
+                title={t("Интонация: {describeIntonation}", { describeIntonation: describeIntonation(style.prosody_rate) })}
               >
                 {style.label}
               </button>
@@ -227,7 +228,7 @@ export function PersonalityPanel(): JSX.Element {
       </div>
 
       <div className="personality-panel__field">
-        <span className="personality-panel__label">Звуковые эффекты</span>
+        <span className="personality-panel__label">{t("Звуковые эффекты")}</span>
         <label className="personality-panel__checkbox">
           <input
             type="checkbox"
@@ -235,7 +236,7 @@ export function PersonalityPanel(): JSX.Element {
             disabled={savingBreathEffect}
             onChange={() => void handleToggleBreathEffect()}
           />
-          Звук вдоха перед ответом
+          {t("Звук вдоха перед ответом")}
         </label>
 
         <label className="personality-panel__checkbox">
@@ -245,7 +246,7 @@ export function PersonalityPanel(): JSX.Element {
             disabled={savingDelayEffect}
             onChange={() => void handleToggleDelayEffect()}
           />
-          Затяжка в ответе
+          {t("Затяжка в ответе")}
         </label>
 
         <label className="personality-panel__checkbox">
@@ -255,9 +256,9 @@ export function PersonalityPanel(): JSX.Element {
             disabled={savingConfirmationPhrase}
             onChange={() => void handleToggleConfirmationPhrase()}
           />
-          Подтверждение перед выполнением (Да, сэр / Да, мэм)
+          {t("Подтверждение перед выполнением (Да, сэр / Да, мэм)")}
         </label>
-        <p className="status-detail">Фраза зависит от пола, указанного в профиле</p>
+        <p className="status-detail">{t("Фраза зависит от пола, указанного в профиле")}</p>
         {delayEffect && (
           <div className="row personality-panel__delay-row">
             <input
@@ -269,7 +270,7 @@ export function PersonalityPanel(): JSX.Element {
               onChange={(event) => setDelaySeconds(event.target.value)}
               onBlur={() => void handleSaveDelaySeconds()}
             />
-            <span className="personality-panel__unit">сек</span>
+            <span className="personality-panel__unit">{t("сек")}</span>
           </div>
         )}
 
@@ -282,7 +283,7 @@ export function PersonalityPanel(): JSX.Element {
               disabled={savingVoiceFxMode}
               onChange={() => void handleVoiceFxModeChange("none")}
             />
-            Без эффекта
+            {t("Без эффекта")}
           </label>
           <label className="personality-panel__radio">
             <input
@@ -292,7 +293,7 @@ export function PersonalityPanel(): JSX.Element {
               disabled={savingVoiceFxMode}
               onChange={() => void handleVoiceFxModeChange("tunnel")}
             />
-            Голос как в тоннеле
+            {t("Голос как в тоннеле")}
           </label>
           <label className="personality-panel__radio">
             <input
@@ -302,7 +303,7 @@ export function PersonalityPanel(): JSX.Element {
               disabled={savingVoiceFxMode}
               onChange={() => void handleVoiceFxModeChange("robotic")}
             />
-            Роботизированный голос
+            {t("Роботизированный голос")}
           </label>
         </div>
       </div>

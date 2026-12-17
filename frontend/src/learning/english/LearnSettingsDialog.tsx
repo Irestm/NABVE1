@@ -1,6 +1,8 @@
 import { useState } from "react";
 import type { Direction, LearnMode, LearnSettings } from "../../api/english";
 import { Dialog } from "./Dialog";
+import { phrase, t } from "../../i18n";
+import type { Phrase } from "../../i18n";
 
 interface LearnSettingsDialogProps {
   settings: LearnSettings;
@@ -13,20 +15,20 @@ const DIRECTIONS: { value: Direction; label: string }[] = [
   { value: "ru_en", label: "RU → EN" },
 ];
 
-const MODES: { value: LearnMode; label: string; hint: string }[] = [
-  { value: "mixed", label: "Смешанный", hint: "Сначала выбор из вариантов, потом ввод" },
-  { value: "choice", label: "Только выбор", hint: "4 варианта ответа" },
-  { value: "input", label: "Только ввод", hint: "Пишете перевод сами" },
+const MODES: { value: LearnMode; label: Phrase; hint: Phrase }[] = [
+  { value: "mixed", label: phrase("Смешанный"), hint: phrase("Сначала выбор из вариантов, потом ввод") },
+  { value: "choice", label: phrase("Только выбор"), hint: phrase("4 варианта ответа") },
+  { value: "input", label: phrase("Только ввод"), hint: phrase("Пишете перевод сами") },
 ];
 
 export function LearnSettingsDialog({ settings, onSave, onClose }: LearnSettingsDialogProps): JSX.Element {
   const [draft, setDraft] = useState<LearnSettings>(settings);
 
   return (
-    <Dialog title="Настройки заучивания" onClose={onClose}>
+    <Dialog title={t("Настройки заучивания")} onClose={onClose}>
       <label className="ql-toggle-row">
         <span>
-          <span className="ql-toggle-row__title">Перемешивать карточки</span>
+          <span className="ql-toggle-row__title">{t("Перемешивать карточки")}</span>
         </span>
         <input
           type="checkbox"
@@ -37,9 +39,9 @@ export function LearnSettingsDialog({ settings, onSave, onClose }: LearnSettings
       </label>
 
       <fieldset className="ql-fieldset">
-        <legend className="ql-toggle-row__title">Показывать реплику из серии</legend>
+        <legend className="ql-toggle-row__title">{t("Показывать реплику из серии")}</legend>
         <label className="ql-toggle-row">
-          <span className="ql-toggle-row__title">Для выражений</span>
+          <span className="ql-toggle-row__title">{t("Для выражений")}</span>
           <input
             type="checkbox"
             className="ql-switch"
@@ -48,7 +50,7 @@ export function LearnSettingsDialog({ settings, onSave, onClose }: LearnSettings
           />
         </label>
         <label className="ql-toggle-row">
-          <span className="ql-toggle-row__title">Для слов</span>
+          <span className="ql-toggle-row__title">{t("Для слов")}</span>
           <input
             type="checkbox"
             className="ql-switch"
@@ -59,7 +61,7 @@ export function LearnSettingsDialog({ settings, onSave, onClose }: LearnSettings
       </fieldset>
 
       <fieldset className="ql-fieldset">
-        <legend className="ql-toggle-row__title">Направление</legend>
+        <legend className="ql-toggle-row__title">{t("Направление")}</legend>
         <div className="ql-segmented">
           {DIRECTIONS.map((item) => (
             <button
@@ -76,7 +78,7 @@ export function LearnSettingsDialog({ settings, onSave, onClose }: LearnSettings
       </fieldset>
 
       <fieldset className="ql-fieldset">
-        <legend className="ql-toggle-row__title">Типы заданий</legend>
+        <legend className="ql-toggle-row__title">{t("Типы заданий")}</legend>
         {MODES.map((item) => (
           <label key={item.value} className="ql-radio">
             <input
@@ -86,8 +88,8 @@ export function LearnSettingsDialog({ settings, onSave, onClose }: LearnSettings
               onChange={() => setDraft({ ...draft, mode: item.value })}
             />
             <span>
-              <span className="ql-toggle-row__title">{item.label}</span>
-              <span className="ql-muted ql-radio__hint">{item.hint}</span>
+              <span className="ql-toggle-row__title">{t(item.label)}</span>
+              <span className="ql-muted ql-radio__hint">{t(item.hint)}</span>
             </span>
           </label>
         ))}
@@ -95,10 +97,10 @@ export function LearnSettingsDialog({ settings, onSave, onClose }: LearnSettings
 
       <div className="ql-row ql-row--end">
         <button type="button" className="ql-button ql-button--ghost" onClick={onClose}>
-          Отмена
+          {t("Отмена")}
         </button>
         <button type="button" className="ql-button ql-button--primary" onClick={() => onSave(draft)}>
-          Сохранить
+          {t("Сохранить")}
         </button>
       </div>
     </Dialog>

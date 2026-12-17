@@ -8,31 +8,33 @@ import {
 } from "../api/diagnostics";
 import { usePolling } from "../hooks/usePolling";
 import "./DiagnosticsPanel.css";
+import { phrase, show, t } from "../i18n";
+import type { Phrase } from "../i18n";
 
 const POLL_INTERVAL_MS = 5000;
 const RELEASE_URL_DELAY_MS = 10000;
 
-const SERVICE_LABELS: Record<string, string> = {
-  voice_loop: "Голосовое управление",
-  reminder_checker: "Напоминания",
-  delayed_command_runner: "Отложенные команды",
-  hardware_monitor: "Наблюдение за нагрузкой",
-  recording_processor: "Обработка записей встреч",
-  recording_transcriber: "Расшифровка встреч",
-  messaging_snooze_checker: "Отложенные сообщения",
-  gmail_poller: "Почта Gmail",
-  plugin_gap_promotion: "Предложения плагинов",
-  plugin_hot_reload: "Загрузка плагинов",
-  telegram_outbound_poller: "Отправка в Telegram",
-  gesture_controller: "Режим жестов",
-  gpu_worker: "Воркер нейросетей",
+const SERVICE_LABELS: Record<string, Phrase> = {
+  voice_loop: phrase("Голосовое управление"),
+  reminder_checker: phrase("Напоминания"),
+  delayed_command_runner: phrase("Отложенные команды"),
+  hardware_monitor: phrase("Наблюдение за нагрузкой"),
+  recording_processor: phrase("Обработка записей встреч"),
+  recording_transcriber: phrase("Расшифровка встреч"),
+  messaging_snooze_checker: phrase("Отложенные сообщения"),
+  gmail_poller: phrase("Почта Gmail"),
+  plugin_gap_promotion: phrase("Предложения плагинов"),
+  plugin_hot_reload: phrase("Загрузка плагинов"),
+  telegram_outbound_poller: phrase("Отправка в Telegram"),
+  gesture_controller: phrase("Режим жестов"),
+  gpu_worker: phrase("Воркер нейросетей"),
 };
 
-const STATE_LABELS: Record<ServiceState, string> = {
-  running: "работает",
-  stopped: "остановлена",
-  degraded: "работает с ошибкой",
-  failed: "сбой",
+const STATE_LABELS: Record<ServiceState, Phrase> = {
+  running: phrase("работает"),
+  stopped: phrase("остановлена"),
+  degraded: phrase("работает с ошибкой"),
+  failed: phrase("сбой"),
 };
 
 function isBroken(service: ServiceHealth): boolean {
@@ -70,7 +72,7 @@ export function DiagnosticsPanel(): JSX.Element {
       setLoadError("");
     } catch (err) {
       console.error("Failed to load diagnostics:", err);
-      setLoadError("Не удалось узнать состояние служб.");
+      setLoadError(t("Не удалось узнать состояние служб."));
     }
   }
 
@@ -83,10 +85,10 @@ export function DiagnosticsPanel(): JSX.Element {
     try {
       const filename = reportFilename(new Date());
       saveBlob(await createDiagnosticsReport(includeContent), filename);
-      setNotice(`Отчёт собран: ${filename}`);
+      setNotice(t("Отчёт собран: {filename}", { filename }));
     } catch (err) {
       console.error("Failed to build the diagnostics report:", err);
-      setReportError(err instanceof Error ? err.message : "Не удалось собрать отчёт.");
+      setReportError(err instanceof Error ? err.message : t("Не удалось собрать отчёт."));
     } finally {
       setBuilding(false);
     }
@@ -95,10 +97,9 @@ export function DiagnosticsPanel(): JSX.Element {
   return (
     <div className="settings-panel__profile">
       <div className="settings-panel__field">
-        <span className="settings-panel__label">Отчёт для разработчика</span>
+        <span className="settings-panel__label">{t("Отчёт для разработчика")}</span>
         <p className="status-detail">
-          Архив с журналом работы, версиями и настройками. Он сохраняется на этот компьютер и никуда не отправляется сам.
-          Ключи, токены, почта, телефоны и путь к домашней папке вырезаются.
+          {t("Архив с журналом работы, версиями и настройками. Он сохраняется на этот компьютер и никуда не отправляется сам. Ключи, токены, почта, телефоны и путь к домашней папке вырезаются.")}
         </p>
         <label className="settings-panel__radio">
           <input
@@ -107,16 +108,16 @@ export function DiagnosticsPanel(): JSX.Element {
             disabled={building}
             onChange={(event) => setIncludeContent(event.target.checked)}
           />
-          Включить мои фразы и тексты сообщений
+          {t("Включить мои фразы и тексты сообщений")}
         </label>
         <p className={includeContent ? "diagnostics__warning" : "status-detail"}>
           {includeContent
-            ? "В отчёт попадёт всё, что вы говорили ассистенту, и параметры команд."
-            : "Фразы будут скрыты, но отдельные слова латиницей могут остаться. Проверьте архив перед отправкой."}
+            ? t("В отчёт попадёт всё, что вы говорили ассистенту, и параметры команд.")
+            : t("Фразы будут скрыты, но отдельные слова латиницей могут остаться. Проверьте архив перед отправкой.")}
         </p>
         <div className="row">
           <button type="button" disabled={building} onClick={() => void handleCreateReport()}>
-            {building ? "Собираю…" : "Собрать отчёт"}
+            {building ? t("Собираю…") : t("Собрать отчёт")}
           </button>
         </div>
         {reportError && <p className="status-error">{reportError}</p>}
@@ -124,15 +125,15 @@ export function DiagnosticsPanel(): JSX.Element {
       </div>
 
       <div className="settings-panel__field">
-        <span className="settings-panel__label">Службы{overview ? ` · версия ${overview.app_version}` : ""}</span>
+        <span className="settings-panel__label">{t("Службы")}{overview ? t(" · версия {app_version}", { app_version: overview.app_version }) : ""}</span>
         {loadError && <p className="status-error">{loadError}</p>}
-        {!overview && !loadError && <p className="status-detail">Загрузка…</p>}
+        {!overview && !loadError && <p className="status-detail">{t("Загрузка…")}</p>}
         {overview && (
           <ul className="diagnostics__services">
             {overview.services.map((service) => (
               <li key={service.name} className={`diagnostics__service diagnostics__service--${service.state}`}>
-                <span>{SERVICE_LABELS[service.name] ?? service.name}</span>
-                <span className="diagnostics__state">{STATE_LABELS[service.state]}</span>
+                <span>{show(SERVICE_LABELS[service.name] ?? service.name)}</span>
+                <span className="diagnostics__state">{t(STATE_LABELS[service.state])}</span>
                 {isBroken(service) && service.error && <span className="diagnostics__error">{service.error}</span>}
               </li>
             ))}

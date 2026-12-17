@@ -4,6 +4,7 @@ import { usePolling } from "../hooks/usePolling";
 import { clearConversation, confirmCommand, getConversation, sendTextQuery } from "../api/client";
 import type { ConversationTurn } from "../types";
 import "./TextChat.css";
+import { t } from "../i18n";
 
 interface PendingConfirmation {
   token: string;
@@ -21,10 +22,10 @@ function dayLabel(iso: string): string {
   const turnDay = startOfDay(iso);
   const dayMs = 24 * 60 * 60 * 1000;
   if (turnDay === today) {
-    return "Сегодня";
+    return t("Сегодня");
   }
   if (turnDay === today - dayMs) {
-    return "Вчера";
+    return t("Вчера");
   }
   return new Date(iso).toLocaleDateString();
 }
@@ -84,21 +85,21 @@ export function TextChat(): JSX.Element {
       await refresh();
     } catch (err) {
       console.error("Failed to send a text query:", err);
-      setError("Не удалось отправить сообщение.");
+      setError(t("Не удалось отправить сообщение."));
     } finally {
       setSending(false);
     }
   }
 
   async function handleClearContext(): Promise<void> {
-    if (!window.confirm("Очистить контекст диалога? Лента и короткая память ассистента будут стёрты.")) {
+    if (!window.confirm(t("Очистить контекст диалога? Лента и короткая память ассистента будут стёрты."))) {
       return;
     }
     try {
       await clearConversation();
     } catch (err) {
       console.error("Failed to clear the conversation context:", err);
-      setError("Не удалось очистить контекст.");
+      setError(t("Не удалось очистить контекст."));
     }
     setServerTurns([]);
     setOptimistic([]);
@@ -115,7 +116,7 @@ export function TextChat(): JSX.Element {
       await confirmCommand(pending.token, approved);
     } catch (err) {
       console.error("Failed to confirm a pending command:", err);
-      setError("Не удалось подтвердить действие.");
+      setError(t("Не удалось подтвердить действие."));
     } finally {
       setPending(null);
       setSending(false);
@@ -131,10 +132,10 @@ export function TextChat(): JSX.Element {
           className="text-chat__context-clear"
           onClick={() => void handleClearContext()}
           disabled={sending}
-          title="Очистить контекст диалога"
+          title={t("Очистить контекст диалога")}
         >
           <Eraser size={13} />
-          Контекст
+          {t("Контекст")}
         </button>
       </div>
 
@@ -142,7 +143,7 @@ export function TextChat(): JSX.Element {
 
       <div className="text-chat__log" ref={logRef}>
         {turns.length === 0 ? (
-          <p className="status-detail">Напишите команду или вопрос — ответ придёт текстом. Здесь же видно, что ассистент отвечал голосом.</p>
+          <p className="status-detail">{t("Напишите команду или вопрос — ответ придёт текстом. Здесь же видно, что ассистент отвечал голосом.")}</p>
         ) : (
           turns.map((turn, index) => {
             const previous = turns[index - 1];
@@ -163,10 +164,10 @@ export function TextChat(): JSX.Element {
       {pending ? (
         <div className="row">
           <button className="danger" disabled={sending} onClick={() => void handleConfirm(true)}>
-            Подтвердить
+            {t("Подтвердить")}
           </button>
           <button disabled={sending} onClick={() => void handleConfirm(false)}>
-            Отмена
+            {t("Отмена")}
           </button>
         </div>
       ) : (
@@ -175,7 +176,7 @@ export function TextChat(): JSX.Element {
             type="text"
             value={input}
             onChange={(event) => setInput(event.target.value)}
-            placeholder="Например: открой стим"
+            placeholder={t("Например: открой стим")}
             onKeyDown={(event) => {
               if (event.key === "Enter") {
                 void handleSend();
@@ -183,7 +184,7 @@ export function TextChat(): JSX.Element {
             }}
           />
           <button onClick={() => void handleSend()} disabled={sending || !input.trim()}>
-            {sending ? "…" : "Отправить"}
+            {sending ? "…" : t("Отправить")}
           </button>
         </div>
       )}

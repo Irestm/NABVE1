@@ -3,12 +3,14 @@ import type { CSSProperties } from "react";
 import { getProfileFact, getVoiceOptions, selectVoice, setProfileFact, speak } from "../api/client";
 import { readStoredVoiceLanguage, VOICE_LANGUAGE_STORAGE_KEY } from "./VoiceRecorder";
 import type { VoiceOption } from "../types";
+import { phrase, t } from "../i18n";
+import type { Phrase } from "../i18n";
 
-const PREVIEW_PHRASE = "Теперь это мой голос";
-const GENDER_LABELS: Record<VoiceOption["gender"], string> = {
-  male: "мужской",
-  female: "женский",
-  other: "любой",
+const PREVIEW_PHRASE = phrase("Теперь это мой голос");
+const GENDER_LABELS: Record<VoiceOption["gender"], Phrase> = {
+  male: phrase("мужской"),
+  female: phrase("женский"),
+  other: phrase("любой"),
 };
 
 const ASSISTANT_VOLUME_KEY = "assistant_volume";
@@ -56,7 +58,7 @@ export function VoiceSettingsPanel(): JSX.Element | null {
       setProfileFact(ASSISTANT_VOLUME_KEY, String(value))
         .catch((error) => {
           console.error("Failed to save the assistant volume:", error);
-          setError("Не удалось сохранить громкость.");
+          setError(t("Не удалось сохранить громкость."));
         })
         .finally(() => setSavingAssistantVolume(false));
     }, 300);
@@ -103,7 +105,7 @@ export function VoiceSettingsPanel(): JSX.Element | null {
           return;
         }
         console.error("Failed to load voice options:", error);
-        setError("Не удалось загрузить список голосов.");
+        setError(t("Не удалось загрузить список голосов."));
       }
     }
 
@@ -119,9 +121,9 @@ export function VoiceSettingsPanel(): JSX.Element | null {
     setError("");
     setPreviewing(speaker);
     try {
-      const response = await speak(PREVIEW_PHRASE, "ru", speaker);
+      const response = await speak(PREVIEW_PHRASE.key, "ru", speaker);
       if (!response.audio_wav_base64) {
-        setError("Синтез речи недоступен.");
+        setError(t("Синтез речи недоступен."));
         setPreviewing("");
         return;
       }
@@ -131,7 +133,7 @@ export function VoiceSettingsPanel(): JSX.Element | null {
       await audio.play();
     } catch (error) {
       console.error("Failed to preview a voice:", error);
-      setError("Не удалось воспроизвести превью голоса.");
+      setError(t("Не удалось воспроизвести превью голоса."));
       setPreviewing("");
     }
   }
@@ -143,7 +145,7 @@ export function VoiceSettingsPanel(): JSX.Element | null {
       setSelected(response.selected);
     } catch (error) {
       console.error("Failed to save the selected voice:", error);
-      setError("Не удалось сохранить выбор голоса.");
+      setError(t("Не удалось сохранить выбор голоса."));
     }
   }
 
@@ -152,7 +154,7 @@ export function VoiceSettingsPanel(): JSX.Element | null {
       {error && <p className="status-error">{error}</p>}
 
       <div className="settings-panel__field">
-        <span className="settings-panel__label">Язык распознавания</span>
+        <span className="settings-panel__label">{t("Язык распознавания")}</span>
         <div className="row voice-lang-toggle">
           {PRIMARY_LANGUAGES.map((lang) => (
             <button key={lang} className={voiceLanguage === lang ? "active" : ""} onClick={() => selectLanguage(lang)}>
@@ -161,7 +163,7 @@ export function VoiceSettingsPanel(): JSX.Element | null {
           ))}
           <button
             className={showMoreLanguages ? "active" : ""}
-            aria-label="Другие языки"
+            aria-label={t("Другие языки")}
             onClick={() => setShowMoreLanguages((value) => !value)}
           >
             ⋯
@@ -170,7 +172,7 @@ export function VoiceSettingsPanel(): JSX.Element | null {
         {showMoreLanguages && (
           <div className="row voice-lang-toggle">
             <button className={voiceLanguage === null ? "active" : ""} onClick={() => selectLanguage(null)}>
-              Авто
+              {t("Авто")}
             </button>
             {EXTRA_LANGUAGES.map((lang) => (
               <button key={lang} className={voiceLanguage === lang ? "active" : ""} onClick={() => selectLanguage(lang)}>
@@ -182,7 +184,7 @@ export function VoiceSettingsPanel(): JSX.Element | null {
       </div>
 
       <div className="settings-panel__field">
-        <span className="settings-panel__label">Громкость голоса NABVE</span>
+        <span className="settings-panel__label">{t("Громкость голоса NABVE")}</span>
         <div className="row">
           <input
             type="range"
@@ -198,8 +200,8 @@ export function VoiceSettingsPanel(): JSX.Element | null {
       </div>
 
       <div className="settings-panel__field">
-        <span className="settings-panel__label">Голос ассистента</span>
-        {voices.length === 0 && !error && <p className="status-detail">Загрузка голосов…</p>}
+        <span className="settings-panel__label">{t("Голос ассистента")}</span>
+        {voices.length === 0 && !error && <p className="status-detail">{t("Загрузка голосов…")}</p>}
         <div className="voice-options">
         {voices.map((voice) => (
           <div
@@ -208,7 +210,7 @@ export function VoiceSettingsPanel(): JSX.Element | null {
           >
             <div className="voice-option__info">
               <span className="voice-option__label">{voice.label}</span>
-              <span className="voice-option__gender">{GENDER_LABELS[voice.gender]}</span>
+              <span className="voice-option__gender">{t(GENDER_LABELS[voice.gender])}</span>
             </div>
             <div className="row">
               <button
@@ -216,7 +218,7 @@ export function VoiceSettingsPanel(): JSX.Element | null {
                 onClick={() => void handlePreview(voice.speaker)}
                 disabled={previewing === voice.speaker}
               >
-                {previewing === voice.speaker ? "Звучит…" : "Превью"}
+                {previewing === voice.speaker ? t("Звучит…") : t("Превью")}
               </button>
               <button
                 type="button"
@@ -224,7 +226,7 @@ export function VoiceSettingsPanel(): JSX.Element | null {
                 onClick={() => void handleSelect(voice.speaker)}
                 disabled={selected === voice.speaker}
               >
-                {selected === voice.speaker ? "Выбран" : "Выбрать"}
+                {selected === voice.speaker ? t("Выбран") : t("Выбрать")}
               </button>
             </div>
           </div>

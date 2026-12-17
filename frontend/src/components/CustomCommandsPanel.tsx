@@ -15,6 +15,8 @@ import { isElectron } from "../platform/electronAdapter";
 import type { CustomCommand, CustomCommandActionType } from "../types";
 import { ConfirmDialog } from "./ConfirmDialog";
 import "./CustomCommandsPanel.css";
+import { phrase, t } from "../i18n";
+import type { Phrase } from "../i18n";
 
 const WAKE_PHRASE_KEY = "wake_phrase";
 const TRAY_HIDE_PHRASE_KEY = "tray_hide_phrase";
@@ -23,12 +25,12 @@ const CUSTOM_COMMANDS_REQUIRE_CONFIRMATION_KEY = "custom_commands_require_confir
 
 const MIN_WAKE_PHRASE_LENGTH = 4;
 
-const ACTION_TYPE_LABELS: Record<CustomCommandActionType, string> = {
-  open_link: "Открыть ссылку",
-  play_audio: "Воспроизвести аудио",
-  open_media: "Открыть фото/видео",
-  launch_app: "Запустить приложение",
-  text_instruction: "Текстовая инструкция",
+const ACTION_TYPE_LABELS: Record<CustomCommandActionType, Phrase> = {
+  open_link: phrase("Открыть ссылку"),
+  play_audio: phrase("Воспроизвести аудио"),
+  open_media: phrase("Открыть фото/видео"),
+  launch_app: phrase("Запустить приложение"),
+  text_instruction: phrase("Текстовая инструкция"),
 };
 
 const ACTION_TYPE_ICONS: Record<CustomCommandActionType, LucideIcon> = {
@@ -128,7 +130,7 @@ export function CustomCommandsPanel(): JSX.Element {
           return;
         }
         console.error("Failed to load custom commands settings:", err);
-        setError("Не удалось загрузить настройки команд.");
+        setError(t("Не удалось загрузить настройки команд."));
       }
     }
 
@@ -144,7 +146,7 @@ export function CustomCommandsPanel(): JSX.Element {
       return;
     }
     if (normalized.length < MIN_WAKE_PHRASE_LENGTH) {
-      setError(`Активационная фраза слишком короткая — минимум ${MIN_WAKE_PHRASE_LENGTH} символа, иначе она будет срабатывать на случайный шум.`);
+      setError(t("Активационная фраза слишком короткая — минимум {MIN_WAKE_PHRASE_LENGTH} символа, иначе она будет срабатывать на случайный шум.", { MIN_WAKE_PHRASE_LENGTH }));
       return;
     }
     try {
@@ -153,7 +155,7 @@ export function CustomCommandsPanel(): JSX.Element {
       setWakePhraseInput(normalized);
     } catch (err) {
       console.error("Failed to save the wake phrase:", err);
-      setError("Не удалось сохранить активационную фразу.");
+      setError(t("Не удалось сохранить активационную фразу."));
     }
   }
 
@@ -168,7 +170,7 @@ export function CustomCommandsPanel(): JSX.Element {
       setTrayHidePhraseInput(normalized);
     } catch (err) {
       console.error("Failed to save the tray-hide phrase:", err);
-      setError("Не удалось сохранить фразу скрытия.");
+      setError(t("Не удалось сохранить фразу скрытия."));
     }
   }
 
@@ -183,7 +185,7 @@ export function CustomCommandsPanel(): JSX.Element {
       setTrayShowPhraseInput(normalized);
     } catch (err) {
       console.error("Failed to save the tray-show phrase:", err);
-      setError("Не удалось сохранить фразу возврата.");
+      setError(t("Не удалось сохранить фразу возврата."));
     }
   }
 
@@ -195,7 +197,7 @@ export function CustomCommandsPanel(): JSX.Element {
       setRequireConfirmation(next);
     } catch (err) {
       console.error("Failed to save the confirmation setting:", err);
-      setError("Не удалось сохранить настройку подтверждения.");
+      setError(t("Не удалось сохранить настройку подтверждения."));
     } finally {
       setSavingRequireConfirmation(false);
     }
@@ -267,7 +269,7 @@ export function CustomCommandsPanel(): JSX.Element {
       await refreshCommands();
     } catch (err) {
       console.error("Failed to save custom command:", err);
-      setError("Не удалось сохранить команду.");
+      setError(t("Не удалось сохранить команду."));
     } finally {
       setSaving(false);
     }
@@ -281,7 +283,7 @@ export function CustomCommandsPanel(): JSX.Element {
       await refreshCommands();
     } catch (err) {
       console.error("Failed to delete custom command:", err);
-      setError("Не удалось удалить команду.");
+      setError(t("Не удалось удалить команду."));
     } finally {
       setDeletingId(null);
     }
@@ -295,51 +297,51 @@ export function CustomCommandsPanel(): JSX.Element {
       }
     } catch (err) {
       console.error("Failed to pick an executable path:", err);
-      setError("Не удалось открыть диалог выбора файла.");
+      setError(t("Не удалось открыть диалог выбора файла."));
     }
   }
 
   return (
     <div className="section custom-commands-panel">
-      <h3>Мои команды</h3>
+      <h3>{t("Мои команды")}</h3>
       {error && <p className="status-error">{error}</p>}
-      {!loaded && !error && <p className="status-detail">Загрузка…</p>}
+      {!loaded && !error && <p className="status-detail">{t("Загрузка…")}</p>}
 
       <div className="custom-commands-panel__group">
-        <span className="custom-commands-panel__subheading">Системные команды</span>
+        <span className="custom-commands-panel__subheading">{t("Системные команды")}</span>
 
         <div className="personality-panel__field">
-          <span className="personality-panel__label">Активационная фраза</span>
+          <span className="personality-panel__label">{t("Активационная фраза")}</span>
           <div className="row">
             <input
               type="text"
               value={wakePhraseInput}
               onChange={(event) => setWakePhraseInput(event.target.value)}
-              placeholder='Добавляется к фразам по умолчанию ("привет", "эй джарвис")'
+              placeholder={t("Добавляется к фразам по умолчанию (\"привет\", \"эй джарвис\")")}
             />
             <button
               onClick={() => void handleSaveWakePhrase()}
               disabled={!wakePhraseInput.trim() || wakePhraseInput.trim() === wakePhrase}
             >
-              Сохранить
+              {t("Сохранить")}
             </button>
           </div>
         </div>
 
         <div className="personality-panel__field">
-          <span className="personality-panel__label">Скрытие в трей</span>
+          <span className="personality-panel__label">{t("Скрытие в трей")}</span>
           <div className="row">
             <input
               type="text"
               value={trayHidePhraseInput}
               onChange={(event) => setTrayHidePhraseInput(event.target.value)}
-              placeholder='Фраза скрытия (по умолчанию "спрячься")'
+              placeholder={t("Фраза скрытия (по умолчанию \"спрячься\")")}
             />
             <button
               onClick={() => void handleSaveTrayHidePhrase()}
               disabled={!trayHidePhraseInput.trim() || trayHidePhraseInput.trim() === trayHidePhrase}
             >
-              Сохранить
+              {t("Сохранить")}
             </button>
           </div>
           <div className="row">
@@ -347,13 +349,13 @@ export function CustomCommandsPanel(): JSX.Element {
               type="text"
               value={trayShowPhraseInput}
               onChange={(event) => setTrayShowPhraseInput(event.target.value)}
-              placeholder='Фраза возврата (по умолчанию "покажись")'
+              placeholder={t("Фраза возврата (по умолчанию \"покажись\")")}
             />
             <button
               onClick={() => void handleSaveTrayShowPhrase()}
               disabled={!trayShowPhraseInput.trim() || trayShowPhraseInput.trim() === trayShowPhrase}
             >
-              Сохранить
+              {t("Сохранить")}
             </button>
           </div>
         </div>
@@ -365,24 +367,24 @@ export function CustomCommandsPanel(): JSX.Element {
             disabled={savingRequireConfirmation}
             onChange={() => void handleToggleRequireConfirmation()}
           />
-          Требовать подтверждение перед выполнением непроверенных кастомных команд
+          {t("Требовать подтверждение перед выполнением непроверенных кастомных команд")}
         </label>
       </div>
 
       <div className="custom-commands-panel__group">
         <div className="custom-commands-panel__list-header">
-          <span className="custom-commands-panel__subheading">Мои команды</span>
+          <span className="custom-commands-panel__subheading">{t("Мои команды")}</span>
           <button
             type="button"
             className="custom-commands-panel__add"
             onClick={openCreateForm}
-            title="Добавить команду"
+            title={t("Добавить команду")}
           >
             <Plus size={18} />
           </button>
         </div>
 
-        {loaded && commands.length === 0 && <p className="status-detail">Команд пока нет.</p>}
+        {loaded && commands.length === 0 && <p className="status-detail">{t("Команд пока нет.")}</p>}
 
         <div className="custom-commands-panel__cards">
           {commands.map((command) => {
@@ -394,19 +396,19 @@ export function CustomCommandsPanel(): JSX.Element {
                 <div className="custom-commands-panel__card-body">
                   <span className="custom-commands-panel__card-phrase">{command.trigger_phrase}</span>
                   <span className="custom-commands-panel__card-meta">
-                    {ACTION_TYPE_LABELS[command.action_type]}
+                    {t(ACTION_TYPE_LABELS[command.action_type])}
                     {preview && ` — ${preview}`}
                   </span>
                 </div>
                 <div className="custom-commands-panel__card-actions">
-                  <button type="button" onClick={() => openEditForm(command)} title="Редактировать">
+                  <button type="button" onClick={() => openEditForm(command)} title={t("Редактировать")}>
                     <Pencil size={16} />
                   </button>
                   <button
                     type="button"
                     onClick={() => void handleDelete(command)}
                     disabled={deletingId === command.id}
-                    title="Удалить"
+                    title={t("Удалить")}
                   >
                     <Trash2 size={16} />
                   </button>
@@ -419,10 +421,10 @@ export function CustomCommandsPanel(): JSX.Element {
 
       {formOpen && (
         <ConfirmDialog
-          title={editing ? "Редактировать команду" : "Новая команда"}
-          message="Задайте фразу активации и действие."
+          title={editing ? t("Редактировать команду") : t("Новая команда")}
+          message={t("Задайте фразу активации и действие.")}
           tone="neutral"
-          confirmLabel={editing ? "Сохранить" : "Создать команду"}
+          confirmLabel={editing ? t("Сохранить") : t("Создать команду")}
           busy={saving}
           confirmDisabled={!formReady}
           onCancel={closeForm}
@@ -430,7 +432,7 @@ export function CustomCommandsPanel(): JSX.Element {
         >
           <div className="command-panel__form-fields">
             <label className="command-panel__form-field">
-              <span>Фраза активации</span>
+              <span>{t("Фраза активации")}</span>
               <input
                 type="text"
                 value={form.triggerPhrase}
@@ -439,7 +441,7 @@ export function CustomCommandsPanel(): JSX.Element {
             </label>
 
             <label className="command-panel__form-field">
-              <span>Тип действия</span>
+              <span>{t("Тип действия")}</span>
               <select
                 value={form.actionType}
                 onChange={(event) =>
@@ -451,10 +453,10 @@ export function CustomCommandsPanel(): JSX.Element {
                 }
                 disabled={editing !== null}
               >
-                {(Object.entries(ACTION_TYPE_LABELS) as [CustomCommandActionType, string][]).map(
+                {(Object.entries(ACTION_TYPE_LABELS) as [CustomCommandActionType, Phrase][]).map(
                   ([value, label]) => (
                     <option key={value} value={value}>
-                      {label}
+                      {t(label)}
                     </option>
                   ),
                 )}
@@ -463,7 +465,7 @@ export function CustomCommandsPanel(): JSX.Element {
 
             {form.actionType === "open_link" && (
               <label className="command-panel__form-field">
-                <span>Ссылка</span>
+                <span>{t("Ссылка")}</span>
                 <input
                   type="text"
                   value={form.url}
@@ -477,27 +479,27 @@ export function CustomCommandsPanel(): JSX.Element {
               <>
                 {form.actionType === "open_media" && (
                   <label className="command-panel__form-field">
-                    <span>Тип медиа</span>
+                    <span>{t("Тип медиа")}</span>
                     <select
                       value={form.mediaType}
                       onChange={(event) =>
                         setForm((prev) => ({ ...prev, mediaType: event.target.value as "photo" | "video" }))
                       }
                     >
-                      <option value="photo">Фото</option>
-                      <option value="video">Видео</option>
+                      <option value="photo">{t("Фото")}</option>
+                      <option value="video">{t("Видео")}</option>
                     </select>
                   </label>
                 )}
                 <label className="command-panel__form-field">
-                  <span>{form.actionType === "play_audio" ? "Аудиофайл" : "Файл"}</span>
+                  <span>{form.actionType === "play_audio" ? t("Аудиофайл") : t("Файл")}</span>
                   <input
                     type="file"
                     accept={form.actionType === "play_audio" ? "audio/*" : "image/*,video/*"}
                     onChange={(event) => setForm((prev) => ({ ...prev, file: event.target.files?.[0] ?? null }))}
                   />
                   {editing && !form.file && (
-                    <span className="status-detail">Оставьте пустым, чтобы сохранить текущий файл.</span>
+                    <span className="status-detail">{t("Оставьте пустым, чтобы сохранить текущий файл.")}</span>
                   )}
                 </label>
               </>
@@ -505,7 +507,7 @@ export function CustomCommandsPanel(): JSX.Element {
 
             {form.actionType === "launch_app" && (
               <label className="command-panel__form-field">
-                <span>Путь к исполняемому файлу</span>
+                <span>{t("Путь к исполняемому файлу")}</span>
                 <div className="row">
                   <input
                     type="text"
@@ -515,7 +517,7 @@ export function CustomCommandsPanel(): JSX.Element {
                   />
                   {isElectron() && (
                     <button type="button" onClick={() => void handlePickExecutable()}>
-                      Обзор…
+                      {t("Обзор…")}
                     </button>
                   )}
                 </div>
@@ -524,7 +526,7 @@ export function CustomCommandsPanel(): JSX.Element {
 
             {form.actionType === "text_instruction" && (
               <label className="command-panel__form-field">
-                <span>Инструкция</span>
+                <span>{t("Инструкция")}</span>
                 <textarea
                   rows={3}
                   value={form.instruction}

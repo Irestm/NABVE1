@@ -8,6 +8,7 @@ import { KIND_LABELS, filterSummary, sensesByLemma } from "./levelFilter";
 import type { LearnState } from "./learnQueue";
 import { useOneShotVoiceInput } from "../../hooks/useOneShotVoiceInput";
 import { speakEnglish } from "./audio";
+import { t } from "../../i18n";
 
 export interface LearnProgress {
   card: EnglishCard | null;
@@ -70,7 +71,7 @@ export function LearnView({
           setSessionId(session.id);
         }
       })
-      .catch((err: unknown) => setError(err instanceof Error ? err.message : "Не удалось начать заучивание."));
+      .catch((err: unknown) => setError(err instanceof Error ? err.message : t("Не удалось начать заучивание.")));
     return () => {
       cancelled = true;
     };
@@ -82,7 +83,7 @@ export function LearnView({
     }
     finishSession(sessionId)
       .then(setSummary)
-      .catch((err: unknown) => setError(err instanceof Error ? err.message : "Не удалось подвести итоги."));
+      .catch((err: unknown) => setError(err instanceof Error ? err.message : t("Не удалось подвести итоги.")));
   }, [sessionId, state.queue.length, summary]);
 
   useEffect(() => {
@@ -107,7 +108,7 @@ export function LearnView({
           setMistakes((previous) => [...previous, { card, given }]);
         }
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Не удалось проверить ответ.");
+        setError(err instanceof Error ? err.message : t("Не удалось проверить ответ."));
       } finally {
         setBusy(false);
       }
@@ -152,7 +153,7 @@ export function LearnView({
 
   function sayWord(target: EnglishCard): void {
     speakEnglish(target.word).catch((err: unknown) =>
-      setError(err instanceof Error ? err.message : "Не удалось озвучить слово."),
+      setError(err instanceof Error ? err.message : t("Не удалось озвучить слово.")),
     );
   }
 
@@ -166,20 +167,20 @@ export function LearnView({
     return (
       <div className="ql-learn">
         <div className="ql-learn__top">
-          <button type="button" className="ql-icon-button" onClick={onExit} aria-label="Назад к эпизоду">
+          <button type="button" className="ql-icon-button" onClick={onExit} aria-label={t("Назад к эпизоду")}>
             <ArrowLeft size={20} />
           </button>
           <span className="ql-learn__title">{title}</span>
           {headerActions}
         </div>
         <section className="ql-card ql-summary">
-          <h2 className="ql-summary__title">Готово! Выучено карточек: {cards.length}</h2>
+          <h2 className="ql-summary__title">{t("Готово! Выучено карточек: ")}{cards.length}</h2>
           <p className="ql-summary__stat">
-            Ошибок: <strong>{summary.mistakes}</strong>
+            {t("Ошибок: ")}<strong>{summary.mistakes}</strong>
           </p>
           {summary.hard_words.length > 0 ? (
             <>
-              <h3 className="ql-section-title">Сложные слова</h3>
+              <h3 className="ql-section-title">{t("Сложные слова")}</h3>
               <ul className="ql-term-list">
                 {summary.hard_words.map(({ card: hard, mistakes }) => (
                   <li key={hard.id} className="ql-term">
@@ -191,11 +192,11 @@ export function LearnView({
               </ul>
             </>
           ) : (
-            <p className="ql-muted">Без единой ошибки — отлично!</p>
+            <p className="ql-muted">{t("Без единой ошибки — отлично!")}</p>
           )}
           <div className="ql-row">
             <button type="button" className="ql-button ql-button--primary" onClick={onExit}>
-              <RotateCcw size={18} /> К эпизоду
+              <RotateCcw size={18} />{t(" К эпизоду")}
             </button>
           </div>
         </section>
@@ -206,7 +207,7 @@ export function LearnView({
   return (
     <div className="ql-learn">
       <div className="ql-learn__top">
-        <button type="button" className="ql-icon-button" onClick={onExit} aria-label="Выйти из заучивания">
+        <button type="button" className="ql-icon-button" onClick={onExit} aria-label={t("Выйти из заучивания")}>
           <X size={20} />
         </button>
         <span className="ql-learn__title">{title}</span>
@@ -215,7 +216,7 @@ export function LearnView({
         </span>
         {headerActions}
       </div>
-      <p className="ql-active-levels">Уровни: {filterSummary(filter)}</p>
+      <p className="ql-active-levels">{t("Уровни: ")}{filterSummary(filter)}</p>
       <div className="ql-progress" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
         <div className="ql-progress__fill" style={{ width: `${progress}%` }} />
       </div>
@@ -227,9 +228,9 @@ export function LearnView({
           className={`ql-card ql-question${feedback ? (feedback.result.correct ? " ql-question--good" : " ql-question--bad") : ""}`}
         >
           <div className="ql-question__meta">
-            <span className="ql-muted">{settings.direction === "en_ru" ? "Термин" : "Определение"}</span>
-            {card.kind !== "word" && <span className={`ql-badge ql-badge--kind ql-badge--${card.kind}`}>{KIND_LABELS[card.kind]}</span>}
-            {current.stage === "input" && <span className="ql-chip">Напишите ответ</span>}
+            <span className="ql-muted">{settings.direction === "en_ru" ? t("Термин") : t("Определение")}</span>
+            {card.kind !== "word" && <span className={`ql-badge ql-badge--kind ql-badge--${card.kind}`}>{t(KIND_LABELS[card.kind])}</span>}
+            {current.stage === "input" && <span className="ql-chip">{t("Напишите ответ")}</span>}
           </div>
           <div className="ql-prompt-row">
             <p className="ql-question__prompt" lang={settings.direction === "en_ru" ? "en" : "ru"}>
@@ -240,8 +241,8 @@ export function LearnView({
                 type="button"
                 className="ql-icon-button ql-voice-button"
                 onClick={() => sayWord(card)}
-                aria-label={`Произнести «${card.word}»`}
-                title="Произнести по-английски"
+                aria-label={t("Произнести «{word}»", { word: card.word })}
+                title={t("Произнести по-английски")}
               >
                 <Volume2 size={20} />
               </button>
@@ -257,29 +258,29 @@ export function LearnView({
             <div className="ql-feedback">
               {feedback.result.correct ? (
                 <p className="ql-feedback__title ql-feedback__title--good">
-                  <Check size={20} /> {feedback.result.exact ? "Отлично!" : "Засчитано — есть опечатка"}
+                  <Check size={20} /> {feedback.result.exact ? t("Отлично!") : t("Засчитано — есть опечатка")}
                 </p>
               ) : (
                 <p className="ql-feedback__title ql-feedback__title--bad">
-                  <X size={20} /> Не совсем — повторим позже
+                  <X size={20} />{t(" Не совсем — повторим позже")}
                 </p>
               )}
               {!feedback.result.correct && feedback.given && (
-                <p className="ql-answer ql-answer--bad">Ваш ответ: {feedback.given}</p>
+                <p className="ql-answer ql-answer--bad">{t("Ваш ответ: ")}{feedback.given}</p>
               )}
               <p className="ql-answer ql-answer--good">
-                Правильный ответ: {feedback.result.expected.join(" / ") || answerText(card, settings.direction)}
+                {t("Правильный ответ: ")}{feedback.result.expected.join(" / ") || answerText(card, settings.direction)}
               </p>
               {card.kind === "idiom" && card.literal_translation && (
-                <p className="ql-muted">дословно: {card.literal_translation}</p>
+                <p className="ql-muted">{t("дословно: ")}{card.literal_translation}</p>
               )}
               <button ref={continueRef} type="button" className="ql-button ql-button--primary" onClick={proceed}>
-                Продолжить
+                {t("Продолжить")}
               </button>
             </div>
           ) : current.stage === "choice" ? (
             <div className="ql-options">
-              <span className="ql-muted">Выберите правильный ответ</span>
+              <span className="ql-muted">{t("Выберите правильный ответ")}</span>
               <div className="ql-options__grid">
                 {options.map((option, index) => (
                   <button
@@ -308,7 +309,7 @@ export function LearnView({
                 className="ql-input"
                 value={typed}
                 onChange={(event) => setTyped(event.target.value)}
-                placeholder={settings.direction === "en_ru" ? "Перевод на русском" : "Слово на английском"}
+                placeholder={settings.direction === "en_ru" ? t("Перевод на русском") : t("Слово на английском")}
                 lang={settings.direction === "en_ru" ? "ru" : "en"}
                 autoComplete="off"
                 spellCheck={false}
@@ -319,16 +320,16 @@ export function LearnView({
                 className={`ql-icon-button ql-voice-button${voice.recording ? " ql-voice-button--recording" : ""}`}
                 onClick={voice.start}
                 disabled={busy || voice.recording || sessionId === null}
-                aria-label="Ответить голосом"
-                title="Ответить голосом"
+                aria-label={t("Ответить голосом")}
+                title={t("Ответить голосом")}
               >
                 <Mic size={20} />
               </button>
               <button type="button" className="ql-button ql-button--ghost" onClick={() => void submit("")} disabled={busy}>
-                Не знаю
+                {t("Не знаю")}
               </button>
               <button type="submit" className="ql-button ql-button--primary" disabled={busy || !typed.trim()}>
-                Ответить
+                {t("Ответить")}
               </button>
             </form>
           )}

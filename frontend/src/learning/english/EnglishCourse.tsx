@@ -21,6 +21,7 @@ import type { LearnProgress } from "./LearnView";
 import { ListeningView } from "./ListeningView";
 import { LibraryView } from "./LibraryView";
 import { ModuleSettingsDialog } from "./ModuleSettingsDialog";
+import { t } from "../../i18n";
 
 const SETTINGS_STORAGE_KEY = "nabve.english.learnSettings";
 const DEFAULT_SETTINGS: LearnSettings = {
@@ -64,9 +65,10 @@ const EMPTY_PROGRESS: LearnProgress = { card: null, answered: true, mistakes: []
 
 function difficultyChip(title: EnglishTitle | null): string {
   if (!title) {
-    return "Справлюсь ли я с этим сериалом/фильмом?";
+    return t("Справлюсь ли я с этим сериалом/фильмом?");
   }
-  return `Справлюсь ли я с этим ${title.kind === "movie" ? "фильмом" : "сериалом"} — «${title.name}»?`;
+  const kind = title.kind === "movie" ? t("фильмом") : t("сериалом");
+  return t("Справлюсь ли я с этим {kind} — «{name}»?", { kind, name: title.name });
 }
 
 export function EnglishCourse(): JSX.Element {
@@ -87,11 +89,11 @@ export function EnglishCourse(): JSX.Element {
         ...base,
         scope: "library",
         scopeId: 0,
-        title: "Английский · список папок",
+        title: t("Английский · список папок"),
         suggestions: [
-          "С какой серии из библиотеки лучше начать?",
-          "Что посмотреть на моём уровне?",
-          "Чем отличаются уровни B1 и B2?",
+          t("С какой серии из библиотеки лучше начать?"),
+          t("Что посмотреть на моём уровне?"),
+          t("Чем отличаются уровни B1 и B2?"),
           difficultyChip(null),
         ],
         getContext: () => ({ screen: "library" }),
@@ -104,11 +106,11 @@ export function EnglishCourse(): JSX.Element {
         ...base,
         scope: "episode",
         scopeId: episode.id,
-        title: `${label} · заучивание`,
+        title: t("{label} · заучивание", { label }),
         suggestions: [
-          "Дай подсказку к текущему слову, но не ответ",
-          "Придумай ассоциацию для запоминания",
-          "Почему я путаю эти слова?",
+          t("Дай подсказку к текущему слову, но не ответ"),
+          t("Придумай ассоциацию для запоминания"),
+          t("Почему я путаю эти слова?"),
           difficultyChip(title),
         ],
         getContext: () => ({
@@ -128,9 +130,9 @@ export function EnglishCourse(): JSX.Element {
       scopeId: episode.id,
       title: label,
       suggestions: [
-        "Объясни идиомы и фразовые глаголы из этой серии",
-        "Какие слова здесь самые полезные?",
-        "Составь мини-тест из 5 вопросов",
+        t("Объясни идиомы и фразовые глаголы из этой серии"),
+        t("Какие слова здесь самые полезные?"),
+        t("Составь мини-тест из 5 вопросов"),
         difficultyChip(title),
       ],
       getContext: () => ({ screen: "episode", title_id: title.id, episode_id: episode.id }),
@@ -144,7 +146,7 @@ export function EnglishCourse(): JSX.Element {
       setLibrary(await getLibrary());
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Не удалось загрузить библиотеку.");
+      setError(err instanceof Error ? err.message : t("Не удалось загрузить библиотеку."));
     }
   }, []);
 
