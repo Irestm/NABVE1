@@ -4,13 +4,14 @@ import json
 import sqlite3
 from datetime import datetime
 
+from core.migrations import Migration, MigrationSet, run_migrations
 from core.ports import AbstractRepository
 from modules.delayed_execution.domain import DelayedCommand, DelayedCommandStatus
 
 _TABLE = "delayed_commands"
 
 
-def ensure_schema(conn: sqlite3.Connection) -> None:
+def _create_v1(conn: sqlite3.Connection) -> None:
     conn.execute(
         f"""
         CREATE TABLE IF NOT EXISTS {_TABLE} (
@@ -25,6 +26,16 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
         )
         """
     )
+
+
+MIGRATIONS: MigrationSet = MigrationSet(
+    component="delayed_execution",
+    migrations=(Migration(1, apply=_create_v1),),
+)
+
+
+def ensure_schema(conn: sqlite3.Connection) -> None:
+    run_migrations(conn, MIGRATIONS)
 
 
 def _row_to_command(row: sqlite3.Row) -> DelayedCommand:

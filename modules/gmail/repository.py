@@ -3,11 +3,13 @@ from __future__ import annotations
 import json
 import sqlite3
 
+from core.migrations import Migration, MigrationSet, run_migrations
+
 _TABLE = "gmail_sync_state"
 _SINGLETON_ID = 1
 
 
-def ensure_schema(conn: sqlite3.Connection) -> None:
+def _create_v1(conn: sqlite3.Connection) -> None:
     conn.execute(
         f"""
         CREATE TABLE IF NOT EXISTS {_TABLE} (
@@ -19,6 +21,16 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
     existing_columns = {row[1] for row in conn.execute(f"PRAGMA table_info({_TABLE})")}
     if "processed_message_ids" not in existing_columns:
         conn.execute(f"ALTER TABLE {_TABLE} ADD COLUMN processed_message_ids TEXT")
+
+
+MIGRATIONS: MigrationSet = MigrationSet(
+    component="gmail",
+    migrations=(Migration(1, apply=_create_v1),),
+)
+
+
+def ensure_schema(conn: sqlite3.Connection) -> None:
+    run_migrations(conn, MIGRATIONS)
 
 
 class GmailSyncRepository:

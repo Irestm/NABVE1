@@ -3,13 +3,14 @@ from __future__ import annotations
 import sqlite3
 from datetime import datetime
 
+from core.migrations import Migration, MigrationSet, run_migrations
 from core.ports import AbstractRepository
 from modules.telegram_userbot.domain import TelegramAccount
 
 _TABLE = "telegram_userbot_accounts"
 
 
-def ensure_schema(conn: sqlite3.Connection) -> None:
+def _create_v1(conn: sqlite3.Connection) -> None:
     conn.execute(
         f"""
         CREATE TABLE IF NOT EXISTS {_TABLE} (
@@ -20,6 +21,16 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
         )
         """
     )
+
+
+MIGRATIONS: MigrationSet = MigrationSet(
+    component="telegram_userbot",
+    migrations=(Migration(1, apply=_create_v1),),
+)
+
+
+def ensure_schema(conn: sqlite3.Connection) -> None:
+    run_migrations(conn, MIGRATIONS)
 
 
 def _row_to_account(row: sqlite3.Row) -> TelegramAccount:

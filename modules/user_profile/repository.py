@@ -3,6 +3,7 @@ from __future__ import annotations
 import sqlite3
 from datetime import UTC, datetime
 
+from core.migrations import Migration, MigrationSet, run_migrations
 from core.ports import AbstractRepository
 from modules.user_profile.crypto import get_fernet
 from modules.user_profile.domain import FactCategory, ProfileFact
@@ -10,7 +11,7 @@ from modules.user_profile.domain import FactCategory, ProfileFact
 _TABLE = "user_profile"
 
 
-def ensure_schema(conn: sqlite3.Connection) -> None:
+def _create_v1(conn: sqlite3.Connection) -> None:
     conn.execute(
         f"""
         CREATE TABLE IF NOT EXISTS {_TABLE} (
@@ -32,6 +33,16 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
             conn.execute(ddl)
     conn.execute(f"UPDATE {_TABLE} SET learned_at = updated_at WHERE learned_at IS NULL")
     conn.execute(f"UPDATE {_TABLE} SET last_used_at = updated_at WHERE last_used_at IS NULL")
+
+
+MIGRATIONS: MigrationSet = MigrationSet(
+    component="user_profile",
+    migrations=(Migration(1, apply=_create_v1),),
+)
+
+
+def ensure_schema(conn: sqlite3.Connection) -> None:
+    run_migrations(conn, MIGRATIONS)
 
 
 def _row_to_fact(row: sqlite3.Row) -> ProfileFact:
