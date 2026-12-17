@@ -47,7 +47,6 @@ class EnglishUnitOfWork(SqliteUnitOfWork):
 
     def __enter__(self) -> EnglishUnitOfWork:
         super().__enter__()
-        self.connection.execute("PRAGMA foreign_keys = ON")
         migrate(self.connection)
         self.titles = TitleRepository(self.connection)
         self.episodes = EpisodeRepository(self.connection)

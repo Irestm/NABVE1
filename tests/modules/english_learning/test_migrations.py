@@ -3,15 +3,19 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
-from modules.english_learning.migrations import _VERSION_TABLE, MIGRATIONS, migrate
+import pytest
+
+from modules.english_learning.migrations import LEGACY_VERSION_TABLE, MIGRATIONS, SCRIPTS, migrate
 from modules.english_learning.uow import EnglishUnitOfWork
 
 
 def _legacy_db(path: Path) -> None:
     conn = sqlite3.connect(path)
-    conn.execute(f"CREATE TABLE {_VERSION_TABLE} (version INTEGER NOT NULL)")
-    for number, script in enumerate(MIGRATIONS[:2], start=1):
-        conn.executescript(f"BEGIN;\n{script}\nINSERT INTO {_VERSION_TABLE} (version) VALUES ({number});\nCOMMIT;")
+    conn.execute(f"CREATE TABLE {LEGACY_VERSION_TABLE} (version INTEGER NOT NULL)")
+    for number, script in enumerate(SCRIPTS[:2], start=1):
+        conn.executescript(
+            f"BEGIN;\n{script}\nINSERT INTO {LEGACY_VERSION_TABLE} (version) VALUES ({number});\nCOMMIT;"
+        )
     conn.execute("PRAGMA foreign_keys = ON")
     conn.execute(
         "INSERT INTO english_series (id, title, imdb_id, tmdb_id, created_at) "
@@ -78,8 +82,8 @@ def test_migrated_foreign_keys_still_cascade(tmp_path: Path) -> None:
 
 def test_migrate_is_idempotent(tmp_path: Path) -> None:
     conn = sqlite3.connect(tmp_path / "fresh.db")
-    assert migrate(conn) == len(MIGRATIONS)
-    assert migrate(conn) == len(MIGRATIONS)
+    assert migrate(conn) == MIGRATIONS.latest
+    assert migrate(conn) == MIGRATIONS.latest
     assert conn.execute("PRAGMA foreign_keys").fetchone()[0] == 0
 
 
@@ -97,3 +101,24 @@ def test_movie_parts_are_distinct_slots(tmp_path: Path) -> None:
         assert [p.code for p in parts] == ["Часть 1 · 00:00–20:14", "Часть 2 · 20:14–40:00"]
         assert uow.episodes.find(title.id, None, None, 2) is not None
         assert uow.titles.get(title.id).display_name == "Sherlock Holmes (2009)"  # type: ignore[union-attr]
+
+
+def test_legacy_version_is_adopted_and_backed_up_before_new_steps(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from core import migrations
+
+    monkeypatch.setattr(migrations, "DATA_DIR", tmp_path)
+    db_path = tmp_path / "legacy.db"
+    _legacy_db(db_path)
+    migrations.reset_cache()
+
+    with EnglishUnitOfWork(db_path) as uow:
+        version = migrations.current_version(uow.connection, MIGRATIONS)
+
+    assert version == MIGRATIONS.latest
+    backups = [b for b in migrations.list_backups() if b.path.name.endswith("--english_learning-v2.db")]
+    assert len(backups) == 1
+    old = sqlite3.connect(backups[0].path)
+    assert old.execute("SELECT title FROM english_series").fetchall() == [("Breaking Bad",)]
+    old.close()

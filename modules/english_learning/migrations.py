@@ -2,13 +2,11 @@ from __future__ import annotations
 
 import sqlite3
 
-from core.logger import get_logger
+from core.migrations import Migration, MigrationSet, run_migrations
 
-logger = get_logger(__name__)
+LEGACY_VERSION_TABLE = "english_schema_version"
 
-_VERSION_TABLE = "english_schema_version"
-
-MIGRATIONS: tuple[str, ...] = (
+SCRIPTS: tuple[str, ...] = (
     """
     CREATE TABLE english_series (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -202,24 +200,12 @@ MIGRATIONS: tuple[str, ...] = (
 )
 
 
-def current_version(conn: sqlite3.Connection) -> int:
-    conn.execute(f"CREATE TABLE IF NOT EXISTS {_VERSION_TABLE} (version INTEGER NOT NULL)")
-    row = conn.execute(f"SELECT MAX(version) FROM {_VERSION_TABLE}").fetchone()
-    return int(row[0]) if row is not None and row[0] is not None else 0
+MIGRATIONS: MigrationSet = MigrationSet(
+    component="english_learning",
+    migrations=tuple(Migration(number, script=script) for number, script in enumerate(SCRIPTS, start=1)),
+    legacy_version_table=LEGACY_VERSION_TABLE,
+)
 
 
 def migrate(conn: sqlite3.Connection) -> int:
-    version = current_version(conn)
-    if version >= len(MIGRATIONS):
-        return len(MIGRATIONS)
-    foreign_keys = bool(conn.execute("PRAGMA foreign_keys").fetchone()[0])
-    conn.execute("PRAGMA foreign_keys = OFF")
-    try:
-        for number, script in enumerate(MIGRATIONS[version:], start=version + 1):
-            conn.executescript(f"BEGIN;\n{script}\nINSERT INTO {_VERSION_TABLE} (version) VALUES ({number});\nCOMMIT;")
-        broken = conn.execute("PRAGMA foreign_key_check").fetchall()
-        if broken:
-            logger.warning("English DB has %d rows with dangling references after migration", len(broken))
-    finally:
-        conn.execute(f"PRAGMA foreign_keys = {'ON' if foreign_keys else 'OFF'}")
-    return len(MIGRATIONS)
+    return run_migrations(conn, MIGRATIONS)
