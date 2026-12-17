@@ -29,7 +29,7 @@ KNOWN_ACTIONS: frozenset[str] = frozenset(
 
 _JSON_OBJECT_PATTERN = re.compile(r"\{.*\}", re.DOTALL)
 
-_COLOR_STEMS_RU: dict[str, str] = {
+_COLOR_STEMS: dict[str, str] = {
     "красн": "#FF0000",
     "зелен": "#00FF00",
     "зелён": "#00FF00",
@@ -46,9 +46,19 @@ _COLOR_STEMS_RU: dict[str, str] = {
     "коричнев": "#A52A2A",
     "голуб": "#00BFFF",
     "бирюзов": "#40E0D0",
+    "червон": "#FF0000",
+    "чорн": "#000000",
+    "біл": "#FFFFFF",
+    "жовт": "#FFFF00",
+    "помаранч": "#FFA500",
+    "фіолетов": "#800080",
+    "рожев": "#FFC0CB",
+    "сір": "#808080",
+    "блакитн": "#00BFFF",
+    "бірюзов": "#40E0D0",
 }
 
-_ALIGNMENTS_RU: dict[str, str] = {
+_ALIGNMENTS: dict[str, str] = {
     "по левому краю": "left",
     "слева": "left",
     "влево": "left",
@@ -65,6 +75,26 @@ _ALIGNMENTS_RU: dict[str, str] = {
     "снизу": "bottom",
     "по центру по вертикали": "center_vertical",
     "по вертикали по центру": "center_vertical",
+    "лівому краю": "left",
+    "лівим краєм": "left",
+    "ліворуч": "left",
+    "вліво": "left",
+    "зліва": "left",
+    "правому краю": "right",
+    "правим краєм": "right",
+    "праворуч": "right",
+    "верхньому краю": "top",
+    "верхнім краєм": "top",
+    "вгору": "top",
+    "догори": "top",
+    "зверху": "top",
+    "нижньому краю": "bottom",
+    "нижнім краєм": "bottom",
+    "донизу": "bottom",
+    "знизу": "bottom",
+    "по горизонталі": "center_horizontal",
+    "по вертикалі": "center_vertical",
+    "за центром": "center_horizontal",
     "по центру": "center_horizontal",
 }
 
@@ -95,14 +125,14 @@ def _extract_color(text: str) -> str | None:
     hex_match = re.search(r"#[0-9a-fA-F]{6}\b", text)
     if hex_match:
         return hex_match.group(0)
-    for stem, hex_value in _COLOR_STEMS_RU.items():
+    for stem, hex_value in _COLOR_STEMS.items():
         if re.search(rf"\b{stem}\w*", text):
             return hex_value
     return None
 
 
 def _extract_alignment(text: str) -> str | None:
-    for phrase, alignment in _ALIGNMENTS_RU.items():
+    for phrase, alignment in _ALIGNMENTS.items():
         if phrase in text:
             return alignment
     return None
@@ -114,26 +144,49 @@ def _resolve_layer_name(explicit: str | None) -> str | None:
     return session_state.last_selected_layer
 
 
-_CREATE_RECTANGLE = re.compile(r"прямоугольник(?:а|ом)?\s+(\d+)\s*(?:на|x|х|\*)\s*(\d+)")
+def _clean_name(name: str) -> str:
+    return name.strip(' .,!?:;«»“”"')
+
+
+_COLOR_WORD = rf"(?:{'|'.join(_COLOR_STEMS)})\w*"
+_FIGMA_MENTION = re.compile(r"^(?:фигма|фігма|фігмо|figma)\b[\s,:]*|[\s,]*\b[ву]\s+(?:фигме|фігмі|figma)\b")
+
+_CREATE_RECTANGLE = re.compile(r"(?:прямоугольник|прямокутник)(?:а|ом)?\s+(\d+)\s*(?:на|x|х|\*)\s*(\d+)")
 _CREATE_FRAME = re.compile(
-    r"фрейм(?:а|ом)?\s+(\d+)\s*(?:на|x|х|\*)\s*(\d+)(?:\s+(?:с именем|по имени|назови\w*)\s+(.+))?"
+    r"фрейм(?:а|ом)?\s+(\d+)\s*(?:на|x|х|\*)\s*(\d+)"
+    r"(?:,?\s+(?:с именем|по имени|назови\w*|(?:з|із) (?:ім['’ʼ`]?ям|іменем|назвою)|на ім['’ʼ`]?я|під назвою"
+    r"|назви(?: його)?)\s+(.+))?"
 )
-_CREATE_TEXT = re.compile(r"текст(?:а|ом)?\s+(?:с текстом|со словами|:)?\s*[«\"']?(.+?)[»\"']?$")
-_SELECT_LAYER = re.compile(r"выдели\s+слой\s+(.+)")
-_DELETE_LAYER = re.compile(r"удали\s+слой\s+(.+)")
-_MOVE_LAYER = re.compile(r"(?:перемести|подвинь|передвинь)\s+слой\s+(.+?)\s+(?:на|в)\s+(\d+)\s*[, ]\s*(\d+)")
-_RESIZE_LAYER = re.compile(r"измени\s+размер\s+слоя\s+(.+?)\s+на\s+(\d+)\s*(?:на|x|х|\*)\s*(\d+)")
-_GROUP_SELECTION = re.compile(r"сгруппируй")
-_ALIGN = re.compile(r"выровняй")
-_EXPORT_SELECTION = re.compile(r"экспортируй\s+(?:выделение|слой)(?:\s+в\s+(\w+))?")
-_UNDO = re.compile(r"^(?:отмени|отмена|верни назад)\b")
-_REDO = re.compile(r"^(?:повтори|верни вперёд|верни вперед|redo)\b")
-_CHANGE_COLOR_WITH_LAYER = re.compile(r"(?:покрась|перекрась)\s+слой\s+(.+?)\s+в\s+")
-_CHANGE_COLOR_GENERIC = re.compile(r"(?:покрась|перекрась|сделай (?:его|её|ее))\b")
+_CREATE_TEXT = re.compile(
+    r"текст(?:а|ом)?\s+(?:с текстом|со словами|(?:з|із) текстом|(?:зі|із) словами|:)?\s*[«\"']?(.+?)[»\"']?$"
+)
+_SELECT_LAYER = re.compile(r"(?:выдели\s+слой|(?:виділи|вибери|обери)\s+шар)\s+(.+)")
+_DELETE_LAYER = re.compile(r"(?:удали\s+слой|видали\s+шар)\s+(.+)")
+_MOVE_LAYER = re.compile(
+    r"(?:(?:перемести|подвинь|передвинь)\s+слой|(?:перемісти|посунь|пересунь)\s+шар)"
+    r"\s+(.+?)\s+(?:на|в|у)\s+(\d+)\s*[, ]\s*(\d+)"
+)
+_RESIZE_LAYER = re.compile(
+    r"(?:измени\s+размер\s+слоя|зміни\s+розмір\s+шару)\s+(.+?)\s+на\s+(\d+)\s*(?:на|x|х|\*)\s*(\d+)"
+)
+_GROUP_SELECTION = re.compile(r"сгруппируй|згрупуй")
+_ALIGN = re.compile(r"выровняй|вирівняй")
+_EXPORT_SELECTION = re.compile(
+    r"(?:экспортируй\s+(?:выделение|слой)|експортуй\s+(?:виділення|виділене|шар))(?:\s+[ву]\s+(\w+))?"
+)
+_UNDO = re.compile(r"^(?:отмени|отмена|верни назад|скасуй|відміни|поверни назад)\b")
+_REDO = re.compile(r"^(?:повтори|верни вперёд|верни вперед|поверни вперед|redo)\b")
+_CHANGE_COLOR_WITH_LAYER = re.compile(
+    r"(?:покрась|перекрась)\s+слой\s+(.+?)\s+в\s+"
+    rf"|(?:пофарбуй|перефарбуй|зафарбуй|зроби)\s+шар\s+(.+?)\s+(?:[ву]\s+(?={_COLOR_WORD}|#|колір)|(?={_COLOR_WORD}[\s.!]*$))"
+)
+_CHANGE_COLOR_GENERIC = re.compile(
+    r"(?:покрась|перекрась|сделай (?:его|её|ее)|пофарбуй|перефарбуй|зафарбуй|зроби (?:його|її))\b"
+)
 
 
 def _parse_with_patterns(text: str) -> ParsedFigmaCommand | None:
-    normalized = text.strip().lower()
+    normalized = _FIGMA_MENTION.sub("", text.strip().lower()).strip()
     if not normalized:
         return None
 
@@ -149,7 +202,7 @@ def _parse_with_patterns(text: str) -> ParsedFigmaCommand | None:
     if match:
         params = {"width": int(match.group(1)), "height": int(match.group(2))}
         if match.group(3):
-            params["name"] = match.group(3).strip()
+            params["name"] = _clean_name(match.group(3))
         return ParsedFigmaCommand(action="create_frame", params=params)
 
     match = _CREATE_TEXT.search(normalized)
@@ -160,7 +213,7 @@ def _parse_with_patterns(text: str) -> ParsedFigmaCommand | None:
     if match:
         return ParsedFigmaCommand(
             action="move_layer",
-            params={"layer_name": match.group(1).strip(), "x": int(match.group(2)), "y": int(match.group(3))},
+            params={"layer_name": _clean_name(match.group(1)), "x": int(match.group(2)), "y": int(match.group(3))},
         )
 
     match = _RESIZE_LAYER.search(normalized)
@@ -168,7 +221,7 @@ def _parse_with_patterns(text: str) -> ParsedFigmaCommand | None:
         return ParsedFigmaCommand(
             action="resize_layer",
             params={
-                "layer_name": match.group(1).strip(),
+                "layer_name": _clean_name(match.group(1)),
                 "width": int(match.group(2)),
                 "height": int(match.group(3)),
             },
@@ -176,20 +229,21 @@ def _parse_with_patterns(text: str) -> ParsedFigmaCommand | None:
 
     match = _SELECT_LAYER.search(normalized)
     if match:
-        layer_name = match.group(1).strip()
+        layer_name = _clean_name(match.group(1))
         return ParsedFigmaCommand(action="select_layer", params={"layer_name": layer_name})
 
     match = _DELETE_LAYER.search(normalized)
     if match:
-        return ParsedFigmaCommand(action="delete_layer", params={"layer_name": match.group(1).strip()})
+        return ParsedFigmaCommand(action="delete_layer", params={"layer_name": _clean_name(match.group(1))})
 
-    if _CHANGE_COLOR_WITH_LAYER.search(normalized) or _CHANGE_COLOR_GENERIC.search(normalized):
-        color = _extract_color(normalized)
+    explicit_match = _CHANGE_COLOR_WITH_LAYER.search(normalized)
+    if explicit_match or _CHANGE_COLOR_GENERIC.search(normalized):
+        color = _extract_color(normalized[explicit_match.end() :] if explicit_match else normalized)
         if color:
-            explicit_match = _CHANGE_COLOR_WITH_LAYER.search(normalized)
-            layer_name = _resolve_layer_name(explicit_match.group(1).strip() if explicit_match else None)
-            if layer_name:
-                return ParsedFigmaCommand(action="change_color", params={"layer_name": layer_name, "color": color})
+            explicit_name = explicit_match.group(1) or explicit_match.group(2) if explicit_match else None
+            target = _resolve_layer_name(_clean_name(explicit_name) if explicit_name else None)
+            if target:
+                return ParsedFigmaCommand(action="change_color", params={"layer_name": target, "color": color})
             logger.info("Color-change command with no explicit or remembered layer name: %r", text)
             return None
 

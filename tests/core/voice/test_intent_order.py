@@ -32,6 +32,35 @@ def test_figma_command_keeps_the_original_text() -> None:
     assert interpret("Создай Фрейм, 100 на 50!", "ru") == Command("figma_command", {"text": "Создай Фрейм, 100 на 50!"})
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Створи фрейм 100 на 50",
+        "створи у фігмі прямокутник 100 на 50",
+        "виділи шар Кнопка",
+        "видали шар Кнопка",
+        "перемісти шар Кнопка на 10, 20",
+        "зміни розмір шару Кнопка на 50 на 60",
+        "пофарбуй шар Кнопка в синій",
+        "експортуй шар в svg",
+        "згрупуй виділене у фігмі",
+        "вирівняй по центру у фігмі",
+        "експортуй виділення у фігмі",
+        "скасуй у фігмі",
+        "повтори у фігмі",
+        "додай текст Привіт у фігмі",
+    ],
+)
+def test_ukrainian_figma_phrases_reach_figma(text: str) -> None:
+    assert interpret(text, "uk") == Command("figma_command", {"text": text})
+
+
+def test_ukrainian_phrases_about_other_things_do_not_reach_figma() -> None:
+    assert interpret("закрий фігму", "uk") == Command("close_app", {"target": "фігму"})
+    assert interpret("розкажи про озоновий шар", "uk") is None
+    assert interpret("видали шарф", "uk") != Command("figma_command", {"text": "видали шарф"})
+
+
 @pytest.mark.parametrize("text", ["", "   ", "?!"])
 def test_text_without_words_is_not_a_command(text: str) -> None:
     assert interpret(text, "ru") is None
