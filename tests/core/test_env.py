@@ -21,6 +21,7 @@ _PROCESS_ENV_OWNERS: frozenset[str] = frozenset(
         "modules/ai_bridge/providers/experimental/base.py",
         "modules/app_catalog/linux.py",
         "modules/app_catalog/windows.py",
+        "modules/diagnostics/environment.py",
         "modules/gesture_control/cursor_controller.py",
         "modules/plugin_agent/sandbox_runner.py",
     }

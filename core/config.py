@@ -74,7 +74,7 @@ class Settings:
     api_token: str = _load_or_create_token(_API_TOKEN_PATH, env.api_token)
     bridge_token: str = _load_or_create_token(_BRIDGE_TOKEN_PATH, env.bridge_token)
     wordpress_token: str = _load_or_create_token(_WORDPRESS_TOKEN_PATH, env.wordpress_token)
-    log_file: Path = LOGS_DIR / "assistant.log"
+    log_file: Path = LOGS_DIR / "assistant.jsonl"
     db_path: Path = DATA_DIR / "assistant.db"
     confirmation_ttl_seconds: int = env.confirmation_ttl_seconds
     voice_autostart: bool = env.voice_autostart

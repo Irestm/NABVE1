@@ -50,6 +50,7 @@ export async function startBackend(): Promise<ChildProcess | null> {
   if (app.isPackaged) {
     env.ASSISTANT_DATA_DIR = packagedDataDir();
     env.ASSISTANT_LOGS_DIR = packagedLogsDir();
+    env.ASSISTANT_APP_VERSION = app.getVersion();
     const stockfishPath = await readStockfishPath();
     if (stockfishPath) {
       env.ASSISTANT_STOCKFISH_PATH = stockfishPath;

@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { getProfileFact, runCommand, saveAboutMe, setProfileFact } from "../api/client";
 import { DESIGNS } from "../design/registry";
 import { CustomCommandsPanel } from "./CustomCommandsPanel";
+import { DiagnosticsPanel } from "./DiagnosticsPanel";
 import { PersonalityPanel } from "./PersonalityPanel";
 import { PowerSettingsPanel } from "./PowerSettingsPanel";
 import { VoiceSettingsPanel } from "./VoiceSettingsPanel";
@@ -20,7 +21,7 @@ const DEFAULT_GENDER: Gender = "male";
 const CLAUDE_LOGIN_POLL_MS = 3000;
 const CLAUDE_LOGIN_POLL_MAX_ATTEMPTS = 40;
 
-type SettingsTab = "design" | "profile" | "voice" | "personality" | "power" | "code";
+type SettingsTab = "design" | "profile" | "voice" | "personality" | "power" | "code" | "diagnostics";
 
 interface ClaudeAuthStatus {
   loggedIn: boolean;
@@ -305,6 +306,13 @@ export function SettingsPanel({ designId, onDesignChange }: SettingsPanelProps):
               >
                 Генерация кода
               </button>
+              <button
+                type="button"
+                className={`settings-panel__tab${tab === "diagnostics" ? " settings-panel__tab--active" : ""}`}
+                onClick={() => setTab("diagnostics")}
+              >
+                Диагностика
+              </button>
             </div>
 
             {error && <p className="status-error">{error}</p>}
@@ -441,6 +449,8 @@ export function SettingsPanel({ designId, onDesignChange }: SettingsPanelProps):
               <PersonalityPanel />
             ) : tab === "power" ? (
               <PowerSettingsPanel />
+            ) : tab === "diagnostics" ? (
+              <DiagnosticsPanel />
             ) : tab === "code" ? (
               <div className="settings-panel__profile">
                 <div className="settings-panel__field">

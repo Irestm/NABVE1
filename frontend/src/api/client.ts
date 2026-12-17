@@ -87,23 +87,38 @@ function withTokenParam(url: string): string {
   return `${url}${separator}token=${encodeURIComponent(API_TOKEN)}`;
 }
 
+async function responseError(path: string, response: Response): Promise<Error> {
+  const detail = await response
+    .json()
+    .then((body: unknown) =>
+      typeof body === "object" && body !== null && "detail" in body
+        ? String((body as { detail: unknown }).detail)
+        : null,
+    )
+    .catch(() => null);
+  return new Error(detail ?? `Request to ${path} failed with status ${response.status}`);
+}
+
 export async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${BASE_URL}${path}`, {
     ...init,
     headers: { "Content-Type": "application/json", ...authHeaders(init?.headers) },
   });
   if (!response.ok) {
-    const detail = await response
-      .json()
-      .then((body: unknown) =>
-        typeof body === "object" && body !== null && "detail" in body
-          ? String((body as { detail: unknown }).detail)
-          : null,
-      )
-      .catch(() => null);
-    throw new Error(detail ?? `Request to ${path} failed with status ${response.status}`);
+    throw await responseError(path, response);
   }
   return (await response.json()) as T;
+}
+
+export async function requestBlob(path: string, init?: RequestInit): Promise<Blob> {
+  const response = await fetch(`${BASE_URL}${path}`, {
+    ...init,
+    headers: { "Content-Type": "application/json", ...authHeaders(init?.headers) },
+  });
+  if (!response.ok) {
+    throw await responseError(path, response);
+  }
+  return response.blob();
 }
 
 export async function requestStream(path: string, body: unknown, signal: AbortSignal): Promise<Response> {
@@ -114,15 +129,7 @@ export async function requestStream(path: string, body: unknown, signal: AbortSi
     headers: { "Content-Type": "application/json", Accept: "text/event-stream", ...authHeaders() },
   });
   if (!response.ok || !response.body) {
-    const detail = await response
-      .json()
-      .then((payload: unknown) =>
-        typeof payload === "object" && payload !== null && "detail" in payload
-          ? String((payload as { detail: unknown }).detail)
-          : null,
-      )
-      .catch(() => null);
-    throw new Error(detail ?? `Request to ${path} failed with status ${response.status}`);
+    throw await responseError(path, response);
   }
   return response;
 }
@@ -130,15 +137,7 @@ export async function requestStream(path: string, body: unknown, signal: AbortSi
 export async function requestForm<T>(path: string, form: FormData): Promise<T> {
   const response = await fetch(`${BASE_URL}${path}`, { method: "POST", body: form, headers: authHeaders() });
   if (!response.ok) {
-    const detail = await response
-      .json()
-      .then((body: unknown) =>
-        typeof body === "object" && body !== null && "detail" in body
-          ? String((body as { detail: unknown }).detail)
-          : null,
-      )
-      .catch(() => null);
-    throw new Error(detail ?? `Request to ${path} failed with status ${response.status}`);
+    throw await responseError(path, response);
   }
   return (await response.json()) as T;
 }

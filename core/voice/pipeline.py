@@ -7,6 +7,7 @@ import numpy as np
 from core.dispatcher import CommandDispatcher
 from core.logger import get_logger
 from core.models import AssistantState
+from core.request_context import request_scope
 from core.state import state_manager
 from core.voice import audio_io, special_phrases, wake_word
 from core.voice.barge_in import BargeInMonitor
@@ -373,7 +374,8 @@ class VoiceAssistantLoop:
 
             while not self._stop_event.is_set() and not self._paused_event.is_set():
                 try:
-                    interrupted = self._handle_command(command_stt, tts)
+                    with request_scope("voice"):
+                        interrupted = self._handle_command(command_stt, tts)
                 except Exception:
                     logger.exception("Voice command handling failed")
                     state_manager.set_state(AssistantState.IDLE)

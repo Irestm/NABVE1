@@ -24,6 +24,8 @@ class EnvSettings(BaseSettings):
     data_dir: Path | None = Field(default=None, validation_alias="ASSISTANT_DATA_DIR")
     logs_dir: Path | None = Field(default=None, validation_alias="ASSISTANT_LOGS_DIR")
 
+    app_version: str | None = Field(default=None, validation_alias="ASSISTANT_APP_VERSION")
+
     host: str = Field(default="127.0.0.1", validation_alias="ASSISTANT_HOST")
     port: int = Field(default=8756, ge=1, le=65535, validation_alias="ASSISTANT_PORT")
     bind_host: str | None = Field(default=None, validation_alias="ASSISTANT_BIND_HOST")

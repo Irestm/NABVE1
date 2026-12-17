@@ -35,7 +35,7 @@ interface SpawnCall {
 }
 
 const mocks = vi.hoisted(() => ({
-  app: { isPackaged: false },
+  app: { isPackaged: false, getVersion: (): string => "1.2.3" },
   onBattery: false,
   stockfishPath: null as string | null,
   spawnCalls: [] as SpawnCall[],
@@ -178,6 +178,7 @@ describe("startBackend", () => {
     expect(call?.options.cwd).toBe("/opt/nabve1/resources/backend");
     expect(call?.options.env?.ASSISTANT_DATA_DIR).toBe("/home/u/.local/share/nabve1/data");
     expect(call?.options.env?.ASSISTANT_LOGS_DIR).toBe("/home/u/.local/share/nabve1/logs");
+    expect(call?.options.env?.ASSISTANT_APP_VERSION).toBe("1.2.3");
     expect(call?.options.env?.ASSISTANT_STOCKFISH_PATH).toBe("/usr/games/stockfish");
   });
 

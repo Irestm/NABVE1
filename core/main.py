@@ -19,6 +19,7 @@ from core.env import env
 from core.lifecycle.http_api import router as lifecycle_router
 from core.lifecycle.shutdown import install_supervised_child_guard, run_bounded
 from core.logger import get_logger
+from core.request_context import RequestIdMiddleware
 from core.voice.audio_io import stop_all_audio
 from modules.ai_bridge import virtual_display
 from modules.ai_bridge.http_api import router as ai_bridge_router
@@ -29,6 +30,7 @@ from modules.code_analysis.http_api import router as code_analysis_router
 from modules.conversation_log import conversation_log
 from modules.custom_commands.http_api import router as custom_commands_router
 from modules.delayed_execution.http_api import router as delayed_execution_router
+from modules.diagnostics.http_api import router as diagnostics_router
 from modules.english_learning.http_api import router as english_router
 from modules.figma_control.http_api import router as figma_control_router
 from modules.fitness_tracker.http_api import router as fitness_tracker_router
@@ -65,6 +67,7 @@ _ROUTERS: tuple[APIRouter, ...] = (
     power_router,
     network_router,
     system_router,
+    diagnostics_router,
     gesture_control_router,
     commands_router,
     conversation_router,
@@ -140,6 +143,7 @@ app.state.background_services = background_services
 for _router in _ROUTERS:
     app.include_router(_router)
 
+app.add_middleware(RequestIdMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=list(settings.allowed_origins),

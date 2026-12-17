@@ -1,0 +1,45 @@
+.diagnostics__services {
+  margin: 0;
+  padding: 10px 12px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated-glass);
+  font-size: 13px;
+}
+
+.diagnostics__service {
+  display: grid;
+  grid-template-columns: 1fr max-content;
+  gap: 2px 14px;
+  color: var(--text);
+}
+
+.diagnostics__state {
+  color: var(--text-dim);
+}
+
+.diagnostics__service--running .diagnostics__state {
+  color: var(--accent-green);
+}
+
+.diagnostics__service--degraded .diagnostics__state,
+.diagnostics__service--failed .diagnostics__state {
+  color: var(--accent-red, #ff5c5c);
+}
+
+.diagnostics__error {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.diagnostics__warning {
+  margin: 0;
+  font-size: 12px;
+  color: var(--accent-red, #ff5c5c);
+}

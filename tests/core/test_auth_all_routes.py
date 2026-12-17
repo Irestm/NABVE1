@@ -26,6 +26,7 @@ EXPECTED_ROUTER_PREFIXES: tuple[str, ...] = (
     "/api/english/ui-settings/",
     "/api/providers",
     "/api/power",
+    "/api/diagnostics",
     "/api/system/",
 )
 _PARAM_PATTERN: re.Pattern[str] = re.compile(r"\{[^}]+\}")
