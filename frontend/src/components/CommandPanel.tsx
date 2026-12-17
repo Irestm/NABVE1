@@ -489,7 +489,7 @@ export function CommandPanel({ onNavigateToGames }: CommandPanelProps): JSX.Elem
                   style={{ "--item-accent": GROUP_ACCENT[group] ?? DEFAULT_GROUP_ACCENT } as CSSProperties}
                   disabled={busyCommand === command.name}
                   onClick={() => handleClick(command)}
-                  title={command.description}
+                  title={serverText(command.description)}
                 >
                   {Icon && <Icon size={22} />}
                   <span>{serverText(command.label)}</span>

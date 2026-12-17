@@ -841,4 +841,60 @@ export const serverPhrases = {
     "Поки зарано",
     "Too early",
   ],
+  "Установить распространённую программу по имени (app) через пакетный менеджер системы (apt/dnf/pacman/flatpak/snap/winget). Установка идёт в фоне с голосовым отчётом.": [
+    "Встановити поширену програму за назвою через пакетний менеджер системи (apt/dnf/pacman/flatpak/snap/winget). Встановлення триває у фоні з голосовим звітом.",
+    "Install a common app by name with the system package manager (apt/dnf/pacman/flatpak/snap/winget). It runs in the background and reports by voice.",
+  ],
+  "Если указаны minutes — поставить таймер на это число минут (опционально label), сообщит, когда время выйдет. Если minutes не указаны — отменить таймер по timer_id, или все активные таймеры, если timer_id тоже не указан.": [
+    "Якщо вказано хвилини — поставити таймер на цей час і повідомити, коли він вийде. Якщо не вказано — скасувати таймер або всі активні таймери.",
+    "With minutes given, sets a timer and tells you when the time is up. Without them, cancels the timer or all active timers.",
+  ],
+  "Включить режим дискуссии: ассистент молча слушает беседу и высказывает мнение по кодовой фразе «что думаешь, <имя>»; выход — фразой «выйди из режима дискуссии».": [
+    "Увімкнути режим дискусії: асистент мовчки слухає розмову й висловлює думку на кодову фразу «что думаешь, <имя>»; вихід — фразою «выйди из режима дискуссии».",
+    "Turn on discussion mode: the assistant listens silently and gives an opinion on the phrase «что думаешь, <имя>»; leave with «выйди из режима дискуссии».",
+  ],
+  "Начать новую партию (шахматы или шашки) против движка — игрок всегда ходит первым.": [
+    "Почати нову партію (шахи або шашки) проти рушія — гравець завжди ходить першим.",
+    "Start a new game (chess or checkers) against the engine. The player always moves first.",
+  ],
+  "Экспериментально: управление веб-интерфейсами Gemini/ChatGPT/DeepSeek/Grok через браузер. На свой риск — может нарушать условия использования этих сервисов.": [
+    "Експериментально: керування вебінтерфейсами Gemini/ChatGPT/DeepSeek/Grok через браузер. На свій ризик — може порушувати умови використання цих сервісів.",
+    "Experimental: controls the Gemini/ChatGPT/DeepSeek/Grok web pages through the browser. At your own risk: it may break the terms of those services.",
+  ],
+  "Случайный (звучит по-разному каждый раз)": [
+    "Випадковий (щоразу звучить по-різному)",
+    "Random (sounds different every time)",
+  ],
+  "Айдар": [
+    "Айдар",
+    "Aidar",
+  ],
+  "Василич": [
+    "Василич",
+    "Vasilich",
+  ],
+  "Евгений": [
+    "Євген",
+    "Eugene",
+  ],
+  "Артём": [
+    "Артем",
+    "Artyom",
+  ],
+  "Байя": [
+    "Байя",
+    "Baya",
+  ],
+  "Алиса": [
+    "Аліса",
+    "Alisa",
+  ],
+  "Ксения": [
+    "Ксенія",
+    "Kseniya",
+  ],
+  "Вероника": [
+    "Вероніка",
+    "Veronika",
+  ],
 } satisfies PhraseTable;

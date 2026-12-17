@@ -186,7 +186,7 @@ function ProviderRow({
       {provider.experimental && (
         <p className="providers__warning">
           <TriangleAlert size={16} aria-hidden="true" />
-          {warning}
+          {serverText(warning)}
         </p>
       )}
       {provider.needs_key && (

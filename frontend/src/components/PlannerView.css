@@ -196,6 +196,7 @@
 }
 
 .planner__critical-toggle input {
+  flex: none;
   margin-top: 2px;
 }
 

@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import { getProfileFact, getVoiceOptions, selectVoice, setProfileFact, speak } from "../api/client";
 import { readStoredVoiceLanguage, VOICE_LANGUAGE_STORAGE_KEY } from "./VoiceRecorder";
 import type { VoiceOption } from "../types";
-import { phrase, t } from "../i18n";
+import { serverText, phrase, t } from "../i18n";
 import type { Phrase } from "../i18n";
 
 const PREVIEW_PHRASE = phrase("Теперь это мой голос");
@@ -209,7 +209,7 @@ export function VoiceSettingsPanel(): JSX.Element | null {
             className={`voice-option${selected === voice.speaker ? " voice-option--selected" : ""}`}
           >
             <div className="voice-option__info">
-              <span className="voice-option__label">{voice.label}</span>
+              <span className="voice-option__label">{serverText(voice.label)}</span>
               <span className="voice-option__gender">{t(GENDER_LABELS[voice.gender])}</span>
             </div>
             <div className="row">
