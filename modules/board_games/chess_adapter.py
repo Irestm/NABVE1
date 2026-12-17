@@ -1,18 +1,18 @@
 from __future__ import annotations
 
-import os
 from dataclasses import dataclass
 
 import chess
 import chess.engine
 import chess.svg
 
+from core.env import env
 from core.logger import get_logger
 from modules.board_games.domain import Difficulty, EngineMove, MoveJudgement
 
 logger = get_logger(__name__)
 
-_ENGINE_COMMAND = os.environ.get("ASSISTANT_STOCKFISH_PATH", "stockfish")
+_ENGINE_COMMAND = env.stockfish_path
 _ANALYSIS_TIME_SECONDS = 0.5
 _MISTAKE_THRESHOLD_CENTIPAWNS = 100
 _MATE_SCORE = 100_000

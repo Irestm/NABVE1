@@ -1,19 +1,18 @@
 from __future__ import annotations
 
-import os
 import threading
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from typing import Any
 
 from core.config import DATA_DIR
+from core.env import load_env
 from core.logger import get_logger
 from modules.power_management.domain import PowerPolicy, PowerSnapshot, compute_policy
 from modules.power_management.settings_store import SETTINGS_FILE_NAME, PowerSettingsStore
 
 logger = get_logger(__name__)
 
-ON_BATTERY_ENV = "ASSISTANT_ON_BATTERY"
 
 PolicyListener = Callable[[PowerPolicy], None]
 
@@ -28,7 +27,7 @@ WorkerStatusProvider = Callable[[], WorkerStatus]
 
 
 def on_battery_from_env() -> bool:
-    return os.environ.get(ON_BATTERY_ENV, "").strip().lower() in ("1", "true", "yes")
+    return load_env().on_battery
 
 
 def _no_worker() -> WorkerStatus:

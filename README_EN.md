@@ -186,10 +186,12 @@ npm run package    # build an installer (electron-builder)
 |---|---|
 | `ASSISTANT_WAKE_WORD` | The wake word (default "ассистент") |
 | `ASSISTANT_HOST` / `ASSISTANT_PORT` / `ASSISTANT_BIND_HOST` | Server address and port |
-| `ASSISTANT_WHISPER_MODEL` | Speech-recognition model size (`base` by default) |
+| `ASSISTANT_WHISPER_MODEL` | Speech-recognition model size (`small` by default) |
 | `ASSISTANT_SILERO_SPEAKER` | Default voice (can also be changed in settings) |
 | `PORCUPINE_ACCESS_KEY` | Offline wake-word engine (optional) |
 | `GROQ_API_KEY` | Free fast AI tier ahead of the cloud chain (optional) |
 | `TELEGRAM_NOTIFY_BOT_TOKEN` / `TELEGRAM_NOTIFY_CHAT_ID` | Outbound Telegram notifications (battery, reminders, plugins awaiting review) — optional |
+
+The full list with defaults is in `.env.example`. An invalid value stops startup and names the variable.
 
 Data (what the assistant remembers about you, stored passwords, the calendar database) lives locally under `data/` and is encrypted at rest.

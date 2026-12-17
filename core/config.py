@@ -6,9 +6,11 @@ import secrets
 from dataclasses import dataclass
 from pathlib import Path
 
+from core.env import env, load_env
+
 BASE_DIR: Path = Path(__file__).resolve().parent.parent
-DATA_DIR: Path = Path(os.environ["ASSISTANT_DATA_DIR"]) if os.environ.get("ASSISTANT_DATA_DIR") else BASE_DIR / "data"
-LOGS_DIR: Path = Path(os.environ["ASSISTANT_LOGS_DIR"]) if os.environ.get("ASSISTANT_LOGS_DIR") else BASE_DIR / "logs"
+DATA_DIR: Path = env.data_dir or BASE_DIR / "data"
+LOGS_DIR: Path = env.logs_dir or BASE_DIR / "logs"
 
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 LOGS_DIR.mkdir(parents=True, exist_ok=True)
@@ -19,7 +21,6 @@ _WORDPRESS_TOKEN_PATH: Path = DATA_DIR / "wordpress_token.txt"
 NETWORK_ACCESS_PATH: Path = DATA_DIR / "network_access.json"
 LOOPBACK_BIND_HOST: str = "127.0.0.1"
 LAN_BIND_HOST: str = "0.0.0.0"
-BIND_HOST_ENV_VAR: str = "ASSISTANT_BIND_HOST"
 
 
 def _restrict_permissions(path: Path) -> None:
@@ -29,8 +30,7 @@ def _restrict_permissions(path: Path) -> None:
         pass
 
 
-def _load_or_create_token(path: Path, env_var: str) -> str:
-    env_token: str | None = os.environ.get(env_var)
+def _load_or_create_token(path: Path, env_token: str | None) -> str:
     if env_token:
         return env_token
     if path.is_file():
@@ -60,7 +60,7 @@ def write_lan_access_enabled(enabled: bool, path: Path = NETWORK_ACCESS_PATH) ->
 
 
 def resolve_bind_host(path: Path = NETWORK_ACCESS_PATH) -> str:
-    env_host: str | None = os.environ.get(BIND_HOST_ENV_VAR)
+    env_host: str | None = load_env().bind_host
     if env_host:
         return env_host
     return LAN_BIND_HOST if read_lan_access_enabled(path) else LOOPBACK_BIND_HOST
@@ -68,32 +68,28 @@ def resolve_bind_host(path: Path = NETWORK_ACCESS_PATH) -> str:
 
 @dataclass(frozen=True)
 class Settings:
-    host: str = os.environ.get("ASSISTANT_HOST", "127.0.0.1")
-    port: int = int(os.environ.get("ASSISTANT_PORT", "8756"))
+    host: str = env.host
+    port: int = env.port
     bind_host: str = resolve_bind_host()
-    api_token: str = _load_or_create_token(_API_TOKEN_PATH, "ASSISTANT_API_TOKEN")
-    bridge_token: str = _load_or_create_token(_BRIDGE_TOKEN_PATH, "ASSISTANT_BRIDGE_TOKEN")
-    wordpress_token: str = _load_or_create_token(_WORDPRESS_TOKEN_PATH, "ASSISTANT_WORDPRESS_TOKEN")
+    api_token: str = _load_or_create_token(_API_TOKEN_PATH, env.api_token)
+    bridge_token: str = _load_or_create_token(_BRIDGE_TOKEN_PATH, env.bridge_token)
+    wordpress_token: str = _load_or_create_token(_WORDPRESS_TOKEN_PATH, env.wordpress_token)
     log_file: Path = LOGS_DIR / "assistant.log"
     db_path: Path = DATA_DIR / "assistant.db"
-    confirmation_ttl_seconds: int = int(os.environ.get("ASSISTANT_CONFIRM_TTL", "60"))
-    voice_autostart: bool = os.environ.get("ASSISTANT_VOICE_AUTOSTART", "true").lower() == "true"
+    confirmation_ttl_seconds: int = env.confirmation_ttl_seconds
+    voice_autostart: bool = env.voice_autostart
     allowed_origins: tuple[str, ...] = ("*",)
-    meeting_recording_max_duration_seconds: int = int(
-        os.environ.get("ASSISTANT_MEETING_MAX_DURATION_SECONDS", str(2 * 3600 + 30 * 60))
-    )
-    meeting_recording_max_size_bytes: int = int(
-        os.environ.get("ASSISTANT_MEETING_MAX_SIZE_BYTES", str(500 * 1024 * 1024))
-    )
-    groq_api_key: str | None = os.environ.get("GROQ_API_KEY") or None
-    telegram_notify_bot_token: str | None = os.environ.get("TELEGRAM_NOTIFY_BOT_TOKEN") or None
-    telegram_notify_chat_id: str | None = os.environ.get("TELEGRAM_NOTIFY_CHAT_ID") or None
-    blender_host: str = os.environ.get("ASSISTANT_BLENDER_HOST", "127.0.0.1")
-    blender_port: int = int(os.environ.get("ASSISTANT_BLENDER_PORT", "8766"))
-    office_bridge_host: str = os.environ.get("ASSISTANT_OFFICE_BRIDGE_HOST", "127.0.0.1")
-    office_bridge_port: int = int(os.environ.get("ASSISTANT_OFFICE_BRIDGE_PORT", "8767"))
-    office_bridge_system_python: str = os.environ.get("ASSISTANT_OFFICE_BRIDGE_PYTHON", "/usr/bin/python3")
-    fitness_context_timeout_seconds: int = int(os.environ.get("ASSISTANT_FITNESS_CONTEXT_TIMEOUT_SECONDS", "420"))
+    meeting_recording_max_duration_seconds: int = env.meeting_recording_max_duration_seconds
+    meeting_recording_max_size_bytes: int = env.meeting_recording_max_size_bytes
+    groq_api_key: str | None = env.groq_api_key
+    telegram_notify_bot_token: str | None = env.telegram_notify_bot_token
+    telegram_notify_chat_id: str | None = env.telegram_notify_chat_id
+    blender_host: str = env.blender_host
+    blender_port: int = env.blender_port
+    office_bridge_host: str = env.office_bridge_host
+    office_bridge_port: int = env.office_bridge_port
+    office_bridge_system_python: str = env.office_bridge_system_python
+    fitness_context_timeout_seconds: int = env.fitness_context_timeout_seconds
 
 
 settings = Settings()

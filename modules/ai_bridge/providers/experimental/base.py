@@ -8,6 +8,7 @@ from typing import Any, Protocol, runtime_checkable
 
 from core.browser_automation import HIDE_WEBDRIVER_INIT_SCRIPT, resolve_browser_launcher
 from core.config import DATA_DIR
+from core.env import load_env
 from core.logger import get_logger
 from modules.ai_bridge import virtual_display
 
@@ -169,7 +170,7 @@ class BrowserProviderAdapter(ABC):
         if self._context is None:
             self.profile_dir.mkdir(parents=True, exist_ok=True)
             self._playwright = await async_playwright().start()
-            try_headless_env = os.environ.get("ASSISTANT_AI_BRIDGE_TRY_HEADLESS") == "1"
+            try_headless_env = load_env().ai_bridge_try_headless
             headless = not force_headed and try_headless_env and self._auth_marker.exists()
             self._headless = headless
 

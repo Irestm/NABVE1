@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import json
-import os
 import re
 from typing import Any
 
+from core.env import load_env
 from core.logger import get_logger
 
 logger = get_logger(__name__)
@@ -26,8 +26,9 @@ def get_oauth_client_credentials() -> tuple[str, str]:
     """App-identity credentials (env vars, not keyring) — mirrors
     modules.telegram.client's ASSISTANT_TELEGRAM_API_ID/_API_HASH split:
     these identify the OAuth *application*, not any individual user."""
-    client_id = os.environ.get("ASSISTANT_GMAIL_CLIENT_ID")
-    client_secret = os.environ.get("ASSISTANT_GMAIL_CLIENT_SECRET")
+    current_env = load_env()
+    client_id = current_env.gmail_client_id
+    client_secret = current_env.gmail_client_secret
     if not client_id or not client_secret:
         raise RuntimeError(
             "Gmail API credentials are missing. Set the ASSISTANT_GMAIL_CLIENT_ID and "

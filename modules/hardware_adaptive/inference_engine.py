@@ -1,20 +1,20 @@
 from __future__ import annotations
 
 import json
-import os
 import threading
 from collections.abc import Iterator
 from typing import Any
 
 import httpx
 
+from core.env import env
 from core.logger import get_logger
 from modules.ai_bridge.system_prompt import apply_system_prompt
 from modules.hardware_adaptive.model_tiers import MODEL_TIERS, TIER_NONE
 
 logger = get_logger(__name__)
 
-_BASE_URL: str = os.environ.get("ASSISTANT_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
+_BASE_URL: str = env.ollama_url.rstrip("/")
 _REQUEST_TIMEOUT_SECONDS = 60.0
 _PULL_TIMEOUT_SECONDS = 1800.0
 _DEFAULT_CONTEXT_SIZE = 4096

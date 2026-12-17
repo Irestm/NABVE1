@@ -3,7 +3,6 @@ from __future__ import annotations
 import asyncio
 import hmac
 import html
-import os
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from datetime import date
@@ -19,6 +18,7 @@ from core.bootstrap import compose
 from core.command_ui_metadata import COMMAND_UI_METADATA
 from core.config import BASE_DIR, DATA_DIR, detect_lan_ip, settings
 from core.dispatcher import UnknownCommandError
+from core.env import env
 from core.gpu_worker.client import get_gpu_worker_client
 from core.lifecycle import http_api as lifecycle_http_api
 from core.lifecycle.shutdown import install_supervised_child_guard, run_bounded
@@ -251,7 +251,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     logger.info("Assistant core service stopped")
 
 
-_API_DOCS_ENABLED: bool = os.environ.get("ASSISTANT_API_DOCS", "").lower() in ("1", "true")
+_API_DOCS_ENABLED: bool = env.api_docs
 app = FastAPI(
     title="Assistant Core",
     lifespan=lifespan,

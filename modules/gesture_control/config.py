@@ -1,16 +1,15 @@
 from __future__ import annotations
 
-import os
-
 from core.config import DATA_DIR
+from core.env import env
 
-GESTURE_DEBUG = os.environ.get("NABVE_GESTURE_DEBUG", "").strip() not in ("", "0", "false", "no")
+GESTURE_DEBUG = env.gesture_debug
 
-GESTURE_DIAG = os.environ.get("NABVE_GESTURE_DIAG", "1").strip() not in ("0", "false", "no")
+GESTURE_DIAG = env.gesture_diag
 
-GESTURE_TRY_GPU = os.environ.get("NABVE_GESTURE_GPU", "0").strip() in ("1", "true", "yes")
+GESTURE_TRY_GPU = env.gesture_gpu
 
-GESTURE_MP_MODE = os.environ.get("NABVE_GESTURE_MP_MODE", "video").strip().lower()
+GESTURE_MP_MODE = env.gesture_mp_mode
 
 GESTURE_MIN_CUTOFF_KEY = "gesture_min_cutoff"
 GESTURE_DEADZONE_PX_KEY = "gesture_deadzone_px"
@@ -18,7 +17,7 @@ GESTURE_ZONE_KEY = "gesture_zone_bounds"
 GESTURE_CLICK_GAP_ENG_KEY = "gesture_click_gap_engage"
 GESTURE_CLICK_GAP_REL_KEY = "gesture_click_gap_release"
 
-CLICK_USE_HULL = os.environ.get("NABVE_GESTURE_CLICK_HULL", "").strip() in ("1", "true", "yes")
+CLICK_USE_HULL = env.gesture_click_hull
 HULL_ENGAGE = 0.16
 HULL_RELEASE = 0.28
 HULL_SCORE_MAX = 5.0
@@ -55,7 +54,7 @@ SCROLL_EXIT_FRAMES = 3
 SCROLL_DEADZONE_NORM = 0.006
 SCROLL_STEP_NORM = 0.014
 SCROLL_MAX_CLICKS_PER_TICK = 3
-SCROLL_INVERT = os.environ.get("NABVE_GESTURE_SCROLL_INVERT", "").strip() in ("1", "true", "yes")
+SCROLL_INVERT = env.gesture_scroll_invert
 
 CLICK_TAP_SECONDS = 0.7
 
@@ -87,7 +86,7 @@ LANDMARK_BOUND = 1.35
 
 BONE_SCAN_FRAMES = 90
 BONE_FIT_BLEND = 0.5
-BONE_FIT_ENABLED = os.environ.get("NABVE_GESTURE_BONE_FIT", "1").strip() not in ("0", "false", "no")
+BONE_FIT_ENABLED = env.gesture_bone_fit
 
 HAND_NUM_HANDS = 1
 
@@ -103,22 +102,14 @@ CAMERA_HEIGHT = 720
 CAMERA_FPS = 30
 CAMERA_FOURCC = "MJPG"
 
-CAMERA_ADAPTIVE_EXPOSURE = os.environ.get("NABVE_GESTURE_ADAPTIVE_EXPOSURE", "1").strip() not in ("0", "false", "no")
+CAMERA_ADAPTIVE_EXPOSURE = env.gesture_adaptive_exposure
 CAMERA_MIN_ACCEPTABLE_FPS = 15.0
 CAMERA_EXPOSURE_STEPS = (400, 300, 200, 120)
 CAMERA_MANUAL_BRIGHTNESS = 200
 CAMERA_ADAPT_CHECK_SECONDS = 2.0
 CAMERA_ADAPT_BAD_WINDOWS = 2
-_forced_exp = os.environ.get("NABVE_GESTURE_EXPOSURE", "").strip().lower()
-if _forced_exp in ("auto", "off", "0", "no", "false"):
-    CAMERA_FORCE_EXPOSURE: int | None = None
-elif _forced_exp:
-    try:
-        CAMERA_FORCE_EXPOSURE = int(_forced_exp)
-    except ValueError:
-        CAMERA_FORCE_EXPOSURE = 320
-else:
-    CAMERA_FORCE_EXPOSURE = 320
+_exposure = env.gesture_exposure
+CAMERA_FORCE_EXPOSURE: int | None = _exposure if isinstance(_exposure, int) and _exposure != 0 else None
 
 ONE_EURO_MIN_CUTOFF = 0.6
 ONE_EURO_BETA = 1.1

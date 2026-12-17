@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-import os
 import threading
 import time
 from dataclasses import dataclass
 
+from core.env import load_env
 from core.secret_store import delete_secret, get_secret, store_secret
 
 GEMINI_API_KEY_SECRET_NAME = "gemini_api_key"
@@ -41,7 +41,7 @@ def read_key(provider_name: str) -> str | None:
         cached = _cache.get(provider_name)
         if cached is not None and now - cached[0] < _CACHE_TTL_SECONDS:
             return cached[1]
-    value = get_secret(spec.secret_name) or os.environ.get(spec.env_var) or None
+    value = get_secret(spec.secret_name) or getattr(load_env(), spec.env_var.lower())
     with _cache_lock:
         _cache[provider_name] = (now, value)
     return value

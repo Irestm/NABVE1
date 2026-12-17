@@ -2,6 +2,7 @@
 fastapi>=0.111
 uvicorn[standard]>=0.30
 pydantic>=2.7
+pydantic-settings>=2.4
 # required for FastAPI's UploadFile (used by POST /api/voice/query, the phone
 # thin-client's audio upload endpoint)
 python-multipart>=0.0.9

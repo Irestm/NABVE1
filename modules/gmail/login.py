@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import json
-import os
 from typing import Any, NoReturn
 
 from core.cli_ui import confirm_identity_mismatch, print_error_panel, print_identity_panel
+from core.env import load_env
 from core.logger import get_logger
 from modules.gmail.client import KEYRING_SERVICE, KEYRING_USERNAME, SCOPES, build_service, credentials_to_blob
 
@@ -75,8 +75,9 @@ def _run_login() -> None:
     except ImportError:
         _fail("Gmail login failed", "keyring is not installed.", "Install it with: pip install keyring")
 
-    client_id = os.environ.get("ASSISTANT_GMAIL_CLIENT_ID")
-    client_secret = os.environ.get("ASSISTANT_GMAIL_CLIENT_SECRET")
+    current_env = load_env()
+    client_id = current_env.gmail_client_id
+    client_secret = current_env.gmail_client_secret
     if not client_id or not client_secret:
         _fail(
             "Gmail login failed",

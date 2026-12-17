@@ -37,13 +37,13 @@ def test_lan_access_round_trip(tmp_path: Path) -> None:
 
 
 def test_bind_host_defaults_to_loopback(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv(config.BIND_HOST_ENV_VAR, raising=False)
+    monkeypatch.delenv("ASSISTANT_BIND_HOST", raising=False)
 
     assert config.resolve_bind_host(tmp_path / "missing.json") == "127.0.0.1"
 
 
 def test_bind_host_follows_lan_toggle(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv(config.BIND_HOST_ENV_VAR, raising=False)
+    monkeypatch.delenv("ASSISTANT_BIND_HOST", raising=False)
     path: Path = tmp_path / "network_access.json"
     config.write_lan_access_enabled(True, path)
 
@@ -51,43 +51,39 @@ def test_bind_host_follows_lan_toggle(tmp_path: Path, monkeypatch: pytest.Monkey
 
 
 def test_bind_host_env_overrides_toggle(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv(config.BIND_HOST_ENV_VAR, "192.168.0.5")
+    monkeypatch.setenv("ASSISTANT_BIND_HOST", "192.168.0.5")
 
     assert config.resolve_bind_host(tmp_path / "missing.json") == "192.168.0.5"
 
 
 @pytest.mark.skipif(os.name != "posix", reason="POSIX permissions")
-def test_new_token_file_is_owner_only(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("NABVE_TEST_TOKEN", raising=False)
+def test_new_token_file_is_owner_only(tmp_path: Path) -> None:
     path: Path = tmp_path / "token.txt"
 
-    token: str = config._load_or_create_token(path, "NABVE_TEST_TOKEN")
+    token: str = config._load_or_create_token(path, None)
 
     assert token and path.read_text(encoding="utf-8") == token
     assert stat.S_IMODE(path.stat().st_mode) == 0o600
 
 
 @pytest.mark.skipif(os.name != "posix", reason="POSIX permissions")
-def test_existing_token_file_is_tightened_and_reused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("NABVE_TEST_TOKEN", raising=False)
+def test_existing_token_file_is_tightened_and_reused(tmp_path: Path) -> None:
     path: Path = tmp_path / "token.txt"
     path.write_text("stored-token\n", encoding="utf-8")
     path.chmod(0o664)
 
-    assert config._load_or_create_token(path, "NABVE_TEST_TOKEN") == "stored-token"
+    assert config._load_or_create_token(path, None) == "stored-token"
     assert stat.S_IMODE(path.stat().st_mode) == 0o600
 
 
-def test_env_token_wins(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("NABVE_TEST_TOKEN", "from-env")
-
-    assert config._load_or_create_token(tmp_path / "token.txt", "NABVE_TEST_TOKEN") == "from-env"
+def test_env_token_wins(tmp_path: Path) -> None:
+    assert config._load_or_create_token(tmp_path / "token.txt", "from-env") == "from-env"
     assert not (tmp_path / "token.txt").exists()
 
 
 def test_lan_api_reports_and_persists_toggle(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     path: Path = tmp_path / "network_access.json"
-    monkeypatch.delenv(config.BIND_HOST_ENV_VAR, raising=False)
+    monkeypatch.delenv("ASSISTANT_BIND_HOST", raising=False)
     monkeypatch.setattr(http_api, "read_lan_access_enabled", lambda: config.read_lan_access_enabled(path))
     monkeypatch.setattr(
         http_api, "write_lan_access_enabled", lambda enabled: config.write_lan_access_enabled(enabled, path)
@@ -103,7 +99,7 @@ def test_lan_api_reports_and_persists_toggle(tmp_path: Path, monkeypatch: pytest
 
 
 def test_lan_api_reports_env_override(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv(config.BIND_HOST_ENV_VAR, "0.0.0.0")
+    monkeypatch.setenv("ASSISTANT_BIND_HOST", "0.0.0.0")
     monkeypatch.setattr(http_api, "read_lan_access_enabled", lambda: False)
     monkeypatch.setattr(http_api, "lan_access_active", lambda: True)
 

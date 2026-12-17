@@ -1,17 +1,15 @@
 from __future__ import annotations
 
-import os
-
 from fastapi import APIRouter
 from pydantic import BaseModel
 
 from core.config import (
-    BIND_HOST_ENV_VAR,
     LOOPBACK_BIND_HOST,
     read_lan_access_enabled,
     settings,
     write_lan_access_enabled,
 )
+from core.env import load_env
 
 router = APIRouter(prefix="/api/network", tags=["network"])
 
@@ -34,7 +32,7 @@ def lan_access_active() -> bool:
 def _state() -> LanAccessState:
     enabled: bool = read_lan_access_enabled()
     active: bool = lan_access_active()
-    env_override: bool = bool(os.environ.get(BIND_HOST_ENV_VAR))
+    env_override: bool = load_env().bind_host is not None
     return LanAccessState(
         enabled=enabled,
         active=active,

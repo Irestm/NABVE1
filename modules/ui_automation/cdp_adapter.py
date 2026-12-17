@@ -1,16 +1,15 @@
 from __future__ import annotations
 
 import asyncio
-import os
 from typing import Any
 
+from core.env import load_env
 from core.logger import get_logger
 from core.os_adapter.base import ActiveWindow
 from modules.ui_automation.domain import UIElement
 
 logger = get_logger(__name__)
 
-_DEFAULT_PORT = "9222"
 
 _TITLE_SUFFIXES = (" - Google Chrome", " - Chromium", " - Chromium Web Browser")
 
@@ -33,8 +32,8 @@ _ARIA_ROLE_MAP = {
 _INPUT_TYPE_MAP = {"checkbox": "check box", "radio": "radio button"}
 
 
-def _cdp_port() -> str:
-    return os.environ.get("ASSISTANT_CHROME_CDP_PORT", _DEFAULT_PORT)
+def _cdp_port() -> int:
+    return load_env().chrome_cdp_port
 
 
 def _strip_title_suffix(title: str) -> str:
