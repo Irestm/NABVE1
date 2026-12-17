@@ -12,6 +12,7 @@ from core.sqlite_connection import inserted_id
 from modules.english_learning.domain import (
     AiExpression,
     Card,
+    ChatRole,
     Episode,
     EpisodeStats,
     EpisodeWord,
@@ -640,7 +641,7 @@ class AssistantThread:
 class AssistantMessage:
     id: int
     thread_id: int
-    role: str
+    role: ChatRole
     content: str
     meta: dict[str, Any] | None
     ts: datetime
@@ -679,7 +680,7 @@ class AssistantRepository:
         ]
 
     def add_message(
-        self, thread_id: int, role: str, content: str, meta: dict[str, Any] | None = None
+        self, thread_id: int, role: ChatRole, content: str, meta: dict[str, Any] | None = None
     ) -> AssistantMessage:
         ts = datetime.now()
         cursor = self._conn.execute(

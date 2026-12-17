@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, StringConstraints
 
 from core.secret_store import SecretStoreUnavailableError
+from modules.ai_bridge.providers.base import HealthStatus
 from modules.ai_bridge.providers.config import ProvidersConfig, update_config
 from modules.ai_bridge.providers.experimental.browser_chain import RISK_WARNING
 from modules.ai_bridge.providers.keys import KEY_SPECS, read_key, remove_key, save_key
@@ -36,7 +37,7 @@ class ProvidersOverview(BaseModel):
 
 class ProviderHealthModel(BaseModel):
     name: str
-    status: str
+    status: HealthStatus
     detail: str | None = None
     latency_ms: int | None = None
     experimental: bool = False

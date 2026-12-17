@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import sqlite3
+from contextlib import closing
 from datetime import date
 
 from modules.fitness_tracker.domain import (
@@ -173,3 +175,20 @@ def test_progress_photo_repository_add_list_and_delete(tmp_path) -> None:
     with FitnessUnitOfWork(db_path=tmp_path / "state.db") as uow:
         assert deleted is True
         assert uow.photos.list_all() == []
+
+
+def test_bio_history_reads_an_unknown_stored_sex_as_missing(tmp_path) -> None:
+    db_path = tmp_path / "state.db"
+    with FitnessUnitOfWork(db_path=db_path) as uow:
+        uow.bio_history.add(BioProfileSnapshot(sex="male", age=30, height_cm=180.0, weight_kg=78.0, bmi=24.1))
+        uow.commit()
+    with closing(sqlite3.connect(db_path)) as connection:
+        connection.execute("UPDATE fitness_bio_profile_history SET sex = 'мужской'")
+        connection.commit()
+
+    with FitnessUnitOfWork(db_path=db_path) as uow:
+        latest = uow.bio_history.latest()
+
+    assert latest is not None
+    assert latest.sex is None
+    assert latest.weight_kg == 78.0

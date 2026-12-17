@@ -7,6 +7,8 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 import httpx
 
+from modules.english_learning.domain import TitleKind
+
 _EPISODE_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\bs(?P<season>\d{1,2})[ ._-]?e(?P<episode>\d{1,3})\b", re.IGNORECASE),
     re.compile(r"\b(?P<season>\d{1,2})x(?P<episode>\d{1,3})\b", re.IGNORECASE),
@@ -39,7 +41,7 @@ class LinkGuess:
     episode: int | None
     youtube_id: str | None = None
     page_title: str | None = None
-    kind: str | None = None
+    kind: TitleKind | None = None
     year: int | None = None
 
     @property
@@ -178,7 +180,7 @@ def merge(
     series_title: str | None,
     season: int | None,
     episode: int | None,
-    kind: str | None = None,
+    kind: TitleKind | None = None,
     year: int | None = None,
 ) -> LinkGuess:
     merged_season = season if season is not None else guess.season

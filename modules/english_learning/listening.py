@@ -6,7 +6,7 @@ import subprocess
 from collections.abc import Awaitable, Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, get_args
 
 from core.config import DATA_DIR
 from core.logger import get_logger
@@ -72,7 +72,7 @@ class ListeningError(RuntimeError):
 @dataclass(frozen=True)
 class ListeningQuestion:
     cue_index: int
-    kind: str
+    kind: QuestionKind
     question: str
     options: list[str]
     correct_index: int
@@ -132,6 +132,10 @@ def _context_block(cues: list[SubtitleCue], target: SubtitleCue) -> str:
     return "\n".join(lines)
 
 
+def _question_kind(value: object) -> QuestionKind:
+    return next((kind for kind in get_args(QuestionKind) if kind == value), "meaning")
+
+
 def _kinds(count: int) -> list[QuestionKind]:
     cycle: tuple[QuestionKind, ...] = ("meaning", "who", "next")
     return [cycle[index % len(cycle)] for index in range(count)]
@@ -164,7 +168,7 @@ def parse_questions(parsed: Any, targets: list[SubtitleCue]) -> list[ListeningQu
         questions.append(
             ListeningQuestion(
                 cue_index=cue.index,
-                kind=str(item.get("kind") or "meaning"),
+                kind=_question_kind(item.get("kind")),
                 question=question,
                 options=options,
                 correct_index=correct,
@@ -228,7 +232,7 @@ def load_quiz(
     if stored is None:
         return None
     video_path, raw_questions = stored
-    questions = [ListeningQuestion(**item) for item in raw_questions]  # type: ignore[arg-type]
+    questions = [ListeningQuestion(**{**item, "kind": _question_kind(item.get("kind"))}) for item in raw_questions]  # type: ignore[arg-type]
     return ListeningQuiz(episode_id=episode_id, video_path=video_path, questions=questions)
 
 

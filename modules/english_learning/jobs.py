@@ -7,7 +7,7 @@ from dataclasses import dataclass, replace
 from typing import Literal
 
 from core.logger import get_logger
-from modules.english_learning.card_generation import GenerationProgress
+from modules.english_learning.card_generation import GenerationProgress, JobPhase
 from modules.english_learning.pipeline import process_episode
 
 logger = get_logger(__name__)
@@ -25,7 +25,7 @@ class CardJob:
     created: int = 0
     skipped: int = 0
     error: str | None = None
-    phase: str = "cards"
+    phase: JobPhase = "cards"
 
 
 Generator = Callable[..., Awaitable[GenerationProgress]]

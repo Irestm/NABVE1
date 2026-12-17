@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 from datetime import date, datetime
+from typing import get_args
 
 from core.migrations import Migration, MigrationSet, run_migrations
 from core.ports import AbstractRepository
@@ -13,6 +14,7 @@ from modules.fitness_tracker.domain import (
     GoalType,
     MealLogEntry,
     ProgressPhoto,
+    Sex,
 )
 
 _BIO_TABLE = "fitness_bio_profile_history"
@@ -101,7 +103,7 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
 def _row_to_bio_snapshot(row: sqlite3.Row) -> BioProfileSnapshot:
     return BioProfileSnapshot(
         id=row["id"],
-        sex=row["sex"],
+        sex=row["sex"] if row["sex"] in get_args(Sex) else None,
         age=row["age"],
         height_cm=row["height_cm"],
         weight_kg=row["weight_kg"],

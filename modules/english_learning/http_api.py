@@ -9,11 +9,25 @@ from pydantic import BaseModel, Field
 from core.secret_store import SecretStoreUnavailableError
 from modules.ai_bridge.providers.base import AllProvidersFailed
 from modules.english_learning import assistant_http, credentials, learn, link_import, listening, pipeline, service_layer
+from modules.english_learning.card_generation import JobPhase
 from modules.english_learning.cefr import CEFRJ_ATTRIBUTION, CefrUnavailableError
-from modules.english_learning.domain import Card, Episode, EpisodeWord, FilterSettings, Title
-from modules.english_learning.jobs import CardJob, card_jobs
+from modules.english_learning.domain import (
+    Card,
+    CefrSource,
+    Episode,
+    EpisodeSource,
+    EpisodeWord,
+    FilterScope,
+    FilterSettings,
+    ItemKind,
+    Title,
+    TitleKind,
+    WordCategory,
+)
+from modules.english_learning.jobs import CardJob, JobState, card_jobs
 from modules.english_learning.lemmatizer import LemmatizerUnavailableError
 from modules.english_learning.lexicon import KAIKKI_ATTRIBUTION
+from modules.english_learning.link_import import NeedKind
 from modules.english_learning.movie_parts import DEFAULT_PART_MINUTES, MAX_PART_MINUTES, MIN_PART_MINUTES
 from modules.english_learning.service_layer import ImportResult
 from modules.english_learning.srt_parser import SrtParseError
@@ -33,7 +47,7 @@ class EpisodeModel(BaseModel):
     end_ms: int | None = None
     code: str
     title: str | None
-    source: str
+    source: EpisodeSource
     word_count: int = 0
     card_count: int = 0
     words: int = 0
@@ -44,7 +58,7 @@ class EpisodeModel(BaseModel):
 
 class TitleModel(BaseModel):
     id: int
-    kind: str
+    kind: TitleKind
     name: str
     year: int | None
     imdb_id: str | None
@@ -65,12 +79,12 @@ class WordModel(BaseModel):
     lemma: str
     pos: str
     cefr: str | None
-    category: str
+    category: WordCategory
     count: int
     example: str
     timestamp_ms: int
     surface: str
-    kind: str = "word"
+    kind: ItemKind = "word"
     examples: list[ExampleModel] = []
 
 
@@ -85,12 +99,12 @@ class CardModel(BaseModel):
     definition_en: str
     example: str
     timestamp_ms: int
-    category: str
-    kind: str = "word"
+    category: WordCategory
+    kind: ItemKind = "word"
     surface_form: str | None = None
     sense_label: str | None = None
     literal_translation: str | None = None
-    cefr_source: str | None = None
+    cefr_source: CefrSource | None = None
     confidence: float | None = None
     archived: bool = False
 
@@ -98,13 +112,13 @@ class CardModel(BaseModel):
 class JobModel(BaseModel):
     id: int
     episode_id: int
-    state: str
+    state: JobState
     done: int
     total: int
     created: int
     skipped: int
     error: str | None
-    phase: str = "cards"
+    phase: JobPhase = "cards"
 
 
 class ImportResponse(BaseModel):
@@ -310,7 +324,7 @@ class GuessModel(BaseModel):
     episode: int | None
     is_youtube: bool
     page_title: str | None
-    kind: str | None = None
+    kind: TitleKind | None = None
     year: int | None = None
 
 
@@ -318,12 +332,12 @@ class ShowOptionModel(BaseModel):
     tmdb_id: int
     name: str
     year: int | None
-    kind: str = "series"
+    kind: TitleKind = "series"
     poster_url: str | None = None
 
 
 class NeedsInputModel(BaseModel):
-    kind: str
+    kind: NeedKind
     message: str
     guess: GuessModel
     missing: list[str]
@@ -542,7 +556,7 @@ class ListeningStartBody(BaseModel):
 
 class ListeningQuestionModel(BaseModel):
     cue_index: int
-    kind: str
+    kind: listening.QuestionKind
     question: str
     options: list[str]
     correct_index: int
@@ -695,7 +709,7 @@ class FilterModel(BaseModel):
 
 
 class FilterViewModel(FilterModel):
-    source: str
+    source: FilterScope
 
 
 class ModuleSettingsModel(BaseModel):

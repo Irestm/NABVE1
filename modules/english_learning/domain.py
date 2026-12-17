@@ -13,6 +13,7 @@ ItemKind = Literal["word", "phrasal_verb", "idiom", "collocation", "slang"]
 CefrSource = Literal["list", "lexicon", "ai"]
 MweMode = Literal["follow_levels", "always"]
 FilterScope = Literal["global", "title", "episode"]
+ChatRole = Literal["user", "assistant"]
 
 CEFR_LEVELS: tuple[CefrLevel, ...] = ("A1", "A2", "B1", "B2", "C1", "C2")
 STORED_LEVELS: frozenset[str] = frozenset({"A1", "A2", "B1", "B2"})
@@ -30,6 +31,12 @@ def clock(ms: int) -> str:
     hours, rest = divmod(seconds, 3600)
     minutes, seconds = divmod(rest, 60)
     return f"{hours}:{minutes:02d}:{seconds:02d}" if hours else f"{minutes:02d}:{seconds:02d}"
+
+
+def title_kind_or_none(value: object) -> TitleKind | None:
+    if value == "series":
+        return "series"
+    return "movie" if value == "movie" else None
 
 
 @dataclass(frozen=True)

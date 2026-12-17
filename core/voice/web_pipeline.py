@@ -59,7 +59,7 @@ class VoiceQueryResult:
     reply_text: str
     language: str
     audio_wav_base64: str | None
-    status: str | None
+    status: CommandStatus | None
     token: str | None
 
 
@@ -139,7 +139,7 @@ def select_voice(speaker: str) -> None:
 
 async def _resolve_and_dispatch(
     dispatcher: CommandDispatcher, text: str, input_language: str, response_language: str
-) -> tuple[str, str | None, str | None]:
+) -> tuple[str, CommandStatus | None, str | None]:
     """The interpret -> plugin match -> ai_router -> dispatch pipeline shared
     by process_voice_query (text from Whisper transcription) and
     process_text_query (text typed directly into the desktop UI) — kept in
@@ -278,13 +278,13 @@ async def _resolve_and_dispatch(
             "Ответить или отложить сообщение можно только через голосового ассистента на компьютере, не отсюда."
         )
 
-    status: str | None = None
+    status: CommandStatus | None = None
     token: str | None = None
 
     if command is not None:
         response = await dispatcher.dispatch(command.name, command.params)
         reply_text = localize_response(response, response_language)
-        status = response.status.value
+        status = response.status
         token = response.token
     elif reply_text is None:
         reply_text = not_understood(response_language)
@@ -298,7 +298,7 @@ async def _schedule_delayed(
     original_text: str,
     input_language: str,
     response_language: str,
-) -> tuple[str, str | None, str | None]:
+) -> tuple[str, CommandStatus | None, str | None]:
     """Stores the non-time part of the request to run at delay.run_at. A
     dangerous command can't be pre-confirmed on this stateless endpoint (no
     place to hold the yes/no round-trip), so it's refused with a pointer to
@@ -326,7 +326,7 @@ async def _schedule_delayed(
 
 async def _resolve_and_dispatch_multi(
     dispatcher: CommandDispatcher, parts: list[str], input_language: str, response_language: str
-) -> tuple[str, str | None, str | None]:
+) -> tuple[str, CommandStatus | None, str | None]:
     """Runs each sub-command of a chained utterance through
     _resolve_and_dispatch in order and reports a combined result. A dangerous
     sub-command can't hold a pending confirmation on this stateless endpoint,
@@ -338,11 +338,11 @@ async def _resolve_and_dispatch_multi(
     failed: list[str] = []
     for part in parts:
         reply_text, status, token = await _resolve_and_dispatch(dispatcher, part, input_language, response_language)
-        if status == CommandStatus.CONFIRMATION_REQUIRED.value:
+        if status == CommandStatus.CONFIRMATION_REQUIRED:
             if token:
                 await dispatcher.confirm(token, approved=False)
             deferred.append(part)
-        elif status == CommandStatus.EXECUTED.value:
+        elif status == CommandStatus.EXECUTED:
             done.append(reply_text)
         else:
             failed.append(part)
@@ -451,7 +451,7 @@ async def process_voice_confirmation(
         reply_text=reply_text,
         language=response_language,
         audio_wav_base64=await asyncio.to_thread(synthesize_speech, reply_text, response_language),
-        status=response.status.value,
+        status=response.status,
         token=response.token,
     )
 

@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 from core.logger import get_logger
 from modules.english_learning import difficulty, link_import, service_layer
 from modules.english_learning.assistant_engine import sse
+from modules.english_learning.domain import ChatRole
 from modules.english_learning.english_assistant import (
     MODULE,
     EnglishAssistant,
@@ -62,7 +63,7 @@ class ThreadCreate(BaseModel):
 
 class MessageModel(BaseModel):
     id: int
-    role: str
+    role: ChatRole
     content: str
     meta: dict[str, Any] | None
     ts: datetime

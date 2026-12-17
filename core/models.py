@@ -5,6 +5,22 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+BrowserProviderName = Literal["gemini", "chatgpt", "deepseek", "grok"]
+UIVisibilityAction = Literal["show", "hide"]
+BoardGameKind = Literal["chess", "checkers"]
+BoardGameDifficulty = Literal[
+    "very_easy",
+    "easy",
+    "easy_plus",
+    "medium",
+    "medium_plus",
+    "hard",
+    "hard_plus",
+    "very_hard",
+    "very_hard_plus",
+    "impossible",
+]
+
 
 class AssistantState(str, Enum):
     IDLE = "idle"
@@ -58,7 +74,7 @@ class GestureCalibrationState(BaseModel):
     reps_done: int
     reps_target: int
     done: bool
-    phase_key: str = "steady"
+    phase_key: Literal["steady", "corners", "click", "done"] = "steady"
 
 
 class ServiceHealthResponse(BaseModel):
@@ -85,9 +101,9 @@ class DelayedTaskResponse(BaseModel):
 
 class ConversationTurnResponse(BaseModel):
     timestamp: str
-    role: str
+    role: Literal["user", "assistant"]
     text: str
-    source: str
+    source: Literal["voice", "text"]
 
 
 class CommandDescriptor(BaseModel):
@@ -98,7 +114,7 @@ class CommandDescriptor(BaseModel):
 
 class CommandParamField(BaseModel):
     name: str
-    type: str
+    type: Literal["number", "text", "select"]
     label: str
     min: float | None = None
     max: float | None = None
@@ -125,15 +141,15 @@ class VoiceLoopSignalResult(BaseModel):
 
 
 class AIBridgeStatus(BaseModel):
-    active_provider: str
-    order: list[str]
+    active_provider: BrowserProviderName
+    order: list[BrowserProviderName]
     last_reset_date: str
     limit_reached: dict[str, bool]
     logged_in: dict[str, bool] = {}
 
 
 class UIVisibilityRequest(BaseModel):
-    action: str | None = None
+    action: UIVisibilityAction | None = None
 
 
 class ImageRequest(BaseModel):
@@ -150,7 +166,7 @@ class VoiceQueryResponse(BaseModel):
     reply_text: str
     language: str
     audio_wav_base64: str | None = None
-    status: str | None = None
+    status: CommandStatus | None = None
     token: str | None = None
 
 
@@ -171,7 +187,7 @@ class LanUrlResponse(BaseModel):
 class VoiceOption(BaseModel):
     speaker: str
     label: str
-    gender: str
+    gender: Literal["male", "female", "other"]
 
 
 class VoiceOptionsResponse(BaseModel):
@@ -288,8 +304,8 @@ class WordPressJobStatusResponse(BaseModel):
 class CustomCommandResponse(BaseModel):
     id: str
     trigger_phrase: str
-    action_type: str
-    action_payload: dict[str, Any]
+    action_type: Literal["open_link", "play_audio", "open_media", "launch_app", "text_instruction"]
+    action_payload: dict[str, str]
     created_at: str
 
 
@@ -313,8 +329,8 @@ class LegalMoveSquares(BaseModel):
 
 
 class BoardGameStateResponse(BaseModel):
-    kind: str
-    difficulty: str | None
+    kind: BoardGameKind
+    difficulty: BoardGameDifficulty | None
     board_svg: str
     legal_moves: list[str]
     legal_move_squares: list[LegalMoveSquares]
@@ -448,7 +464,7 @@ class PendingMessageResponse(BaseModel):
 
 
 class FitnessBioProfileResponse(BaseModel):
-    sex: str | None
+    sex: Literal["male", "female"] | None
     age: int | None
     height_cm: float | None
     weight_kg: float | None
@@ -483,7 +499,7 @@ class FitnessMeasurementCreateRequest(BaseModel):
 
 class FitnessGoalResponse(BaseModel):
     id: int
-    goal_type: str
+    goal_type: Literal["weight", "strength", "volume"]
     description: str
     target_value: float | None
     unit: str | None
@@ -507,8 +523,8 @@ class FitnessMealResponse(BaseModel):
     protein_g: float | None
     fat_g: float | None
     carbs_g: float | None
-    confidence: str
-    source: str
+    confidence: Literal["high", "medium", "low"]
+    source: Literal["photo", "text", "manual"]
     has_photo: bool
     logged_at: str
 

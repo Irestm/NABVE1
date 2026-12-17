@@ -222,3 +222,18 @@ def test_extract_clip_with_real_ffmpeg(uow_factory: Callable[[], EnglishUnitOfWo
 
     assert len(audio) > 1000
     assert audio[4:8] == b"ftyp"
+
+
+def test_parse_questions_replaces_an_unknown_kind_from_the_model() -> None:
+    options = ["а", "б", "в", "г"]
+    parsed = {
+        "questions": [
+            {"cue_index": 1, "kind": "grammar", "question": "Что?", "options": options, "correct_index": 0},
+            {"cue_index": 2, "question": "Кто?", "options": options, "correct_index": 0},
+            {"cue_index": 3, "kind": "next", "question": "Дальше?", "options": options, "correct_index": 0},
+        ]
+    }
+
+    questions = listening.parse_questions(parsed, _cues()[:3])
+
+    assert [question.kind for question in questions] == ["meaning", "meaning", "next"]

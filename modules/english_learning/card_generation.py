@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 
 from core.logger import get_logger
 from modules.ai_bridge.providers.base import AIResult, AllProvidersFailed, ChatMessage
@@ -20,6 +20,8 @@ _TOKENS_PER_WORD = 140
 _CYRILLIC = re.compile(r"[а-яё]", re.IGNORECASE)
 
 MAX_SENSES = 3
+
+JobPhase = Literal["expressions", "cards"]
 
 CARD_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -76,7 +78,7 @@ class GenerationProgress:
     total: int
     created: int
     skipped: int
-    phase: str = "cards"
+    phase: JobPhase = "cards"
 
 
 def _default_complete(messages: list[ChatMessage], schema: dict[str, Any], max_tokens: int) -> Awaitable[AIResult]:

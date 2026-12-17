@@ -4,7 +4,7 @@ from typing import Any
 
 from modules.ai_bridge.providers.base import AIResult, ChatMessage
 from modules.ai_bridge.providers.router import ProviderRouter, get_router
-from modules.english_learning.domain import SubtitleCue
+from modules.english_learning.domain import SubtitleCue, title_kind_or_none
 from modules.english_learning.link_parser import LinkGuess
 
 LINK_SCHEMA: dict[str, Any] = {
@@ -77,7 +77,7 @@ async def resolve_link(guess: LinkGuess, router: ProviderRouter | None = None) -
             episode=guess.episode if guess.episode is not None else (episode if isinstance(episode, int) else None),
             youtube_id=guess.youtube_id,
             page_title=guess.page_title,
-            kind=guess.kind or (kind if kind in ("series", "movie") else None),
+            kind=guess.kind or title_kind_or_none(kind),
             year=guess.year if guess.year is not None else (year if isinstance(year, int) else None),
         ),
         alternatives,

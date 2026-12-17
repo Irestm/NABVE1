@@ -8,7 +8,7 @@ from typing import Literal
 from core.logger import get_logger
 from modules.ai_bridge.providers.base import AllProvidersFailed
 from modules.english_learning import ai_assist, credentials, link_parser, service_layer, subtitle_store, youtube_subs
-from modules.english_learning.domain import EpisodeSource, SubtitleCue
+from modules.english_learning.domain import EpisodeSource, SubtitleCue, TitleKind, title_kind_or_none
 from modules.english_learning.link_parser import LinkGuess
 from modules.english_learning.movie_parts import DEFAULT_PART_MINUTES
 from modules.english_learning.opensubtitles import OpenSubtitlesClient, OpenSubtitlesError
@@ -42,7 +42,7 @@ class ShowOption:
     tmdb_id: int
     name: str
     year: int | None
-    kind: str = "series"
+    kind: TitleKind = "series"
     poster_url: str | None = None
 
 
@@ -195,7 +195,7 @@ def _resolve_movie(tmdb: TmdbClient, request: LinkImportRequest, guess: LinkGues
     )
 
 
-def _classify_by_tmdb(tmdb: TmdbClient, guess: LinkGuess) -> str | list[ShowOption] | None:
+def _classify_by_tmdb(tmdb: TmdbClient, guess: LinkGuess) -> TitleKind | list[ShowOption] | None:
     assert guess.series_title is not None
     movies = tmdb.search_movie(guess.series_title, guess.year)
     shows = tmdb.search_tv(guess.series_title)
@@ -214,8 +214,9 @@ async def _determine_kind(
     request: LinkImportRequest, guess: LinkGuess, deps: LinkImportDeps
 ) -> tuple[LinkGuess, list[str], NeedsInput | None]:
     alternatives: list[str] = []
-    if request.kind in ("series", "movie"):
-        guess = replace(guess, kind=request.kind)
+    requested_kind = title_kind_or_none(request.kind)
+    if requested_kind is not None:
+        guess = replace(guess, kind=requested_kind)
     if guess.kind is None or not guess.complete:
         try:
             resolved, alternatives = await deps.resolve_link(guess)
@@ -281,7 +282,7 @@ async def import_from_link(request: LinkImportRequest, deps: LinkImportDeps | No
         series_title=request.series_title,
         season=request.season,
         episode=request.episode,
-        kind=request.kind if request.kind in ("series", "movie") else None,
+        kind=title_kind_or_none(request.kind),
         year=request.year,
     )
     guess, alternatives, choice = await _determine_kind(request, guess, deps)
@@ -492,7 +493,7 @@ async def import_by_title(
     title: str, kind: str | None, year: int | None, deps: LinkImportDeps | None = None
 ) -> ImportResult | NeedsInput:
     deps = deps or LinkImportDeps()
-    known_kind = kind if kind in ("series", "movie") else None
+    known_kind = title_kind_or_none(kind)
     request = LinkImportRequest(
         url="",
         series_title=title,

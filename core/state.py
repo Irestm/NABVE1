@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import threading
 
-from core.models import AssistantState
+from core.models import AssistantState, UIVisibilityAction
 
 
 class StateManager:
@@ -10,7 +10,7 @@ class StateManager:
         self._state: AssistantState = AssistantState.IDLE
         self._detail: str = ""
         self._lock = threading.Lock()
-        self._ui_visibility_request: str | None = None
+        self._ui_visibility_request: UIVisibilityAction | None = None
         self._image_request: str | None = None
 
     @property
@@ -28,11 +28,11 @@ class StateManager:
             self._state = state
             self._detail = detail
 
-    def request_ui_visibility(self, action: str) -> None:
+    def request_ui_visibility(self, action: UIVisibilityAction) -> None:
         with self._lock:
             self._ui_visibility_request = action
 
-    def consume_ui_visibility_request(self) -> str | None:
+    def consume_ui_visibility_request(self) -> UIVisibilityAction | None:
         with self._lock:
             action = self._ui_visibility_request
             self._ui_visibility_request = None
