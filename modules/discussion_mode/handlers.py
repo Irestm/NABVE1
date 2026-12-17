@@ -13,8 +13,8 @@ class _DiscussionCapableLoop(Protocol):
 def register_commands(dispatcher: CommandDispatcher, voice_loop: _DiscussionCapableLoop) -> None:
     """Registers "discussion_start" / "discussion_stop" — button/API ways
     into and out of modules/discussion_mode without a spoken phrase. The mode
-    itself runs inside the mic loop (see core/voice/pipeline.py's
-    _run_discussion_mode), so these only signal that loop; they need the
+    itself runs inside the mic loop (see core/voice/flows/discussion.py's
+    run), so these only signal that loop; they need the
     voice loop, hence the extra argument and the bootstrap-only registration."""
 
     async def _handle_discussion_start(_params: dict[str, Any]) -> dict[str, Any]:

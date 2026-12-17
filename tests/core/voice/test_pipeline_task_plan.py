@@ -2,8 +2,9 @@ from __future__ import annotations
 
 import asyncio
 
-import core.voice.pipeline as pipeline_module
 from core.dispatcher import CommandDispatcher
+from core.voice.flows import screen_actions
+from core.voice.flows import turn as turn_module
 from core.voice.intent import Command
 from core.voice.pipeline import VoiceAssistantLoop
 from modules.task_orchestrator.domain import PlanStep, TaskPlan
@@ -18,7 +19,7 @@ def _run_coro_directly(coro, barge_in, language):
 
 
 def _patch_no_barge_in(monkeypatch) -> None:
-    monkeypatch.setattr(pipeline_module, "run_cancellable", _run_coro_directly)
+    monkeypatch.setattr(turn_module, "run_cancellable", _run_coro_directly)
 
 
 _PLAN = TaskPlan(
@@ -34,9 +35,9 @@ def test_resolve_task_plan_dispatches_and_confirms_after_announcing(monkeypatch)
         assert raw_text == "открой калькулятор и покажи окна"
         return _PLAN
 
-    monkeypatch.setattr(pipeline_module.task_orchestrator_service_layer, "build_plan", fake_build_plan)
+    monkeypatch.setattr(screen_actions.task_orchestrator_service_layer, "build_plan", fake_build_plan)
     monkeypatch.setattr(
-        pipeline_module.task_orchestrator_announce, "describe_plan", lambda plan, lang: "Выполняю два шага."
+        screen_actions.task_orchestrator_announce, "describe_plan", lambda plan, lang: "Выполняю два шага."
     )
 
     executed: list[dict] = []
@@ -54,7 +55,7 @@ def test_resolve_task_plan_dispatches_and_confirms_after_announcing(monkeypatch)
 
     command = Command(name="run_task_plan", params={"raw_text": "открой калькулятор и покажи окна"})
 
-    result, interrupted = loop._resolve_task_plan(command, tts=None, response_language="ru")
+    result, interrupted = screen_actions.perform_task_plan(command, loop._build_turn(None, None, "ru", "ru"))
 
     assert result is None
     assert interrupted is False
@@ -76,9 +77,9 @@ def test_resolve_task_plan_does_not_dispatch_when_announcement_is_interrupted(mo
     async def fake_build_plan(raw_text, dispatcher):
         return _PLAN
 
-    monkeypatch.setattr(pipeline_module.task_orchestrator_service_layer, "build_plan", fake_build_plan)
+    monkeypatch.setattr(screen_actions.task_orchestrator_service_layer, "build_plan", fake_build_plan)
     monkeypatch.setattr(
-        pipeline_module.task_orchestrator_announce, "describe_plan", lambda plan, lang: "Выполняю два шага."
+        screen_actions.task_orchestrator_announce, "describe_plan", lambda plan, lang: "Выполняю два шага."
     )
 
     executed: list[dict] = []
@@ -95,7 +96,7 @@ def test_resolve_task_plan_does_not_dispatch_when_announcement_is_interrupted(mo
 
     command = Command(name="run_task_plan", params={"raw_text": "открой калькулятор и покажи окна"})
 
-    result, interrupted = loop._resolve_task_plan(command, tts=None, response_language="ru")
+    result, interrupted = screen_actions.perform_task_plan(command, loop._build_turn(None, None, "ru", "ru"))
 
     assert result is None
     assert interrupted is True
@@ -108,7 +109,7 @@ def test_resolve_task_plan_gives_up_when_planning_finds_nothing(monkeypatch) -> 
     async def fake_build_plan(raw_text, dispatcher):
         return None
 
-    monkeypatch.setattr(pipeline_module.task_orchestrator_service_layer, "build_plan", fake_build_plan)
+    monkeypatch.setattr(screen_actions.task_orchestrator_service_layer, "build_plan", fake_build_plan)
 
     dispatcher = CommandDispatcher()
     loop = _make_loop(dispatcher)
@@ -116,7 +117,7 @@ def test_resolve_task_plan_gives_up_when_planning_finds_nothing(monkeypatch) -> 
 
     command = Command(name="run_task_plan", params={"raw_text": "бессвязная фраза"})
 
-    result, interrupted = loop._resolve_task_plan(command, tts=None, response_language="ru")
+    result, interrupted = screen_actions.perform_task_plan(command, loop._build_turn(None, None, "ru", "ru"))
 
     assert result is None
     assert interrupted is False
@@ -128,7 +129,7 @@ def test_resolve_task_plan_gives_up_when_plan_has_no_steps(monkeypatch) -> None:
     async def fake_build_plan(raw_text, dispatcher):
         return TaskPlan(goal_text=raw_text, steps=())
 
-    monkeypatch.setattr(pipeline_module.task_orchestrator_service_layer, "build_plan", fake_build_plan)
+    monkeypatch.setattr(screen_actions.task_orchestrator_service_layer, "build_plan", fake_build_plan)
 
     dispatcher = CommandDispatcher()
     loop = _make_loop(dispatcher)
@@ -136,7 +137,7 @@ def test_resolve_task_plan_gives_up_when_plan_has_no_steps(monkeypatch) -> None:
 
     command = Command(name="run_task_plan", params={"raw_text": "невыполнимая задача"})
 
-    result, interrupted = loop._resolve_task_plan(command, tts=None, response_language="ru")
+    result, interrupted = screen_actions.perform_task_plan(command, loop._build_turn(None, None, "ru", "ru"))
 
     assert result is None
     assert interrupted is False

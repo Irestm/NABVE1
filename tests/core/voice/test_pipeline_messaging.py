@@ -6,6 +6,8 @@ import numpy as np
 
 import core.voice.pipeline as pipeline_module
 from core.dispatcher import CommandDispatcher
+from core.voice.flows import free_text, messaging, utterance
+from core.voice.flows import turn as turn_module
 from core.voice.intent import Command
 from core.voice.pipeline import VoiceAssistantLoop
 from core.voice.stt import TranscriptionResult
@@ -30,14 +32,14 @@ def _run_coro_directly(coro, barge_in, language):
 
 
 def _patch_no_barge_in(monkeypatch) -> None:
-    monkeypatch.setattr(pipeline_module, "run_cancellable", _run_coro_directly)
+    monkeypatch.setattr(turn_module, "run_cancellable", _run_coro_directly)
 
 
 def test_resolve_watch_contact_strips_telegram_suffix(monkeypatch) -> None:
     loop = _make_loop()
     command = Command(name="messaging_watch_contact", params={"raw_text": "ira в телеграме"})
 
-    resolved, interrupted = loop._resolve_messaging_watch_contact(command, tts=None, response_language="ru")
+    resolved, interrupted = messaging.watch_contact(command, loop._build_turn(None, None, "ru", "ru"))
 
     assert interrupted is False
     assert resolved == Command(name="messaging_watch_contact", params={"source": "telegram", "identifier": "ira"})
@@ -47,7 +49,7 @@ def test_resolve_watch_contact_strips_gmail_suffix(monkeypatch) -> None:
     loop = _make_loop()
     command = Command(name="messaging_watch_contact", params={"raw_text": "ira@example.com на почте"})
 
-    resolved, interrupted = loop._resolve_messaging_watch_contact(command, tts=None, response_language="ru")
+    resolved, interrupted = messaging.watch_contact(command, loop._build_turn(None, None, "ru", "ru"))
 
     assert interrupted is False
     assert resolved == Command(
@@ -59,7 +61,7 @@ def test_resolve_watch_contact_strips_in_gmail_suffix(monkeypatch) -> None:
     loop = _make_loop()
     command = Command(name="messaging_watch_contact", params={"raw_text": "ira@example.com in gmail"})
 
-    resolved, _ = loop._resolve_messaging_watch_contact(command, tts=None, response_language="ru")
+    resolved, _ = messaging.watch_contact(command, loop._build_turn(None, None, "ru", "ru"))
 
     assert resolved.params == {"source": "gmail", "identifier": "ira@example.com"}
 
@@ -68,7 +70,7 @@ def test_resolve_watch_contact_without_suffix(monkeypatch) -> None:
     loop = _make_loop()
     command = Command(name="messaging_watch_contact", params={"raw_text": "ira"})
 
-    resolved, _ = loop._resolve_messaging_watch_contact(command, tts=None, response_language="ru")
+    resolved, _ = messaging.watch_contact(command, loop._build_turn(None, None, "ru", "ru"))
 
     assert resolved.params == {"source": "telegram", "identifier": "ira"}
 
@@ -78,7 +80,7 @@ def test_resolve_watch_contact_empty_gives_up(monkeypatch) -> None:
     monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: False)
     command = Command(name="messaging_watch_contact", params={"raw_text": ""})
 
-    resolved, interrupted = loop._resolve_messaging_watch_contact(command, tts=None, response_language="ru")
+    resolved, interrupted = messaging.watch_contact(command, loop._build_turn(None, None, "ru", "ru"))
 
     assert resolved is None
     assert interrupted is False
@@ -92,12 +94,12 @@ def _uow_factory(tmp_path):
 
 
 def test_resolve_target_no_pending_speaks_and_returns_none(tmp_path, monkeypatch) -> None:
-    monkeypatch.setattr(pipeline_module, "MessagingUnitOfWork", _uow_factory(tmp_path))
+    monkeypatch.setattr(messaging, "MessagingUnitOfWork", _uow_factory(tmp_path))
     loop = _make_loop()
     spoken: list[str] = []
     monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: spoken.append(text) or False)
 
-    target, interrupted = loop._resolve_pending_message_target("", tts=None, command_stt=None, response_language="ru")
+    target, interrupted = messaging.resolve_target("", loop._build_turn(None, None, "ru", "ru"))
 
     assert target is None
     assert interrupted is False
@@ -106,7 +108,7 @@ def test_resolve_target_no_pending_speaks_and_returns_none(tmp_path, monkeypatch
 
 def test_resolve_target_single_pending_needs_no_question(tmp_path, monkeypatch) -> None:
     uow_factory = _uow_factory(tmp_path)
-    monkeypatch.setattr(pipeline_module, "MessagingUnitOfWork", uow_factory)
+    monkeypatch.setattr(messaging, "MessagingUnitOfWork", uow_factory)
     messaging_service_layer.add_watched_contact(uow_factory(), "telegram", "ira")
     pending = messaging_service_layer.record_incoming_message(uow_factory(), "telegram", "ira", "Ира", "привет")
 
@@ -117,7 +119,7 @@ def test_resolve_target_single_pending_needs_no_question(tmp_path, monkeypatch) 
 
     monkeypatch.setattr(loop, "_speak_safely", fail_if_spoken)
 
-    target, interrupted = loop._resolve_pending_message_target("", tts=None, command_stt=None, response_language="ru")
+    target, interrupted = messaging.resolve_target("", loop._build_turn(None, None, "ru", "ru"))
 
     assert interrupted is False
     assert target.id == pending.id
@@ -125,7 +127,7 @@ def test_resolve_target_single_pending_needs_no_question(tmp_path, monkeypatch) 
 
 def test_resolve_target_raw_target_disambiguates_without_asking(tmp_path, monkeypatch) -> None:
     uow_factory = _uow_factory(tmp_path)
-    monkeypatch.setattr(pipeline_module, "MessagingUnitOfWork", uow_factory)
+    monkeypatch.setattr(messaging, "MessagingUnitOfWork", uow_factory)
     messaging_service_layer.add_watched_contact(uow_factory(), "telegram", "ira")
     messaging_service_layer.add_watched_contact(uow_factory(), "telegram", "dima")
     ira_msg = messaging_service_layer.record_incoming_message(uow_factory(), "telegram", "ira", "Ира", "привет")
@@ -138,9 +140,7 @@ def test_resolve_target_raw_target_disambiguates_without_asking(tmp_path, monkey
 
     monkeypatch.setattr(loop, "_speak_safely", fail_if_spoken)
 
-    target, interrupted = loop._resolve_pending_message_target(
-        "ира", tts=None, command_stt=None, response_language="ru"
-    )
+    target, interrupted = messaging.resolve_target("ира", loop._build_turn(None, None, "ru", "ru"))
 
     assert interrupted is False
     assert target.id == ira_msg.id
@@ -148,7 +148,7 @@ def test_resolve_target_raw_target_disambiguates_without_asking(tmp_path, monkey
 
 def test_resolve_target_multiple_pending_asks_who_and_matches_answer(tmp_path, monkeypatch) -> None:
     uow_factory = _uow_factory(tmp_path)
-    monkeypatch.setattr(pipeline_module, "MessagingUnitOfWork", uow_factory)
+    monkeypatch.setattr(messaging, "MessagingUnitOfWork", uow_factory)
     messaging_service_layer.add_watched_contact(uow_factory(), "telegram", "ira")
     messaging_service_layer.add_watched_contact(uow_factory(), "telegram", "dima")
     messaging_service_layer.record_incoming_message(uow_factory(), "telegram", "ira", "Ира", "привет")
@@ -162,9 +162,7 @@ def test_resolve_target_multiple_pending_asks_who_and_matches_answer(tmp_path, m
         lambda settings, stop_event, **kwargs: np.ones(1, dtype=np.float32),
     )
 
-    target, interrupted = loop._resolve_pending_message_target(
-        "", tts=None, command_stt=_FakeSTT(["дима"]), response_language="ru"
-    )
+    target, interrupted = messaging.resolve_target("", loop._build_turn(_FakeSTT(["дима"]), None, "ru", "ru"))
 
     assert interrupted is False
     assert target.id == dima_msg.id
@@ -172,7 +170,7 @@ def test_resolve_target_multiple_pending_asks_who_and_matches_answer(tmp_path, m
 
 def test_resolve_messaging_reply_full_flow_sends_and_marks_replied(tmp_path, monkeypatch) -> None:
     uow_factory = _uow_factory(tmp_path)
-    monkeypatch.setattr(pipeline_module, "MessagingUnitOfWork", uow_factory)
+    monkeypatch.setattr(messaging, "MessagingUnitOfWork", uow_factory)
     messaging_service_layer.add_watched_contact(uow_factory(), "telegram", "ira")
     pending = messaging_service_layer.record_incoming_message(uow_factory(), "telegram", "ira", "Ира", "привет")
 
@@ -182,7 +180,7 @@ def test_resolve_messaging_reply_full_flow_sends_and_marks_replied(tmp_path, mon
         assert raw_text == "привет как дела"
         return "Привет! Как дела?"
 
-    monkeypatch.setattr(pipeline_module.messaging_text_cleanup, "clean_dictated_text", fake_clean)
+    monkeypatch.setattr(messaging.text_cleanup, "clean_dictated_text", fake_clean)
 
     executed: list[dict] = []
 
@@ -204,9 +202,7 @@ def test_resolve_messaging_reply_full_flow_sends_and_marks_replied(tmp_path, mon
     command = Command(name="messaging_reply", params={"raw_target": ""})
     command_stt = _FakeSTT(["привет как дела", "да отправляй"])
 
-    result, interrupted = loop._resolve_messaging_reply(
-        command, command_stt, tts=None, response_language="ru", spoken_language="ru"
-    )
+    result, interrupted = messaging.reply(command, loop._build_turn(command_stt, None, "ru", "ru"))
 
     assert result is None
     assert interrupted is False
@@ -221,7 +217,7 @@ def test_resolve_messaging_reply_full_flow_sends_and_marks_replied(tmp_path, mon
 
 def test_resolve_messaging_reply_declines_when_answer_is_negative(tmp_path, monkeypatch) -> None:
     uow_factory = _uow_factory(tmp_path)
-    monkeypatch.setattr(pipeline_module, "MessagingUnitOfWork", uow_factory)
+    monkeypatch.setattr(messaging, "MessagingUnitOfWork", uow_factory)
     messaging_service_layer.add_watched_contact(uow_factory(), "telegram", "ira")
     pending = messaging_service_layer.record_incoming_message(uow_factory(), "telegram", "ira", "Ира", "привет")
 
@@ -230,7 +226,7 @@ def test_resolve_messaging_reply_declines_when_answer_is_negative(tmp_path, monk
     async def fake_clean(raw_text: str) -> str:
         return raw_text
 
-    monkeypatch.setattr(pipeline_module.messaging_text_cleanup, "clean_dictated_text", fake_clean)
+    monkeypatch.setattr(messaging.text_cleanup, "clean_dictated_text", fake_clean)
 
     executed: list[dict] = []
 
@@ -252,9 +248,7 @@ def test_resolve_messaging_reply_declines_when_answer_is_negative(tmp_path, monk
     command = Command(name="messaging_reply", params={"raw_target": ""})
     command_stt = _FakeSTT(["привет", "нет отмена"])
 
-    result, interrupted = loop._resolve_messaging_reply(
-        command, command_stt, tts=None, response_language="ru", spoken_language="ru"
-    )
+    result, interrupted = messaging.reply(command, loop._build_turn(command_stt, None, "ru", "ru"))
 
     assert result is None
     assert executed == []
@@ -263,7 +257,7 @@ def test_resolve_messaging_reply_declines_when_answer_is_negative(tmp_path, monk
 
 def test_resolve_messaging_snooze_with_inline_duration_asks_nothing(tmp_path, monkeypatch) -> None:
     uow_factory = _uow_factory(tmp_path)
-    monkeypatch.setattr(pipeline_module, "MessagingUnitOfWork", uow_factory)
+    monkeypatch.setattr(messaging, "MessagingUnitOfWork", uow_factory)
     messaging_service_layer.add_watched_contact(uow_factory(), "telegram", "ira")
     pending = messaging_service_layer.record_incoming_message(uow_factory(), "telegram", "ira", "Ира", "привет")
 
@@ -275,7 +269,7 @@ def test_resolve_messaging_snooze_with_inline_duration_asks_nothing(tmp_path, mo
     monkeypatch.setattr(loop, "_speak_safely", fail_if_spoken)
 
     command = Command(name="messaging_snooze", params={"raw_text": "на 10 минут"})
-    result, interrupted = loop._resolve_messaging_snooze(command, command_stt=None, tts=None, response_language="ru")
+    result, interrupted = messaging.snooze(command, loop._build_turn(None, None, "ru", "ru"))
 
     assert interrupted is False
     assert result == Command(name="messaging_snooze", params={"message_id": pending.id, "minutes": 10})
@@ -283,7 +277,7 @@ def test_resolve_messaging_snooze_with_inline_duration_asks_nothing(tmp_path, mo
 
 def test_resolve_messaging_snooze_asks_for_duration_when_missing(tmp_path, monkeypatch) -> None:
     uow_factory = _uow_factory(tmp_path)
-    monkeypatch.setattr(pipeline_module, "MessagingUnitOfWork", uow_factory)
+    monkeypatch.setattr(messaging, "MessagingUnitOfWork", uow_factory)
     messaging_service_layer.add_watched_contact(uow_factory(), "telegram", "ira")
     pending = messaging_service_layer.record_incoming_message(uow_factory(), "telegram", "ira", "Ира", "привет")
 
@@ -298,7 +292,7 @@ def test_resolve_messaging_snooze_asks_for_duration_when_missing(tmp_path, monke
     command = Command(name="messaging_snooze", params={"raw_text": ""})
     command_stt = _FakeSTT(["полчаса"])
 
-    result, interrupted = loop._resolve_messaging_snooze(command, command_stt, tts=None, response_language="ru")
+    result, interrupted = messaging.snooze(command, loop._build_turn(command_stt, None, "ru", "ru"))
 
     assert interrupted is False
     assert result == Command(name="messaging_snooze", params={"message_id": pending.id, "minutes": 30})
@@ -306,7 +300,7 @@ def test_resolve_messaging_snooze_asks_for_duration_when_missing(tmp_path, monke
 
 def test_resolve_messaging_snooze_gives_up_when_duration_never_parses(tmp_path, monkeypatch) -> None:
     uow_factory = _uow_factory(tmp_path)
-    monkeypatch.setattr(pipeline_module, "MessagingUnitOfWork", uow_factory)
+    monkeypatch.setattr(messaging, "MessagingUnitOfWork", uow_factory)
     messaging_service_layer.add_watched_contact(uow_factory(), "telegram", "ira")
     messaging_service_layer.record_incoming_message(uow_factory(), "telegram", "ira", "Ира", "привет")
 
@@ -321,14 +315,14 @@ def test_resolve_messaging_snooze_gives_up_when_duration_never_parses(tmp_path, 
     command = Command(name="messaging_snooze", params={"raw_text": ""})
     command_stt = _FakeSTT(["не знаю"])
 
-    result, interrupted = loop._resolve_messaging_snooze(command, command_stt, tts=None, response_language="ru")
+    result, interrupted = messaging.snooze(command, loop._build_turn(command_stt, None, "ru", "ru"))
 
     assert result is None
 
 
 def test_resolve_edit_pending_message_asks_for_instruction(tmp_path, monkeypatch) -> None:
     uow_factory = _uow_factory(tmp_path)
-    monkeypatch.setattr(pipeline_module, "MessagingUnitOfWork", uow_factory)
+    monkeypatch.setattr(messaging, "MessagingUnitOfWork", uow_factory)
     messaging_service_layer.add_watched_contact(uow_factory(), "telegram", "ira")
     pending = messaging_service_layer.record_incoming_message(
         uow_factory(), "telegram", "ira", "Ира", "привет, как дела"
@@ -345,7 +339,7 @@ def test_resolve_edit_pending_message_asks_for_instruction(tmp_path, monkeypatch
     command = Command(name="edit_pending_message", params={"raw_target": "ira"})
     command_stt = _FakeSTT(["сделай короче"])
 
-    result, interrupted = loop._resolve_edit_pending_message(command, command_stt, tts=None, response_language="ru")
+    result, interrupted = messaging.edit_pending(command, loop._build_turn(command_stt, None, "ru", "ru"))
 
     assert interrupted is False
     assert result == Command(
@@ -355,7 +349,7 @@ def test_resolve_edit_pending_message_asks_for_instruction(tmp_path, monkeypatch
 
 def test_resolve_edit_pending_message_gives_up_on_an_empty_instruction(tmp_path, monkeypatch) -> None:
     uow_factory = _uow_factory(tmp_path)
-    monkeypatch.setattr(pipeline_module, "MessagingUnitOfWork", uow_factory)
+    monkeypatch.setattr(messaging, "MessagingUnitOfWork", uow_factory)
     messaging_service_layer.add_watched_contact(uow_factory(), "telegram", "ira")
     messaging_service_layer.record_incoming_message(uow_factory(), "telegram", "ira", "Ира", "привет")
 
@@ -370,23 +364,21 @@ def test_resolve_edit_pending_message_gives_up_on_an_empty_instruction(tmp_path,
     command = Command(name="edit_pending_message", params={"raw_target": "ira"})
     command_stt = _FakeSTT([""])
 
-    result, interrupted = loop._resolve_edit_pending_message(command, command_stt, tts=None, response_language="ru")
+    result, interrupted = messaging.edit_pending(command, loop._build_turn(command_stt, None, "ru", "ru"))
 
     assert result is None
 
 
 def test_resolve_edit_pending_message_returns_none_when_nothing_pending(tmp_path, monkeypatch) -> None:
     uow_factory = _uow_factory(tmp_path)
-    monkeypatch.setattr(pipeline_module, "MessagingUnitOfWork", uow_factory)
+    monkeypatch.setattr(messaging, "MessagingUnitOfWork", uow_factory)
 
     loop = _make_loop()
     monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: False)
 
     command = Command(name="edit_pending_message", params={"raw_target": ""})
 
-    result, interrupted = loop._resolve_edit_pending_message(
-        command, command_stt=None, tts=None, response_language="ru"
-    )
+    result, interrupted = messaging.edit_pending(command, loop._build_turn(None, None, "ru", "ru"))
 
     assert result is None
     assert interrupted is False
@@ -402,7 +394,7 @@ def test_handle_command_falls_through_to_ai_when_nothing_is_pending(tmp_path, mo
     regardless and dead-end on "Нет ожидающих сообщений." instead of ever
     reaching the AI classifier that would have actually answered."""
     uow_factory = _uow_factory(tmp_path)
-    monkeypatch.setattr(pipeline_module, "MessagingUnitOfWork", uow_factory)
+    monkeypatch.setattr(messaging, "MessagingUnitOfWork", uow_factory)
 
     dispatcher = CommandDispatcher()
     loop = VoiceAssistantLoop(dispatcher)
@@ -413,15 +405,15 @@ def test_handle_command_falls_through_to_ai_when_nothing_is_pending(tmp_path, mo
         lambda settings, stop_event, **kwargs: np.ones(1, dtype=np.float32),
     )
     monkeypatch.setattr(loop, "_learn_facts", lambda text, language: None)
-    monkeypatch.setattr(pipeline_module, "match_plugin_command", lambda text: None)
+    monkeypatch.setattr(utterance, "match_plugin_command", lambda text: None)
 
     ai_calls: list[str] = []
 
-    def fake_classify(text, command_stt, tts, response_language):
+    def fake_classify(text, turn):
         ai_calls.append(text)
         return None, False
 
-    monkeypatch.setattr(loop, "_classify_via_ai_bridge", fake_classify)
+    monkeypatch.setattr(free_text, "ask", fake_classify)
     monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: False)
 
     command_stt = _FakeSTT(["ответь который час"])
@@ -435,7 +427,7 @@ def test_handle_command_still_uses_messaging_flow_when_something_is_pending(tmp_
     must still route into the messaging_reply resolver, not the AI
     fallback, so the fix above doesn't regress the real feature."""
     uow_factory = _uow_factory(tmp_path)
-    monkeypatch.setattr(pipeline_module, "MessagingUnitOfWork", uow_factory)
+    monkeypatch.setattr(messaging, "MessagingUnitOfWork", uow_factory)
     messaging_service_layer.add_watched_contact(uow_factory(), "telegram", "ira")
     pending = messaging_service_layer.record_incoming_message(uow_factory(), "telegram", "ira", "Ира", "привет")
 
@@ -444,7 +436,7 @@ def test_handle_command_still_uses_messaging_flow_when_something_is_pending(tmp_
     async def fake_clean(raw_text: str) -> str:
         return raw_text
 
-    monkeypatch.setattr(pipeline_module.messaging_text_cleanup, "clean_dictated_text", fake_clean)
+    monkeypatch.setattr(messaging.text_cleanup, "clean_dictated_text", fake_clean)
 
     executed: list[dict] = []
 
@@ -465,8 +457,8 @@ def test_handle_command_still_uses_messaging_flow_when_something_is_pending(tmp_
 
     ai_calls: list[str] = []
     monkeypatch.setattr(
-        loop,
-        "_classify_via_ai_bridge",
+        free_text,
+        "ask",
         lambda text, command_stt, tts, response_language: (ai_calls.append(text), (None, False))[1],
     )
 

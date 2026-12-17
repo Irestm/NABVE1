@@ -5,6 +5,7 @@ import pytest
 
 import core.voice.pipeline as pipeline_module
 from core.dispatcher import CommandDispatcher
+from core.voice.flows import discussion
 from core.voice.pipeline import VoiceAssistantLoop
 from core.voice.stt import TranscriptionResult
 from modules.discussion_mode.state import session as discussion_session
@@ -69,7 +70,7 @@ def test_discussion_mode_buffers_speech_and_gives_an_opinion_on_the_code_phrase(
         seen_transcripts.append(transcript)
         return "Я склоняюсь к ипотеке."
 
-    monkeypatch.setattr(pipeline_module.discussion_opinion, "build_opinion", fake_build_opinion)
+    monkeypatch.setattr(discussion.opinion, "build_opinion", fake_build_opinion)
 
     loop, spoken, stt = _loop(
         monkeypatch,

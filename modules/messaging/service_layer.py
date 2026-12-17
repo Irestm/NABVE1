@@ -19,8 +19,8 @@ _MERGE_SEPARATOR = "\n"
 def _normalize_identifier(identifier: str) -> str:
     """@username/phone comparisons should be exact-after-normalization
     (case, an optional leading '@'), not fuzzy — unlike matching a spoken
-    sender name against pending messages (core/voice/pipeline.py's
-    _resolve_pending_message_target, which genuinely deals with natural
+    sender name against pending messages (core/voice/flows/messaging.py's
+    resolve_target, which genuinely deals with natural
     speech/STT output), a Telegram identifier is a literal string on both
     sides of the comparison."""
     return identifier.strip().lstrip("@").lower()

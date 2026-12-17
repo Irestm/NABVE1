@@ -4,6 +4,7 @@ import numpy as np
 
 import core.voice.pipeline as pipeline_module
 from core.dispatcher import CommandDispatcher
+from core.voice.flows import free_text, utterance
 from core.voice.intent import Command
 from core.voice.pipeline import VoiceAssistantLoop
 from core.voice.stt import TranscriptionResult
@@ -35,7 +36,7 @@ def _make_dispatched_loop(monkeypatch, *, command: Command) -> VoiceAssistantLoo
     dispatcher.register(command.name, handler, dangerous=False, description="")
     loop = VoiceAssistantLoop(dispatcher)
 
-    monkeypatch.setattr(pipeline_module, "interpret", lambda text, language: command)
+    monkeypatch.setattr(utterance, "interpret", lambda text, language: command)
     monkeypatch.setattr(
         pipeline_module.audio_io,
         "record_until_silence",
@@ -51,16 +52,16 @@ def test_handle_command_records_last_exchange_for_a_rule_based_command(monkeypat
 
     loop._handle_command(_FakeSTT(["какая погода завтра в киеве"]), _FakeTTS())
 
-    assert loop._last_exchange is not None
-    assert "какая погода завтра в киеве" in loop._last_exchange
-    assert "weather_get" in loop._last_exchange
-    assert "Киев" in loop._last_exchange
+    assert loop._dialog.last_exchange is not None
+    assert "какая погода завтра в киеве" in loop._dialog.last_exchange
+    assert "weather_get" in loop._dialog.last_exchange
+    assert "Киев" in loop._dialog.last_exchange
 
 
 def test_classify_via_ai_bridge_passes_last_exchange_as_context_hint(monkeypatch) -> None:
     dispatcher = CommandDispatcher()
     loop = VoiceAssistantLoop(dispatcher)
-    loop._last_exchange = "Пользователь спросил про погоду в Киеве на завтра."
+    loop._dialog.last_exchange = "Пользователь спросил про погоду в Киеве на завтра."
 
     seen_hints: list[str | None] = []
 
@@ -68,11 +69,11 @@ def test_classify_via_ai_bridge_passes_last_exchange_as_context_hint(monkeypatch
         seen_hints.append(context_hint)
         return None, "Сегодня ясно, 20 градусов."
 
-    monkeypatch.setattr(pipeline_module.ai_router, "resolve_free_text", fake_resolve_free_text)
+    monkeypatch.setattr(free_text.ai_router, "resolve_free_text", fake_resolve_free_text)
     monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: False)
-    monkeypatch.setattr(loop, "_maybe_continue_free_text", lambda command_stt, tts, language: (None, False))
+    monkeypatch.setattr(free_text, "continue_dialog", lambda turn: (None, False))
 
-    loop._classify_via_ai_bridge("а сегодня какая была", _FakeSTT([]), _FakeTTS(), "ru")
+    free_text.ask("а сегодня какая была", loop._build_turn(_FakeSTT([]), _FakeTTS(), "ru", "ru"))
 
     assert seen_hints == ["Пользователь спросил про погоду в Киеве на завтра."]
 
@@ -80,19 +81,20 @@ def test_classify_via_ai_bridge_passes_last_exchange_as_context_hint(monkeypatch
 def test_classify_via_ai_bridge_records_last_exchange_for_a_direct_answer(monkeypatch) -> None:
     dispatcher = CommandDispatcher()
     loop = VoiceAssistantLoop(dispatcher)
-    loop._last_exchange = None
+    loop._dialog.last_exchange = None
 
     async def fake_resolve_free_text(text, commands, *, on_stream_chunk=None, on_progress=None, context_hint=None):
         return None, "Столица Франции — Париж."
 
-    monkeypatch.setattr(pipeline_module.ai_router, "resolve_free_text", fake_resolve_free_text)
+    monkeypatch.setattr(free_text.ai_router, "resolve_free_text", fake_resolve_free_text)
     monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: False)
-    monkeypatch.setattr(loop, "_maybe_continue_free_text", lambda command_stt, tts, language: (None, False))
+    monkeypatch.setattr(free_text, "continue_dialog", lambda turn: (None, False))
 
-    loop._classify_via_ai_bridge("столица франции", _FakeSTT([]), _FakeTTS(), "ru")
+    free_text.ask("столица франции", loop._build_turn(_FakeSTT([]), _FakeTTS(), "ru", "ru"))
 
     assert (
-        loop._last_exchange == "Пользователь спросил: «столица франции». Ассистент ответил: «Столица Франции — Париж.»."
+        loop._dialog.last_exchange
+        == "Пользователь спросил: «столица франции». Ассистент ответил: «Столица Франции — Париж.»."
     )
 
 
@@ -101,7 +103,7 @@ def test_run_resets_last_exchange_on_each_fresh_activation(monkeypatch) -> None:
     monkeypatch.setattr(pipeline_module, "SpeechToText", lambda settings: _PrewarmableStub())
     monkeypatch.setattr(pipeline_module, "TextToSpeech", lambda settings: _PrewarmableStub())
     monkeypatch.setattr(loop, "_run_onboarding_if_needed", lambda: None)
-    loop._last_exchange = "Стейл контекст от прошлой, уже закончившейся сессии."
+    loop._dialog.last_exchange = "Стейл контекст от прошлой, уже закончившейся сессии."
 
     seen_at_handle_command: list[str | None] = []
     wait_calls = {"n": 0}
@@ -114,7 +116,7 @@ def test_run_resets_last_exchange_on_each_fresh_activation(monkeypatch) -> None:
         return False
 
     def fake_handle(command_stt, tts):
-        seen_at_handle_command.append(loop._last_exchange)
+        seen_at_handle_command.append(loop._dialog.last_exchange)
         loop._paused_event.set()
         return False
 

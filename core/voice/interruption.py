@@ -13,7 +13,7 @@ T = TypeVar("T")
 class TurnCancelled(Exception):
     """Raised by run_cancellable when the user said a stop phrase while the
     wrapped coroutine was still running. Callers let this propagate rather
-    than catching it locally — see core/voice/pipeline.py's _handle_command,
+    than catching it locally — see core/voice/flows/utterance.py,
     which has a single try/except around the whole resolve/dispatch
     sequence rather than one at every call site."""
 

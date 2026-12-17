@@ -99,8 +99,8 @@ def _available_adapters() -> list[Any]:
 
 
 def has_configured_key() -> bool:
-    """Checked once at mode activation (core/voice/pipeline.py's
-    _resolve_os_agent_start) — a hard refusal before the mode even turns on
+    """Checked once at mode activation (core/voice/flows/os_agent.py's
+    start) — a hard refusal before the mode even turns on
     if neither key is configured, per the agreed plan."""
     return has_cloud_api_key()
 
@@ -143,7 +143,7 @@ async def decide_next(
 
 async def explain(session: AgentSession) -> str | None:
     """The optional post-task "why did you do that" round
-    (core/voice/pipeline.py::_offer_os_agent_explanation) — a short
+    (core/voice/flows/os_agent.py::_offer_explanation) — a short
     free-form explanation built from the same journal the loop itself used
     as context, via whichever configured adapter is available right now
     (independent of the per-step throttle: this runs at most once per task,

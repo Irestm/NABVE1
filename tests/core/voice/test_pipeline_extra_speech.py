@@ -11,7 +11,9 @@ import core.voice.pipeline as pipeline_module
 from core.dispatcher import CommandDispatcher
 from core.models import AssistantState
 from core.state import state_manager
-from core.voice.pipeline import VoiceAssistantLoop, _SentenceStreamSpeaker
+from core.voice.flows.free_text import SentenceStreamSpeaker
+from core.voice.flows.stop_word import pause_if_stop_word
+from core.voice.pipeline import VoiceAssistantLoop
 
 
 class _FakeBargeIn:
@@ -52,8 +54,8 @@ def played(monkeypatch: pytest.MonkeyPatch) -> list[int]:
     return sizes
 
 
-def _speaker(tts: _FakeTts, barge_in: _FakeBargeIn, stop: threading.Event | None = None) -> _SentenceStreamSpeaker:
-    return _SentenceStreamSpeaker(tts, "ru", barge_in, stop or threading.Event())  # type: ignore[arg-type]
+def _speaker(tts: _FakeTts, barge_in: _FakeBargeIn, stop: threading.Event | None = None) -> SentenceStreamSpeaker:
+    return SentenceStreamSpeaker(tts, "ru", barge_in, stop or threading.Event())  # type: ignore[arg-type]
 
 
 def test_stream_speaker_waits_for_a_sentence_boundary(played: list[int]) -> None:
@@ -275,11 +277,11 @@ def test_running_loop_accepts_wake_pause_and_discussion_requests(monkeypatch: py
 
 def test_clear_dialog_context_drops_last_exchange() -> None:
     loop = _loop(_FakeBargeIn())
-    loop._last_exchange = "Пользователь спросил: «x»."
+    loop._dialog.last_exchange = "Пользователь спросил: «x»."
 
     loop.clear_dialog_context()
 
-    assert loop._last_exchange is None
+    assert loop._dialog.last_exchange is None
 
 
 def test_ack_language_prefers_response_override() -> None:
@@ -297,7 +299,7 @@ def test_pause_if_stop_word_pauses_on_match(monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.setattr(pipeline_module.profile_service_layer, "get_fact", lambda uow, key: "банан")
     loop = _loop(_FakeBargeIn())
 
-    assert loop._pause_if_stop_word("банан", context="test") is True
+    assert pause_if_stop_word("банан", loop._paused_event, context="test") is True
     assert loop._paused_event.is_set()
     assert state_manager.state == AssistantState.PAUSED
 
@@ -309,5 +311,5 @@ def test_pause_if_stop_word_ignores_non_matches(
     monkeypatch.setattr(pipeline_module.profile_service_layer, "get_fact", lambda uow, key: stop_word)
     loop = _loop(_FakeBargeIn())
 
-    assert loop._pause_if_stop_word(text, context="test") is False
+    assert pause_if_stop_word(text, loop._paused_event, context="test") is False
     assert not loop._paused_event.is_set()

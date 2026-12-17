@@ -23,7 +23,7 @@ class TaskPlan:
     modules.task_orchestrator.planner.plan. No persistence, id, or
     per-step status tracking in this first slice: a plan lives only for
     the duration of one voice turn (see
-    core/voice/pipeline.py::_resolve_task_plan), the same lifetime as
+    core/voice/flows/screen_actions.py::perform_task_plan), the same lifetime as
     modules.ui_automation.domain.UIStep."""
 
     goal_text: str

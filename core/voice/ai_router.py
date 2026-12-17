@@ -64,7 +64,7 @@ def _with_memory_context(text: str, context_hint: str | None = None) -> str:
 
     `context_hint`, if given, is prepended too — a one-line summary of the
     previous exchange within the same active voice session (see
-    core/voice/pipeline.py's VoiceAssistantLoop._last_exchange), distinct
+    core/voice/flows/turn.py's DialogMemory), distinct
     from the profile facts above: this is short-term "what did we just
     talk about" continuity, not long-term "what do we know about this
     user", so a plain conversational follow-up ("а что насчёт вчера?")

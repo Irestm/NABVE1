@@ -279,7 +279,7 @@ def parse(text: str) -> ParsedIntent:
     """Classifies `text` into an IntentCategory by meaning (not fixed
     phrasing) and extracts whatever entities that category needs. Returns
     category=None when nothing scores above threshold at all — the caller
-    (core/voice/pipeline.py's fitness context resolver) treats that as "not
+    (core/voice/flows/fitness.py) treats that as "not
     a recognized fitness topic" and routes the utterance to
     modules.fitness_tracker.fitness_chat.answer_question instead, per the
     task spec ("если сказанное вообще не похоже ни на одну известную

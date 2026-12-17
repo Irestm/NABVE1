@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import threading
 from abc import ABC, abstractmethod
+from collections.abc import Mapping
 
 import numpy as np
 
@@ -56,7 +57,7 @@ class WakeWordDetector(ABC):
 def _listen_for_any(
     stt: ListeningSpeechToText,
     settings: VoiceSettings,
-    phrases: dict[str, str | tuple[str, ...]],
+    phrases: Mapping[str, str | tuple[str, ...]],
     stop_event: threading.Event,
     *,
     extra_stop_event: threading.Event | None = None,
@@ -169,7 +170,7 @@ _phrase_stt_by_size: dict[str, ListeningSpeechToText] = {}
 
 def listen_for_phrases(
     settings: VoiceSettings,
-    phrases: dict[str, str | tuple[str, ...]],
+    phrases: Mapping[str, str | tuple[str, ...]],
     stop_event: threading.Event,
     *,
     model_size: str | None = None,

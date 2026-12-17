@@ -19,7 +19,7 @@ def _build_prompt(raw_text: str) -> str:
 
 async def clean_dictated_text(raw_text: str) -> str:
     """Best-effort punctuation/capitalization cleanup of a dictated reply
-    (see core/voice/pipeline.py._resolve_messaging_reply) before it's read
+    (see core/voice/flows/messaging.py's reply) before it's read
     back to the user for confirmation and sent — mirrors
     modules.media.query_correction.correct_query's exact contract: tries
     candidate_chain()'s adapters in order, falls back to the original,

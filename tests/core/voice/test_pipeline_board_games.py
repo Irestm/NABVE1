@@ -6,6 +6,8 @@ import pytest
 
 import core.voice.pipeline as pipeline_module
 from core.dispatcher import CommandDispatcher
+from core.voice.flows import board_games
+from core.voice.flows import turn as turn_module
 from core.voice.intent import Command
 from core.voice.pipeline import VoiceAssistantLoop
 from modules.board_games import service_layer, ui_session
@@ -30,7 +32,7 @@ def _run_coro_directly(coro, barge_in, language):
 
 
 def _patch_no_barge_in(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(pipeline_module, "run_cancellable", _run_coro_directly)
+    monkeypatch.setattr(turn_module, "run_cancellable", _run_coro_directly)
 
 
 def _patch_no_image_push(monkeypatch: pytest.MonkeyPatch) -> list[str]:
@@ -46,7 +48,7 @@ def test_resolve_board_game_starts_a_ui_session_game_and_pushes_the_board(monkey
     monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: spoken.append(text) or False)
 
     command = Command(name="start_board_game", params={"game": "checkers"})
-    result, interrupted = loop._resolve_board_game(command, tts=None, command_stt=None, response_language="ru")
+    result, interrupted = board_games.start_game(command, loop._build_turn(None, None, "ru", "ru"))
 
     assert result is None
     assert interrupted is False
@@ -59,14 +61,14 @@ def test_resolve_board_game_starts_a_ui_session_game_and_pushes_the_board(monkey
 def test_active_game_utterance_returns_none_when_no_game_is_active() -> None:
     loop = _make_loop()
 
-    assert loop._resolve_active_board_game_utterance("пешка е4", "ru") is None
+    assert board_games.claim_utterance("пешка е4", loop._build_turn(None, None, "ru", "ru")) is None
 
 
 def test_active_game_utterance_recognizes_resign_phrase() -> None:
     ui_session.start(GameKind.CHECKERS)
     loop = _make_loop()
 
-    command = loop._resolve_active_board_game_utterance("я сдаюсь", "ru")
+    command = board_games.claim_utterance("я сдаюсь", loop._build_turn(None, None, "ru", "ru"))
 
     assert command == Command(name="board_game_resign", params={})
 
@@ -80,10 +82,10 @@ def test_active_game_utterance_resolves_a_move_via_the_ai_adapter(monkeypatch: p
         assert spoken_text == "вон той шашкой вперёд"
         return legal[0]
 
-    monkeypatch.setattr(pipeline_module.board_games_service_layer, "resolve_player_move", fake_resolve)
+    monkeypatch.setattr(board_games.service_layer, "resolve_player_move", fake_resolve)
     loop = _make_loop()
 
-    command = loop._resolve_active_board_game_utterance("вон той шашкой вперёд", "ru")
+    command = board_games.claim_utterance("вон той шашкой вперёд", loop._build_turn(None, None, "ru", "ru"))
 
     assert command == Command(name="board_game_apply_move", params={"notation": legal[0]})
 
@@ -95,10 +97,10 @@ def test_active_game_utterance_falls_through_when_nothing_matches(monkeypatch: p
     async def fake_resolve(_session, _spoken_text):
         return None
 
-    monkeypatch.setattr(pipeline_module.board_games_service_layer, "resolve_player_move", fake_resolve)
+    monkeypatch.setattr(board_games.service_layer, "resolve_player_move", fake_resolve)
     loop = _make_loop()
 
-    assert loop._resolve_active_board_game_utterance("открой браузер", "ru") is None
+    assert board_games.claim_utterance("открой браузер", loop._build_turn(None, None, "ru", "ru")) is None
 
 
 def test_resolve_board_game_move_applies_the_move_and_lets_the_engine_reply(
@@ -112,7 +114,7 @@ def test_resolve_board_game_move_applies_the_move_and_lets_the_engine_reply(
     monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: spoken.append(text) or False)
 
     command = Command(name="board_game_apply_move", params={"notation": legal[0]})
-    interrupted = loop._resolve_board_game_move(command, tts=None, response_language="ru")
+    _, interrupted = board_games.apply_move(command, loop._build_turn(None, None, "ru", "ru"))
 
     assert interrupted is False
     assert ui_session.current() is session
@@ -129,11 +131,11 @@ def test_resolve_board_game_move_finishes_the_game_when_the_players_move_ends_it
     loop = _make_loop()
     monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: False)
 
-    monkeypatch.setattr(pipeline_module.board_games_service_layer, "apply_player_move", lambda _s, _n: None)
-    monkeypatch.setattr(pipeline_module.board_games_service_layer, "is_over", lambda _s: True)
+    monkeypatch.setattr(board_games.service_layer, "apply_player_move", lambda _s, _n: None)
+    monkeypatch.setattr(board_games.service_layer, "is_over", lambda _s: True)
 
     command = Command(name="board_game_apply_move", params={"notation": "24-19"})
-    interrupted = loop._resolve_board_game_move(command, tts=None, response_language="ru")
+    _, interrupted = board_games.apply_move(command, loop._build_turn(None, None, "ru", "ru"))
 
     assert interrupted is False
     assert ui_session.current() is None
@@ -146,7 +148,7 @@ def test_finish_board_game_resigned_speaks_the_stopped_text_first() -> None:
     spoken: list[str] = []
     loop._speak_safely = lambda tts, text, language: spoken.append(text) or False  # type: ignore[method-assign]
 
-    interrupted = loop._finish_board_game(tts=None, response_language="ru", resigned=True)
+    interrupted = board_games.finish_game(loop._build_turn(None, None, "ru", "ru"), resigned=True)
 
     assert interrupted is False
     assert ui_session.current() is None
@@ -156,4 +158,4 @@ def test_finish_board_game_resigned_speaks_the_stopped_text_first() -> None:
 def test_finish_board_game_with_no_active_game_is_a_safe_noop() -> None:
     loop = _make_loop()
 
-    assert loop._finish_board_game(tts=None, response_language="ru") is False
+    assert board_games.finish_game(loop._build_turn(None, None, "ru", "ru")) is False

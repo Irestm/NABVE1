@@ -57,7 +57,7 @@ async def _handle_reply(params: dict[str, Any]) -> dict[str, Any]:
     """Dumb executor — by the time this runs, `message_id`/`text` are
     already resolved (which pending message, the punctuation-cleaned
     dictated text) and already confirmed by the user, via
-    core/voice/pipeline.py._resolve_messaging_reply. Registered
+    core/voice/flows/messaging.py's reply. Registered
     dangerous=True (see the module's design notes) specifically so a
     direct /api/command call — which never goes through that resolver —
     still can't send a real message with zero confirmation."""

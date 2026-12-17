@@ -4,6 +4,7 @@ import numpy as np
 
 import core.voice.pipeline as pipeline_module
 from core.dispatcher import CommandDispatcher
+from core.voice.flows import scheduling
 from core.voice.intent import Command
 from core.voice.pipeline import VoiceAssistantLoop
 from core.voice.stt import TranscriptionResult
@@ -35,8 +36,8 @@ def _loop(monkeypatch, dispatcher, resolved: Command | None) -> tuple[VoiceAssis
     loop = VoiceAssistantLoop(dispatcher)
     spy = _ScheduleSpy()
     spoken: list[str] = []
-    monkeypatch.setattr(pipeline_module, "delayed_service_layer", spy)
-    monkeypatch.setattr(pipeline_module.delayed_resolver, "resolve_command", lambda remainder, lang: resolved)
+    monkeypatch.setattr(scheduling, "delayed_service_layer", spy)
+    monkeypatch.setattr(scheduling.delayed_resolver, "resolve_command", lambda remainder, lang: resolved)
     monkeypatch.setattr(
         pipeline_module.audio_io,
         "record_until_silence",

@@ -44,7 +44,6 @@ max-complexity = 30
 "tests/**" = ["B011", "B017", "C901", "PLW0602", "RUF059", "F841", "ASYNC110"]
 "modules/gesture_control/dispatcher.py" = ["C901"]
 "core/voice/intent.py" = ["C901"]
-"core/voice/pipeline.py" = ["C901"]
 "core/voice/web_pipeline.py" = ["C901"]
 "blender_addon/__init__.py" = ["E402"]
 
@@ -61,7 +60,3 @@ warn_redundant_casts = true
 no_implicit_optional = true
 strict_equality = true
 show_error_codes = true
-
-[[tool.mypy.overrides]]
-module = ["core.voice.pipeline"]
-ignore_errors = true

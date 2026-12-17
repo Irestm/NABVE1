@@ -2,8 +2,9 @@ from __future__ import annotations
 
 import asyncio
 
-import core.voice.pipeline as pipeline_module
 from core.dispatcher import CommandDispatcher
+from core.voice.flows import screen_actions
+from core.voice.flows import turn as turn_module
 from core.voice.intent import Command
 from core.voice.pipeline import VoiceAssistantLoop
 from core.voice.stt import TranscriptionResult
@@ -27,7 +28,7 @@ def _run_coro_directly(coro, barge_in, language):
 
 
 def _patch_no_barge_in(monkeypatch) -> None:
-    monkeypatch.setattr(pipeline_module, "run_cancellable", _run_coro_directly)
+    monkeypatch.setattr(turn_module, "run_cancellable", _run_coro_directly)
 
 
 _STEPS = [UIStep(action="press_key", key="Escape")]
@@ -40,8 +41,8 @@ def test_resolve_ui_action_dispatches_and_confirms_after_announcing(monkeypatch)
         assert raw_text == "нажми эскейп"
         return _STEPS
 
-    monkeypatch.setattr(pipeline_module.ui_service_layer, "ground_instruction", fake_ground)
-    monkeypatch.setattr(pipeline_module.ui_announce, "describe_steps", lambda steps, lang: "Нажимаю Escape.")
+    monkeypatch.setattr(screen_actions.ui_service_layer, "ground_instruction", fake_ground)
+    monkeypatch.setattr(screen_actions.ui_announce, "describe_steps", lambda steps, lang: "Нажимаю Escape.")
 
     executed: list[dict] = []
 
@@ -58,7 +59,7 @@ def test_resolve_ui_action_dispatches_and_confirms_after_announcing(monkeypatch)
 
     command = Command(name="ui_action", params={"raw_text": "нажми эскейп"})
 
-    result, interrupted = loop._resolve_ui_action(command, tts=None, response_language="ru")
+    result, interrupted = screen_actions.perform_ui_action(command, loop._build_turn(None, None, "ru", "ru"))
 
     assert result is None
     assert interrupted is False
@@ -72,8 +73,8 @@ def test_resolve_ui_action_does_not_dispatch_when_announcement_is_interrupted(mo
     async def fake_ground(raw_text: str):
         return _STEPS
 
-    monkeypatch.setattr(pipeline_module.ui_service_layer, "ground_instruction", fake_ground)
-    monkeypatch.setattr(pipeline_module.ui_announce, "describe_steps", lambda steps, lang: "Нажимаю Escape.")
+    monkeypatch.setattr(screen_actions.ui_service_layer, "ground_instruction", fake_ground)
+    monkeypatch.setattr(screen_actions.ui_announce, "describe_steps", lambda steps, lang: "Нажимаю Escape.")
 
     executed: list[dict] = []
 
@@ -89,7 +90,7 @@ def test_resolve_ui_action_does_not_dispatch_when_announcement_is_interrupted(mo
 
     command = Command(name="ui_action", params={"raw_text": "нажми эскейп"})
 
-    result, interrupted = loop._resolve_ui_action(command, tts=None, response_language="ru")
+    result, interrupted = screen_actions.perform_ui_action(command, loop._build_turn(None, None, "ru", "ru"))
 
     assert result is None
     assert interrupted is True
@@ -102,7 +103,7 @@ def test_resolve_ui_action_gives_up_when_grounding_finds_nothing(monkeypatch) ->
     async def fake_ground(raw_text: str):
         return None
 
-    monkeypatch.setattr(pipeline_module.ui_service_layer, "ground_instruction", fake_ground)
+    monkeypatch.setattr(screen_actions.ui_service_layer, "ground_instruction", fake_ground)
 
     dispatcher = CommandDispatcher()
     loop = _make_loop(dispatcher)
@@ -110,7 +111,7 @@ def test_resolve_ui_action_gives_up_when_grounding_finds_nothing(monkeypatch) ->
 
     command = Command(name="ui_action", params={"raw_text": "что-то невнятное"})
 
-    result, interrupted = loop._resolve_ui_action(command, tts=None, response_language="ru")
+    result, interrupted = screen_actions.perform_ui_action(command, loop._build_turn(None, None, "ru", "ru"))
 
     assert result is None
     assert interrupted is False
@@ -122,8 +123,8 @@ def test_resolve_ui_action_dispatches_directly_when_not_registered_dangerous(mon
     async def fake_ground(raw_text: str):
         return _STEPS
 
-    monkeypatch.setattr(pipeline_module.ui_service_layer, "ground_instruction", fake_ground)
-    monkeypatch.setattr(pipeline_module.ui_announce, "describe_steps", lambda steps, lang: "Нажимаю Escape.")
+    monkeypatch.setattr(screen_actions.ui_service_layer, "ground_instruction", fake_ground)
+    monkeypatch.setattr(screen_actions.ui_announce, "describe_steps", lambda steps, lang: "Нажимаю Escape.")
 
     executed: list[dict] = []
 
@@ -138,7 +139,7 @@ def test_resolve_ui_action_dispatches_directly_when_not_registered_dangerous(mon
 
     command = Command(name="ui_action", params={"raw_text": "нажми эскейп"})
 
-    result, interrupted = loop._resolve_ui_action(command, tts=None, response_language="ru")
+    result, interrupted = screen_actions.perform_ui_action(command, loop._build_turn(None, None, "ru", "ru"))
 
     assert result is None
     assert interrupted is False

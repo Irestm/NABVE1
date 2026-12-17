@@ -7,8 +7,11 @@ import pytest
 
 import core.voice.pipeline as pipeline_module
 from core.dispatcher import CommandDispatcher
+from core.voice.flows import fitness
+from core.voice.flows import turn as turn_module
 from core.voice.intent import Command
 from core.voice.pipeline import VoiceAssistantLoop
+from core.voice.responses import not_understood
 from core.voice.stt import TranscriptionResult
 from modules.fitness_tracker import context_state as fitness_context_state
 from modules.fitness_tracker.intent_parser import IntentCategory, ParsedIntent
@@ -38,7 +41,7 @@ def _run_coro_directly(coro, barge_in, language):
 
 
 def _patch_no_barge_in(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(pipeline_module, "run_cancellable", _run_coro_directly)
+    monkeypatch.setattr(turn_module, "run_cancellable", _run_coro_directly)
 
 
 def _patch_no_recording(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -49,14 +52,14 @@ def _patch_no_recording(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_active_utterance_returns_none_when_context_is_off() -> None:
     loop = _make_loop()
-    assert loop._resolve_active_fitness_context_utterance("я вешу 78", "ru") is None
+    assert fitness.claim_utterance("я вешу 78", loop._build_turn(None, None, "ru", "ru")) is None
 
 
 def test_active_utterance_claims_any_text_when_context_is_on() -> None:
     fitness_context_state.activate()
     loop = _make_loop()
 
-    command = loop._resolve_active_fitness_context_utterance("выключи компьютер", "ru")
+    command = fitness.claim_utterance("выключи компьютер", loop._build_turn(None, None, "ru", "ru"))
 
     assert command == Command(name="fitness_utterance", params={"text": "выключи компьютер"})
 
@@ -66,11 +69,13 @@ def test_resolve_fitness_activate_turns_on_the_context_and_speaks(monkeypatch: p
     spoken: list[str] = []
     monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: spoken.append(text) or False)
 
-    interrupted = loop._resolve_fitness_activate(tts=None, response_language="ru")
+    _, interrupted = fitness.activate(
+        Command(name="fitness_activate_context", params={}), loop._build_turn(None, None, "ru", "ru")
+    )
 
     assert interrupted is False
     assert fitness_context_state.is_active() is True
-    assert spoken == [pipeline_module.fitness_announce.context_activated_text("ru")]
+    assert spoken == [fitness.announce.context_activated_text("ru")]
 
 
 def test_resolve_fitness_utterance_exit_phrase_deactivates(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -80,29 +85,29 @@ def test_resolve_fitness_utterance_exit_phrase_deactivates(monkeypatch: pytest.M
     monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: spoken.append(text) or False)
 
     command = Command(name="fitness_utterance", params={"text": "выйди из фитнес трекера"})
-    interrupted = loop._resolve_fitness_utterance(command, tts=None, command_stt=None, response_language="ru")
+    _, interrupted = fitness.handle_utterance(command, loop._build_turn(None, None, "ru", "ru"))
 
     assert interrupted is False
     assert fitness_context_state.is_active() is False
-    assert spoken == [pipeline_module.fitness_announce.context_deactivated_text("ru")]
+    assert spoken == [fitness.announce.context_deactivated_text("ru")]
 
 
 def test_resolve_fitness_utterance_routes_off_topic_speech_to_chat(monkeypatch: pytest.MonkeyPatch) -> None:
     _patch_no_barge_in(monkeypatch)
     fitness_context_state.activate()
-    monkeypatch.setattr(pipeline_module.fitness_intent_parser, "parse", lambda text: ParsedIntent(category=None))
+    monkeypatch.setattr(fitness.intent_parser, "parse", lambda text: ParsedIntent(category=None))
 
     async def fake_answer_question(text: str, language: str) -> str:
         assert text == "какая сегодня погода"
         return "Не знаю, я не про погоду."
 
-    monkeypatch.setattr(pipeline_module.fitness_chat, "answer_question", fake_answer_question)
+    monkeypatch.setattr(fitness.fitness_chat, "answer_question", fake_answer_question)
     loop = _make_loop()
     spoken: list[str] = []
     monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: spoken.append(text) or False)
 
     command = Command(name="fitness_utterance", params={"text": "какая сегодня погода"})
-    interrupted = loop._resolve_fitness_utterance(command, tts=None, command_stt=None, response_language="ru")
+    _, interrupted = fitness.handle_utterance(command, loop._build_turn(None, None, "ru", "ru"))
 
     assert interrupted is False
     assert spoken == ["Не знаю, я не про погоду."]
@@ -111,39 +116,39 @@ def test_resolve_fitness_utterance_routes_off_topic_speech_to_chat(monkeypatch: 
 def test_resolve_fitness_utterance_chat_error_speaks_not_understood(monkeypatch: pytest.MonkeyPatch) -> None:
     _patch_no_barge_in(monkeypatch)
     fitness_context_state.activate()
-    monkeypatch.setattr(pipeline_module.fitness_intent_parser, "parse", lambda text: ParsedIntent(category=None))
+    monkeypatch.setattr(fitness.intent_parser, "parse", lambda text: ParsedIntent(category=None))
 
     async def fake_answer_question(text: str, language: str) -> str:
-        raise pipeline_module.fitness_chat.FitnessChatError("недоступно")
+        raise fitness.fitness_chat.FitnessChatError("недоступно")
 
-    monkeypatch.setattr(pipeline_module.fitness_chat, "answer_question", fake_answer_question)
+    monkeypatch.setattr(fitness.fitness_chat, "answer_question", fake_answer_question)
     loop = _make_loop()
     spoken: list[str] = []
     monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: spoken.append(text) or False)
 
     command = Command(name="fitness_utterance", params={"text": "вопрос"})
-    loop._resolve_fitness_utterance(command, tts=None, command_stt=None, response_language="ru")
+    fitness.handle_utterance(command, loop._build_turn(None, None, "ru", "ru"))
 
-    assert spoken == [pipeline_module.not_understood("ru")]
+    assert spoken == [not_understood("ru")]
 
 
 def test_resolve_fitness_utterance_applies_a_complete_intent(monkeypatch: pytest.MonkeyPatch) -> None:
     _patch_no_barge_in(monkeypatch)
     fitness_context_state.activate()
     parsed = ParsedIntent(category=IntentCategory.WEIGHT, entities={"weight_kg": 78.0})
-    monkeypatch.setattr(pipeline_module.fitness_intent_parser, "parse", lambda text: parsed)
+    monkeypatch.setattr(fitness.intent_parser, "parse", lambda text: parsed)
 
     async def fake_apply_intent(p: ParsedIntent, language: str) -> str:
         assert p is parsed
         return "Записал, твой вес теперь 78 килограмм."
 
-    monkeypatch.setattr(pipeline_module.fitness_voice_commands, "apply_intent", fake_apply_intent)
+    monkeypatch.setattr(fitness.voice_commands, "apply_intent", fake_apply_intent)
     loop = _make_loop()
     spoken: list[str] = []
     monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: spoken.append(text) or False)
 
     command = Command(name="fitness_utterance", params={"text": "я сегодня вешу 78 кг"})
-    interrupted = loop._resolve_fitness_utterance(command, tts=None, command_stt=None, response_language="ru")
+    _, interrupted = fitness.handle_utterance(command, loop._build_turn(None, None, "ru", "ru"))
 
     assert interrupted is False
     assert spoken == ["Записал, твой вес теперь 78 килограмм."]
@@ -156,12 +161,10 @@ def test_resolve_fitness_utterance_clarifies_a_missing_field_then_applies(monkey
 
     incomplete = ParsedIntent(category=IntentCategory.WEIGHT, entities={}, missing_fields=["weight_kg"])
     completed = ParsedIntent(category=IntentCategory.WEIGHT, entities={"weight_kg": 80.0})
-    monkeypatch.setattr(pipeline_module.fitness_intent_parser, "parse", lambda text: incomplete)
+    monkeypatch.setattr(fitness.intent_parser, "parse", lambda text: incomplete)
+    monkeypatch.setattr(fitness.voice_commands, "clarify_question_text", lambda p, lang: "Уточни число.")
     monkeypatch.setattr(
-        pipeline_module.fitness_voice_commands, "clarify_question_text", lambda p, lang: "Уточни число."
-    )
-    monkeypatch.setattr(
-        pipeline_module.fitness_voice_commands,
+        fitness.voice_commands,
         "merge_followup",
         lambda p, followup: completed if followup == "80" else p,
     )
@@ -170,7 +173,7 @@ def test_resolve_fitness_utterance_clarifies_a_missing_field_then_applies(monkey
         assert p is completed
         return "Записал, твой вес теперь 80 килограмм."
 
-    monkeypatch.setattr(pipeline_module.fitness_voice_commands, "apply_intent", fake_apply_intent)
+    monkeypatch.setattr(fitness.voice_commands, "apply_intent", fake_apply_intent)
 
     loop = _make_loop()
     spoken: list[str] = []
@@ -178,7 +181,7 @@ def test_resolve_fitness_utterance_clarifies_a_missing_field_then_applies(monkey
     command_stt = _FakeSTT(["80"])
 
     command = Command(name="fitness_utterance", params={"text": "запиши вес"})
-    interrupted = loop._resolve_fitness_utterance(command, tts=None, command_stt=command_stt, response_language="ru")
+    _, interrupted = fitness.handle_utterance(command, loop._build_turn(command_stt, None, "ru", "ru"))
 
     assert interrupted is False
     assert spoken == ["Уточни число.", "Записал, твой вес теперь 80 килограмм."]
@@ -190,11 +193,9 @@ def test_resolve_fitness_utterance_gives_up_when_clarification_fails(monkeypatch
     fitness_context_state.activate()
 
     incomplete = ParsedIntent(category=IntentCategory.WEIGHT, entities={}, missing_fields=["weight_kg"])
-    monkeypatch.setattr(pipeline_module.fitness_intent_parser, "parse", lambda text: incomplete)
-    monkeypatch.setattr(
-        pipeline_module.fitness_voice_commands, "clarify_question_text", lambda p, lang: "Уточни число."
-    )
-    monkeypatch.setattr(pipeline_module.fitness_voice_commands, "merge_followup", lambda p, followup: p)
+    monkeypatch.setattr(fitness.intent_parser, "parse", lambda text: incomplete)
+    monkeypatch.setattr(fitness.voice_commands, "clarify_question_text", lambda p, lang: "Уточни число.")
+    monkeypatch.setattr(fitness.voice_commands, "merge_followup", lambda p, followup: p)
 
     loop = _make_loop()
     spoken: list[str] = []
@@ -202,7 +203,7 @@ def test_resolve_fitness_utterance_gives_up_when_clarification_fails(monkeypatch
     command_stt = _FakeSTT(["не знаю"])
 
     command = Command(name="fitness_utterance", params={"text": "запиши вес"})
-    interrupted = loop._resolve_fitness_utterance(command, tts=None, command_stt=command_stt, response_language="ru")
+    _, interrupted = fitness.handle_utterance(command, loop._build_turn(command_stt, None, "ru", "ru"))
 
     assert interrupted is False
-    assert spoken == ["Уточни число.", pipeline_module.not_understood("ru")]
+    assert spoken == ["Уточни число.", not_understood("ru")]

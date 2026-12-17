@@ -4,6 +4,7 @@ import numpy as np
 
 import core.voice.pipeline as pipeline_module
 from core.dispatcher import CommandDispatcher
+from core.voice.flows import utterance
 from core.voice.intent import Command
 from core.voice.pipeline import VoiceAssistantLoop
 from core.voice.stt import TranscriptionResult
@@ -45,7 +46,7 @@ def test_confirmation_prompt_barge_in_still_reaches_the_confirm_step(monkeypatch
     dispatcher, executed = _make_dangerous_dispatcher()
     loop = VoiceAssistantLoop(dispatcher)
 
-    monkeypatch.setattr(pipeline_module, "interpret", lambda text, language: Command(name="shutdown", params={}))
+    monkeypatch.setattr(utterance, "interpret", lambda text, language: Command(name="shutdown", params={}))
     monkeypatch.setattr(
         pipeline_module.audio_io,
         "record_until_silence",
@@ -74,7 +75,7 @@ def test_confirmation_declined_still_resolves_the_token_instead_of_leaking_it(mo
     dispatcher, executed = _make_dangerous_dispatcher()
     loop = VoiceAssistantLoop(dispatcher)
 
-    monkeypatch.setattr(pipeline_module, "interpret", lambda text, language: Command(name="shutdown", params={}))
+    monkeypatch.setattr(utterance, "interpret", lambda text, language: Command(name="shutdown", params={}))
     monkeypatch.setattr(
         pipeline_module.audio_io,
         "record_until_silence",

@@ -18,7 +18,7 @@ async def _execute(adapter, step: UIStep) -> None:
     as modules.ui_automation.service_layer.to_command_params, deliberately
     NOT going through core/dispatcher.py's "ui_action" command (that path is
     reserved for the final, confirmed queue — see
-    core/voice/pipeline.py::_dispatch_ui_steps)."""
+    core/voice/flows/screen_actions.py::dispatch_ui_steps)."""
     if step.action == "click":
         assert step.element is not None
         x, y, w, h = step.element.bbox

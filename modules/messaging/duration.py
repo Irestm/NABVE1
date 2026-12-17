@@ -21,7 +21,7 @@ def parse_duration_minutes(text: str) -> int | None:
     """Best-effort, deliberately non-AI parse of a spoken duration phrase
     ("10 минут", "полчаса", "час", "пару часов", ...) into a minute count.
     Returns None if nothing recognizable was found — the caller (see
-    core/voice/pipeline.py._resolve_messaging_snooze) treats that as "не
+    core/voice/flows/messaging.py's snooze) treats that as "не
     поняла" rather than retrying or escalating to an AI call: this is a
     narrow, mechanical phrase space (much closer to is_affirmative/
     is_stop_command than to modules/calendar/extraction.py's genuinely

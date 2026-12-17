@@ -4,6 +4,7 @@ import numpy as np
 
 import core.voice.pipeline as pipeline_module
 from core.dispatcher import CommandDispatcher
+from core.voice.flows import free_text, utterance
 from core.voice.intent import Command
 from core.voice.pipeline import VoiceAssistantLoop
 from core.voice.stt import TranscriptionResult
@@ -24,14 +25,14 @@ class _FakeTTS:
 
 def _loop(monkeypatch, dispatcher: CommandDispatcher, mapping: dict[str, Command | None]) -> VoiceAssistantLoop:
     loop = VoiceAssistantLoop(dispatcher)
-    monkeypatch.setattr(pipeline_module, "interpret", lambda text, language: mapping.get(text.strip()))
+    monkeypatch.setattr(utterance, "interpret", lambda text, language: mapping.get(text.strip()))
     monkeypatch.setattr(
         pipeline_module.audio_io,
         "record_until_silence",
         lambda settings, stop_event, **kwargs: np.ones(1, dtype=np.float32),
     )
     monkeypatch.setattr(loop, "_learn_facts", lambda text, language: None)
-    monkeypatch.setattr(pipeline_module.command_classifier, "match_system_command", lambda text: None)
+    monkeypatch.setattr(utterance.command_classifier, "match_system_command", lambda text: None)
     return loop
 
 
@@ -75,7 +76,7 @@ def test_unrecognized_part_is_spoken_back(monkeypatch) -> None:
     dispatcher = CommandDispatcher()
     dispatcher.register("mute", mute, dangerous=False, description="")
     loop = _loop(monkeypatch, dispatcher, {"выключи звук": Command(name="mute", params={})})
-    monkeypatch.setattr(loop, "_classify_via_ai_bridge", lambda *a, **k: (None, False))
+    monkeypatch.setattr(free_text, "ask", lambda *a, **k: (None, False))
     spoken: list[str] = []
     monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: spoken.append(text) or False)
 

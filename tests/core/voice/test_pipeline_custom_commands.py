@@ -6,6 +6,7 @@ import numpy as np
 
 import core.voice.pipeline as pipeline_module
 from core.dispatcher import CommandDispatcher
+from core.voice.flows import free_text, utterance
 from core.voice.pipeline import VoiceAssistantLoop
 from core.voice.stt import TranscriptionResult
 from modules.custom_commands.domain import ActionType, CustomCommand
@@ -79,10 +80,10 @@ def test_custom_command_matched_before_interpret_is_even_called(monkeypatch) -> 
     def fail_interpret(text, language):
         raise AssertionError("interpret() must not be called when a custom command already matched")
 
-    monkeypatch.setattr(pipeline_module, "interpret", fail_interpret)
-    monkeypatch.setattr(pipeline_module.custom_commands, "match", lambda text: _direct_command())
-    monkeypatch.setattr(pipeline_module.custom_commands, "requires_confirmation", lambda: False)
-    monkeypatch.setattr(pipeline_module.custom_commands, "dispatcher_command_name", lambda cid: f"custom_{cid}")
+    monkeypatch.setattr(utterance, "interpret", fail_interpret)
+    monkeypatch.setattr(utterance.custom_commands, "match", lambda text: _direct_command())
+    monkeypatch.setattr(utterance.custom_commands, "requires_confirmation", lambda: False)
+    monkeypatch.setattr(utterance.custom_commands, "dispatcher_command_name", lambda cid: f"custom_{cid}")
 
     loop._handle_command(_FakeSTT(["открой помойку"]), _FakeTTS())
 
@@ -100,14 +101,12 @@ def test_text_instruction_substitutes_stored_text_into_interpret(monkeypatch) ->
         seen_texts.append(text)
         return None
 
-    monkeypatch.setattr(pipeline_module, "interpret", fake_interpret)
-    monkeypatch.setattr(pipeline_module, "match_plugin_command", lambda text: None)
-    monkeypatch.setattr(pipeline_module.command_classifier, "match_system_command", lambda text: None)
-    monkeypatch.setattr(
-        loop, "_classify_via_ai_bridge", lambda text, command_stt, tts, response_language: (None, False)
-    )
-    monkeypatch.setattr(pipeline_module.custom_commands, "match", lambda text: _instruction_command())
-    monkeypatch.setattr(pipeline_module.custom_commands, "requires_confirmation", lambda: False)
+    monkeypatch.setattr(utterance, "interpret", fake_interpret)
+    monkeypatch.setattr(utterance, "match_plugin_command", lambda text: None)
+    monkeypatch.setattr(utterance.command_classifier, "match_system_command", lambda text: None)
+    monkeypatch.setattr(free_text, "ask", lambda text, turn: (None, False))
+    monkeypatch.setattr(utterance.custom_commands, "match", lambda text: _instruction_command())
+    monkeypatch.setattr(utterance.custom_commands, "requires_confirmation", lambda: False)
 
     loop._handle_command(_FakeSTT(["напиши маме"]), _FakeTTS())
 
@@ -130,9 +129,9 @@ def test_text_instruction_asks_for_confirmation_when_enabled_and_declined(monkey
     def fail_interpret(text, language):
         raise AssertionError("declined confirmation must never reach interpret()")
 
-    monkeypatch.setattr(pipeline_module, "interpret", fail_interpret)
-    monkeypatch.setattr(pipeline_module.custom_commands, "match", lambda text: _instruction_command())
-    monkeypatch.setattr(pipeline_module.custom_commands, "requires_confirmation", lambda: True)
+    monkeypatch.setattr(utterance, "interpret", fail_interpret)
+    monkeypatch.setattr(utterance.custom_commands, "match", lambda text: _instruction_command())
+    monkeypatch.setattr(utterance.custom_commands, "requires_confirmation", lambda: True)
 
     loop._handle_command(_FakeSTT(["напиши маме", "нет"]), _FakeTTS())
 
@@ -146,14 +145,12 @@ def test_text_instruction_confirmed_then_substitutes(monkeypatch) -> None:
     _base_setup(monkeypatch, loop)
 
     seen_texts: list[str] = []
-    monkeypatch.setattr(pipeline_module, "interpret", lambda text, language: seen_texts.append(text) or None)
-    monkeypatch.setattr(pipeline_module, "match_plugin_command", lambda text: None)
-    monkeypatch.setattr(pipeline_module.command_classifier, "match_system_command", lambda text: None)
-    monkeypatch.setattr(
-        loop, "_classify_via_ai_bridge", lambda text, command_stt, tts, response_language: (None, False)
-    )
-    monkeypatch.setattr(pipeline_module.custom_commands, "match", lambda text: _instruction_command())
-    monkeypatch.setattr(pipeline_module.custom_commands, "requires_confirmation", lambda: True)
+    monkeypatch.setattr(utterance, "interpret", lambda text, language: seen_texts.append(text) or None)
+    monkeypatch.setattr(utterance, "match_plugin_command", lambda text: None)
+    monkeypatch.setattr(utterance.command_classifier, "match_system_command", lambda text: None)
+    monkeypatch.setattr(free_text, "ask", lambda text, turn: (None, False))
+    monkeypatch.setattr(utterance.custom_commands, "match", lambda text: _instruction_command())
+    monkeypatch.setattr(utterance.custom_commands, "requires_confirmation", lambda: True)
 
     loop._handle_command(_FakeSTT(["напиши маме", "да"]), _FakeTTS())
 
@@ -172,9 +169,9 @@ def test_launch_app_runs_immediately_when_confirmation_not_required(monkeypatch)
     loop = VoiceAssistantLoop(dispatcher)
     _base_setup(monkeypatch, loop)
 
-    monkeypatch.setattr(pipeline_module.custom_commands, "match", lambda text: _launch_app_command())
-    monkeypatch.setattr(pipeline_module.custom_commands, "requires_confirmation", lambda: False)
-    monkeypatch.setattr(pipeline_module.custom_commands, "dispatcher_command_name", lambda cid: f"custom_{cid}")
+    monkeypatch.setattr(utterance.custom_commands, "match", lambda text: _launch_app_command())
+    monkeypatch.setattr(utterance.custom_commands, "requires_confirmation", lambda: False)
+    monkeypatch.setattr(utterance.custom_commands, "dispatcher_command_name", lambda cid: f"custom_{cid}")
 
     loop._handle_command(_FakeSTT(["запусти игру"]), _FakeTTS())
 
@@ -199,9 +196,9 @@ def test_launch_app_asks_for_confirmation_when_enabled_and_approved(monkeypatch)
     monkeypatch.setattr(loop, "_learn_facts", lambda text, language: None)
     monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: False)
 
-    monkeypatch.setattr(pipeline_module.custom_commands, "match", lambda text: _launch_app_command())
-    monkeypatch.setattr(pipeline_module.custom_commands, "requires_confirmation", lambda: True)
-    monkeypatch.setattr(pipeline_module.custom_commands, "dispatcher_command_name", lambda cid: f"custom_{cid}")
+    monkeypatch.setattr(utterance.custom_commands, "match", lambda text: _launch_app_command())
+    monkeypatch.setattr(utterance.custom_commands, "requires_confirmation", lambda: True)
+    monkeypatch.setattr(utterance.custom_commands, "dispatcher_command_name", lambda cid: f"custom_{cid}")
 
     loop._handle_command(_FakeSTT(["запусти игру", "да"]), _FakeTTS())
 
@@ -220,9 +217,9 @@ def test_open_link_custom_command_is_never_gated_by_confirmation_setting(monkeyp
     loop = VoiceAssistantLoop(dispatcher)
     _base_setup(monkeypatch, loop)
 
-    monkeypatch.setattr(pipeline_module.custom_commands, "match", lambda text: _direct_command())
-    monkeypatch.setattr(pipeline_module.custom_commands, "requires_confirmation", lambda: True)
-    monkeypatch.setattr(pipeline_module.custom_commands, "dispatcher_command_name", lambda cid: f"custom_{cid}")
+    monkeypatch.setattr(utterance.custom_commands, "match", lambda text: _direct_command())
+    monkeypatch.setattr(utterance.custom_commands, "requires_confirmation", lambda: True)
+    monkeypatch.setattr(utterance.custom_commands, "dispatcher_command_name", lambda cid: f"custom_{cid}")
 
     loop._handle_command(_FakeSTT(["открой помойку"]), _FakeTTS())
 

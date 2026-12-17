@@ -16,7 +16,7 @@ def merge_followup(parsed: ParsedIntent, followup_text: str) -> ParsedIntent:
     примерно было граммов?" -> "триста"). Fields that still can't be filled
     stay in the returned ParsedIntent's missing_fields — the caller decides
     what to do with a still-incomplete result (see
-    core/voice/pipeline.py::_resolve_fitness_clarify)."""
+    core/voice/flows/fitness.py::handle_utterance)."""
     entities = dict(parsed.entities)
     missing = list(parsed.missing_fields)
 
@@ -74,8 +74,8 @@ async def apply_intent(parsed: ParsedIntent, language: str) -> str:
     """Applies a fully-resolved ParsedIntent (no remaining missing_fields)
     to the domain, returning the spoken confirmation. Callers must not pass
     a ParsedIntent with a non-empty missing_fields or category=None — see
-    core/voice/pipeline.py's fitness resolver for how those are routed
-    instead (to _resolve_fitness_clarify / fitness_chat.answer_question)."""
+    core/voice/flows/fitness.py for how those are routed
+    instead (to handle_utterance / fitness_chat.answer_question)."""
     category = parsed.category
     entities = parsed.entities
 

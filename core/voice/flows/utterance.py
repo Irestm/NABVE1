@@ -1,0 +1,125 @@
+from __future__ import annotations
+
+from core.models import AssistantState, CommandStatus
+from core.state import state_manager
+from core.voice import confirmation_phrase
+from core.voice.flows import free_text, messaging
+from core.voice.flows.registry import COMMAND_FLOWS, UTTERANCE_CLAIMS
+from core.voice.flows.scheduling import schedule_delayed_command
+from core.voice.flows.turn import FlowResult, VoiceTurn
+from core.voice.intent import Command, interpret
+from core.voice.interruption import TurnCancelled
+from core.voice.plugin_match import match_plugin_command
+from modules import multi_command_parser
+from modules.custom_commands import dispatcher as custom_commands
+from modules.custom_commands.domain import ActionType, CustomCommand
+from modules.delayed_execution import command_parser as delayed_command_parser
+from modules.hardware_adaptive import command_classifier
+
+_NEEDS_PENDING_MESSAGE = ("messaging_reply", "messaging_snooze")
+
+
+def run(text: str, turn: VoiceTurn) -> bool:
+    """Handles one transcribed utterance: a delayed command, several chained
+    ones ("X и Y") or a single one. Returns True if the stop word
+    interrupted it. The assistant is IDLE again when this returns."""
+    delay = delayed_command_parser.extract_delay(text, turn.spoken_language)
+    if delay is not None:
+        interrupted = schedule_delayed_command(delay, text, turn)
+        state_manager.set_state(AssistantState.IDLE)
+        return interrupted
+
+    parts = multi_command_parser.split_commands(text, turn.spoken_language)
+    if len(parts) > 1 and custom_commands.match(text) is None and interpret(text, turn.spoken_language) is None:
+        return any(_run_one(part, turn, part_of_multi=True) for part in parts)
+    return _run_one(text, turn, part_of_multi=False)
+
+
+def _run_one(text: str, turn: VoiceTurn, *, part_of_multi: bool) -> bool:
+    interrupted = _resolve_and_execute(text, turn, part_of_multi=part_of_multi)
+    state_manager.set_state(AssistantState.IDLE)
+    return interrupted
+
+
+def _needs_confirmation(custom: CustomCommand) -> bool:
+    """The setting is read on every call rather than stored as a dangerous
+    flag on the dispatcher command: it can be toggled without re-registering
+    any custom command (see modules/custom_commands/dispatcher.py)."""
+    return (
+        custom.action_type in (ActionType.LAUNCH_APP, ActionType.TEXT_INSTRUCTION)
+        and custom_commands.requires_confirmation()
+    )
+
+
+def _resolve_and_execute(text: str, turn: VoiceTurn, *, part_of_multi: bool) -> bool:
+    custom = custom_commands.match(text)
+    if custom is not None and _needs_confirmation(custom):
+        approved = turn.ask_yes_no(f"Выполнить «{custom.trigger_phrase}»?", turn.response_language)
+        if approved is None:
+            return True
+        if not approved:
+            turn.say("Хорошо, не выполняю.")
+            return False
+
+    command: Command | None
+    if custom is not None and custom.action_type is not ActionType.TEXT_INSTRUCTION:
+        command = Command(name=custom_commands.dispatcher_command_name(custom.id), params={})
+        instruction = text
+    else:
+        instruction = text if custom is None else custom.action_payload.get("instruction", "")
+        command, interrupted = _interpret(instruction, turn)
+        if command is None:
+            if part_of_multi and not interrupted:
+                return turn.say(f"Часть «{text}» не понял.")
+            return interrupted
+
+    turn.dialog.last_exchange = (
+        f"Пользователь сказал: «{instruction}». Ассистент выполнил команду "
+        f"{command.name} с параметрами {command.params}."
+    )
+    if confirmation_phrase.is_enabled() and turn.say(confirmation_phrase.get_confirmation_phrase()):
+        return True
+    try:
+        return _execute(command, turn)
+    except TurnCancelled:
+        return True
+
+
+def _interpret(text: str, turn: VoiceTurn) -> FlowResult:
+    """Cheapest and most specific first: active modes, rule-based phrases,
+    plugins, the local classifier, and only then the AI."""
+    for claim in UTTERANCE_CLAIMS:
+        command = claim(text, turn)
+        if command is not None:
+            return command, False
+
+    command = interpret(text, turn.spoken_language)
+    if command is not None and command.name in _NEEDS_PENDING_MESSAGE and not messaging.has_pending_messages():
+        command = None
+    if command is None:
+        command = match_plugin_command(text)
+    if command is None:
+        command = command_classifier.match_system_command(text)
+    if command is not None:
+        return command, False
+    try:
+        return free_text.ask(text, turn)
+    except TurnCancelled:
+        return None, True
+
+
+def _execute(command: Command, turn: VoiceTurn) -> bool:
+    flow = COMMAND_FLOWS.get(command.name)
+    if flow is not None:
+        resolved, interrupted = flow(command, turn)
+        if resolved is None:
+            return interrupted
+        command = resolved
+
+    response = turn.run(turn.dispatcher.dispatch(command.name, command.params))
+    if response.status == CommandStatus.CONFIRMATION_REQUIRED and response.token:
+        turn.say_response(response)
+        approved = turn.listen_yes_no(turn.spoken_language)
+        state_manager.set_state(AssistantState.PROCESSING)
+        response = turn.run(turn.dispatcher.confirm(response.token, approved))
+    return turn.say_response(response)

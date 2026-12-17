@@ -16,15 +16,15 @@ def register_commands(dispatcher: CommandDispatcher) -> None:
         sense as modules.ui_automation.handlers._handle_ui_action: the
         actual planning (modules.task_orchestrator.service_layer.build_plan)
         and the spoken announcement both already happened earlier, in
-        core/voice/pipeline.py's pre-dispatch hook (_resolve_task_plan) —
+        core/voice/flows/screen_actions.py's perform_task_plan —
         by the time this runs, `steps` is just a list of plain-primitive
         {command, params} dicts.
 
         A step that's itself dangerous=True (e.g. a plan that includes
         "shutdown") is auto-confirmed rather than asking a second time:
         the whole plan was already spoken aloud and confirmed once, up
-        front — see _resolve_task_plan's docstring, same reasoning
-        _resolve_ui_action already established for a single dangerous
+        front — see perform_task_plan's docstring, same reasoning
+        perform_ui_action already established for a single dangerous
         action.
 
         Stops at the first step that doesn't reach EXECUTED rather than

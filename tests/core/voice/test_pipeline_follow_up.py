@@ -7,6 +7,7 @@ import numpy as np
 import core.voice.pipeline as pipeline_module
 from core.dispatcher import CommandDispatcher
 from core.voice.config import voice_settings
+from core.voice.flows import free_text
 from core.voice.intent import Command
 from core.voice.pipeline import VoiceAssistantLoop
 from core.voice.stt import TranscriptionResult
@@ -30,7 +31,7 @@ def test_disabled_when_follow_up_window_is_zero(monkeypatch) -> None:
     called = []
     monkeypatch.setattr(pipeline_module.audio_io, "record_until_silence", lambda *a, **k: called.append(1))
 
-    result = loop._maybe_continue_free_text(_FakeSTT([]), tts=None, response_language="ru")
+    result = free_text.continue_dialog(loop._build_turn(_FakeSTT([]), None, "ru", "ru"))
 
     assert result == (None, False)
     assert called == []
@@ -40,7 +41,7 @@ def test_returns_none_false_on_silence(monkeypatch) -> None:
     loop = _make_loop()
     monkeypatch.setattr(pipeline_module.audio_io, "record_until_silence", lambda *a, **k: np.zeros(0, dtype=np.float32))
 
-    result = loop._maybe_continue_free_text(_FakeSTT([]), tts=None, response_language="ru")
+    result = free_text.continue_dialog(loop._build_turn(_FakeSTT([]), None, "ru", "ru"))
 
     assert result == (None, False)
 
@@ -55,7 +56,7 @@ def test_listens_with_onset_timeout_from_settings(monkeypatch) -> None:
 
     monkeypatch.setattr(pipeline_module.audio_io, "record_until_silence", fake_record)
 
-    loop._maybe_continue_free_text(_FakeSTT([]), tts=None, response_language="ru")
+    free_text.continue_dialog(loop._build_turn(_FakeSTT([]), None, "ru", "ru"))
 
     assert captured["onset_timeout_seconds"] == 7.0
 
@@ -66,14 +67,14 @@ def test_recurses_into_classify_via_ai_bridge_on_captured_follow_up(monkeypatch)
 
     recorded: dict = {}
 
-    def fake_classify(text, command_stt, tts, response_language):
+    def fake_classify(text, turn):
         recorded["text"] = text
         return None, False
 
-    monkeypatch.setattr(loop, "_classify_via_ai_bridge", fake_classify)
+    monkeypatch.setattr(free_text, "ask", fake_classify)
 
     stt = _FakeSTT(["а что насчёт завтра"])
-    result = loop._maybe_continue_free_text(stt, tts=None, response_language="ru")
+    result = free_text.continue_dialog(loop._build_turn(stt, None, "ru", "ru"))
 
     assert recorded["text"] == "а что насчёт завтра"
     assert result == (None, False)
@@ -84,10 +85,10 @@ def test_stop_word_during_follow_up_pauses_instead_of_recursing(monkeypatch) -> 
     monkeypatch.setattr(pipeline_module.audio_io, "record_until_silence", lambda *a, **k: np.ones(10, dtype=np.float32))
     monkeypatch.setattr(pipeline_module.profile_service_layer, "get_fact", lambda uow, key: "стоп")
     called = []
-    monkeypatch.setattr(loop, "_classify_via_ai_bridge", lambda *a, **k: called.append(1))
+    monkeypatch.setattr(free_text, "ask", lambda *a, **k: called.append(1))
 
     stt = _FakeSTT(["стоп"])
-    result = loop._maybe_continue_free_text(stt, tts=None, response_language="ru")
+    result = free_text.continue_dialog(loop._build_turn(stt, None, "ru", "ru"))
 
     assert result == (None, False)
     assert called == []
@@ -98,10 +99,10 @@ def test_empty_transcription_does_not_recurse(monkeypatch) -> None:
     loop = _make_loop()
     monkeypatch.setattr(pipeline_module.audio_io, "record_until_silence", lambda *a, **k: np.ones(10, dtype=np.float32))
     called = []
-    monkeypatch.setattr(loop, "_classify_via_ai_bridge", lambda *a, **k: called.append(1))
+    monkeypatch.setattr(free_text, "ask", lambda *a, **k: called.append(1))
 
     stt = _FakeSTT(["   "])
-    result = loop._maybe_continue_free_text(stt, tts=None, response_language="ru")
+    result = free_text.continue_dialog(loop._build_turn(stt, None, "ru", "ru"))
 
     assert result == (None, False)
     assert called == []
@@ -113,17 +114,17 @@ def test_opens_follow_up_after_uninterrupted_direct_answer(monkeypatch) -> None:
     async def fake_resolve_free_text(text, commands, *, on_stream_chunk=None, on_progress=None, context_hint=None):
         return None, "Ответ от облака."
 
-    monkeypatch.setattr(pipeline_module.ai_router, "resolve_free_text", fake_resolve_free_text)
+    monkeypatch.setattr(free_text.ai_router, "resolve_free_text", fake_resolve_free_text)
     monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: False)
 
     follow_up_calls: list[int] = []
     monkeypatch.setattr(
-        loop,
-        "_maybe_continue_free_text",
-        lambda command_stt, tts, language: (follow_up_calls.append(1), (None, False))[1],
+        free_text,
+        "continue_dialog",
+        lambda turn: (follow_up_calls.append(1), (None, False))[1],
     )
 
-    result = loop._classify_via_ai_bridge("вопрос", _FakeSTT([]), tts=None, response_language="ru")
+    result = free_text.ask("вопрос", loop._build_turn(_FakeSTT([]), None, "ru", "ru"))
 
     assert result == (None, False)
     assert follow_up_calls == [1]
@@ -135,17 +136,17 @@ def test_skips_follow_up_when_answer_was_interrupted(monkeypatch) -> None:
     async def fake_resolve_free_text(text, commands, *, on_stream_chunk=None, on_progress=None, context_hint=None):
         return None, "Ответ от облака."
 
-    monkeypatch.setattr(pipeline_module.ai_router, "resolve_free_text", fake_resolve_free_text)
+    monkeypatch.setattr(free_text.ai_router, "resolve_free_text", fake_resolve_free_text)
     monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: True)
 
     follow_up_calls: list[int] = []
     monkeypatch.setattr(
-        loop,
-        "_maybe_continue_free_text",
-        lambda command_stt, tts, language: (follow_up_calls.append(1), (None, False))[1],
+        free_text,
+        "continue_dialog",
+        lambda turn: (follow_up_calls.append(1), (None, False))[1],
     )
 
-    result = loop._classify_via_ai_bridge("вопрос", _FakeSTT([]), tts=None, response_language="ru")
+    result = free_text.ask("вопрос", loop._build_turn(_FakeSTT([]), None, "ru", "ru"))
 
     assert result == (None, True)
     assert follow_up_calls == []
@@ -157,16 +158,16 @@ def test_skips_follow_up_when_resolved_to_a_dispatchable_command(monkeypatch) ->
     async def fake_resolve_free_text(text, commands, *, on_stream_chunk=None, on_progress=None, context_hint=None):
         return Command(name="open_app", params={"target": "steam"}), None
 
-    monkeypatch.setattr(pipeline_module.ai_router, "resolve_free_text", fake_resolve_free_text)
+    monkeypatch.setattr(free_text.ai_router, "resolve_free_text", fake_resolve_free_text)
 
     follow_up_calls: list[int] = []
     monkeypatch.setattr(
-        loop,
-        "_maybe_continue_free_text",
-        lambda command_stt, tts, language: (follow_up_calls.append(1), (None, False))[1],
+        free_text,
+        "continue_dialog",
+        lambda turn: (follow_up_calls.append(1), (None, False))[1],
     )
 
-    result = loop._classify_via_ai_bridge("открой стим", _FakeSTT([]), tts=None, response_language="ru")
+    result = free_text.ask("открой стим", loop._build_turn(_FakeSTT([]), None, "ru", "ru"))
 
     assert result == (Command(name="open_app", params={"target": "steam"}), False)
     assert follow_up_calls == []
@@ -186,11 +187,11 @@ def test_ai_bridge_progress_updates_state_detail_via_on_progress(monkeypatch) ->
         seen_details.append(state_manager.detail)
         return None, "Ответ от облака."
 
-    monkeypatch.setattr(pipeline_module.ai_router, "resolve_free_text", fake_resolve_free_text)
+    monkeypatch.setattr(free_text.ai_router, "resolve_free_text", fake_resolve_free_text)
     monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: False)
-    monkeypatch.setattr(loop, "_maybe_continue_free_text", lambda command_stt, tts, language: (None, False))
+    monkeypatch.setattr(free_text, "continue_dialog", lambda turn: (None, False))
 
-    loop._classify_via_ai_bridge("вопрос", _FakeSTT([]), tts=None, response_language="ru")
+    free_text.ask("вопрос", loop._build_turn(_FakeSTT([]), None, "ru", "ru"))
 
     assert seen_details == ["Пробую локальную модель", "Пробую Claude"]
     assert state_manager.state == AssistantState.SPEAKING
@@ -202,17 +203,17 @@ def test_skips_follow_up_when_nothing_usable_came_back(monkeypatch) -> None:
     async def fake_resolve_free_text(text, commands, *, on_stream_chunk=None, on_progress=None, context_hint=None):
         return None, None
 
-    monkeypatch.setattr(pipeline_module.ai_router, "resolve_free_text", fake_resolve_free_text)
+    monkeypatch.setattr(free_text.ai_router, "resolve_free_text", fake_resolve_free_text)
     monkeypatch.setattr(loop, "_speak_safely", lambda tts, text, language: False)
 
     follow_up_calls: list[int] = []
     monkeypatch.setattr(
-        loop,
-        "_maybe_continue_free_text",
-        lambda command_stt, tts, language: (follow_up_calls.append(1), (None, False))[1],
+        free_text,
+        "continue_dialog",
+        lambda turn: (follow_up_calls.append(1), (None, False))[1],
     )
 
-    result = loop._classify_via_ai_bridge("бессвязица", _FakeSTT([]), tts=None, response_language="ru")
+    result = free_text.ask("бессвязица", loop._build_turn(_FakeSTT([]), None, "ru", "ru"))
 
     assert result == (None, False)
     assert follow_up_calls == []

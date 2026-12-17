@@ -132,7 +132,7 @@ async def classify(
 
     `context_hint`, if given, is a one-line summary of the previous
     exchange within the same active voice session (see
-    core/voice/pipeline.py's VoiceAssistantLoop._last_exchange) — lets an
+    core/voice/flows/turn.py's DialogMemory) — lets an
     elliptical follow-up ("а сегодня какая была?" with no "погода" at all)
     resolve against the same command/params as the turn before it, instead
     of every utterance being classified in total isolation. Skipped

@@ -62,14 +62,14 @@ def test_confirming_a_command_records_its_outcome_message(monkeypatch) -> None:
 def test_clear_endpoint_wipes_the_transcript_and_short_term_memory(monkeypatch) -> None:
     conversation_log.append("user", "первая реплика", "text")
     conversation_log.append("assistant", "первый ответ", "text")
-    app.state.voice_loop._last_exchange = "Пользователь спросил ..."
+    app.state.voice_loop._dialog.last_exchange = "Пользователь спросил ..."
 
     response = client.post("/api/conversation/clear", headers=AUTH)
 
     assert response.status_code == 200
     assert response.json()["status"] == "executed"
     assert client.get("/api/conversation", headers=AUTH).json() == []
-    assert app.state.voice_loop._last_exchange is None
+    assert app.state.voice_loop._dialog.last_exchange is None
 
 
 def test_clear_endpoint_requires_auth() -> None:

@@ -14,7 +14,7 @@ async def _handle_ui_action(params: dict[str, Any]) -> dict[str, Any]:
     modules.ui_automation.service_layer.to_command_params); the actual
     grounding (free text -> which element, via
     modules.ui_automation.service_layer.ground_instruction) happens earlier,
-    in the pre-dispatch hook of core/voice/pipeline.py or
+    in the pre-dispatch hook of core/voice/flows/screen_actions.py or
     core/voice/web_pipeline.py, exactly where open_app/open_media/
     schedule_event's own param resolution happens for those commands."""
     steps = params.get("steps")

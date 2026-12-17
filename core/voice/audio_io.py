@@ -50,8 +50,8 @@ def record_until_silence(
     seconds, rather than only the much longer `command_max_seconds` hard
     cap (90s by default: a ceiling against a runaway mic for a command
     that's already started, not a short "is anyone even talking" check).
-    Used by core/voice/pipeline.py's post-answer follow-up window (see
-    VoiceAssistantLoop._maybe_continue_free_text), where silence is the
+    Used by the post-answer follow-up window (see
+    core/voice/flows/free_text.py's continue_dialog), where silence is the
     expected, common case — most answers don't get a follow-up — so
     waiting a full 90 seconds before giving up on every single turn would
     make the assistant feel stuck instead of quietly returning to

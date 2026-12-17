@@ -21,7 +21,7 @@ def _build_prompt(query: str) -> str:
 
 async def correct_query(query: str) -> str:
     """Best-effort correction of a YouTube search query built straight from
-    raw STT output (see core/voice/pipeline.py._resolve_media_target and
+    raw STT output (see core/voice/flows/launching.py's open_media and
     core/voice/web_pipeline.py._resolve_and_dispatch's open_media branch): a
     phonetic Cyrillic transliteration of a foreign title ("дед селс" for
     "Dead Cells") searches nothing like the real thing, so "открой видео X"

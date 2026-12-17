@@ -20,8 +20,8 @@ class GameSession:
     """Held by modules.board_games.ui_session's module-level singleton
     across separate REST calls and separate voice turns alike — both the
     click-driven board (http_api.py's /api/boardgames/* + BoardGamesPanel.tsx)
-    and the voice pipeline (core/voice/pipeline.py's _resolve_board_game /
-    _resolve_active_board_game_utterance / _resolve_board_game_move) act on
+    and the voice pipeline (core/voice/flows/board_games.py's start_game /
+    claim_utterance / apply_move) act on
     the exact same GameSession, so a move made either way shows up on the
     same board. One game at a time, by construction — see ui_session.start()."""
 

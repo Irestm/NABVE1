@@ -11,6 +11,7 @@ import pytest
 
 import core.voice.pipeline as pipeline_module
 from core.dispatcher import CommandDispatcher
+from core.voice.flows import free_text, launching, scheduling
 from core.voice.intent import Command
 from core.voice.pipeline import VoiceAssistantLoop
 from core.voice.responses import not_understood
@@ -78,7 +79,7 @@ def _patch_resolver(monkeypatch: pytest.MonkeyPatch, outcome: Any) -> None:
             raise outcome
         return outcome
 
-    monkeypatch.setattr(pipeline_module.app_resolver, "resolve", resolve)
+    monkeypatch.setattr(launching.app_resolver, "resolve", resolve)
 
 
 _OPEN_APP = Command(name="open_app", params={"target": "дед селс"})
@@ -88,7 +89,7 @@ def test_open_app_resolution_failure_keeps_raw_target(monkeypatch: pytest.Monkey
     speech = _Speech()
     _patch_resolver(monkeypatch, RuntimeError("catalog broken"))
 
-    result = _loop(monkeypatch, speech)._resolve_open_app_target(_OPEN_APP, None, None, "ru", "ru")  # type: ignore[arg-type]
+    result = launching.open_app(_OPEN_APP, _loop(monkeypatch, speech)._build_turn(None, None, "ru", "ru"))  # type: ignore[arg-type]
 
     assert result == (_OPEN_APP, False)
     assert speech.said == []
@@ -97,7 +98,7 @@ def test_open_app_resolution_failure_keeps_raw_target(monkeypatch: pytest.Monkey
 def test_open_app_without_candidates_keeps_raw_target(monkeypatch: pytest.MonkeyPatch) -> None:
     _patch_resolver(monkeypatch, None)
 
-    result = _loop(monkeypatch, _Speech())._resolve_open_app_target(_OPEN_APP, None, None, "ru", "ru")  # type: ignore[arg-type]
+    result = launching.open_app(_OPEN_APP, _loop(monkeypatch, _Speech())._build_turn(None, None, "ru", "ru"))  # type: ignore[arg-type]
 
     assert result == (_OPEN_APP, False)
 
@@ -106,7 +107,7 @@ def test_open_app_confident_match_replaces_target_silently(monkeypatch: pytest.M
     speech = _Speech()
     _patch_resolver(monkeypatch, _resolved(True))
 
-    command, interrupted = _loop(monkeypatch, speech)._resolve_open_app_target(_OPEN_APP, None, None, "ru", "ru")  # type: ignore[arg-type]
+    command, interrupted = launching.open_app(_OPEN_APP, _loop(monkeypatch, speech)._build_turn(None, None, "ru", "ru"))  # type: ignore[arg-type]
 
     assert interrupted is False
     assert command is not None and command.params["target"] == "steam://run/588650"
@@ -118,7 +119,7 @@ def test_open_app_unsure_match_is_used_after_spoken_yes(monkeypatch: pytest.Monk
     _patch_resolver(monkeypatch, _resolved(False))
     stt = _ScriptedStt("да")
 
-    command, interrupted = _loop(monkeypatch, speech)._resolve_open_app_target(_OPEN_APP, stt, None, "ru", "ru")  # type: ignore[arg-type]
+    command, interrupted = launching.open_app(_OPEN_APP, _loop(monkeypatch, speech)._build_turn(stt, None, "ru", "ru"))  # type: ignore[arg-type]
 
     assert interrupted is False
     assert command is not None and command.params["target"] == "steam://run/588650"
@@ -131,8 +132,8 @@ def test_open_app_unsure_match_is_dropped_after_spoken_no(
 ) -> None:
     _patch_resolver(monkeypatch, _resolved(False))
 
-    result = _loop(monkeypatch, _Speech())._resolve_open_app_target(  # type: ignore[arg-type]
-        _OPEN_APP, _ScriptedStt("нет"), None, "ru", "ru"
+    result = launching.open_app(
+        _OPEN_APP, _loop(monkeypatch, _Speech())._build_turn(_ScriptedStt("нет"), None, "ru", "ru")
     )
 
     assert result == (_OPEN_APP, False)
@@ -141,8 +142,8 @@ def test_open_app_unsure_match_is_dropped_after_spoken_no(
 def test_open_app_interrupted_question_aborts(monkeypatch: pytest.MonkeyPatch, recordings: list[str]) -> None:
     _patch_resolver(monkeypatch, _resolved(False))
 
-    result = _loop(monkeypatch, _Speech(interrupt_on="имели"))._resolve_open_app_target(  # type: ignore[arg-type]
-        _OPEN_APP, _ScriptedStt(), None, "ru", "ru"
+    result = launching.open_app(
+        _OPEN_APP, _loop(monkeypatch, _Speech(interrupt_on="имели"))._build_turn(_ScriptedStt(), None, "ru", "ru")
     )
 
     assert result == (None, True)
@@ -153,8 +154,9 @@ _BARE_MEDIA = Command(name="open_media", params={"kind": "music", "query": ""})
 
 
 def test_media_mood_question_interrupted_aborts(monkeypatch: pytest.MonkeyPatch, recordings: list[str]) -> None:
-    result = _loop(monkeypatch, _Speech(interrupt_on="настроение"))._resolve_media_target(  # type: ignore[arg-type]
-        _BARE_MEDIA, _ScriptedStt(), None, "ru"
+    result = launching.open_media(
+        _BARE_MEDIA,
+        _loop(monkeypatch, _Speech(interrupt_on="настроение"))._build_turn(_ScriptedStt(), None, "ru", "ru"),
     )
 
     assert result == (None, True)
@@ -164,7 +166,9 @@ def test_media_mood_question_interrupted_aborts(monkeypatch: pytest.MonkeyPatch,
 def test_media_silent_mood_answer_gives_up_quietly(monkeypatch: pytest.MonkeyPatch, recordings: list[str]) -> None:
     speech = _Speech()
 
-    result = _loop(monkeypatch, speech)._resolve_media_target(_BARE_MEDIA, _ScriptedStt("  "), None, "ru")  # type: ignore[arg-type]
+    result = launching.open_media(
+        _BARE_MEDIA, _loop(monkeypatch, speech)._build_turn(_ScriptedStt("  "), None, "ru", "ru")
+    )  # type: ignore[arg-type]
 
     assert result == (None, False)
     assert speech.said == ["Какое у вас сегодня настроение?"]
@@ -181,9 +185,11 @@ def test_media_recommendation_failure_says_not_understood(
             raise RuntimeError("all adapters failed")
         return ""
 
-    monkeypatch.setattr(pipeline_module.media_recommender, "recommend", recommend)
+    monkeypatch.setattr(launching.recommender, "recommend", recommend)
 
-    result = _loop(monkeypatch, speech)._resolve_media_target(_BARE_MEDIA, _ScriptedStt("весёлое"), None, "ru")  # type: ignore[arg-type]
+    result = launching.open_media(
+        _BARE_MEDIA, _loop(monkeypatch, speech)._build_turn(_ScriptedStt("весёлое"), None, "ru", "ru")
+    )  # type: ignore[arg-type]
 
     assert result == (None, False)
     assert speech.said[-1] == not_understood("ru")
@@ -196,7 +202,7 @@ def _patch_extraction(monkeypatch: pytest.MonkeyPatch, outcome: Any, seen: list[
             raise outcome
         return outcome
 
-    monkeypatch.setattr(pipeline_module.calendar_extraction, "extract_event", extract)
+    monkeypatch.setattr(scheduling.extraction, "extract_event", extract)
 
 
 def _event() -> SimpleNamespace:
@@ -215,7 +221,9 @@ def test_schedule_event_with_details_becomes_calendar_create_event(monkeypatch: 
     _patch_extraction(monkeypatch, _event(), seen)
     command = Command(name="schedule_event", params={"raw_text": " стоматолог в понедельник "})
 
-    result, interrupted = _loop(monkeypatch, _Speech())._resolve_schedule_event(command, None, None, "ru")  # type: ignore[arg-type]
+    result, interrupted = scheduling.schedule_event(
+        command, _loop(monkeypatch, _Speech())._build_turn(None, None, "ru", "ru")
+    )  # type: ignore[arg-type]
 
     assert interrupted is False
     assert seen == ["стоматолог в понедельник"]
@@ -239,8 +247,9 @@ def test_schedule_event_without_details_asks_and_uses_the_answer(
     speech = _Speech()
     _patch_extraction(monkeypatch, _event(), seen)
 
-    result, interrupted = _loop(monkeypatch, speech)._resolve_schedule_event(  # type: ignore[arg-type]
-        Command(name="schedule_event", params={}), _ScriptedStt(" стоматолог завтра "), None, "ru"
+    result, interrupted = scheduling.schedule_event(
+        Command(name="schedule_event", params={}),
+        _loop(monkeypatch, speech)._build_turn(_ScriptedStt(" стоматолог завтра "), None, "ru", "ru"),
     )
 
     assert interrupted is False
@@ -253,8 +262,9 @@ def test_schedule_event_question_interrupted_aborts(monkeypatch: pytest.MonkeyPa
     seen: list[str] = []
     _patch_extraction(monkeypatch, _event(), seen)
 
-    result = _loop(monkeypatch, _Speech(interrupt_on="записать"))._resolve_schedule_event(  # type: ignore[arg-type]
-        Command(name="schedule_event", params={"raw_text": ""}), _ScriptedStt(), None, "ru"
+    result = scheduling.schedule_event(
+        Command(name="schedule_event", params={"raw_text": ""}),
+        _loop(monkeypatch, _Speech(interrupt_on="записать"))._build_turn(_ScriptedStt(), None, "ru", "ru"),
     )
 
     assert result == (None, True)
@@ -266,8 +276,9 @@ def test_schedule_event_silent_answer_gives_up(monkeypatch: pytest.MonkeyPatch, 
     seen: list[str] = []
     _patch_extraction(monkeypatch, _event(), seen)
 
-    result = _loop(monkeypatch, _Speech())._resolve_schedule_event(  # type: ignore[arg-type]
-        Command(name="schedule_event", params={}), _ScriptedStt(""), None, "ru"
+    result = scheduling.schedule_event(
+        Command(name="schedule_event", params={}),
+        _loop(monkeypatch, _Speech())._build_turn(_ScriptedStt(""), None, "ru", "ru"),
     )
 
     assert result == (None, False)
@@ -280,8 +291,9 @@ def test_schedule_event_extraction_failure_says_not_understood(monkeypatch: pyte
     speech = _Speech()
     _patch_extraction(monkeypatch, outcome, seen)
 
-    result = _loop(monkeypatch, speech)._resolve_schedule_event(  # type: ignore[arg-type]
-        Command(name="schedule_event", params={"raw_text": "что-то"}), None, None, "ru"
+    result = scheduling.schedule_event(
+        Command(name="schedule_event", params={"raw_text": "что-то"}),
+        _loop(monkeypatch, speech)._build_turn(None, None, "ru", "ru"),
     )
 
     assert result == (None, False)
@@ -296,14 +308,14 @@ def _patch_free_text(monkeypatch: pytest.MonkeyPatch, outcome: Any, chunks: tupl
             await kwargs["on_stream_chunk"](chunk)
         return outcome
 
-    monkeypatch.setattr(pipeline_module.ai_router, "resolve_free_text", resolve)
+    monkeypatch.setattr(free_text.ai_router, "resolve_free_text", resolve)
 
 
 def test_ai_classification_error_says_not_understood(monkeypatch: pytest.MonkeyPatch) -> None:
     speech = _Speech()
     _patch_free_text(monkeypatch, RuntimeError("all adapters down"))
 
-    result = _loop(monkeypatch, speech)._classify_via_ai_bridge("вопрос", None, None, "ru")  # type: ignore[arg-type]
+    result = free_text.ask("вопрос", _loop(monkeypatch, speech)._build_turn(None, None, "ru", "ru"))  # type: ignore[arg-type]
 
     assert result == (None, False)
     assert speech.said == [not_understood("ru")]
@@ -313,14 +325,14 @@ def test_ai_answer_is_spoken_remembered_and_opens_follow_up(monkeypatch: pytest.
     speech = _Speech()
     _patch_free_text(monkeypatch, (None, "Париж."))
     recorded: list[str] = []
-    monkeypatch.setattr(pipeline_module, "record_assistant", lambda text, source: recorded.append(text))
+    monkeypatch.setattr(free_text, "record_assistant", lambda text, source: recorded.append(text))
     loop = _loop(monkeypatch, speech)
-    monkeypatch.setattr(loop, "_maybe_continue_free_text", lambda stt, tts, language: (None, False))
+    monkeypatch.setattr(free_text, "continue_dialog", lambda turn: (None, False))
 
-    assert loop._classify_via_ai_bridge("столица франции", None, None, "ru") == (None, False)  # type: ignore[arg-type]
+    assert free_text.ask("столица франции", loop._build_turn(None, None, "ru", "ru")) == (None, False)  # type: ignore[arg-type]
     assert speech.said == ["Париж."]
     assert recorded == ["Париж."]
-    assert loop._last_exchange == "Пользователь спросил: «столица франции». Ассистент ответил: «Париж.»."
+    assert loop._dialog.last_exchange == "Пользователь спросил: «столица франции». Ассистент ответил: «Париж.»."
 
 
 def test_streamed_ai_answer_is_not_spoken_twice(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -336,9 +348,9 @@ def test_streamed_ai_answer_is_not_spoken_twice(monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setattr(pipeline_module.audio_io, "play_audio", lambda samples, rate, stop_event=None: None)
     loop = _loop(monkeypatch, speech)
     follow_ups: list[str] = []
-    monkeypatch.setattr(loop, "_maybe_continue_free_text", lambda *a: follow_ups.append("x") or (None, False))
+    monkeypatch.setattr(free_text, "continue_dialog", lambda *a: follow_ups.append("x") or (None, False))
 
-    assert loop._classify_via_ai_bridge("расскажи", None, _FakeTts(), "ru") == (None, False)  # type: ignore[arg-type]
+    assert free_text.ask("расскажи", loop._build_turn(None, _FakeTts(), "ru", "ru")) == (None, False)  # type: ignore[arg-type]
     assert streamed == ["Первое.", "Второе."]
     assert speech.said == []
     assert follow_ups == ["x"]

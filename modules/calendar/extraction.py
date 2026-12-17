@@ -117,7 +117,7 @@ async def extract_event(text: str, now: datetime | None = None) -> ExtractedEven
     phrasing ("завтра", "в пятницу", "через час") resolves correctly.
     Returns None if every adapter failed, or the model itself couldn't make
     sense of the request (explicit null fields, bad JSON, an unparseable
-    date) — the caller (core/voice/pipeline.py) then asks the user to
+    date) — the caller (core/voice/flows/scheduling.py) then asks the user to
     clarify rather than guessing."""
     now = now or datetime.now()
     prompt = _build_prompt(text, now)
