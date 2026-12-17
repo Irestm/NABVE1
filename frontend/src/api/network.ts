@@ -1,16 +1,13 @@
 import { requestJson } from "./client";
+import { jsonBody } from "./schema";
+import type { Schema } from "./schema";
 
-export interface LanAccessState {
-  enabled: boolean;
-  active: boolean;
-  restart_required: boolean;
-  env_override: boolean;
-}
+export type LanAccessState = Schema<"LanAccessState">;
 
 export function getLanAccess(): Promise<LanAccessState> {
   return requestJson<LanAccessState>("/api/network/lan");
 }
 
 export function setLanAccess(enabled: boolean): Promise<LanAccessState> {
-  return requestJson<LanAccessState>("/api/network/lan", { method: "PUT", body: JSON.stringify({ enabled }) });
+  return requestJson<LanAccessState>("/api/network/lan", { method: "PUT", body: jsonBody<"LanAccessUpdate">({ enabled }) });
 }

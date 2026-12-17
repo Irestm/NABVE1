@@ -56,7 +56,7 @@ export function ModuleSettingsDialog({ onClose, onSaved }: ModuleSettingsDialogP
     setNotice("");
     try {
       const result = await reanalyzeLibrary();
-      const failed = result.failed?.length ? ` Не удалось: ${result.failed.join("; ")}.` : "";
+      const failed = result.failed.length ? ` Не удалось: ${result.failed.join("; ")}.` : "";
       setNotice(
         `Готово: ${result.candidates} кандидатов, в архив ушло ${result.archived} карточек, вернулось ${result.restored}.${failed}`,
       );

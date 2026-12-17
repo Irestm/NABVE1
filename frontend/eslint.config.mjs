@@ -4,7 +4,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", "dist-electron", "dist-builder", "node_modules", "coverage"] },
+  { ignores: ["dist", "dist-electron", "dist-builder", "node_modules", "coverage", "src/api/generated.ts"] },
   {
     files: ["src/**/*.{ts,tsx}", "electron/**/*.ts"],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],

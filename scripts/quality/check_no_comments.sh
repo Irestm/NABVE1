@@ -8,5 +8,6 @@ if [[ "$MODE" == "all" || "$MODE" == "py" ]]; then
 fi
 if [[ "$MODE" == "all" || "$MODE" == "ts" ]]; then
   git ls-files -z 'frontend/src/*.ts' 'frontend/src/*.tsx' 'frontend/electron/*.ts' 'figma_plugin/*.ts' 'frontend/*.mjs' \
+    ':!frontend/src/api/generated.ts' \
     | xargs -0 node scripts/quality/no_comments_ts.cjs frontend/node_modules --check
 fi

@@ -73,6 +73,9 @@ jobs:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
         run: npm ci
 
+      - name: API types match the contract
+        run: npm run check:api
+
       - name: Typecheck
         run: npm run typecheck
 

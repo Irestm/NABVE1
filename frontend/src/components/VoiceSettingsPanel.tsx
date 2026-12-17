@@ -8,6 +8,7 @@ const PREVIEW_PHRASE = "Теперь это мой голос";
 const GENDER_LABELS: Record<VoiceOption["gender"], string> = {
   male: "мужской",
   female: "женский",
+  other: "любой",
 };
 
 const ASSISTANT_VOLUME_KEY = "assistant_volume";

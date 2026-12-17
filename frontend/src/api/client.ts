@@ -41,6 +41,8 @@ import type {
   VoiceQueryResponse,
   YouTubeStatus,
 } from "../types";
+import { jsonBody } from "./schema";
+import type { Schema } from "./schema";
 
 const BASE_URL: string = window.assistantAPI?.backendBaseUrl ?? "";
 
@@ -188,21 +190,21 @@ export function runCommand(
 ): Promise<CommandResponse> {
   return requestJson<CommandResponse>("/api/command", {
     method: "POST",
-    body: JSON.stringify({ command, params }),
+    body: jsonBody<"CommandRequest">({ command, params }),
   });
 }
 
 export function confirmCommand(token: string, approved: boolean): Promise<CommandResponse> {
   return requestJson<CommandResponse>("/api/command/confirm", {
     method: "POST",
-    body: JSON.stringify({ token, approved }),
+    body: jsonBody<"ConfirmRequest">({ token, approved }),
   });
 }
 
 export function startBoardGame(kind: BoardGameKind, difficulty: BoardGameDifficulty | null): Promise<BoardGameState> {
   return requestJson<BoardGameState>("/api/boardgames/start", {
     method: "POST",
-    body: JSON.stringify({ kind, difficulty }),
+    body: jsonBody<"BoardGameStartRequest">({ kind, difficulty }),
   });
 }
 
@@ -213,7 +215,7 @@ export function getCurrentBoardGame(): Promise<BoardGameState | null> {
 export function playBoardGameMove(notation: string): Promise<BoardGameState> {
   return requestJson<BoardGameState>("/api/boardgames/move", {
     method: "POST",
-    body: JSON.stringify({ notation }),
+    body: jsonBody<"BoardGameMoveRequest">({ notation }),
   });
 }
 
@@ -348,7 +350,7 @@ export async function transcribeAudio(
   if (!response.ok) {
     throw new Error(`Transcription failed with status ${response.status}`);
   }
-  const body = (await response.json()) as { text: string };
+  const body = (await response.json()) as Schema<"TranscribeResponse">;
   return body.text;
 }
 
@@ -378,14 +380,14 @@ export async function sendVoiceConfirmation(
 export function sendTextQuery(text: string, language?: string | null): Promise<VoiceQueryResponse> {
   return requestJson<VoiceQueryResponse>("/api/voice/text_query", {
     method: "POST",
-    body: JSON.stringify({ text, language: language ?? null }),
+    body: jsonBody<"TextQueryRequest">({ text, language: language ?? null }),
   });
 }
 
 export function speak(text: string, language: string, speaker?: string): Promise<SpeakResponse> {
   return requestJson<SpeakResponse>("/api/voice/speak", {
     method: "POST",
-    body: JSON.stringify({ text, language, speaker: speaker ?? null }),
+    body: jsonBody<"SpeakRequest">({ text, language, speaker: speaker ?? null }),
   });
 }
 
@@ -400,7 +402,7 @@ export function getVoiceOptions(): Promise<VoiceOptionsResponse> {
 export function selectVoice(speaker: string): Promise<VoiceOptionsResponse> {
   return requestJson<VoiceOptionsResponse>("/api/voice/voices/select", {
     method: "POST",
-    body: JSON.stringify({ speaker }),
+    body: jsonBody<"SelectVoiceRequest">({ speaker }),
   });
 }
 
@@ -411,7 +413,7 @@ export function getYoutubeStatus(): Promise<YouTubeStatus> {
 export function saveYoutubeApiKey(apiKey: string): Promise<YouTubeStatus> {
   return requestJson<YouTubeStatus>("/api/youtube/api_key", {
     method: "POST",
-    body: JSON.stringify({ api_key: apiKey }),
+    body: jsonBody<"YouTubeApiKeyRequest">({ api_key: apiKey }),
   });
 }
 
@@ -426,7 +428,7 @@ export function getGeminiKeyStatus(): Promise<GeminiKeyStatus> {
 export function saveGeminiApiKey(apiKey: string): Promise<GeminiKeyStatus> {
   return requestJson<GeminiKeyStatus>("/api/ai_bridge/gemini_api_key", {
     method: "POST",
-    body: JSON.stringify({ api_key: apiKey }),
+    body: jsonBody<"ApiKeyRequest">({ api_key: apiKey }),
   });
 }
 
@@ -441,7 +443,7 @@ export function getClaudeKeyStatus(): Promise<ClaudeKeyStatus> {
 export function saveClaudeApiKey(apiKey: string): Promise<ClaudeKeyStatus> {
   return requestJson<ClaudeKeyStatus>("/api/ai_bridge/claude_api_key", {
     method: "POST",
-    body: JSON.stringify({ api_key: apiKey }),
+    body: jsonBody<"ApiKeyRequest">({ api_key: apiKey }),
   });
 }
 
@@ -456,7 +458,7 @@ export function getGithubPatStatus(): Promise<GithubStatus> {
 export function saveGithubPat(pat: string): Promise<GithubStatus> {
   return requestJson<GithubStatus>("/api/integrations/github_pat", {
     method: "POST",
-    body: JSON.stringify({ pat }),
+    body: jsonBody<"GithubPatRequest">({ pat }),
   });
 }
 
@@ -471,7 +473,7 @@ export function getTelegramCredentialsStatus(): Promise<TelegramCredentialsStatu
 export function saveTelegramCredentials(apiId: number, apiHash: string): Promise<TelegramCredentialsStatus> {
   return requestJson<TelegramCredentialsStatus>("/api/telegram/credentials", {
     method: "POST",
-    body: JSON.stringify({ api_id: apiId, api_hash: apiHash }),
+    body: jsonBody<"TelegramCredentialsRequest">({ api_id: apiId, api_hash: apiHash }),
   });
 }
 
@@ -484,9 +486,9 @@ export async function deleteTelegramAccount(accountId: number): Promise<void> {
 }
 
 export async function startTelegramLogin(label: string, phoneNumber: string): Promise<string> {
-  const response = await requestJson<{ token: string }>("/api/telegram/accounts/login/start", {
+  const response = await requestJson<Schema<"TelegramLoginStartResponse">>("/api/telegram/accounts/login/start", {
     method: "POST",
-    body: JSON.stringify({ label, phone_number: phoneNumber }),
+    body: jsonBody<"TelegramLoginStartRequest">({ label, phone_number: phoneNumber }),
   });
   return response.token;
 }
@@ -494,14 +496,14 @@ export async function startTelegramLogin(label: string, phoneNumber: string): Pr
 export function submitTelegramLoginCode(token: string, code: string): Promise<TelegramLoginCodeResult> {
   return requestJson<TelegramLoginCodeResult>("/api/telegram/accounts/login/code", {
     method: "POST",
-    body: JSON.stringify({ token, code }),
+    body: jsonBody<"TelegramLoginCodeRequest">({ token, code }),
   });
 }
 
 export function submitTelegramLoginPassword(token: string, password: string): Promise<TelegramAccount> {
   return requestJson<TelegramAccount>("/api/telegram/accounts/login/password", {
     method: "POST",
-    body: JSON.stringify({ token, password }),
+    body: jsonBody<"TelegramLoginPasswordRequest">({ token, password }),
   });
 }
 
@@ -512,7 +514,7 @@ export function listTelegramContacts(): Promise<TelegramContact[]> {
 export function addTelegramContact(identifier: string, note = ""): Promise<TelegramContact> {
   return requestJson<TelegramContact>("/api/telegram/contacts", {
     method: "POST",
-    body: JSON.stringify({ identifier, note }),
+    body: jsonBody<"TelegramContactRequest">({ identifier, note }),
   });
 }
 
@@ -531,12 +533,12 @@ export function getSpotifyStatus(): Promise<SpotifyStatus> {
 export function saveSpotifyClientId(clientId: string): Promise<SpotifyStatus> {
   return requestJson<SpotifyStatus>("/api/spotify/client_id", {
     method: "POST",
-    body: JSON.stringify({ client_id: clientId }),
+    body: jsonBody<"SpotifyClientIdRequest">({ client_id: clientId }),
   });
 }
 
 export async function startSpotifyLogin(): Promise<string> {
-  const response = await requestJson<{ authorize_url: string }>("/api/spotify/login", { method: "POST" });
+  const response = await requestJson<Schema<"SpotifyLoginResponse">>("/api/spotify/login", { method: "POST" });
   return response.authorize_url;
 }
 
@@ -565,7 +567,7 @@ export async function deleteGeneratedImage(imageId: number): Promise<void> {
 }
 
 export async function listCustomCommands(): Promise<CustomCommand[]> {
-  const response = await requestJson<{ commands: CustomCommand[] }>("/api/custom_commands");
+  const response = await requestJson<Schema<"CustomCommandListResponse">>("/api/custom_commands");
   return response.commands;
 }
 
@@ -625,9 +627,9 @@ export async function deleteCustomCommand(commandId: string): Promise<void> {
 }
 
 export async function createMeetingRecording(contextLabel?: string | null): Promise<number> {
-  const response = await requestJson<{ id: number }>("/api/meetings/recordings", {
+  const response = await requestJson<Schema<"MeetingRecordingCreateResponse">>("/api/meetings/recordings", {
     method: "POST",
-    body: JSON.stringify({ context_label: contextLabel ?? null }),
+    body: jsonBody<"MeetingRecordingCreateRequest">({ context_label: contextLabel ?? null }),
   });
   return response.id;
 }
@@ -642,14 +644,14 @@ export async function uploadMeetingRecordingChunk(recordingId: number, chunk: Bl
     const detail = await response.text().catch(() => "");
     throw new Error(`Chunk upload failed with status ${response.status}: ${detail}`);
   }
-  const body = (await response.json()) as { size_bytes: number };
+  const body = (await response.json()) as Schema<"MeetingRecordingChunkResponse">;
   return body.size_bytes;
 }
 
 export function finishMeetingRecording(recordingId: number, micOnly: boolean): Promise<MeetingRecording> {
   return requestJson<MeetingRecording>(`/api/meetings/recordings/${recordingId}/finish`, {
     method: "POST",
-    body: JSON.stringify({ mic_only: micOnly }),
+    body: jsonBody<"MeetingRecordingFinishRequest">({ mic_only: micOnly }),
   });
 }
 
@@ -678,20 +680,20 @@ export function getBlenderAddonDownloadUrl(): string {
 }
 
 export async function getMeetingRecordingTranscript(recordingId: number): Promise<string> {
-  const response = await requestJson<{ text: string }>(
+  const response = await requestJson<Schema<"MeetingTranscriptResponse">>(
     `/api/meetings/recordings/${recordingId}/transcript`,
   );
   return response.text;
 }
 
 export async function getMeetingRecordingSummary(recordingId: number): Promise<string> {
-  const response = await requestJson<{ text: string }>(`/api/meetings/recordings/${recordingId}/summary`);
+  const response = await requestJson<Schema<"MeetingSummaryResponse">>(`/api/meetings/recordings/${recordingId}/summary`);
   return response.text;
 }
 
 export async function deleteMeetingRecording(
   recordingId: number,
-): Promise<{ deleted: boolean; pending: boolean }> {
+): Promise<Schema<"MeetingRecordingDeleteResponse">> {
   const response = await fetch(`${BASE_URL}/api/meetings/recordings/${recordingId}`, {
     method: "DELETE",
     headers: authHeaders(),
@@ -699,24 +701,19 @@ export async function deleteMeetingRecording(
   if (!response.ok) {
     throw new Error(`Delete failed with status ${response.status}`);
   }
-  return (await response.json()) as { deleted: boolean; pending: boolean };
+  return (await response.json()) as Schema<"MeetingRecordingDeleteResponse">;
 }
 
 export function getFitnessProfile(): Promise<FitnessBioProfile | null> {
   return requestJson<FitnessBioProfile | null>("/api/fitness/profile");
 }
 
-export interface FitnessBioProfileUpdate {
-  sex?: string | null;
-  age?: number | null;
-  height_cm?: number | null;
-  weight_kg?: number | null;
-}
+export type FitnessBioProfileUpdate = Schema<"FitnessBioProfileUpdateRequest">;
 
 export function updateFitnessProfile(update: FitnessBioProfileUpdate): Promise<FitnessBioProfile> {
   return requestJson<FitnessBioProfile>("/api/fitness/profile", {
     method: "POST",
-    body: JSON.stringify(update),
+    body: jsonBody<"FitnessBioProfileUpdateRequest">(update),
   });
 }
 
@@ -732,7 +729,7 @@ export function listFitnessMeasurements(bodyPart?: string): Promise<FitnessMeasu
 export function addFitnessMeasurement(bodyPart: string, valueCm: number): Promise<FitnessMeasurement> {
   return requestJson<FitnessMeasurement>("/api/fitness/measurements", {
     method: "POST",
-    body: JSON.stringify({ body_part: bodyPart, value_cm: valueCm }),
+    body: jsonBody<"FitnessMeasurementCreateRequest">({ body_part: bodyPart, value_cm: valueCm }),
   });
 }
 
@@ -749,7 +746,7 @@ export function addFitnessGoal(
 ): Promise<FitnessGoal> {
   return requestJson<FitnessGoal>("/api/fitness/goals", {
     method: "POST",
-    body: JSON.stringify({
+    body: jsonBody<"FitnessGoalCreateRequest">({
       goal_type: goalType,
       description,
       target_value: targetValue ?? null,
@@ -771,7 +768,7 @@ export function listFitnessMeals(limit?: number): Promise<FitnessMeal[]> {
 export function logFitnessMealText(description: string, grams?: number | null): Promise<FitnessMeal> {
   return requestJson<FitnessMeal>("/api/fitness/meals/text", {
     method: "POST",
-    body: JSON.stringify({ description, grams: grams ?? null }),
+    body: jsonBody<"FitnessMealTextRequest">({ description, grams: grams ?? null }),
   });
 }
 
@@ -830,9 +827,9 @@ export async function deleteFitnessProgressPhoto(photoId: number): Promise<void>
 }
 
 export async function sendFitnessChatMessage(text: string): Promise<string> {
-  const response = await requestJson<{ reply: string }>("/api/fitness/chat", {
+  const response = await requestJson<Schema<"FitnessChatResponse">>("/api/fitness/chat", {
     method: "POST",
-    body: JSON.stringify({ text }),
+    body: jsonBody<"FitnessChatRequest">({ text }),
   });
   return response.reply;
 }

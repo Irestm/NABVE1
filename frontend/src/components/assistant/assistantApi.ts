@@ -1,15 +1,10 @@
 import { requestJson, requestStream } from "../../api/client";
+import type { Schema } from "../../api/schema";
 import type { ChatMessage } from "./types";
 import { normalizeState } from "./panelState";
 import type { PanelState, PanelStore } from "./panelState";
 
-export interface Thread {
-  id: number;
-  module: string;
-  scope: string;
-  scope_id: number;
-  created_at: string;
-}
+export type Thread = Schema<"ThreadModel">;
 
 export function listThreads(apiBase: string, module: string, scope: string, scopeId: number): Promise<Thread[]> {
   const query = new URLSearchParams({ module, scope, scope_id: String(scopeId) });
@@ -39,7 +34,7 @@ export function streamMessage(
 export function uiSettingsStore(apiBase: string, key: string): PanelStore {
   return {
     async load(): Promise<PanelState> {
-      const response = await requestJson<{ key: string; value: unknown }>(`${apiBase}/ui-settings/${key}`);
+      const response = await requestJson<Schema<"UiSettingModel">>(`${apiBase}/ui-settings/${key}`);
       return normalizeState(response.value);
     },
     async save(state: PanelState): Promise<void> {

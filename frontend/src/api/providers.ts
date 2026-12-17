@@ -1,47 +1,18 @@
 import { requestJson } from "./client";
+import { jsonBody } from "./schema";
+import type { Schema } from "./schema";
 
-export type ClaudeConnection = "api_key" | "subscription";
+export type ClaudeConnection = ProvidersOverview["claude_connection"];
 export type ChainKind = "default" | "complex";
-export type ProviderHealthStatus =
-  | "ok"
-  | "not_configured"
-  | "disabled"
-  | "auth_error"
-  | "rate_limited"
-  | "unavailable";
+export type ProviderHealthStatus = ProviderHealth["status"];
+export type ProviderInfo = Schema<"ProviderInfo">;
 
-export interface ProviderInfo {
-  name: string;
-  enabled: boolean;
-  experimental: boolean;
-  needs_key: boolean;
-  key_configured: boolean;
-  model: string | null;
-}
-
-export interface ProvidersOverview {
-  claude_connection: ClaudeConnection;
-  subscription_available: boolean;
+export type ProvidersOverview = Omit<Schema<"ProvidersOverview">, "chains"> & {
   chains: Record<ChainKind, string[]>;
-  providers: ProviderInfo[];
-  experimental_warning: string;
-}
+};
 
-export interface ProviderHealth {
-  name: string;
-  status: ProviderHealthStatus;
-  detail: string | null;
-  latency_ms: number | null;
-  experimental: boolean;
-  extra: Record<string, unknown>;
-}
-
-export interface ProvidersConfigUpdate {
-  claude_connection?: ClaudeConnection;
-  chains?: Partial<Record<ChainKind, string[]>>;
-  enabled?: Record<string, boolean>;
-  models?: Record<string, string>;
-}
+export type ProviderHealth = Schema<"ProviderHealthModel">;
+export type ProvidersConfigUpdate = Schema<"ProvidersConfigUpdate">;
 
 export function getProviders(): Promise<ProvidersOverview> {
   return requestJson<ProvidersOverview>("/api/providers");
@@ -54,14 +25,14 @@ export function getProvidersHealth(): Promise<ProviderHealth[]> {
 export function updateProvidersConfig(update: ProvidersConfigUpdate): Promise<ProvidersOverview> {
   return requestJson<ProvidersOverview>("/api/providers/config", {
     method: "PUT",
-    body: JSON.stringify(update),
+    body: jsonBody<"ProvidersConfigUpdate">(update),
   });
 }
 
 export function saveProviderKey(name: string, apiKey: string): Promise<ProvidersOverview> {
   return requestJson<ProvidersOverview>(`/api/providers/${encodeURIComponent(name)}/key`, {
     method: "POST",
-    body: JSON.stringify({ api_key: apiKey }),
+    body: jsonBody<"ProviderKeyRequest">({ api_key: apiKey }),
   });
 }
 
