@@ -154,15 +154,24 @@ docker compose up
 
 ### Бэкенд
 ```bash
-pip install -r requirements.txt
-# CPU-версия torch (для Silero TTS):
-pip install --index-url https://download.pytorch.org/whl/cpu torch
+# зафиксированные версии с проверкой хэшей, torch — CPU-сборка (для Silero TTS):
+pip install --require-hashes --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-cpu.lock
+# для разработки (тесты, ruff, mypy, pre-commit) — вместо строки выше:
+# pip install --require-hashes --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-dev.lock
 # один раз — для облачных ИИ-провайдеров:
 playwright install chromium
 
 python -m core.watchdog
 ```
 Сервер поднимется на `http://127.0.0.1:8756` (порт меняется через `ASSISTANT_PORT`). `watchdog` следит за процессом и перезапускает его при падении.
+
+#### Зависимости и lock-файлы
+`requirements.txt` и `requirements-dev.txt` — диапазоны версий, которые правятся руками. Ставится всё из lock-файлов с точными версиями и хэшами (собраны [uv](https://docs.astral.sh/uv/), универсально для Linux/Windows/macOS, Python 3.12+):
+- `requirements-cpu.lock` — установщик приложения, Docker, ручная установка; torch — CPU-сборка;
+- `requirements-dev.lock` — то же + инструменты разработки, его ставит CI;
+- `requirements.lock` — torch со сборкой CUDA с PyPI, для ручной установки с NVIDIA GPU (тогда без `--extra-index-url`).
+
+Обновление: поправить `requirements*.txt` и запустить `scripts/deps/lock.sh` (нужен `uv` в `.venv`: `pip install uv`). Скрипт сохраняет уже зафиксированные версии и меняет только то, что требуют правки. Обновить всё до свежих версий — `scripts/deps/lock.sh --upgrade`, одну библиотеку — `scripts/deps/lock.sh --upgrade-package anthropic`. После обновления — полный прогон тестов, коммит `*.txt` и `*.lock` вместе.
 
 ### Фронтенд (desktop-приложение)
 ```bash

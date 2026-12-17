@@ -153,15 +153,24 @@ a browser once (the token is remembered). Data lives in `./data` and `./logs` on
 
 ### Backend
 ```bash
-pip install -r requirements.txt
-# CPU build of torch (for Silero TTS):
-pip install --index-url https://download.pytorch.org/whl/cpu torch
+# pinned, hash-checked versions; torch is the CPU build (for Silero TTS):
+pip install --require-hashes --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-cpu.lock
+# for development (tests, ruff, mypy, pre-commit) — instead of the line above:
+# pip install --require-hashes --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-dev.lock
 # one-time, for the cloud AI providers:
 playwright install chromium
 
 python -m core.watchdog
 ```
 The server comes up on `http://127.0.0.1:8756` (port configurable via `ASSISTANT_PORT`). `watchdog` supervises the process and restarts it if it crashes.
+
+#### Dependencies and lock files
+`requirements.txt` and `requirements-dev.txt` hold the hand-edited version ranges. Everything is installed from lock files with exact versions and hashes (built with [uv](https://docs.astral.sh/uv/), universal for Linux/Windows/macOS, Python 3.12+):
+- `requirements-cpu.lock` — the app installer, Docker, manual installs; torch is the CPU build;
+- `requirements-dev.lock` — the same plus development tools, installed by CI;
+- `requirements.lock` — torch's CUDA build from PyPI, for manual installs with an NVIDIA GPU (then without `--extra-index-url`).
+
+Updating: edit `requirements*.txt` and run `scripts/deps/lock.sh` (needs `uv` in `.venv`: `pip install uv`). The script keeps already pinned versions and changes only what the edit requires. To bump everything use `scripts/deps/lock.sh --upgrade`, a single library — `scripts/deps/lock.sh --upgrade-package anthropic`. Afterwards run the full test suite and commit the `*.txt` and `*.lock` files together.
 
 ### Frontend (desktop app)
 ```bash

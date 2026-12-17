@@ -19,13 +19,12 @@ ENV VIRTUAL_ENV=/opt/venv \
     PATH=/opt/venv/bin:$PATH \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN python -m venv "$VIRTUAL_ENV"
-# CPU torch is enough for Silero TTS (see requirements.txt); installing it
-# first keeps pip from pulling the multi-GB CUDA build as a transitive default.
+# Pinned, hash-checked dependencies from requirements-cpu.lock (regenerate with
+# scripts/deps/lock.sh). It pins the CPU torch build, which is enough for
+# Silero TTS; TORCH_INDEX_URL is where pip finds that +cpu wheel.
+COPY requirements-cpu.lock .
 RUN --mount=type=cache,target=/root/.cache/pip \
-    pip install --index-url "$TORCH_INDEX_URL" "torch>=2.0,<3"
-COPY requirements.txt .
-RUN --mount=type=cache,target=/root/.cache/pip \
-    pip install -r requirements.txt \
+    pip install --require-hashes --extra-index-url "$TORCH_INDEX_URL" -r requirements-cpu.lock \
     && python -m spacy download "$SPACY_MODEL"
 
 # Stage 3 — runtime.

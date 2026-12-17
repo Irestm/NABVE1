@@ -10,6 +10,7 @@ const SETUP_SCHEMA_VERSION = 7;
 
 const PYTHON_MIN_MAJOR = 3;
 const PYTHON_MIN_MINOR = 12;
+const TORCH_CPU_INDEX_URL = "https://download.pytorch.org/whl/cpu";
 
 const SILERO_WEIGHTS_URL =
   "https://huggingface.co/imperialwool/silero-model-v3-ru/resolve/322a2f72781514830a013088c0727f2cdb07620a/model.pt";
@@ -444,19 +445,18 @@ export async function runSetup(onProgress: (progress: SetupProgress) => void): P
   await runCommand("venv", pythonBin, ["-m", "venv", venvDir()]);
 
   const venvPython = venvPythonBin();
-  const requirementsPath = path.join(backendResourcesDir(), "requirements.txt");
+  const requirementsPath = path.join(backendResourcesDir(), "requirements-cpu.lock");
 
   onProgress({ step: "Устанавливаю зависимости (это может занять пару минут)...", percent: 45 });
-  await runCommand("pip install requirements", venvPython, ["-m", "pip", "install", "-r", requirementsPath]);
-
-  onProgress({ step: "Устанавливаю движок распознавания речи...", percent: 65 });
-  await runCommand("pip install torch", venvPython, [
+  await runCommand("pip install requirements", venvPython, [
     "-m",
     "pip",
     "install",
-    "--index-url",
-    "https://download.pytorch.org/whl/cpu",
-    "torch",
+    "--require-hashes",
+    "--extra-index-url",
+    TORCH_CPU_INDEX_URL,
+    "-r",
+    requirementsPath,
   ]);
 
   onProgress({ step: "Скачиваю языковую модель...", percent: 70 });
