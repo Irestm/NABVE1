@@ -181,3 +181,13 @@ def test_breath_instruction_not_offered_on_most_prompts_even_when_enabled(monkey
     monkeypatch.setattr(ai_router.random, "random", lambda: 0.99)
 
     assert ai_router.BREATH_MARKER not in ai_router._with_memory_context("Привет")
+
+
+async def test_free_text_without_any_ai_provider_is_reported_as_unhandled(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(ai_router, "_candidate_adapters", lambda text: [])
+    tried: list[str] = []
+
+    result = await ai_router.resolve_free_text("show timers", [], on_progress=tried.append)
+
+    assert result == (None, None)
+    assert tried == []

@@ -151,6 +151,9 @@ async def resolve_free_text(
     can resolve against the same command/params as the turn before it) and
     the direct-answer prompt (see _with_memory_context)."""
     adapters = _candidate_adapters(text)
+    if not adapters:
+        logger.warning("No AI provider is available for free text; reporting as unhandled")
+        return None, None
 
     if on_progress is not None:
         on_progress(adapters[0].name)
