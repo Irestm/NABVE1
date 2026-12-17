@@ -64,7 +64,7 @@ def _parse_resolution(raw: str, candidates: list[InstalledApp]) -> ResolvedApp |
 
 async def resolve(query: str) -> ResolvedApp | None:
     """Tries to map `query` (the raw text captured after "открой"/"open" —
-    see core/voice/intent.py's _OPEN_APP_PATTERNS) to one of the apps/games
+    see core/voice/intent/apps.py's _OPEN_APP_PATTERNS) to one of the apps/games
     actually installed on this machine (modules.app_catalog.catalog).
 
     Tries candidate_chain()'s adapters in order (local model, then the

@@ -81,7 +81,7 @@ def _try_fallback(action: str, params: dict) -> str:
 
 async def process_figma_command(text: str) -> str:
     """Entry point for the whole module (see modules/figma_control/handlers.py,
-    which registers this behind the dispatcher, and core/voice/intent.py's
+    which registers this behind the dispatcher, and core/voice/intent/creation.py's
     trigger phrases). Parses the voice text, tries the Figma plugin over
     WebSocket first, and falls back to screen_fallback.py's pyautogui/OCR
     path whenever the plugin isn't connected or can't handle this

@@ -14,7 +14,7 @@ A local, single-user voice assistant ("Jarvis"): a FastAPI backend + an Electron
 `wake word → speech recognition → command → response`
 
 1. The **wake word** (default "ассистент"/"assistant") wakes the loop — it's always listening in the background.
-2. **Rules** (`core/voice/intent.py`) try to parse the phrase without AI first — fast and reliable for common commands (open/shutdown/restart/windows/media/planner/"what can you do").
+2. **Rules** (`core/voice/intent/`) try to parse the phrase without AI first — fast and reliable for common commands (open/shutdown/restart/windows/media/planner/"what can you do").
 3. If no rule matches, the phrase goes to the **AI classifier**, which decides whether it's a command or an ordinary question and extracts parameters.
 4. The reply is spoken aloud (Silero/Piper), shaped by the **communication style** chosen during onboarding (affects both the wording and the voice's tempo/pitch).
 

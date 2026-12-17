@@ -70,7 +70,7 @@ def with_transliterated_variant(phrase: str) -> tuple[str, ...]:
     caller).
 
     Deliberately NOT built into fuzzy_contains_phrase/fuzzy_matches_any
-    themselves: those are shared by core/voice/intent.py for shutdown/
+    themselves: those are shared by core/voice/intent for shutdown/
     restart/media/messaging/etc. trigger words, compared against whole
     sentences via a sliding window - transliterating every window there
     (tried and reverted) skews SequenceMatcher's length-based ratio just

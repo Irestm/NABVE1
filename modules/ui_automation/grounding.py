@@ -89,7 +89,7 @@ def _parse_grounding(raw: str, elements: list[UIElement]) -> list[UIStep] | None
 
 async def ground(window_title: str, elements: list[UIElement], raw_instruction: str) -> list[UIStep] | None:
     """Tries to map `raw_instruction` (free text captured by
-    core/voice/intent.py's _UI_ACTION_PATTERNS, or extracted by the AI
+    core/voice/intent/apps.py's _UI_ACTION_PATTERNS, or extracted by the AI
     classifier for unpatterned phrasing) to a short sequence of concrete UI
     steps against `elements` (see
     modules.ui_automation.atspi_adapter.AtspiElementInspector). Mirrors

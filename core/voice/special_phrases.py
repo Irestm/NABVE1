@@ -15,7 +15,7 @@ from modules.user_profile.uow import ProfileUnitOfWork
 
 def _resolve_stop_word(settings: VoiceSettings) -> tuple[str, ...]:
     """Deliberately the user's own configured STOP_WORD_KEY only, never a
-    fixed built-in word list — core/voice/intent.py's STOP_PHRASES/
+    fixed built-in word list — core/voice/intent/replies.py's STOP_PHRASES/
     is_stop_command exists for two unrelated, narrower purposes (exiting
     OS-agent mode, a barge-in-during-confirmation nuance — see their own
     call sites in pipeline.py) and is intentionally left alone rather than

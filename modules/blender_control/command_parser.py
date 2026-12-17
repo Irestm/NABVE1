@@ -1,8 +1,8 @@
 """Rule-based Russian voice -> Blender action parser.
 
-Mirrors the shape of core/voice/intent.py's rule-based patterns (checked
+Mirrors the shape of core/voice/intent's rule-based patterns (checked
 first, cheap, no AI round-trip) but stays local to this module rather than
-living in that shared file: unlike intent.py's patterns, these don't need to
+living in that shared package: unlike its patterns, these don't need to
 plug into the global dispatcher-command list, since modules/blender_control
 registers exactly one dispatcher command ("blender_command", a raw text
 param — see dispatcher.py) that the global AI intent_classifier routes any

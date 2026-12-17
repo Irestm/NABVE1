@@ -24,7 +24,7 @@ class WeatherLookupError(RuntimeError):
 
 def _city_geocoding_candidates(city: str) -> list[str]:
     """Best-guess nominative-case spellings to try before the raw form as
-    spoken - core/voice/intent.py's city regex extracts the city exactly as
+    spoken - core/voice/intent/weather.py's city regex extracts the city exactly as
     said, which in Russian/Ukrainian is almost always some oblique case
     ("в Киеве" -> "киеве", not "Киев") since "в"/"на"/"у" all govern a case
     other than nominative, but Open-Meteo's geocoding matches names fairly
