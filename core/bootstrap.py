@@ -23,6 +23,7 @@ from modules.cmd_executor import register_commands as register_cmd_executor_comm
 from modules.code_analysis import register_commands as register_code_analysis_commands
 from modules.crm_transcribe import register_commands as register_crm_transcribe_commands
 from modules.custom_commands import register_commands as register_custom_commands_commands
+from modules.database_backups.service import apply_pending_restore
 from modules.delayed_execution import register_commands as register_delayed_execution_commands
 from modules.delayed_execution.scheduler import DelayedCommandRunner
 from modules.discussion_mode import register_commands as register_discussion_commands
@@ -124,6 +125,7 @@ def build_services(dispatcher: CommandDispatcher, voice_loop: VoiceAssistantLoop
 
 
 def compose(bus: MessageBus = message_bus) -> Composed:
+    apply_pending_restore()
     drop_removed_module_tables(settings.db_path)
     link_gpu_worker(get_power_service(), get_gpu_worker_client())
     dispatcher = build_dispatcher(settings.confirmation_ttl_seconds)

@@ -29,6 +29,7 @@ from modules.board_games.http_api import router as board_games_router
 from modules.code_analysis.http_api import router as code_analysis_router
 from modules.conversation_log import conversation_log
 from modules.custom_commands.http_api import router as custom_commands_router
+from modules.database_backups.http_api import router as database_backups_router
 from modules.delayed_execution.http_api import router as delayed_execution_router
 from modules.diagnostics.http_api import router as diagnostics_router
 from modules.english_learning.http_api import router as english_router
@@ -68,6 +69,7 @@ _ROUTERS: tuple[APIRouter, ...] = (
     network_router,
     system_router,
     diagnostics_router,
+    database_backups_router,
     gesture_control_router,
     commands_router,
     conversation_router,

@@ -39,6 +39,16 @@ def request_process_shutdown() -> None:
     terminate_self()
 
 
+def request_process_restart() -> bool:
+    """Stops only this process: the watchdog starts a new one. Without a
+    watchdog nobody would, so nothing is stopped and False is returned."""
+    if not is_supervised():
+        return False
+    logger.info("Restart requested; stopping this process for the watchdog to start a new one")
+    terminate_self()
+    return True
+
+
 def install_supervised_child_guard() -> ParentWatcher | None:
     if not is_supervised():
         return None

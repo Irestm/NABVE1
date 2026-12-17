@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { getProfileFact, runCommand, saveAboutMe, setProfileFact } from "../api/client";
 import { DESIGNS } from "../design/registry";
+import { BackupsPanel } from "./BackupsPanel";
 import { CustomCommandsPanel } from "./CustomCommandsPanel";
 import { DiagnosticsPanel } from "./DiagnosticsPanel";
 import { PersonalityPanel } from "./PersonalityPanel";
@@ -450,7 +451,10 @@ export function SettingsPanel({ designId, onDesignChange }: SettingsPanelProps):
             ) : tab === "power" ? (
               <PowerSettingsPanel />
             ) : tab === "diagnostics" ? (
-              <DiagnosticsPanel />
+              <>
+                <DiagnosticsPanel />
+                <BackupsPanel />
+              </>
             ) : tab === "code" ? (
               <div className="settings-panel__profile">
                 <div className="settings-panel__field">

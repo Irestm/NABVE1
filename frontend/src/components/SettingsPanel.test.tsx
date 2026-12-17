@@ -11,6 +11,7 @@ vi.mock("../design/registry", () => {
   return { DESIGNS: designs };
 });
 vi.mock("./CustomCommandsPanel", () => ({ CustomCommandsPanel: () => <div>custom-commands-stub</div> }));
+vi.mock("./BackupsPanel", () => ({ BackupsPanel: () => <div>backups-stub</div> }));
 vi.mock("./DiagnosticsPanel", () => ({ DiagnosticsPanel: () => <div>diagnostics-stub</div> }));
 vi.mock("./PersonalityPanel", () => ({ PersonalityPanel: () => <div>personality-stub</div> }));
 vi.mock("./PowerSettingsPanel", () => ({ PowerSettingsPanel: () => <div>power-stub</div> }));
@@ -211,6 +212,7 @@ describe("SettingsPanel", () => {
     expect(screen.getByText("power-stub")).toBeTruthy();
     tab("Диагностика");
     expect(screen.getByText("diagnostics-stub")).toBeTruthy();
+    expect(screen.getByText("backups-stub")).toBeTruthy();
   });
 
   it("генерация кода: подключённый Claude", async () => {

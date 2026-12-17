@@ -6,6 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+from typing import Literal
 
 from core.config import DATA_DIR
 from core.logger import get_logger
@@ -16,6 +17,7 @@ VERSION_TABLE: str = "schema_migrations"
 BACKUP_KEEP: int = 5
 _BACKUP_SUFFIX: str = ".db"
 
+BackupKind = Literal["migration", "manual", "before_restore"]
 MigrationStep = Callable[[sqlite3.Connection], None]
 
 
@@ -62,6 +64,7 @@ class BackupInfo:
     database: str
     created_at: datetime
     size_bytes: int
+    kind: BackupKind = "migration"
 
 
 _lock = threading.RLock()
@@ -116,6 +119,7 @@ def list_backups(database: str | None = None, directory: Path | None = None) -> 
                 database=name,
                 created_at=datetime.fromtimestamp(stat.st_mtime),
                 size_bytes=stat.st_size,
+                kind=_backup_kind(item),
             )
         )
     backups.sort(key=lambda backup: (backup.created_at, backup.path.name), reverse=True)
@@ -137,6 +141,30 @@ def restore_backup(backup_path: Path, db_path: Path) -> None:
             target.close()
             source.close()
         logger.info("Restored %s from backup %s", db_path, backup_path.name)
+
+
+def create_backup(db_path: Path, kind: Literal["manual", "before_restore"]) -> Path:
+    """Raises sqlite3.DatabaseError when the database itself is damaged."""
+    source = sqlite3.connect(f"{db_path.resolve().as_uri()}?mode=ro", uri=True)
+    try:
+        with _lock:
+            return _write_backup(source, db_path, kind)
+    finally:
+        source.close()
+
+
+def rotate_backups(database: str) -> None:
+    """Keeps the newest BACKUP_KEEP of each kind, so that automatic copies
+    never push out the ones the user made."""
+    by_kind: dict[BackupKind, list[BackupInfo]] = {}
+    for backup in list_backups(database):
+        by_kind.setdefault(backup.kind, []).append(backup)
+    for backups in by_kind.values():
+        for stale in backups[BACKUP_KEEP:]:
+            try:
+                stale.path.unlink()
+            except OSError:
+                logger.exception("Could not remove old backup %s", stale.path)
 
 
 def reset_cache() -> None:
@@ -255,37 +283,47 @@ def _backup_once(conn: sqlite3.Connection, path: Path, component: str, version: 
     resolved = str(path.resolve())
     if resolved in _backed_up or not _has_user_tables(conn):
         return
-    directory = backup_dir()
-    directory.mkdir(parents=True, exist_ok=True)
-    name = _database_name(path)
-    stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
-    target_path = directory / f"{name}--{stamp}--{component}-v{version}{_BACKUP_SUFFIX}"
     if conn.in_transaction:
         conn.commit()
-    target = sqlite3.connect(target_path)
-    try:
-        conn.backup(target)
-    finally:
-        target.close()
+    target_path = _write_backup(conn, path, f"{component}-v{version}")
     _backed_up.add(resolved)
     logger.info("Backed up %s to %s before migrating %s", path.name, target_path.name, component)
-    _rotate(directory, name)
+    rotate_backups(database_name(path))
 
 
-def _rotate(directory: Path, name: str) -> None:
-    for stale in list_backups(name, directory)[BACKUP_KEEP:]:
-        try:
-            stale.path.unlink()
-        except OSError:
-            logger.exception("Could not remove old backup %s", stale.path)
+def _write_backup(source: sqlite3.Connection, path: Path, label: str) -> Path:
+    """An interrupted or failed copy leaves no file that looks like a
+    backup."""
+    directory = backup_dir()
+    directory.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    target_path = directory / f"{database_name(path)}--{stamp}--{label}{_BACKUP_SUFFIX}"
+    partial_path = target_path.with_suffix(".partial")
+    target = sqlite3.connect(partial_path)
+    try:
+        source.backup(target)
+    except sqlite3.Error:
+        target.close()
+        partial_path.unlink(missing_ok=True)
+        raise
+    target.close()
+    partial_path.replace(target_path)
+    return target_path
 
 
-def _database_name(path: Path) -> str:
+def database_name(path: Path) -> str:
     try:
         relative = path.resolve().relative_to(DATA_DIR.resolve())
     except ValueError:
         relative = Path(path.name)
     return "_".join(relative.with_suffix("").parts)
+
+
+def _backup_kind(path: Path) -> BackupKind:
+    label = path.stem.split("--")[-1]
+    if label == "manual":
+        return "manual"
+    return "before_restore" if label == "before_restore" else "migration"
 
 
 def _backup_database_name(path: Path) -> str | None:
