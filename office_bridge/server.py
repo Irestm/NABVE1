@@ -205,12 +205,19 @@ class _RequestHandler(BaseHTTPRequestHandler):
                 return "error", str(exc), None
 
     @property
+    def _server_address(self) -> tuple[Any, ...]:
+        address: object = self.server.server_address
+        if not isinstance(address, tuple):
+            raise TypeError(f"Unexpected server address: {address!r}")
+        return address
+
+    @property
     def _bind_host(self) -> str:
-        return str(self.server.server_address[0])
+        return str(self._server_address[0])
 
     @property
     def _port(self) -> int:
-        return int(self.server.server_address[1])
+        return int(self._server_address[1])
 
     def _reject(self, rejection: bridge_auth.BridgeRejection | None) -> bool:
         if rejection is None:

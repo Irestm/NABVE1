@@ -14,7 +14,7 @@ logger = get_logger(__name__)
 SUPERVISED_ENV = "ASSISTANT_SUPERVISED"
 SUPERVISOR_PID_ENV = "ASSISTANT_SUPERVISOR_PID"
 
-ShutdownStep = tuple[str, Callable[[], None]]
+ShutdownStep = tuple[str, Callable[[], object]]
 
 
 def is_supervised() -> bool:
@@ -71,7 +71,7 @@ def run_bounded(steps: Sequence[ShutdownStep], timeout_seconds: float) -> list[s
     return unfinished
 
 
-def _run_step(name: str, step: Callable[[], None]) -> None:
+def _run_step(name: str, step: Callable[[], object]) -> None:
     try:
         step()
     except Exception:

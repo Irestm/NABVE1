@@ -181,7 +181,7 @@ def _list_headings(session: WinOfficeSession, params: dict[str, Any]) -> dict[st
     other than English — the id->NameLocal mapping is language-agnostic,
     only the direct string comparison would not have been."""
     document = session.require_word_document()
-    heading_style_names = {}
+    heading_style_names: dict[str, int] = {}
     for level in range(1, 10):
         try:
             heading_style_names[document.Styles(-(level + 1)).NameLocal] = level
@@ -191,11 +191,11 @@ def _list_headings(session: WinOfficeSession, params: dict[str, Any]) -> dict[st
     headings: list[dict[str, Any]] = []
     for paragraph in document.Paragraphs:
         style_name = paragraph.Range.Style.NameLocal
-        level = heading_style_names.get(style_name)
-        if level is None:
+        heading_level: int | None = heading_style_names.get(style_name)
+        if heading_level is None:
             continue
         text = paragraph.Range.Text.rstrip("\r\x07")
-        headings.append({"level": level, "text": text})
+        headings.append({"level": heading_level, "text": text})
     return {"headings": headings}
 
 

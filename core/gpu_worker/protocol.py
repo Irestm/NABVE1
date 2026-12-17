@@ -3,7 +3,7 @@ from __future__ import annotations
 import pickle
 import struct
 from dataclasses import dataclass, field
-from typing import Any, BinaryIO
+from typing import IO, Any
 
 SHUTDOWN_OP = "__shutdown__"
 GPU_ALLOWED_ENV = "ASSISTANT_GPU_WORKER_GPU"
@@ -40,14 +40,14 @@ class WorkerReady:
     device: str
 
 
-def write_frame(stream: BinaryIO, message: object) -> None:
+def write_frame(stream: IO[bytes], message: object) -> None:
     payload = pickle.dumps(message, protocol=pickle.HIGHEST_PROTOCOL)
     stream.write(_HEADER.pack(len(payload)))
     stream.write(payload)
     stream.flush()
 
 
-def read_frame(stream: BinaryIO) -> object | None:
+def read_frame(stream: IO[bytes]) -> object | None:
     header = _read_exact(stream, _HEADER.size)
     if header is None:
         return None
@@ -58,7 +58,7 @@ def read_frame(stream: BinaryIO) -> object | None:
     return pickle.loads(payload)
 
 
-def _read_exact(stream: BinaryIO, size: int) -> bytes | None:
+def _read_exact(stream: IO[bytes], size: int) -> bytes | None:
     if size == 0:
         return b""
     chunks: list[bytes] = []

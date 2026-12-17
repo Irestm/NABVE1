@@ -11,7 +11,7 @@ _WILDCARD_HOSTS: frozenset[str] = frozenset({"", "0.0.0.0", "::"})
 
 
 class HeaderSource(Protocol):
-    def get(self, name: str, default: str | None = None) -> str | None: ...
+    def get(self, name: str) -> str | None: ...
 
 
 class BridgeRejection:

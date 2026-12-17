@@ -35,11 +35,15 @@ _WU_SEARCH_SCRIPT = (
 _OPEN_APPLICATION_GRACE_SECONDS = 0.6
 
 
+def _windll() -> Any:
+    return ctypes.windll  # type: ignore[attr-defined]
+
+
 class WindowsAdapter(OSAdapter):
     def open_application(self, target: str, argv: Sequence[str] | None = None) -> bool:
         if not argv:
             try:
-                os.startfile(target)
+                os.startfile(target)  # type: ignore[attr-defined]
             except OSError as exc:
                 logger.exception("Failed to open application '%s': %s", target, exc)
                 return False
@@ -193,11 +197,11 @@ class WindowsAdapter(OSAdapter):
         return None
 
     def lock_screen(self) -> None:
-        if not ctypes.windll.user32.LockWorkStation():
+        if not _windll().user32.LockWorkStation():
             raise RuntimeError("LockWorkStation failed to lock the session.")
 
     def suspend(self) -> None:
-        if not ctypes.windll.powrprof.SetSuspendState(False, False, False):
+        if not _windll().powrprof.SetSuspendState(False, False, False):
             raise RuntimeError("SetSuspendState failed to put the machine to sleep.")
 
     _POWER_SCHEME_GUIDS = {
@@ -298,7 +302,7 @@ class WindowsAdapter(OSAdapter):
         else:
             params = f'/c del /f /q "{target}"'
 
-        result_code = ctypes.windll.shell32.ShellExecuteW(None, "runas", "cmd.exe", params, None, 0)
+        result_code = _windll().shell32.ShellExecuteW(None, "runas", "cmd.exe", params, None, 0)
         if _shell_execute_runas_failed(result_code):
             log_privileged_action(
                 "delete_folder",
@@ -336,7 +340,7 @@ class WindowsAdapter(OSAdapter):
         KLF_ACTIVATE = 0x00000001
         WM_INPUTLANGCHANGEREQUEST = 0x0050
 
-        user32 = ctypes.windll.user32
+        user32 = _windll().user32
         hkl = user32.LoadKeyboardLayoutW(klid, KLF_ACTIVATE)
         if not hkl:
             raise RuntimeError(f"LoadKeyboardLayoutW failed for layout {klid}")
@@ -355,7 +359,7 @@ class WindowsAdapter(OSAdapter):
         script = f"$list = New-WinUserLanguageList '{locale_tag}'; Set-WinUserLanguageList $list -Force"
         params = f'-NoProfile -Command "{script}"'
 
-        result_code = ctypes.windll.shell32.ShellExecuteW(None, "runas", "powershell.exe", params, None, 0)
+        result_code = _windll().shell32.ShellExecuteW(None, "runas", "powershell.exe", params, None, 0)
         launched = not _shell_execute_runas_failed(result_code)
         log_privileged_action(
             "change_system_locale",

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from typing import Any
 
 from core.voice.phrase_matching import fuzzy_contains_phrase, fuzzy_matches_any
 
@@ -9,7 +10,7 @@ from core.voice.phrase_matching import fuzzy_contains_phrase, fuzzy_matches_any
 @dataclass(frozen=True)
 class Command:
     name: str
-    params: dict[str, str]
+    params: dict[str, Any]
 
 
 _OPEN_APP_PATTERNS: dict[str, re.Pattern[str]] = {

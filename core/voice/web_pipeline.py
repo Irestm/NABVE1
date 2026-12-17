@@ -75,7 +75,7 @@ def _decode_uploaded_audio(data: bytes, suffix: str) -> Any:
     try:
         from faster_whisper.audio import decode_audio
     except ImportError:
-        from faster_whisper import decode_audio  # type: ignore[attr-defined]
+        from faster_whisper import decode_audio
 
     with tempfile.NamedTemporaryFile(suffix=suffix or ".webm") as tmp:
         tmp.write(data)

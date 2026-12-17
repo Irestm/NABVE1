@@ -4,11 +4,11 @@ import asyncio
 import hmac
 import html
 import os
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
@@ -75,6 +75,7 @@ from core.models import (
     MessagingOutboundAckRequest,
     MessagingOutboundItem,
     PendingMessageResponse,
+    RecordingStatus,
     SelectVoiceRequest,
     SpeakRequest,
     SpeakResponse,
@@ -82,6 +83,7 @@ from core.models import (
     SpotifyLoginResponse,
     SpotifyStatusResponse,
     StatusResponse,
+    SummaryStatus,
     TelegramAccountResponse,
     TelegramContactRequest,
     TelegramContactResponse,
@@ -94,9 +96,11 @@ from core.models import (
     TelegramLoginStartResponse,
     TextQueryRequest,
     TranscribeResponse,
+    TranscriptStatus,
     UIVisibilityRequest,
     VoiceLoopSignalResult,
     VoiceLoopStatus,
+    VoiceOption,
     VoiceOptionsResponse,
     VoiceQueryResponse,
     WordPressJobStatusResponse,
@@ -169,6 +173,7 @@ from modules.youtube_control import browser_control as youtube_browser_control
 from modules.youtube_control import service_layer as youtube_service_layer
 
 logger = get_logger(__name__)
+_T = TypeVar("_T")
 _background_tasks: set[asyncio.Task[None]] = set()
 
 _composed = compose()
@@ -276,6 +281,12 @@ _UNAUTHENTICATED_PATHS = {"/api/spotify/callback"}
 _WORDPRESS_UPLOAD_PREFIX = "/api/wordpress/upload"
 
 
+def _require_persisted(value: _T | None, field_name: str) -> _T:
+    if value is None:
+        raise RuntimeError(f"Persisted record is missing {field_name}")
+    return value
+
+
 def _token_matches(presented: str | None, expected: str) -> bool:
     if not presented or not expected:
         return False
@@ -290,7 +301,7 @@ def _request_token_allowed(path: str, presented: tuple[str | None, ...]) -> bool
 
 
 @app.middleware("http")
-async def require_api_token(request: Request, call_next):  # type: ignore[no-untyped-def]
+async def require_api_token(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
     """With LAN access enabled (see core/config.py's resolve_bind_host) every
     /api/* route below — including dangerous=True commands like
     ui_action/messaging_reply, gated only by a two-step dispatch+confirm
@@ -383,7 +394,7 @@ async def list_delayed_tasks() -> list[DelayedTaskResponse]:
     tasks = await asyncio.to_thread(delayed_execution_service_layer.list_pending, DelayedExecutionUnitOfWork())
     return [
         DelayedTaskResponse(
-            id=task.id,
+            id=_require_persisted(task.id, "delayed task id"),
             original_text=task.original_text,
             command_name=task.command_name,
             run_at=task.run_at.isoformat(),
@@ -528,7 +539,14 @@ async def voice_query(audio: UploadFile = File(...), language: str | None = Form
     except Exception:
         logger.exception("Unhandled error processing /api/voice/query")
         raise HTTPException(status_code=500, detail="Internal error while processing the voice query.") from None
-    return result
+    return VoiceQueryResponse(
+        transcribed_text=result.transcribed_text,
+        reply_text=result.reply_text,
+        language=result.language,
+        audio_wav_base64=result.audio_wav_base64,
+        status=result.status,
+        token=result.token,
+    )
 
 
 @app.post("/api/voice/transcribe", response_model=TranscribeResponse)
@@ -860,7 +878,7 @@ async def voice_speak(request: SpeakRequest) -> SpeakResponse:
 @app.get("/api/voice/voices", response_model=VoiceOptionsResponse)
 async def get_voice_options() -> VoiceOptionsResponse:
     voices, selected = web_pipeline.list_voices()
-    return VoiceOptionsResponse(voices=voices, selected=selected)
+    return VoiceOptionsResponse(voices=[VoiceOption.model_validate(voice) for voice in voices], selected=selected)
 
 
 @app.post("/api/voice/voices/select", response_model=VoiceOptionsResponse)
@@ -870,7 +888,7 @@ async def select_voice_option(request: SelectVoiceRequest) -> VoiceOptionsRespon
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     voices, selected = web_pipeline.list_voices()
-    return VoiceOptionsResponse(voices=voices, selected=selected)
+    return VoiceOptionsResponse(voices=[VoiceOption.model_validate(voice) for voice in voices], selected=selected)
 
 
 @app.get("/api/lan_url", response_model=LanUrlResponse)
@@ -1279,16 +1297,16 @@ def _meeting_recording_response(recording: MeetingRecording) -> MeetingRecording
     return MeetingRecordingResponse(
         id=recording.id,
         created_at=recording.created_at.isoformat(),
-        status=recording.status.value,
+        status=RecordingStatus(recording.status.value),
         error=recording.error,
         duration_seconds=recording.duration_seconds,
         size_bytes=recording.size_bytes,
         mic_only=recording.mic_only,
         context_label=recording.context_label,
-        transcript_status=recording.transcript_status.value,
+        transcript_status=TranscriptStatus(recording.transcript_status.value),
         transcript_progress=recording.transcript_progress,
         transcript_error=recording.transcript_error,
-        summary_status=recording.summary_status.value,
+        summary_status=SummaryStatus(recording.summary_status.value),
         summary_error=recording.summary_error,
     )
 
@@ -1529,7 +1547,7 @@ async def get_fitness_profile() -> FitnessBioProfileResponse | None:
 async def update_fitness_profile(request: FitnessBioProfileUpdateRequest) -> FitnessBioProfileResponse:
     snapshot = await asyncio.to_thread(
         fitness_service_layer.update_bio_profile,
-        sex=request.sex,
+        sex=request.sex,  # type: ignore[arg-type]
         age=request.age,
         height_cm=request.height_cm,
         weight_kg=request.weight_kg,
@@ -1541,7 +1559,10 @@ async def update_fitness_profile(request: FitnessBioProfileUpdateRequest) -> Fit
 async def get_fitness_weight_history() -> list[FitnessWeightHistoryEntryResponse]:
     history = await asyncio.to_thread(fitness_service_layer.list_weight_history)
     return [
-        FitnessWeightHistoryEntryResponse(weight_kg=entry.weight_kg, recorded_at=entry.updated_at.isoformat())  # type: ignore[union-attr]
+        FitnessWeightHistoryEntryResponse(
+            weight_kg=_require_persisted(entry.weight_kg, "weight_kg"),
+            recorded_at=_require_persisted(entry.updated_at, "updated_at").isoformat(),
+        )
         for entry in history
     ]
 
@@ -1665,7 +1686,11 @@ async def delete_fitness_meal(meal_id: int) -> dict[str, bool]:
 async def list_fitness_progress_photos() -> list[FitnessProgressPhotoResponse]:
     photos = await asyncio.to_thread(fitness_service_layer.list_progress_photos)
     return [
-        FitnessProgressPhotoResponse(id=p.id, note=p.note, taken_at=p.taken_at.isoformat())  # type: ignore[union-attr]
+        FitnessProgressPhotoResponse(
+            id=_require_persisted(p.id, "progress photo id"),
+            note=p.note,
+            taken_at=_require_persisted(p.taken_at, "taken_at").isoformat(),
+        )
         for p in photos
     ]
 
@@ -1678,7 +1703,11 @@ async def add_fitness_progress_photo(
     suffix = Path(photo.filename or "").suffix or ".jpg"
     saved_path = await asyncio.to_thread(fitness_progress_photos.save_photo_bytes, data, suffix)
     record = await asyncio.to_thread(fitness_service_layer.add_progress_photo, str(saved_path), note)
-    return FitnessProgressPhotoResponse(id=record.id, note=record.note, taken_at=record.taken_at.isoformat())  # type: ignore[union-attr]
+    return FitnessProgressPhotoResponse(
+        id=_require_persisted(record.id, "progress photo id"),
+        note=record.note,
+        taken_at=_require_persisted(record.taken_at, "taken_at").isoformat(),
+    )
 
 
 @app.get("/api/fitness/progress_photos/{photo_id}/file")
