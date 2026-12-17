@@ -4,8 +4,8 @@ from modules.password_manager.domain import Credential
 from modules.password_manager.ports import CredentialStorePort
 
 
-def store(store: CredentialStorePort, service: str, username: str, password: str) -> None:
-    credential = Credential(service=service, username=username, password=password)
+def store(store: CredentialStorePort, service: str | None, username: str | None, password: str | None) -> None:
+    credential = Credential(service=service or "", username=username or "", password=password or "")
     store.store_password(credential.service, credential.username, credential.password)
 
 

@@ -14,7 +14,7 @@ class YouTubeApiError(RuntimeError):
 
 
 async def search_video(api_key: str, query: str) -> VideoResult | None:
-    params = {
+    params: dict[str, str | int] = {
         "key": api_key,
         "q": query,
         "part": "snippet",

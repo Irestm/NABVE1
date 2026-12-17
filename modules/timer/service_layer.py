@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from typing import TypedDict
 
 from core.logger import get_logger
 from core.message_bus import MessageBus, message_bus
@@ -16,6 +17,12 @@ class _ActiveTimer:
     label: str
     task: asyncio.Task
     ends_at: datetime
+
+
+class ActiveTimerInfo(TypedDict):
+    id: int
+    label: str
+    remaining_seconds: int
 
 
 _active_timers: dict[int, _ActiveTimer] = {}
@@ -58,7 +65,7 @@ def cancel_timer(timer_id: int) -> bool:
     return True
 
 
-def list_active_timers(now: datetime | None = None) -> list[dict[str, object]]:
+def list_active_timers(now: datetime | None = None) -> list[ActiveTimerInfo]:
     reference = now or datetime.now()
     return [
         {

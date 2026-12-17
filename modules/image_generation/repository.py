@@ -56,7 +56,10 @@ class GeneratedImageRepository(AbstractRepository[GeneratedImage, int]):
             f"INSERT INTO {_TABLE} (dir_path, prompt, source, created_at) VALUES (?, ?, ?, ?)",
             (item.dir_path, item.prompt, item.source, created_at.isoformat()),
         )
-        return int(cursor.lastrowid)
+        row_id: int | None = cursor.lastrowid
+        if row_id is None:
+            raise RuntimeError(f"INSERT INTO {_TABLE} не вернул lastrowid")
+        return row_id
 
     def get(self, key: int) -> GeneratedImage | None:
         row = self._conn.execute(f"SELECT * FROM {_TABLE} WHERE id = ?", (key,)).fetchone()

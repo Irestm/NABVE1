@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ast
+import os
 import re
 import shutil
 import threading
@@ -303,14 +304,14 @@ def start_hot_reload() -> Any | None:
         def on_deleted(self, event: FileSystemEvent) -> None:
             if event.is_directory:
                 return
-            path = Path(event.src_path)
+            path = Path(os.fsdecode(event.src_path))
             if path.parent == PLUGINS_DIR and path.suffix == ".py":
                 registry.unregister_by_path(path)
 
         def _maybe_reload(self, event: FileSystemEvent) -> None:
             if event.is_directory:
                 return
-            path = Path(event.src_path)
+            path = Path(os.fsdecode(event.src_path))
             if path.parent != PLUGINS_DIR or path.suffix != ".py" or path.name.startswith("_"):
                 return
             time.sleep(0.15)

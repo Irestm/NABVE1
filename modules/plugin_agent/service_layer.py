@@ -199,9 +199,12 @@ async def process_next_ready_candidate(uow: PluginAgentUnitOfWork, bus: MessageB
             uow.commit()
         return
 
+    plugin_name = result.plugin_name
+    if plugin_name is None:
+        raise RuntimeError(f"Plugin generation for candidate #{candidate.id} succeeded without plugin_name")
     safety_flags = result.safety_report.flags if result.safety_report else []
     candidate.status = GapCandidateStatus.REQUIRES_REVIEW if safety_flags else GapCandidateStatus.PENDING_REVIEW
-    candidate.generated_plugin_name = result.plugin_name
+    candidate.generated_plugin_name = plugin_name
     candidate.generated_plugin_path = str(result.plugin_path)
     candidate.safety_flags = safety_flags
     candidate.error = None
@@ -211,14 +214,14 @@ async def process_next_ready_candidate(uow: PluginAgentUnitOfWork, bus: MessageB
     logger.info(
         "Plugin candidate #%s generated -> %s (status=%s, flags=%d)",
         candidate.id,
-        result.plugin_name,
+        plugin_name,
         candidate.status.value,
         len(safety_flags),
     )
     await bus.publish(
         PluginCandidateReadyForReview(
             candidate_id=candidate.id,
-            plugin_name=result.plugin_name,
+            plugin_name=plugin_name,
             requires_manual_review=bool(safety_flags),
         )
     )

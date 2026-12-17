@@ -73,22 +73,25 @@ async def _handle_reply(params: dict[str, Any]) -> dict[str, Any]:
         raise ValueError(f"Нет ожидающего сообщения с id {message_id}.")
     if pending.source != "telegram":
         raise ValueError(f"Ответ пока не поддерживается для источника '{pending.source}'.")
+    pending_id = pending.id
+    if pending_id is None:
+        raise RuntimeError(f"Сообщение {message_id} загружено из базы без id.")
 
     service_layer.queue_outbound_message(MessagingUnitOfWork(), pending.source, pending.sender_identifier, text)
 
     expected_received_at = params.get("expected_received_at")
     if expected_received_at is None:
-        service_layer.mark_replied(MessagingUnitOfWork(), pending.id)
+        service_layer.mark_replied(MessagingUnitOfWork(), pending_id)
     else:
-        current = service_layer.get_message(MessagingUnitOfWork(), pending.id)
+        current = service_layer.get_message(MessagingUnitOfWork(), pending_id)
         unchanged = (
             current is not None
             and current.received_at is not None
             and current.received_at.isoformat() == expected_received_at
         )
         if unchanged:
-            service_layer.mark_replied(MessagingUnitOfWork(), pending.id)
-    return {"message_id": pending.id, "message": "Отправлено."}
+            service_layer.mark_replied(MessagingUnitOfWork(), pending_id)
+    return {"message_id": pending_id, "message": "Отправлено."}
 
 
 async def _handle_snooze(params: dict[str, Any]) -> dict[str, Any]:

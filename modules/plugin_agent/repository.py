@@ -89,7 +89,10 @@ class GapCandidateRepository(AbstractRepository[GapCandidate, int]):
                 (item.last_seen or datetime.now()).isoformat(),
             ),
         )
-        return int(cursor.lastrowid)
+        row_id: int | None = cursor.lastrowid
+        if row_id is None:
+            raise RuntimeError(f"INSERT INTO {_TABLE_CANDIDATES} не вернул lastrowid")
+        return row_id
 
     def get(self, key: int) -> GapCandidate | None:
         row = self._conn.execute(f"SELECT * FROM {_TABLE_CANDIDATES} WHERE id = ?", (key,)).fetchone()

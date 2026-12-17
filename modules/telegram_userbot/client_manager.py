@@ -54,7 +54,11 @@ async def connect_account(account: TelegramAccount) -> bool:
     credentials or this account's stored session are missing/invalid, so a
     broken account can't take down the others (see connect_all_stored_accounts,
     called once at startup for every stored row)."""
-    if account.id in _clients:
+    account_id = account.id
+    if account_id is None:
+        logger.warning("Cannot connect Telegram account '%s': account is not persisted", account.label)
+        return False
+    if account_id in _clients:
         return True
     credentials = login.get_app_credentials()
     session_string = get_secret(account.session_secret_name)
@@ -74,7 +78,7 @@ async def connect_account(account: TelegramAccount) -> bool:
         return False
 
     client.add_event_handler(lambda event: _forward_incoming(account, event), events.NewMessage(incoming=True))
-    _clients[account.id] = client
+    _clients[account_id] = client
     logger.info("Connected Telegram userbot account '%s'", account.label)
     return True
 

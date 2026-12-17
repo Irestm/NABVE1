@@ -31,7 +31,8 @@ _CHROMIUM_WM_CLASSES = {
 
 
 def _looks_like_chromium(active: ActiveWindow) -> bool:
-    return bool(active.wm_class) and active.wm_class.lower() in _CHROMIUM_WM_CLASSES
+    wm_class = active.wm_class
+    return wm_class is not None and wm_class.lower() in _CHROMIUM_WM_CLASSES
 
 
 async def _list_elements(active: ActiveWindow) -> list[UIElement]:

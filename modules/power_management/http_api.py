@@ -46,7 +46,11 @@ def _service() -> PowerService:
 
 def _state(service: PowerService, snapshot: PowerSnapshot) -> PowerStateModel:
     worker = service.worker_status()
-    device = worker.device if worker.device in ("cuda", "cpu") else None
+    device: Literal["cuda", "cpu"] | None = None
+    if worker.device == "cuda":
+        device = "cuda"
+    elif worker.device == "cpu":
+        device = "cpu"
     return PowerStateModel(
         on_battery=snapshot.on_battery,
         mode=snapshot.settings.mode,

@@ -46,7 +46,7 @@ class UnsafeInstallerContextError(Exception):
 
 def _require_cv2() -> ModuleType:
     try:
-        import cv2  # type: ignore[import-untyped]
+        import cv2
     except ImportError as exc:
         raise RuntimeError(
             "Installer screen fallback requires OpenCV. Install: pip install opencv-python-headless"
