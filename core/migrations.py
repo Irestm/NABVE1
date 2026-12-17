@@ -163,15 +163,20 @@ def _migrate(conn: sqlite3.Connection, migration_set: MigrationSet, path: Path |
     foreign_keys = bool(conn.execute("PRAGMA foreign_keys").fetchone()[0])
     if conn.in_transaction:
         conn.commit()
+    dangling_before = len(conn.execute("PRAGMA foreign_key_check").fetchall())
     conn.isolation_level = None
     conn.execute("PRAGMA foreign_keys = OFF")
     try:
         for migration in migration_set.migrations[version:]:
             _apply(conn, migration_set.component, migration)
             logger.info("Migrated %s to version %d", migration_set.component, migration.version)
-        broken = conn.execute("PRAGMA foreign_key_check").fetchall()
-        if broken:
-            logger.warning("%s: %d rows with dangling references after migration", migration_set.component, len(broken))
+        dangling_after = len(conn.execute("PRAGMA foreign_key_check").fetchall())
+        if dangling_after > dangling_before:
+            logger.warning(
+                "%s: migration left %d new rows with dangling references",
+                migration_set.component,
+                dangling_after - dangling_before,
+            )
     finally:
         conn.execute(f"PRAGMA foreign_keys = {'ON' if foreign_keys else 'OFF'}")
         conn.isolation_level = isolation_level

@@ -238,3 +238,22 @@ def test_recreated_file_at_same_path_is_migrated_again(tmp_path: Path) -> None:
     run_migrations(conn, NOTES)
     assert _columns(conn, "notes") == ["id", "body", "pinned"]
     conn.close()
+
+
+def test_only_new_dangling_references_are_reported(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
+    db = tmp_path / "a.db"
+    seed = sqlite3.connect(db)
+    seed.execute("CREATE TABLE parent (id INTEGER PRIMARY KEY)")
+    seed.execute("CREATE TABLE child (parent_id INTEGER REFERENCES parent(id))")
+    seed.execute("INSERT INTO child VALUES (42)")
+    seed.commit()
+    seed.close()
+    conn = open_connection(db)
+    with caplog.at_level("WARNING", logger="core.migrations"):
+        run_migrations(conn, NOTES)
+    assert "dangling" not in caplog.text
+    orphaning = MigrationSet("orphans", (Migration(1, script="INSERT INTO child VALUES (7);"),))
+    with caplog.at_level("WARNING", logger="core.migrations"):
+        run_migrations(conn, orphaning)
+    assert "orphans: migration left 1 new rows with dangling references" in caplog.text
+    conn.close()
