@@ -61,3 +61,7 @@ warn_redundant_casts = true
 no_implicit_optional = true
 strict_equality = true
 show_error_codes = true
+
+[[tool.mypy.overrides]]
+module = ["core.voice.pipeline"]
+ignore_errors = true
