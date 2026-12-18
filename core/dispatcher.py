@@ -160,14 +160,33 @@ class CommandDispatcher:
             )
 
 
+_POWER_EXECUTABLES: frozenset[str] = frozenset(
+    {"poweroff", "reboot", "shutdown", "halt", "systemctl", "init", "telinit", "loginctl", "kexec", "logoff"}
+)
+
+
+def _is_power_executable(target: str) -> bool:
+    tokens = target.strip().split()
+    if not tokens:
+        return False
+    name = tokens[0].replace("\\", "/").rsplit("/", 1)[-1].lower()
+    if name.endswith(".exe"):
+        name = name[: -len(".exe")]
+    return name in _POWER_EXECUTABLES
+
+
 async def _handle_open_app(params: dict[str, Any]) -> dict[str, Any]:
     target = params.get("target")
     if not target:
         raise ValueError("Не указано, что открыть.")
+    if _is_power_executable(target):
+        raise ValueError(t(msg.POWER_APP_REFUSED))
     from modules.app_catalog.catalog import find_launch_argv
 
     adapter = get_os_adapter()
     catalog_argv = await asyncio.to_thread(find_launch_argv, target)
+    if catalog_argv and _is_power_executable(catalog_argv[0]):
+        raise ValueError(t(msg.POWER_APP_REFUSED))
     if catalog_argv:
         success = await asyncio.to_thread(adapter.open_application, target, catalog_argv)
     else:

@@ -3,6 +3,11 @@ from __future__ import annotations
 from core.i18n import Message
 
 SCREEN_LOCKED = Message("Экран заблокирован.", "Екран заблоковано.", "The screen is locked.")
+POWER_APP_REFUSED = Message(
+    "Это команда выключения или перезагрузки — скажите «выключи компьютер» или «перезагрузи компьютер».",
+    "Це команда вимкнення або перезавантаження — скажіть «вимкни комп'ютер» або «перезавантаж комп'ютер».",
+    'That is a shutdown or restart command — say "shut down the computer" or "restart the computer".',
+)
 SUSPENDING = Message(
     "Перевожу компьютер в спящий режим.", "Переводжу комп'ютер у режим сну.", "Putting the computer to sleep."
 )

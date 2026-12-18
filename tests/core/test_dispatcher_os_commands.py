@@ -317,3 +317,32 @@ def test_move_mouse_requires_coordinates_and_forwards_ints(adapter: _FakeAdapter
 
     _run(dispatcher_module._handle_move_mouse({"x": "5", "y": "6"}))
     assert adapter.calls == [("move_mouse", (5, 6))]
+
+
+@pytest.mark.parametrize(
+    "target",
+    [
+        "poweroff",
+        "reboot",
+        "/usr/sbin/shutdown -h now",
+        "systemctl poweroff",
+        "SHUTDOWN.EXE /s",
+        "C:\\Windows\\System32\\shutdown.exe",
+    ],
+)
+def test_open_app_refuses_power_executables(adapter: _FakeAdapter, target: str) -> None:
+    with pytest.raises(ValueError, match="выключи компьютер"):
+        _run(dispatcher_module._handle_open_app({"target": target}))
+
+    assert adapter.calls == []
+
+
+def test_open_app_refuses_catalog_entry_pointing_to_power_executable(
+    adapter: _FakeAdapter, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(catalog_module, "find_launch_argv", lambda target: ("/usr/bin/systemctl", "reboot"))
+
+    with pytest.raises(ValueError, match="выключи компьютер"):
+        _run(dispatcher_module._handle_open_app({"target": "перезапуск"}))
+
+    assert adapter.calls == []
