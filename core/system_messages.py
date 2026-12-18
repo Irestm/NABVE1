@@ -129,6 +129,18 @@ NO_UPDATE_TOOL = Message(
 CONFIRMATION_REQUIRED = Message(
     "Это действие требует подтверждения.", "Ця дія потребує підтвердження.", "This action needs confirmation."
 )
+CONFIRMATION_QUESTIONS: dict[str, Message] = {
+    "shutdown": Message(
+        "Выключить компьютер? Скажите «да» или «нет».",
+        "Вимкнути комп'ютер? Скажіть «так» або «ні».",
+        "Shut down the computer? Say yes or no.",
+    ),
+    "restart": Message(
+        "Перезагрузить компьютер? Скажите «да» или «нет».",
+        "Перезавантажити комп'ютер? Скажіть «так» або «ні».",
+        "Restart the computer? Say yes or no.",
+    ),
+}
 CONFIRMATION_EXPIRED = Message(
     "Неизвестный или просроченный токен подтверждения.",
     "Невідомий або прострочений токен підтвердження.",

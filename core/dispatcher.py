@@ -101,7 +101,7 @@ class CommandDispatcher:
             return CommandResponse(
                 status=CommandStatus.CONFIRMATION_REQUIRED,
                 command=command,
-                message=t(msg.CONFIRMATION_REQUIRED),
+                message=t(msg.CONFIRMATION_QUESTIONS.get(command, msg.CONFIRMATION_REQUIRED)),
                 token=token,
             )
 

@@ -320,7 +320,7 @@ def test_voice_query_dangerous_command_returns_token_without_running(
 
     assert result.status == "confirmation_required"
     assert result.token
-    assert "подтверждение" in result.reply_text
+    assert result.reply_text == "Выключить компьютер? Скажите «да» или «нет»."
     assert executed == []
 
 
