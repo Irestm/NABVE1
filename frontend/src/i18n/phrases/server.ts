@@ -489,6 +489,14 @@ export const serverPhrases = {
     "Не вдалося створити копію: {error}",
     "Could not create a backup: {error}",
   ],
+  "Резервная копия пустая.": [
+    "Резервна копія порожня.",
+    "The backup is empty.",
+  ],
+  "Резервная копия от другой базы данных.": [
+    "Резервна копія від іншої бази даних.",
+    "The backup belongs to a different database.",
+  ],
   "Резервная копия повреждена.": [
     "Резервну копію пошкоджено.",
     "The backup is damaged.",

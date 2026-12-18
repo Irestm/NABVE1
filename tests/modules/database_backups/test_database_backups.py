@@ -160,3 +160,49 @@ def test_restart_stops_only_this_process_and_only_under_the_watchdog(monkeypatch
     assert shutdown.request_process_restart() is False and stopped == []
     monkeypatch.setenv(shutdown.SUPERVISED_ENV, "1")
     assert shutdown.request_process_restart() is True and stopped == [True]
+
+
+def _replace_backup(path: Path, statements: list[str]) -> None:
+    path.unlink()
+    connection = sqlite3.connect(path)
+    for statement in statements:
+        connection.execute(statement)
+    connection.commit()
+    connection.close()
+
+
+def test_empty_backup_is_refused_and_the_database_is_untouched(tmp_path: Path) -> None:
+    db = tmp_path / "assistant.db"
+    _write(db, "current")
+    (name,) = service.create_manual_backups()
+    _replace_backup(
+        tmp_path / "backups" / name,
+        [f"CREATE TABLE {migrations.VERSION_TABLE} (component TEXT PRIMARY KEY, version INTEGER NOT NULL)"],
+    )
+    response = client.post("/api/backups/restore", json={"name": name})
+    assert response.status_code == 422
+    assert response.json()["detail"] == "Резервная копия пустая."
+    service.apply_pending_restore()
+    assert _read(db) == "current"
+
+
+def test_backup_of_another_database_is_refused(tmp_path: Path) -> None:
+    db = tmp_path / "assistant.db"
+    _write(db, "current")
+    (name,) = service.create_manual_backups()
+    _replace_backup(tmp_path / "backups" / name, ["CREATE TABLE episodes (title TEXT)"])
+    with pytest.raises(service.BackupMismatchError, match="другой базы"):
+        service.request_restore(name)
+    assert _read(db) == "current"
+
+
+def test_mismatch_found_only_at_start_leaves_the_database_untouched(tmp_path: Path) -> None:
+    db = tmp_path / "assistant.db"
+    _write(db, "current")
+    (name,) = service.create_manual_backups()
+    service.request_restore(name)
+    _replace_backup(tmp_path / "backups" / name, ["CREATE TABLE episodes (title TEXT)"])
+    service.apply_pending_restore()
+    result = service.last_restore()
+    assert result is not None and result.error == "Резервная копия от другой базы данных."
+    assert _read(db) == "current"

@@ -10,6 +10,7 @@ from pydantic import BaseModel, ValidationError
 from core.config import DATA_DIR
 from core.logger import get_logger
 from core.migrations import (
+    VERSION_TABLE,
     BackupInfo,
     backup_dir,
     create_backup,
@@ -31,6 +32,10 @@ class BackupNotFoundError(LookupError):
 
 
 class BackupDamagedError(RuntimeError):
+    pass
+
+
+class BackupMismatchError(BackupDamagedError):
     pass
 
 
@@ -78,6 +83,7 @@ def request_restore(backup_name: str) -> str:
     else has the database open."""
     backup = _find(backup_name)
     _check_integrity(backup.path)
+    _check_matches(backup.path, databases()[backup.database])
     pending = PendingRestore(restore_id=uuid.uuid4().hex, backup=backup_name)
     _state_file(_PENDING_FILE).write_text(pending.model_dump_json(), encoding="utf-8")
     logger.info("Restore of %s is scheduled for the next start", backup_name)
@@ -128,6 +134,7 @@ def _restore(backup: BackupInfo) -> None:
     the oldest."""
     _check_integrity(backup.path)
     target = databases()[backup.database]
+    _check_matches(backup.path, target)
     try:
         create_backup(target, "before_restore")
     except sqlite3.DatabaseError as error:
@@ -160,6 +167,30 @@ def _check_integrity(path: Path) -> None:
         raise BackupDamagedError("Резервная копия повреждена.") from error
     if verdict is None or verdict[0] != "ok":
         raise BackupDamagedError("Резервная копия повреждена.")
+
+
+def _user_tables(path: Path) -> set[str]:
+    connection = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
+    try:
+        rows = connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'").fetchall()
+    finally:
+        connection.close()
+    return {str(name) for (name,) in rows if not str(name).startswith("sqlite_") and name != VERSION_TABLE}
+
+
+def _check_matches(backup_path: Path, target: Path) -> None:
+    """A copy without the user's tables, or one that shares no table with
+    the database it would replace, belongs to something else."""
+    backup_tables = _user_tables(backup_path)
+    if not backup_tables:
+        raise BackupMismatchError("Резервная копия пустая.")
+    try:
+        target_tables = _user_tables(target)
+    except sqlite3.DatabaseError:
+        logger.warning("%s cannot be read; restoring without comparing tables", target.name)
+        return
+    if target_tables and not backup_tables & target_tables:
+        raise BackupMismatchError("Резервная копия от другой базы данных.")
 
 
 def _find(backup_name: str) -> BackupInfo:
