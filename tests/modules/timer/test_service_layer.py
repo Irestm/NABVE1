@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import asyncio
+import threading
+from collections.abc import Iterator
 from datetime import datetime, timedelta
 
 import pytest
@@ -19,6 +21,62 @@ def _reset_module_state() -> None:
         active.task.cancel()
     service_layer._active_timers.clear()
     service_layer._stopwatch_started_at = None
+    service_layer.bind_loop(None)
+
+
+@pytest.fixture
+def server_loop() -> Iterator[asyncio.AbstractEventLoop]:
+    loop = asyncio.new_event_loop()
+    thread = threading.Thread(target=loop.run_forever, daemon=True)
+    thread.start()
+    service_layer.bind_loop(loop)
+    yield loop
+    service_layer.bind_loop(None)
+    loop.call_soon_threadsafe(loop.stop)
+    thread.join(timeout=5)
+    loop.close()
+
+
+def _recording_bus() -> tuple[MessageBus, list[TimerFired], threading.Event]:
+    bus = MessageBus()
+    received: list[TimerFired] = []
+    fired = threading.Event()
+
+    async def handler(event: TimerFired) -> None:
+        received.append(event)
+        fired.set()
+
+    bus.subscribe(TimerFired, handler)
+    return bus, received, fired
+
+
+def test_timer_started_inside_a_finished_voice_turn_still_fires(server_loop: asyncio.AbstractEventLoop) -> None:
+    bus, received, fired = _recording_bus()
+
+    async def voice_turn() -> int:
+        return service_layer.start_timer(0.05, "Чай", bus=bus)
+
+    timer_id = asyncio.run(voice_turn())
+
+    assert fired.wait(timeout=5)
+    assert received == [TimerFired(timer_id=timer_id, label="Чай", message="Чай: время вышло.")]
+    assert timer_id not in service_layer._active_timers
+
+
+def test_timer_from_a_finished_voice_turn_can_be_listed_and_cancelled(
+    server_loop: asyncio.AbstractEventLoop,
+) -> None:
+    bus, received, fired = _recording_bus()
+
+    async def voice_turn() -> int:
+        return service_layer.start_timer(0.2, "Пицца", bus=bus)
+
+    timer_id = asyncio.run(voice_turn())
+
+    assert [timer["id"] for timer in service_layer.list_active_timers()] == [timer_id]
+    assert service_layer.cancel_timer(timer_id) is True
+    assert not fired.wait(timeout=0.4)
+    assert received == []
 
 
 async def test_start_timer_fires_timer_fired_after_it_elapses() -> None:

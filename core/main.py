@@ -50,6 +50,7 @@ from modules.power_management.http_api import router as power_router
 from modules.spotify_control.http_api import router as spotify_control_router
 from modules.telegram_userbot import client_manager as telegram_client_manager
 from modules.telegram_userbot.http_api import router as telegram_userbot_router
+from modules.timer import service_layer as timer_service_layer
 from modules.wordpress_bridge.http_api import router as wordpress_bridge_router
 from modules.youtube_control import browser_control as youtube_browser_control
 from modules.youtube_control.http_api import router as youtube_control_router
@@ -99,6 +100,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     parent_watcher = install_supervised_child_guard()
     await asyncio.to_thread(conversation_log.clear)
     gesture_controller.bind_loop(asyncio.get_running_loop())
+    timer_service_layer.bind_loop(asyncio.get_running_loop())
     await asyncio.to_thread(gesture_cursor_zoom.recover_if_stale)
     await asyncio.to_thread(meeting_service_layer.recover_after_restart, MeetingRecordingUnitOfWork())
     await asyncio.to_thread(meeting_service_layer.cleanup_orphaned_directories, MeetingRecordingUnitOfWork())
