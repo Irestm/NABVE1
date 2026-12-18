@@ -1,0 +1,5 @@
+# Only for computers with an NVIDIA GPU, on top of any other lock file:
+# ctranslate2 (faster-whisper) is built against CUDA 12 and looks for its
+# cuBLAS, while torch brings CUDA 13 or none. Hundreds of megabytes, so the
+# app installer adds it only where it finds an NVIDIA driver.
+nvidia-cublas-cu12>=12.4,<13 ; sys_platform == 'linux' or sys_platform == 'win32'

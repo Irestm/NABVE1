@@ -6,7 +6,7 @@ import https from "node:https";
 import path from "node:path";
 import { verifyFileSha256 } from "./fileHash";
 
-const SETUP_SCHEMA_VERSION = 8;
+const SETUP_SCHEMA_VERSION = 9;
 
 const PYTHON_MIN_MAJOR = 3;
 const PYTHON_MIN_MINOR = 12;
@@ -247,6 +247,15 @@ async function findWindowsStockfishAfterInstall(): Promise<string | null> {
   return findFileRecursive(path.join(base, packageDir), /^stockfish.*\.exe$/i, 3);
 }
 
+async function hasNvidiaGpu(): Promise<boolean> {
+  try {
+    await runCommand("nvidia-smi", "nvidia-smi", ["-L"]);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function installLinuxSystemPackages(): Promise<void> {
   const user = process.env.USER ?? "";
   const addToVideoGroup = /^[a-z_][a-z0-9_-]*$/.test(user)
@@ -458,6 +467,21 @@ export async function runSetup(onProgress: (progress: SetupProgress) => void): P
     "-r",
     requirementsPath,
   ]);
+
+  if (await hasNvidiaGpu()) {
+    onProgress({ step: "Подключаю видеокарту...", percent: 65 });
+    const cudaRequirementsPath = path.join(backendResourcesDir(), "requirements-cuda.lock");
+    await runCommand("pip install cuda", venvPython, [
+      "-m",
+      "pip",
+      "install",
+      "--require-hashes",
+      "-r",
+      cudaRequirementsPath,
+    ]).catch((error: unknown) => {
+      void appendSetupLog(`[pip install cuda] failed, speech recognition will use the CPU: ${String(error)}`);
+    });
+  }
 
   onProgress({ step: "Скачиваю языковую модель...", percent: 70 });
   await runCommand("spacy download", venvPython, ["-m", "spacy", "download", "en_core_web_sm"]);

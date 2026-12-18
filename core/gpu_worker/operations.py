@@ -7,6 +7,7 @@ from typing import Any
 import numpy as np
 
 from core.gpu_worker.context import WorkerContext
+from core.gpu_worker.cuda_libraries import preload_cublas
 from core.logger import get_logger
 from core.voice.whisper_engine import (
     CPU_DEVICE,
@@ -28,6 +29,7 @@ def _ctranslate2_cuda_available(context: WorkerContext) -> bool:
 
     def probe() -> bool:
         try:
+            preload_cublas()
             import_faster_whisper(block_torch_import=True)
             import ctranslate2
 
@@ -67,6 +69,8 @@ def _whisper_engine(context: WorkerContext, args: dict[str, Any]) -> WhisperEngi
     model_size = str(args["model_size"])
     compute_type = str(args.get("compute_type", "int8"))
     device = _whisper_device(context, str(args.get("device", "auto")))
+    if device == CPU_DEVICE:
+        model_size = str(args.get("cpu_model_size") or model_size)
     return context.cached(
         ("whisper", model_size, device, compute_type),
         lambda: WhisperEngine(
@@ -88,7 +92,7 @@ def stt_load(context: WorkerContext, args: dict[str, Any]) -> dict[str, str]:
 def stt_transcribe(context: WorkerContext, args: dict[str, Any]) -> dict[str, Any]:
     engine = _whisper_engine(context, args)
     audio = np.asarray(args["audio"], dtype=np.float32)
-    result = engine.transcribe(audio, args.get("language"))
+    result = engine.transcribe(audio, args.get("language"), args.get("hints"))
     return {**result.as_dict(), "device": engine.device}
 
 

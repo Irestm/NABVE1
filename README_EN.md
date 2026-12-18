@@ -183,7 +183,8 @@ The server comes up on `http://127.0.0.1:8756` (port configurable via `ASSISTANT
 `requirements.txt` and `requirements-dev.txt` hold the hand-edited version ranges. Everything is installed from lock files with exact versions and hashes (built with [uv](https://docs.astral.sh/uv/), universal for Linux/Windows/macOS, Python 3.12+):
 - `requirements-cpu.lock` — the app installer, Docker, manual installs; torch is the CPU build;
 - `requirements-dev.lock` — the same plus development tools, installed by CI;
-- `requirements.lock` — torch's CUDA build from PyPI, for manual installs with an NVIDIA GPU (then without `--extra-index-url`).
+- `requirements.lock` — torch's CUDA build from PyPI, for manual installs with an NVIDIA GPU (then without `--extra-index-url`);
+- `requirements-cuda.lock` — cuBLAS 12 for speech recognition on an NVIDIA GPU, installed on top of any of them: `pip install --require-hashes -r requirements-cuda.lock` (the app installer does this itself when it finds a GPU).
 
 Updating: edit `requirements*.txt` and run `scripts/deps/lock.sh` (needs `uv` in `.venv`: `pip install uv`). The script keeps already pinned versions and changes only what the edit requires. To bump everything use `scripts/deps/lock.sh --upgrade`, a single library — `scripts/deps/lock.sh --upgrade-package anthropic`. Afterwards run the full test suite and commit the `*.txt` and `*.lock` files together.
 

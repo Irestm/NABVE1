@@ -33,6 +33,8 @@ extraResources:
     to: backend/modules
   - from: ../requirements-cpu.lock
     to: backend/requirements-cpu.lock
+  - from: ../requirements-cuda.lock
+    to: backend/requirements-cuda.lock
   # Flat copy outside the asar archive so electron/setup.ts's
   # writeLinuxDesktopEntry() can read it via process.resourcesPath at
   # runtime — files under `files:` above end up inside app.asar, which

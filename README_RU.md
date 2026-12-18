@@ -186,7 +186,8 @@ python -m core.watchdog
 `requirements.txt` и `requirements-dev.txt` — диапазоны версий, которые правятся руками. Ставится всё из lock-файлов с точными версиями и хэшами (собраны [uv](https://docs.astral.sh/uv/), универсально для Linux/Windows/macOS, Python 3.12+):
 - `requirements-cpu.lock` — установщик приложения, Docker, ручная установка; torch — CPU-сборка;
 - `requirements-dev.lock` — то же + инструменты разработки, его ставит CI;
-- `requirements.lock` — torch со сборкой CUDA с PyPI, для ручной установки с NVIDIA GPU (тогда без `--extra-index-url`).
+- `requirements.lock` — torch со сборкой CUDA с PyPI, для ручной установки с NVIDIA GPU (тогда без `--extra-index-url`);
+- `requirements-cuda.lock` — cuBLAS 12 для распознавания речи на NVIDIA GPU, ставится дополнительно к любому из них: `pip install --require-hashes -r requirements-cuda.lock` (установщик приложения делает это сам, если находит видеокарту).
 
 Обновление: поправить `requirements*.txt` и запустить `scripts/deps/lock.sh` (нужен `uv` в `.venv`: `pip install uv`). Скрипт сохраняет уже зафиксированные версии и меняет только то, что требуют правки. Обновить всё до свежих версий — `scripts/deps/lock.sh --upgrade`, одну библиотеку — `scripts/deps/lock.sh --upgrade-package anthropic`. После обновления — полный прогон тестов, коммит `*.txt` и `*.lock` вместе.
 
