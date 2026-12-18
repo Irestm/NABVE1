@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from datetime import datetime
 
 from core.dispatcher import CommandDispatcher
 from core.i18n import Message, t
@@ -10,6 +11,8 @@ from core.voice.plugin_match import match_plugin_command
 from modules.calendar.domain import RecurrenceRule
 from modules.delayed_execution import messages as msg
 from modules.delayed_execution.command_parser import DelaySpec
+from modules.delayed_execution.spoken_dates import find_dates, is_recurring
+from modules.delayed_execution.spoken_numbers import tokenize
 from modules.hardware_adaptive import command_classifier
 from modules.media import youtube
 
@@ -51,22 +54,11 @@ _TIME_AWARE = frozenset(
 
 _REMINDER_RE = re.compile(
     r"^\s*(?:напомни(?:те)?|нагадай(?:те)?|remind)(?:\s+(?:мне|мені|me))?"
-    r"(?:\s+(?:о|об|про|что|що|to|about|that))?(?:\s+(?P<title>.*?))?[\s.!?]*$",
+    r"(?:\s+(?:о|об|про|to|about|(?P<clause>что|що|that)))?(?:\s+(?P<title>.*?))?[\s.!?]*$",
     re.IGNORECASE | re.DOTALL,
 )
-_MONTHS = (
-    r"(?:января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря|"
-    r"січня|лютого|березня|квітня|травня|червня|липня|серпня|вересня|жовтня|листопада|грудня|"
-    r"january|february|march|april|may|june|july|august|september|october|november|december)"
-)
-_DATE_WORDS_RE = re.compile(
-    r"\b(?:понедельник\w*|вторник\w*|среду|четверг\w*|пятниц\w*|суббот\w*|воскресень\w*|"
-    r"понеділ\w*|вівтор\w*|середу|четвер|п'ятниц\w*|субот\w*|неділю|"
-    r"monday|tuesday|wednesday|thursday|friday|saturday|sunday|"
-    r"послезавтра|післязавтра|числа|"
-    rf"\d{{1,2}}\s+{_MONTHS}|{_MONTHS}\s+\d{{1,2}})\b",
-    re.IGNORECASE,
-)
+
+_LEADING_PREPOSITION_RE = re.compile(r"^\s*(?:о|об|про|что|що|to|about|that)\s+", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -107,9 +99,22 @@ def resolve_command(remainder: str, language: str) -> Command | None:
     )
 
 
-def _reminder(title: str, delay: DelaySpec, language: str) -> DelayedPlan:
-    if _DATE_WORDS_RE.search(title):
+def _names_another_day(title: str, delay: DelaySpec) -> bool:
+    """ "сегодня" never conflicts with the time; after "через 10 минут"
+    neither does "завтра"."""
+    for found in find_dates(tokenize(title), datetime.now()):
+        harmless = found.offset is not None if delay.seconds is not None else found.offset == 0
+        if not found.for_purpose and not harmless:
+            return True
+    return False
+
+
+def _reminder(title: str, delay: DelaySpec, language: str, *, clause: bool = False) -> DelayedPlan:
+    """`clause`: the title followed "что", so a day in it is what to be
+    reminded of. Otherwise a day away from the clock time is ambiguous."""
+    if not delay.dated and not clause and _names_another_day(title, delay):
         return Refused(msg.REMINDER_DATE_UNCLEAR)
+    title = _LEADING_PREPOSITION_RE.sub("", title) if delay.dated else title
     params = {
         "title": title.strip() or t(msg.REMINDER_DEFAULT_TITLE, language),
         "event_time": delay.run_at.isoformat(),
@@ -142,7 +147,12 @@ def plan(delay: DelaySpec, language: str, dispatcher: CommandDispatcher) -> Dela
     AI spelling fix, for the same reason."""
     reminder = _REMINDER_RE.match(delay.remainder)
     if reminder is not None:
-        planned = _reminder(reminder.group("title") or "", delay, language)
+        if is_recurring(delay.remainder):
+            command = interpret(delay.remainder, language)
+            if command is not None and command.name == "schedule_event":
+                return NotDelayed()
+            return Refused(msg.REMINDER_DATE_UNCLEAR)
+        planned = _reminder(reminder.group("title") or "", delay, language, clause=reminder.group("clause") is not None)
     else:
         command = resolve_command(delay.remainder, language)
         if command is None:
@@ -150,6 +160,8 @@ def plan(delay: DelaySpec, language: str, dispatcher: CommandDispatcher) -> Dela
         if command.name in _TIME_AWARE:
             return NotDelayed()
         if command.name == "schedule_event":
+            if is_recurring(delay.remainder):
+                return NotDelayed()
             planned = _reminder(str(command.params.get("raw_text", "")), delay, language)
         else:
             planned = _postponable(command)

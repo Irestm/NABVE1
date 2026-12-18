@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import datetime
 from typing import Any
 
 from core.dispatcher import CommandDispatcher
@@ -11,7 +12,11 @@ from modules.delayed_execution.uow import DelayedExecutionUnitOfWork
 
 
 def _describe(task) -> str:
-    return t(msg.TASK_LINE, number=task.id, text=task.original_text, time=task.run_at.strftime("%H:%M"))
+    time = task.run_at.strftime("%H:%M")
+    if task.run_at.date() == datetime.now().date():
+        return t(msg.TASK_LINE, number=task.id, text=task.original_text, time=time)
+    date = task.run_at.strftime("%d.%m.%Y")
+    return t(msg.TASK_LINE_DATED, number=task.id, text=task.original_text, date=date, time=time)
 
 
 async def _handle_delayed_list(_params: dict[str, Any]) -> dict[str, Any]:

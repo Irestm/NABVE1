@@ -5,12 +5,46 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import Enum
 
+from modules.delayed_execution.spoken_dates import SpokenDate, find_dates
 from modules.delayed_execution.spoken_numbers import Token, parse_number, parse_uk_hour_ordinal, tokenize
 
 _RELATIVE_TRIGGERS: frozenset[str] = frozenset({"через", "спустя", "in", "after"})
 _CLOCK_TRIGGERS: frozenset[str] = frozenset({"в", "во", "у", "о", "об", "at"})
 _ORDINAL_TRIGGERS: frozenset[str] = frozenset({"о", "об"})
-_TOMORROW: frozenset[str] = frozenset({"завтра", "tomorrow"})
+_REMINDER_OPENING: frozenset[str] = frozenset(
+    [
+        "напомни",
+        "напомните",
+        "мне",
+        "нагадай",
+        "нагадайте",
+        "мені",
+        "remind",
+        "me",
+        "пожалуйста",
+        "будь",
+        "ласка",
+        "please",
+        "поставь",
+        "постав",
+        "напоминание",
+        "нагадування",
+        "schedule",
+        "set",
+        "a",
+        "reminder",
+        "запиши",
+        "добавь",
+        "додай",
+        "в",
+        "планировщик",
+        "планувальник",
+        "add",
+        "to",
+        "the",
+        "planner",
+    ]
+)
 _CONNECTORS: frozenset[str] = frozenset({"и", "і", "й", "та", "and"})
 _NOT_A_DELAY: frozenset[str] = frozenset(
     {
@@ -121,11 +155,13 @@ _SELF_STANDING_TIMES: frozenset[str] = frozenset({"опівночі", "опів�
 
 @dataclass(frozen=True)
 class DelaySpec:
-    """`seconds` is None when the user named a clock time instead of a delay."""
+    """`seconds` is None when the user named a clock time instead of a delay;
+    `dated` is set when a day was named with it."""
 
     run_at: datetime
     remainder: str
     seconds: int | None = None
+    dated: bool = False
 
 
 @dataclass(frozen=True)
@@ -351,10 +387,15 @@ def _strip_spans(text: str, spans: list[tuple[int, int]]) -> str:
     return re.sub(r"\s{2,}", " ", result).strip(" ,.;—-")
 
 
-def _tomorrow_span(tokens: list[Token], match: _Match) -> tuple[int, int] | None:
-    for index in (match.start - 1, match.end + 1):
-        if 0 <= index < len(tokens) and tokens[index].text in _TOMORROW:
-            return tokens[index].start, tokens[index].end
+def _date_of(dates: list[SpokenDate], tokens: list[Token], clock: _Clock) -> SpokenDate | None:
+    """The day the clock time belongs to: said next to it, or right after
+    "напомни". Any other day is part of the matter itself."""
+    for found in dates:
+        opens = all(token.text in _REMINDER_OPENING for token in tokens[: found.start])
+        if opens and found.end < clock.start:
+            return found
+        if not found.for_purpose and (found.end + 1 == clock.start or clock.end + 1 == found.start):
+            return found
     return None
 
 
@@ -405,12 +446,20 @@ def extract_delay(text: str, language: str, *, now: datetime | None = None) -> D
             return None
         return DelaySpec(run_at=reference + timedelta(seconds=seconds), remainder=remainder, seconds=seconds)
 
+    spoken_date = _date_of(find_dates(tokens, reference), tokens, found)
+    if spoken_date is not None:
+        date_span = (tokens[spoken_date.start].start, tokens[spoken_date.end].end)
+        spans.append(date_span)
+        remainder = _strip_spans(text, spans)
+        if not remainder:
+            return None
+        moment = spoken_date.at(found.hour, found.minute, reference)
+        if moment is None:
+            return UnclearDelay(marker=text[date_span[0] : date_span[1]], remainder=remainder)
+        return DelaySpec(run_at=moment, remainder=remainder, dated=True)
+
     target = reference.replace(hour=found.hour, minute=found.minute, second=0, microsecond=0)
-    tomorrow = _tomorrow_span(tokens, found)
-    if tomorrow is not None:
-        spans.append(tomorrow)
-        target += timedelta(days=1)
-    elif target <= reference:
+    if target <= reference:
         target += timedelta(days=1)
     remainder = _strip_spans(text, spans)
     return DelaySpec(run_at=target, remainder=remainder) if remainder else None

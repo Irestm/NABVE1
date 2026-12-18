@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 
 from core.dispatcher import CommandDispatcher
+from core.message_bus import MessageBus
 from core.voice.intent import Command
 from modules.delayed_execution import service_layer
 from modules.delayed_execution.scheduler import DelayedCommandRunner
@@ -24,7 +25,7 @@ def test_tick_fires_a_due_command(tmp_db_path) -> None:
 
     service_layer.schedule(factory(), Command(name="noop", params={}), datetime.now() - timedelta(seconds=1), "x")
 
-    runner = DelayedCommandRunner(dispatcher, interval_seconds=999, uow_factory=factory)
+    runner = DelayedCommandRunner(dispatcher, interval_seconds=999, uow_factory=factory, bus=MessageBus())
     runner.run_once()
 
     assert fired == ["noop"]
@@ -37,5 +38,5 @@ def test_tick_is_safe_with_nothing_due(tmp_db_path) -> None:
     def factory():
         return DelayedExecutionUnitOfWork(db_path=tmp_db_path)
 
-    runner = DelayedCommandRunner(dispatcher, interval_seconds=999, uow_factory=factory)
+    runner = DelayedCommandRunner(dispatcher, interval_seconds=999, uow_factory=factory, bus=MessageBus())
     runner.run_once()

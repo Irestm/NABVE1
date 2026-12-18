@@ -6,6 +6,7 @@ from collections.abc import Callable
 from core.dispatcher import CommandDispatcher
 from core.lifecycle.worker import PeriodicWorker
 from core.logger import get_logger
+from core.message_bus import MessageBus, message_bus
 from modules.delayed_execution import service_layer
 from modules.delayed_execution.uow import DelayedExecutionUnitOfWork
 
@@ -23,12 +24,14 @@ class DelayedCommandRunner(PeriodicWorker):
         dispatcher: CommandDispatcher,
         interval_seconds: int = 5,
         uow_factory: Callable[[], DelayedExecutionUnitOfWork] = DelayedExecutionUnitOfWork,
+        bus: MessageBus = message_bus,
     ) -> None:
         self._dispatcher = dispatcher
         super().__init__("delayed-command-runner", interval_seconds)
         self._uow_factory = uow_factory
+        self._bus = bus
 
     def _tick(self) -> None:
-        handled = asyncio.run(service_layer.run_due(self._uow_factory(), self._dispatcher))
+        handled = asyncio.run(service_layer.run_due(self._uow_factory(), self._dispatcher, bus=self._bus))
         if handled:
             logger.info("Fired %d delayed command(s)", handled)

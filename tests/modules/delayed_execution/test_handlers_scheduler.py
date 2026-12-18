@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 
 from core.dispatcher import CommandDispatcher
+from core.message_bus import MessageBus
 from core.models import CommandStatus
 from core.voice.intent import Command
 from modules.delayed_execution import handlers as handlers_module
@@ -183,7 +184,7 @@ def test_cancelled_task_never_fires(uow_factory: Callable[[], DelayedExecutionUn
     assert fired == []
 
 
-def test_dangerous_without_preconfirmation_stops_at_confirmation(
+def test_dangerous_without_preconfirmation_is_not_run_and_counts_as_failed(
     uow_factory: Callable[[], DelayedExecutionUnitOfWork],
 ) -> None:
     dispatcher, fired = _recording_dispatcher(dangerous=True)
@@ -194,7 +195,7 @@ def test_dangerous_without_preconfirmation_stops_at_confirmation(
     assert fired == []
     with uow_factory() as uow:
         task = uow.commands.get(task_id)
-    assert task is not None and task.status is DelayedCommandStatus.DONE
+    assert task is not None and task.status is DelayedCommandStatus.FAILED
 
 
 def test_unknown_command_marks_failed_and_others_still_fire(
@@ -230,7 +231,8 @@ async def test_delayed_list_describes_pending_in_run_order(
     assert [task["id"] for task in result["tasks"]] == [sooner, later]
     assert result["tasks"][0]["run_at"] == "2026-08-30T13:00:00"
     assert result["message"] == (
-        f"Отложенные задачи: №{sooner}: открой почту через час — в 13:00; №{later}: выключи свет в 18:05 — в 18:05."
+        f"Отложенные задачи: №{sooner}: открой почту через час — 30.08.2026 в 13:00; "
+        f"№{later}: выключи свет в 18:05 — 30.08.2026 в 18:05."
     )
 
 
@@ -285,7 +287,9 @@ def test_tick_swallows_storage_errors() -> None:
     def _broken_factory() -> DelayedExecutionUnitOfWork:
         raise OSError("disk gone")
 
-    runner = DelayedCommandRunner(CommandDispatcher(), interval_seconds=999, uow_factory=_broken_factory)
+    runner = DelayedCommandRunner(
+        CommandDispatcher(), interval_seconds=999, uow_factory=_broken_factory, bus=MessageBus()
+    )
 
     runner.run_once()
 
@@ -304,7 +308,7 @@ def test_runner_thread_fires_due_command_then_stops(
     dispatcher = CommandDispatcher()
     dispatcher.register("act", _handler, dangerous=False, description="")
     _schedule(uow_factory, "act", datetime.now() - timedelta(seconds=1))
-    runner = DelayedCommandRunner(dispatcher, interval_seconds=999, uow_factory=uow_factory)
+    runner = DelayedCommandRunner(dispatcher, interval_seconds=999, uow_factory=uow_factory, bus=MessageBus())
 
     runner.start()
     try:
@@ -320,7 +324,7 @@ def test_runner_thread_fires_due_command_then_stops(
 def test_runner_start_is_idempotent_and_stop_without_start_is_safe(
     uow_factory: Callable[[], DelayedExecutionUnitOfWork],
 ) -> None:
-    runner = DelayedCommandRunner(CommandDispatcher(), interval_seconds=999, uow_factory=uow_factory)
+    runner = DelayedCommandRunner(CommandDispatcher(), interval_seconds=999, uow_factory=uow_factory, bus=MessageBus())
     runner.stop()
 
     runner.start()

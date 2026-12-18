@@ -25,6 +25,10 @@ from modules.crm_transcribe import register_commands as register_crm_transcribe_
 from modules.custom_commands import register_commands as register_custom_commands_commands
 from modules.database_backups.service import apply_pending_restore, recover_damaged_databases
 from modules.delayed_execution import register_commands as register_delayed_execution_commands
+from modules.delayed_execution.events import DelayedCommandFinished
+from modules.delayed_execution.notification_adapter import (
+    send_desktop_notification as send_delayed_desktop_notification,
+)
 from modules.delayed_execution.scheduler import DelayedCommandRunner
 from modules.discussion_mode import register_commands as register_discussion_commands
 from modules.figma_control import register_commands as register_figma_control_commands
@@ -105,7 +109,7 @@ def build_services(dispatcher: CommandDispatcher, voice_loop: VoiceAssistantLoop
     services = ServiceRegistry()
     services.register(VOICE_LOOP_SERVICE, voice_loop, autostart=False)
     services.register("reminder_checker", ReminderChecker(bus=bus))
-    services.register("delayed_command_runner", DelayedCommandRunner(dispatcher))
+    services.register("delayed_command_runner", DelayedCommandRunner(dispatcher, bus=bus))
     services.register("hardware_monitor", HardwareMonitor(bus=bus))
     services.register("recording_processor", RecordingProcessor())
     services.register("recording_transcriber", RecordingTranscriber())
@@ -184,6 +188,8 @@ def compose(bus: MessageBus = message_bus) -> Composed:
     bus.subscribe(HardwareAlertRaised, proactive_announcer.handle)
     bus.subscribe(TimerFired, proactive_announcer.handle)
     bus.subscribe(TimerFired, send_timer_desktop_notification)
+    bus.subscribe(DelayedCommandFinished, proactive_announcer.handle)
+    bus.subscribe(DelayedCommandFinished, send_delayed_desktop_notification)
     bus.subscribe(SoftwareInstallFinished, proactive_announcer.handle)
     bus.subscribe(GestureAnnouncement, proactive_announcer.handle)
 
