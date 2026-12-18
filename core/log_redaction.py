@@ -44,18 +44,18 @@ _SECRET_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"\bGOCSPX-[\w-]{10,}"), REDACTED),
     (re.compile(r"\b\d{8,10}:[\w-]{30,}"), REDACTED),
     (re.compile(r"(?<=bot)\d{8,10}:[\w-]{30,}"), REDACTED),
-    (re.compile(r"\beyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]*"), REDACTED),
+    (re.compile(r"(?<![\w-])eyJ[\w-]{8,}+\.[\w-]{8,}+\.[\w-]*+"), REDACTED),
     (re.compile(r"(://[^/\s:@]+:)[^/\s@]+(?=@)"), rf"\1{REDACTED}"),
     (
         re.compile(
-            r"(?i)([\w-]*(?:token|api[_-]?key|access[_-]?key|secret|passw(?:or)?d|credential)[\w-]*"
-            r"[\"']?\s*[=:]\s*[\"']?)(?!None\b|null\b|True\b|False\b|\*\*\*)[^\s\"'&,;)}\]]+"
+            r"(?i)(?<![\w-])(?=[\w-]*?(?:token|api[_-]?key|access[_-]?key|secret|passw(?:or)?d|credential))"
+            r"([\w-]++[\"']?\s*+[=:]\s*+[\"']?)(?!None\b|null\b|True\b|False\b|\*\*\*)[^\s\"'&,;)}\]]+"
         ),
         rf"\1{REDACTED}",
     ),
 )
 _QUOTED: re.Pattern[str] = re.compile(
-    r"(?<!\w)'(?:\\.|[^'\\\n])*'(?!\w)|\"(?:\\.|[^\"\\\n])*\"|«[^»\n]*»|“[^”\n]*”|`[^`\n]*`"
+    r"(?<!\w)'(?:\\.|[^'\\\n])*'(?!\w)|\"(?:\\.|[^\"\\\n])*\"|«[^«»\n]*»|“[^“”\n]*”|`[^`\n]*`"
 )
 _TECHNICAL: re.Pattern[str] = re.compile(r"[A-Za-z0-9_.:\-+=]{0,64}")
 

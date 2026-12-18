@@ -1,10 +1,11 @@
 from __future__ import annotations
 
+import time
 from typing import Any
 
 import pytest
 
-from core.log_redaction import REDACTED, is_secret_key, redact
+from core.log_redaction import REDACTED, hide_quoted, is_secret_key, redact, scrub_secrets
 
 
 @pytest.mark.parametrize(
@@ -51,3 +52,31 @@ def test_redact_masks_nested_secrets_and_keeps_the_rest() -> None:
 def test_redact_passes_non_containers_through() -> None:
     assert redact("text") == "text"
     assert redact(None) is None
+
+
+def test_secret_inside_a_non_secret_value_is_still_hidden() -> None:
+    assert scrub_secrets("url=http://host/cb?access_token=abc123xyz") == "url=http://host/cb?access_token=***"
+
+
+def test_jwt_after_a_key_is_hidden() -> None:
+    jwt = "eyJhbGciOiJI.eyJzdWIiOiIx.c2lnbmF0dXJl"
+    assert jwt not in scrub_secrets(f"Authorization: Bearer {jwt}")
+    assert scrub_secrets(f"jwt {jwt}") == "jwt ***"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "token" * 12000,
+        "a" * 60000,
+        "eyJ-" * 15000,
+        "a-" * 30000,
+        "«" * 60000,
+        "“" * 60000,
+    ],
+)
+def test_long_hostile_text_is_processed_in_linear_time(text: str) -> None:
+    started = time.perf_counter()
+    scrub_secrets(text)
+    hide_quoted(text)
+    assert time.perf_counter() - started < 1.0
