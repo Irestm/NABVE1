@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import hashlib
 import re
+import unicodedata
 from pathlib import Path
 
 from core.config import DATA_DIR
@@ -12,7 +14,11 @@ _UNSAFE = re.compile(r"[^A-Za-z0-9._-]+")
 def _folder_name(imdb_id: str | None, series_title: str) -> str:
     if imdb_id:
         return _UNSAFE.sub("_", imdb_id)
-    slug = _UNSAFE.sub("_", series_title.strip().lower()).strip("_")
+    title = unicodedata.normalize("NFC", series_title.strip().lower())
+    slug = _UNSAFE.sub("_", title).strip("_")
+    if not title.isascii():
+        digest = hashlib.sha256(title.encode("utf-8")).hexdigest()[:12]
+        slug = f"{slug}_{digest}" if slug else digest
     return f"local_{slug or 'series'}"
 
 
