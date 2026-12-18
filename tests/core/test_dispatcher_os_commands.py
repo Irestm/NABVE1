@@ -346,3 +346,18 @@ def test_open_app_refuses_catalog_entry_pointing_to_power_executable(
         _run(dispatcher_module._handle_open_app({"target": "перезапуск"}))
 
     assert adapter.calls == []
+
+
+@pytest.mark.parametrize("path", ["Загрузки", "docs/old", "./tmp", "../secret", "old"])
+def test_delete_folder_refuses_relative_path(adapter: _FakeAdapter, path: str) -> None:
+    with pytest.raises(ValueError, match="полный путь"):
+        _run(dispatcher_module._handle_delete_folder({"path": path}))
+
+    assert adapter.calls == []
+
+
+@pytest.mark.parametrize("path", ["~/old", "/tmp/old", "C:\\Users\\me\\old"])
+def test_delete_folder_accepts_absolute_or_home_path(adapter: _FakeAdapter, path: str) -> None:
+    _run(dispatcher_module._handle_delete_folder({"path": path}))
+
+    assert adapter.calls == [("delete_folder", (path, False))]

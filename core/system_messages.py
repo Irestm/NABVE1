@@ -74,6 +74,11 @@ FOLDER_MOVED = Message(
     "Folder moved: {source} → {destination}.",
 )
 FOLDER_DELETED = Message("Папка {path} удалена.", "Папку {path} видалено.", "Folder {path} deleted.")
+FOLDER_PATH_NOT_ABSOLUTE = Message(
+    "Назовите полный путь к папке, например «~/Загрузки/старое» — путь «{path}» неоднозначен.",
+    "Назвіть повний шлях до папки, наприклад «~/Завантаження/старе» — шлях «{path}» неоднозначний.",
+    'Please give the full folder path, for example "~/Downloads/old" — "{path}" is ambiguous.',
+)
 LAYOUT_SWITCHED = Message(
     "Раскладка переключена на {code}.", "Розкладку перемкнено на {code}.", "Keyboard layout switched to {code}."
 )

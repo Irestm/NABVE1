@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import time
 import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from pathlib import PurePosixPath, PureWindowsPath
 from typing import Any
 
 from core import system_messages as msg
@@ -477,10 +479,17 @@ async def _handle_move_folder(params: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
+def _is_absolute_path(path: str) -> bool:
+    expanded = os.path.expanduser(path.strip())
+    return PurePosixPath(expanded).is_absolute() or PureWindowsPath(expanded).is_absolute()
+
+
 async def _handle_delete_folder(params: dict[str, Any]) -> dict[str, Any]:
     path = params.get("path")
     if not path:
         raise ValueError("Не указан путь к папке.")
+    if not _is_absolute_path(str(path)):
+        raise ValueError(t(msg.FOLDER_PATH_NOT_ABSOLUTE, path=path))
     force_admin = _parse_bool(params.get("force_admin", False))
     adapter = get_os_adapter()
     result = await asyncio.to_thread(adapter.delete_folder, path, force_admin)
