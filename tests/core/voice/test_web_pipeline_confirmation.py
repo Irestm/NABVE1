@@ -20,7 +20,7 @@ def _make_dangerous_dispatcher() -> tuple[CommandDispatcher, list[str]]:
 
 
 def _mock_audio_pipeline(monkeypatch, spoken_text: str) -> None:
-    monkeypatch.setattr(web_pipeline, "_decode_uploaded_audio", lambda data, suffix: np.ones(1, dtype=np.float32))
+    monkeypatch.setattr(web_pipeline, "decode_uploaded_audio", lambda data, suffix: np.ones(1, dtype=np.float32))
     monkeypatch.setattr(
         web_pipeline._stt,
         "transcribe",

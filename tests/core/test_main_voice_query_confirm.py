@@ -55,8 +55,9 @@ def stt(monkeypatch: pytest.MonkeyPatch) -> FakeStt:
             raise web_pipeline.InvalidAudioError("Uploaded audio file is empty.")
         return data
 
-    monkeypatch.setattr(web_pipeline, "_decode_uploaded_audio", fake_decode)
+    monkeypatch.setattr(web_pipeline, "decode_uploaded_audio", fake_decode)
     monkeypatch.setattr(web_pipeline, "_stt", fake)
+    monkeypatch.setattr(web_pipeline, "_dictation_stt", fake)
     monkeypatch.setattr(web_pipeline, "synthesize_speech", lambda text, language, speaker=None: FAKE_WAV)
     return fake
 

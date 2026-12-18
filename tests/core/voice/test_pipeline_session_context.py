@@ -100,7 +100,7 @@ def test_classify_via_ai_bridge_records_last_exchange_for_a_direct_answer(monkey
 
 def test_run_resets_last_exchange_on_each_fresh_activation(monkeypatch) -> None:
     loop = VoiceAssistantLoop(CommandDispatcher())
-    monkeypatch.setattr(pipeline_module, "SpeechToText", lambda settings: _PrewarmableStub())
+    monkeypatch.setattr(pipeline_module, "SpeechToText", lambda settings, **kwargs: _PrewarmableStub())
     monkeypatch.setattr(pipeline_module, "TextToSpeech", lambda settings: _PrewarmableStub())
     monkeypatch.setattr(loop, "_run_onboarding_if_needed", lambda: None)
     loop._dialog.last_exchange = "Стейл контекст от прошлой, уже закончившейся сессии."

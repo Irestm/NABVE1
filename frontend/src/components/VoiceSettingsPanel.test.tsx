@@ -20,7 +20,9 @@ describe("VoiceSettingsPanel", () => {
   it("labels a voice that is neither male nor female", async () => {
     vi.stubGlobal("fetch", (input: string) =>
       Promise.resolve(
-        new Response(JSON.stringify(input.endsWith("/api/voice/voices") ? OPTIONS : { result: null }), { status: 200 }),
+        new Response(JSON.stringify(input.endsWith("/api/voice/voices") ? OPTIONS : { result: null }), {
+          status: input.endsWith("/api/voice/tuning") ? 503 : 200,
+        }),
       ),
     );
     render(<VoiceSettingsPanel />);

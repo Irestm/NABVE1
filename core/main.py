@@ -51,6 +51,7 @@ from modules.spotify_control.http_api import router as spotify_control_router
 from modules.telegram_userbot import client_manager as telegram_client_manager
 from modules.telegram_userbot.http_api import router as telegram_userbot_router
 from modules.timer import service_layer as timer_service_layer
+from modules.voice_tuning.http_api import router as voice_tuning_router
 from modules.wordpress_bridge.http_api import router as wordpress_bridge_router
 from modules.youtube_control import browser_control as youtube_browser_control
 from modules.youtube_control.http_api import router as youtube_control_router
@@ -79,6 +80,7 @@ _ROUTERS: tuple[APIRouter, ...] = (
     figma_control_router,
     ai_bridge_router,
     voice_router,
+    voice_tuning_router,
     wordpress_bridge_router,
     custom_commands_router,
     board_games_router,

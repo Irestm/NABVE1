@@ -41,7 +41,8 @@ def stt(monkeypatch: pytest.MonkeyPatch) -> _FakeStt:
     monkeypatch.setattr(web_pipeline.custom_commands_registry, "match", lambda text: None)
     fake = _FakeStt()
     monkeypatch.setattr(web_pipeline, "_stt", fake)
-    monkeypatch.setattr(web_pipeline, "_decode_uploaded_audio", lambda data, suffix: np.ones(4, dtype=np.float32))
+    monkeypatch.setattr(web_pipeline, "_dictation_stt", fake)
+    monkeypatch.setattr(web_pipeline, "decode_uploaded_audio", lambda data, suffix: np.ones(4, dtype=np.float32))
     return fake
 
 
@@ -98,7 +99,7 @@ def test_decode_rejects_empty_upload_before_touching_whisper(monkeypatch: pytest
     monkeypatch.setattr(web_pipeline, "import_faster_whisper", lambda block_torch_import: pytest.fail("no import"))
 
     with pytest.raises(web_pipeline.InvalidAudioError, match="empty"):
-        web_pipeline._decode_uploaded_audio(b"", ".webm")
+        web_pipeline.decode_uploaded_audio(b"", ".webm")
 
 
 def test_decode_writes_temp_file_with_suffix_and_sample_rate(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -110,7 +111,7 @@ def test_decode_writes_temp_file_with_suffix_and_sample_rate(monkeypatch: pytest
 
     _install_fake_decoder(monkeypatch, decode)
 
-    result = web_pipeline._decode_uploaded_audio(b"opus-bytes", ".ogg")
+    result = web_pipeline.decode_uploaded_audio(b"opus-bytes", ".ogg")
 
     assert result.shape == (3,)
     assert seen == [(".ogg", b"opus-bytes", web_pipeline.voice_settings.sample_rate)]
@@ -125,7 +126,7 @@ def test_decode_defaults_suffix_to_webm(monkeypatch: pytest.MonkeyPatch) -> None
 
     _install_fake_decoder(monkeypatch, decode)
 
-    web_pipeline._decode_uploaded_audio(b"data", "")
+    web_pipeline.decode_uploaded_audio(b"data", "")
 
     assert suffixes == [".webm"]
 
@@ -133,7 +134,7 @@ def test_decode_defaults_suffix_to_webm(monkeypatch: pytest.MonkeyPatch) -> None
 def test_decode_falls_back_to_top_level_decode_audio(monkeypatch: pytest.MonkeyPatch) -> None:
     _install_fake_decoder(monkeypatch, lambda path, sampling_rate: np.ones(2, dtype=np.float32), False)
 
-    assert web_pipeline._decode_uploaded_audio(b"data", ".wav").shape == (2,)
+    assert web_pipeline.decode_uploaded_audio(b"data", ".wav").shape == (2,)
 
 
 def test_decode_failure_becomes_invalid_audio_error(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -143,7 +144,7 @@ def test_decode_failure_becomes_invalid_audio_error(monkeypatch: pytest.MonkeyPa
     _install_fake_decoder(monkeypatch, decode)
 
     with pytest.raises(web_pipeline.InvalidAudioError, match="Could not decode uploaded audio"):
-        web_pipeline._decode_uploaded_audio(b"garbage", ".webm")
+        web_pipeline.decode_uploaded_audio(b"garbage", ".webm")
 
 
 def test_synthesize_speech_returns_none_for_empty_text(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -203,7 +204,7 @@ def test_transcribe_uploaded_audio_propagates_invalid_audio(monkeypatch: pytest.
     def bad(data: bytes, suffix: str) -> np.ndarray:
         raise web_pipeline.InvalidAudioError("empty")
 
-    monkeypatch.setattr(web_pipeline, "_decode_uploaded_audio", bad)
+    monkeypatch.setattr(web_pipeline, "decode_uploaded_audio", bad)
 
     with pytest.raises(web_pipeline.InvalidAudioError):
         asyncio.run(web_pipeline.transcribe_uploaded_audio(b"", "clip.webm"))
@@ -295,7 +296,7 @@ def test_voice_query_invalid_audio_propagates_before_stt(
     def bad(data: bytes, suffix: str) -> np.ndarray:
         raise web_pipeline.InvalidAudioError("Could not decode")
 
-    monkeypatch.setattr(web_pipeline, "_decode_uploaded_audio", bad)
+    monkeypatch.setattr(web_pipeline, "decode_uploaded_audio", bad)
 
     with pytest.raises(web_pipeline.InvalidAudioError):
         asyncio.run(web_pipeline.process_voice_query(dispatcher, b"x", "a.webm"))

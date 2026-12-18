@@ -49,10 +49,12 @@ from modules.task_orchestrator.confirmation import request_plan
 from modules.task_orchestrator.step_names import lacks_value, step_name
 from modules.ui_automation import announce as ui_announce
 from modules.ui_automation import service_layer as ui_service_layer
+from modules.voice_tuning import profile as voice_tuning
 
 logger = get_logger(__name__)
 
-_stt = SpeechToText(voice_settings)
+_stt = SpeechToText(voice_settings, options=voice_tuning.recognition_options)
+_dictation_stt = SpeechToText(voice_settings)
 _tts = TextToSpeech(voice_settings)
 
 
@@ -71,7 +73,7 @@ class VoiceQueryResult:
     token: str | None
 
 
-def _decode_uploaded_audio(data: bytes, suffix: str) -> Any:
+def decode_uploaded_audio(data: bytes, suffix: str) -> Any:
     """Decodes an arbitrary browser-recorded audio blob (webm/opus, ogg, wav,
     ...) the same way modules.crm_transcribe.transcriber does: via
     faster-whisper's ffmpeg-backed decode_audio helper, through a temp file
@@ -129,8 +131,8 @@ async def transcribe_uploaded_audio(audio_bytes: bytes, filename: str, language:
     voice input on the frontend (frontend/src/hooks/useOneShotVoiceInput.ts)
     that should only fill a text field, not be resolved as a command."""
     suffix = Path(filename).suffix
-    audio = await asyncio.to_thread(_decode_uploaded_audio, audio_bytes, suffix)
-    transcription = await asyncio.to_thread(_stt.transcribe, audio, language)
+    audio = await asyncio.to_thread(decode_uploaded_audio, audio_bytes, suffix)
+    transcription = await asyncio.to_thread(_dictation_stt.transcribe, audio, language)
     return transcription.text.strip()
 
 
@@ -443,7 +445,7 @@ async def process_voice_query(
     straight to Whisper to pin decoding rather than relying on autodetect —
     see SpeechToText.transcribe and resolve_language."""
     suffix = Path(filename).suffix
-    audio = await asyncio.to_thread(_decode_uploaded_audio, audio_bytes, suffix)
+    audio = await asyncio.to_thread(decode_uploaded_audio, audio_bytes, suffix)
     transcription = await asyncio.to_thread(_stt.transcribe, audio, language)
     text = transcription.text.strip()
     logger.info(
@@ -497,7 +499,7 @@ async def process_voice_confirmation(
     команду" instead of ever reaching the pending confirmation at all
     (which then just sat there until its TTL expired)."""
     suffix = Path(filename).suffix
-    audio = await asyncio.to_thread(_decode_uploaded_audio, audio_bytes, suffix)
+    audio = await asyncio.to_thread(decode_uploaded_audio, audio_bytes, suffix)
     transcription = await asyncio.to_thread(_stt.transcribe, audio, language)
     text = transcription.text.strip()
     logger.info(

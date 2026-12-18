@@ -27,6 +27,7 @@ from modules.ui_control import service_layer as ui_control_service_layer
 from modules.user_profile import service_layer as profile_service_layer
 from modules.user_profile.onboarding import run_onboarding
 from modules.user_profile.uow import ProfileUnitOfWork
+from modules.voice_tuning import profile as voice_tuning
 
 logger = get_logger(__name__)
 
@@ -352,7 +353,7 @@ class VoiceAssistantLoop:
         return False
 
     def _run(self) -> None:
-        command_stt = SpeechToText(self._settings)
+        command_stt = SpeechToText(self._settings, options=voice_tuning.recognition_options)
         tts = TextToSpeech(self._settings)
 
         self._run_onboarding_if_needed()

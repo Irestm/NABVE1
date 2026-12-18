@@ -8,6 +8,7 @@ import numpy as np
 from core.voice.config import VoiceSettings
 from core.voice.silero_tts import SileroVoice
 from core.voice.stt import SpeechToText, TranscriptionResult
+from core.voice.transcription import RecognitionOptions
 
 
 class _FakeWorkerClient:
@@ -78,3 +79,25 @@ def test_silero_synthesis_goes_to_the_worker() -> None:
     op, args, _timeout = client.calls[0]
     assert op == "tts.silero"
     assert args == {"model_path": "/models/silero.pt", "text": "привет", "speaker": "baya", "sample_rate": 48000}
+
+
+def test_options_choose_the_model_by_language_and_keep_a_small_one_for_the_cpu() -> None:
+    client = _FakeWorkerClient({"text": "x"})
+    options = RecognitionOptions(models={"ru": "large"}, hints={"ru": "Команды"})
+    stt = SpeechToText(VoiceSettings(), model_size="small", client=client, options=lambda: options)  # type: ignore[arg-type]
+
+    for language in ("ru", "en", None):
+        stt.transcribe(np.ones(160, dtype=np.float32), language)
+
+    assert [call[1]["model_size"] for call in client.calls] == ["large", "small", "large"]
+    assert {call[1]["cpu_model_size"] for call in client.calls} == {"small"}
+    assert client.calls[0][1]["hints"] == {"ru": "Команды"}
+
+
+def test_speech_that_is_not_a_command_gets_no_hint() -> None:
+    client = _FakeWorkerClient({"text": "x"})
+    stt = SpeechToText(VoiceSettings(), client=client)  # type: ignore[arg-type]
+
+    stt.transcribe(np.ones(160, dtype=np.float32), "ru")
+
+    assert client.calls[0][1]["hints"] == {}

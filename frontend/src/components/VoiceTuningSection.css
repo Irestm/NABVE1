@@ -1,0 +1,84 @@
+.voice-tuning {
+  margin: 14px 0;
+}
+
+.voice-tuning .status-detail,
+.voice-tuning .status-error {
+  font-size: 13px;
+  text-align: left;
+}
+
+.voice-tuning__card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated-glass);
+}
+
+.voice-tuning__card p {
+  margin: 0;
+}
+
+.voice-tuning__progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.voice-tuning progress {
+  flex: 1;
+  width: 100%;
+  height: 6px;
+  accent-color: var(--section-accent, var(--accent-blue));
+}
+
+.voice-tuning__phrase {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.voice-tuning__score {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.voice-tuning__listening {
+  font-size: 13px;
+  color: var(--accent-green);
+}
+
+.voice-tuning button.voice-tuning__secondary {
+  background: var(--bg-elevated-glass);
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+}
+
+.voice-tuning__missed {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.voice-tuning__missed span {
+  color: var(--text-dim);
+}
+
+.voice-tuning__words {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.voice-tuning__words input {
+  flex: 1;
+}

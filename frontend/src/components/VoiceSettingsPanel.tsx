@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { getProfileFact, getVoiceOptions, selectVoice, setProfileFact, speak } from "../api/client";
 import { readStoredVoiceLanguage, VOICE_LANGUAGE_STORAGE_KEY } from "./VoiceRecorder";
 import type { VoiceOption } from "../types";
+import { VoiceTuningSection } from "./VoiceTuningSection";
 import { serverText, phrase, t } from "../i18n";
 import type { Phrase } from "../i18n";
 
@@ -182,6 +183,8 @@ export function VoiceSettingsPanel(): JSX.Element | null {
           </div>
         )}
       </div>
+
+      <VoiceTuningSection language={voiceLanguage} />
 
       <div className="settings-panel__field">
         <span className="settings-panel__label">{t("Громкость голоса NABVE")}</span>

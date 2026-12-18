@@ -517,6 +517,22 @@
         ],
         "type": "object"
       },
+      "Body_add_sample_api_voice_tuning_samples_post": {
+        "properties": {
+          "audio": {
+            "contentMediaType": "application/octet-stream",
+            "type": "string"
+          },
+          "index": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "audio",
+          "index"
+        ],
+        "type": "object"
+      },
       "Body_create_or_update_custom_command_api_custom_commands_post": {
         "properties": {
           "action_type": {
@@ -2497,6 +2513,42 @@
         ],
         "type": "object"
       },
+      "LanguageTuning": {
+        "properties": {
+          "accuracy_after": {
+            "type": "integer"
+          },
+          "accuracy_before": {
+            "type": "integer"
+          },
+          "model_size": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tuned_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "use_hint": {
+            "default": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "use_hint",
+          "model_size",
+          "accuracy_before",
+          "accuracy_after",
+          "tuned_at"
+        ],
+        "type": "object"
+      },
       "LegalMoveSquares": {
         "properties": {
           "from_square": {
@@ -3080,6 +3132,21 @@
         ],
         "type": "object"
       },
+      "MissedPhraseModel": {
+        "properties": {
+          "heard": {
+            "type": "string"
+          },
+          "phrase": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "phrase",
+          "heard"
+        ],
+        "type": "object"
+      },
       "ModuleSettingsModel": {
         "properties": {
           "allow_answer_hints": {
@@ -3213,6 +3280,21 @@
           "sender_label",
           "text",
           "received_at"
+        ],
+        "type": "object"
+      },
+      "PersonalWordsRequest": {
+        "properties": {
+          "words": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "type": "array"
+          }
+        },
+        "required": [
+          "words"
         ],
         "type": "object"
       },
@@ -4395,6 +4477,141 @@
         ],
         "type": "string"
       },
+      "TuningFinishRequest": {
+        "properties": {
+          "try_large_model": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "TuningOutcomeModel": {
+        "properties": {
+          "after": {
+            "type": "integer"
+          },
+          "before": {
+            "type": "integer"
+          },
+          "large_model": {
+            "type": "boolean"
+          },
+          "missed": {
+            "items": {
+              "$ref": "#/components/schemas/MissedPhraseModel"
+            },
+            "type": "array"
+          },
+          "use_hint": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "before",
+          "after",
+          "use_hint",
+          "large_model",
+          "missed"
+        ],
+        "type": "object"
+      },
+      "TuningPhrasesModel": {
+        "properties": {
+          "phrases": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "phrases"
+        ],
+        "type": "object"
+      },
+      "TuningSampleModel": {
+        "properties": {
+          "correct": {
+            "type": "boolean"
+          },
+          "heard": {
+            "type": "string"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "enum": [
+                  "quiet",
+                  "clipped"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "heard",
+          "correct",
+          "problem"
+        ],
+        "type": "object"
+      },
+      "TuningStartRequest": {
+        "properties": {
+          "language": {
+            "enum": [
+              "ru",
+              "uk",
+              "en"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "language"
+        ],
+        "type": "object"
+      },
+      "TuningStateModel": {
+        "properties": {
+          "min_samples": {
+            "type": "integer"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TuningOutcomeModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "profile": {
+            "$ref": "#/components/schemas/VoiceProfile"
+          },
+          "status": {
+            "enum": [
+              "idle",
+              "running",
+              "done",
+              "failed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "profile",
+          "status",
+          "outcome",
+          "min_samples"
+        ],
+        "type": "object"
+      },
       "UIVisibilityRequest": {
         "properties": {
           "action": {
@@ -4533,6 +4750,27 @@
         "required": [
           "voices",
           "selected"
+        ],
+        "type": "object"
+      },
+      "VoiceProfile": {
+        "properties": {
+          "languages": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LanguageTuning"
+            },
+            "type": "object"
+          },
+          "words": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "languages",
+          "words"
         ],
         "type": "object"
       },
@@ -9074,6 +9312,215 @@
             }
           }
         }
+      }
+    },
+    "/api/voice/tuning": {
+      "get": {
+        "operationId": "get_state_api_voice_tuning_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TuningStateModel"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "voice-tuning"
+        ]
+      }
+    },
+    "/api/voice/tuning/cancel": {
+      "post": {
+        "operationId": "cancel_api_voice_tuning_cancel_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TuningStateModel"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "voice-tuning"
+        ]
+      }
+    },
+    "/api/voice/tuning/finish": {
+      "post": {
+        "operationId": "finish_api_voice_tuning_finish_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TuningFinishRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TuningStateModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "voice-tuning"
+        ]
+      }
+    },
+    "/api/voice/tuning/reset": {
+      "post": {
+        "operationId": "reset_api_voice_tuning_reset_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TuningStateModel"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "voice-tuning"
+        ]
+      }
+    },
+    "/api/voice/tuning/samples": {
+      "post": {
+        "operationId": "add_sample_api_voice_tuning_samples_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_add_sample_api_voice_tuning_samples_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TuningSampleModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "voice-tuning"
+        ]
+      }
+    },
+    "/api/voice/tuning/start": {
+      "post": {
+        "operationId": "start_api_voice_tuning_start_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TuningStartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TuningPhrasesModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "voice-tuning"
+        ]
+      }
+    },
+    "/api/voice/tuning/words": {
+      "put": {
+        "operationId": "set_words_api_voice_tuning_words_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonalWordsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TuningStateModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "voice-tuning"
+        ]
       }
     },
     "/api/voice/voices": {

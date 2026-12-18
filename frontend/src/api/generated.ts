@@ -1844,6 +1844,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/voice/tuning": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_state_api_voice_tuning_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/voice/tuning/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancel_api_voice_tuning_cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/voice/tuning/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["finish_api_voice_tuning_finish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/voice/tuning/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reset_api_voice_tuning_reset_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/voice/tuning/samples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["add_sample_api_voice_tuning_samples_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/voice/tuning/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["start_api_voice_tuning_start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/voice/tuning/words": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["set_words_api_voice_tuning_words_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/voice/voices": {
         parameters: {
             query?: never;
@@ -2040,6 +2152,10 @@ export interface components {
         Body_add_fitness_progress_photo_api_fitness_progress_photos_post: {
             note?: string | null;
             photo: string;
+        };
+        Body_add_sample_api_voice_tuning_samples_post: {
+            audio: string;
+            index: number;
         };
         Body_create_or_update_custom_command_api_custom_commands_post: {
             action_type: string;
@@ -2441,6 +2557,15 @@ export interface components {
         LanAccessUpdate: {
             enabled: boolean;
         };
+        LanguageTuning: {
+            accuracy_after: number;
+            accuracy_before: number;
+            model_size: string | null;
+            /** Format: date-time */
+            tuned_at: string;
+            /** @default true */
+            use_hint: boolean;
+        };
         LanUrlResponse: {
             url: string;
         };
@@ -2572,6 +2697,10 @@ export interface components {
             source: string;
             text: string;
         };
+        MissedPhraseModel: {
+            heard: string;
+            phrase: string;
+        };
         ModuleSettingsModel: {
             allow_answer_hints: boolean;
             /** @enum {string} */
@@ -2597,6 +2726,9 @@ export interface components {
             sender_label: string;
             source: string;
             text: string;
+        };
+        PersonalWordsRequest: {
+            words: string[];
         };
         PowerSettingsUpdate: {
             gpu_on_battery?: boolean | null;
@@ -2881,6 +3013,36 @@ export interface components {
         };
         /** @enum {string} */
         TranscriptStatus: "pending" | "transcribing" | "done" | "error";
+        TuningFinishRequest: {
+            /** @default false */
+            try_large_model?: boolean;
+        };
+        TuningOutcomeModel: {
+            after: number;
+            before: number;
+            large_model: boolean;
+            missed: components["schemas"]["MissedPhraseModel"][];
+            use_hint: boolean;
+        };
+        TuningPhrasesModel: {
+            phrases: string[];
+        };
+        TuningSampleModel: {
+            correct: boolean;
+            heard: string;
+            problem: ("quiet" | "clipped") | null;
+        };
+        TuningStartRequest: {
+            /** @enum {string} */
+            language: "ru" | "uk" | "en";
+        };
+        TuningStateModel: {
+            min_samples: number;
+            outcome: components["schemas"]["TuningOutcomeModel"] | null;
+            profile: components["schemas"]["VoiceProfile"];
+            /** @enum {string} */
+            status: "idle" | "running" | "done" | "failed";
+        };
         UiSettingModel: {
             key: string;
             value: unknown;
@@ -2913,6 +3075,12 @@ export interface components {
         VoiceOptionsResponse: {
             selected: string;
             voices: components["schemas"]["VoiceOption"][];
+        };
+        VoiceProfile: {
+            languages: {
+                [key: string]: components["schemas"]["LanguageTuning"];
+            };
+            words: string[];
         };
         VoiceQueryResponse: {
             audio_wav_base64: string | null;
@@ -6681,6 +6849,187 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VoiceLoopSignalResult"];
+                };
+            };
+        };
+    };
+    get_state_api_voice_tuning_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TuningStateModel"];
+                };
+            };
+        };
+    };
+    cancel_api_voice_tuning_cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TuningStateModel"];
+                };
+            };
+        };
+    };
+    finish_api_voice_tuning_finish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TuningFinishRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TuningStateModel"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reset_api_voice_tuning_reset_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TuningStateModel"];
+                };
+            };
+        };
+    };
+    add_sample_api_voice_tuning_samples_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_add_sample_api_voice_tuning_samples_post"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TuningSampleModel"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_api_voice_tuning_start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TuningStartRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TuningPhrasesModel"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_words_api_voice_tuning_words_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PersonalWordsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TuningStateModel"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

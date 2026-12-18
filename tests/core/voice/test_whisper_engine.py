@@ -111,7 +111,13 @@ def test_language_hint_is_passed_with_decoding_options() -> None:
 
     assert result.detected_language == "ru"
     assert _FakeModel.instances[0].calls == [
-        {"language": "ru", "beam_size": 5, "vad_filter": True, "condition_on_previous_text": False}
+        {
+            "language": "ru",
+            "beam_size": 5,
+            "vad_filter": True,
+            "condition_on_previous_text": False,
+            "initial_prompt": None,
+        }
     ]
 
 
@@ -262,3 +268,23 @@ def test_import_faster_whisper_returns_already_imported_module(monkeypatch: pyte
     monkeypatch.setitem(sys.modules, "faster_whisper", fake)
 
     assert _REAL_IMPORT_FASTER_WHISPER(True) is fake
+
+
+def test_the_hint_of_the_spoken_language_is_given_to_the_model() -> None:
+    engine = WhisperEngine("small", "cpu", "int8")
+
+    engine.transcribe(_audio(), "ru", {"ru": "Команды", "en": "Commands"})
+    engine.transcribe(_audio(), "de", {"ru": "Команды", "en": "Commands"})
+
+    assert [call["initial_prompt"] for call in _FakeModel.instances[0].calls] == ["Команды", None]
+
+
+def test_an_unknown_language_is_detected_before_a_hint_is_chosen(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(_FakeModel, "detect_language", lambda self, audio, vad_filter: ("uk", 0.6, []), raising=False)
+    engine = WhisperEngine("small", "cpu", "int8")
+
+    result = engine.transcribe(_audio(), None, {"ru": "Команды", "uk": "Команди"})
+
+    call = _FakeModel.instances[0].calls[0]
+    assert (call["language"], call["initial_prompt"]) == ("uk", "Команди")
+    assert (result.detected_language, result.language_probability) == ("uk", 0.6)

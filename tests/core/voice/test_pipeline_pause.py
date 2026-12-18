@@ -130,7 +130,7 @@ def test_run_survives_a_transient_wake_word_failure_and_keeps_looping(monkeypatc
     failure on the first pass and asserts the loop survives it and retries,
     instead of exiting for good."""
     loop = _make_loop()
-    monkeypatch.setattr(pipeline_module, "SpeechToText", lambda settings: _PrewarmableStub())
+    monkeypatch.setattr(pipeline_module, "SpeechToText", lambda settings, **kwargs: _PrewarmableStub())
     monkeypatch.setattr(pipeline_module, "TextToSpeech", lambda settings: _PrewarmableStub())
     monkeypatch.setattr(loop, "_run_onboarding_if_needed", lambda: None)
 
@@ -152,7 +152,7 @@ def test_run_survives_a_transient_wake_word_failure_and_keeps_looping(monkeypatc
 
 def test_barge_in_interruption_pauses_instead_of_listening_immediately(monkeypatch) -> None:
     loop = _make_loop()
-    monkeypatch.setattr(pipeline_module, "SpeechToText", lambda settings: _PrewarmableStub())
+    monkeypatch.setattr(pipeline_module, "SpeechToText", lambda settings, **kwargs: _PrewarmableStub())
     monkeypatch.setattr(pipeline_module, "TextToSpeech", lambda settings: _PrewarmableStub())
     monkeypatch.setattr(loop, "_run_onboarding_if_needed", lambda: None)
 
@@ -180,7 +180,7 @@ def test_barge_in_interruption_pauses_instead_of_listening_immediately(monkeypat
 
 def test_continuous_conversation_handles_several_commands_without_a_new_wake_phrase(monkeypatch) -> None:
     loop = _make_loop()
-    monkeypatch.setattr(pipeline_module, "SpeechToText", lambda settings: _PrewarmableStub())
+    monkeypatch.setattr(pipeline_module, "SpeechToText", lambda settings, **kwargs: _PrewarmableStub())
     monkeypatch.setattr(pipeline_module, "TextToSpeech", lambda settings: _PrewarmableStub())
     monkeypatch.setattr(loop, "_run_onboarding_if_needed", lambda: None)
 
@@ -209,7 +209,7 @@ def test_continuous_conversation_handles_several_commands_without_a_new_wake_phr
 
 def test_continuous_conversation_stops_and_requires_a_new_wake_phrase_after_a_pause(monkeypatch) -> None:
     loop = _make_loop()
-    monkeypatch.setattr(pipeline_module, "SpeechToText", lambda settings: _PrewarmableStub())
+    monkeypatch.setattr(pipeline_module, "SpeechToText", lambda settings, **kwargs: _PrewarmableStub())
     monkeypatch.setattr(pipeline_module, "TextToSpeech", lambda settings: _PrewarmableStub())
     monkeypatch.setattr(loop, "_run_onboarding_if_needed", lambda: None)
 
@@ -240,7 +240,7 @@ def test_continuous_conversation_stops_and_requires_a_new_wake_phrase_after_a_pa
 
 def test_continuous_conversation_ends_on_a_hard_error_instead_of_retrying_tightly(monkeypatch) -> None:
     loop = _make_loop()
-    monkeypatch.setattr(pipeline_module, "SpeechToText", lambda settings: _PrewarmableStub())
+    monkeypatch.setattr(pipeline_module, "SpeechToText", lambda settings, **kwargs: _PrewarmableStub())
     monkeypatch.setattr(pipeline_module, "TextToSpeech", lambda settings: _PrewarmableStub())
     monkeypatch.setattr(loop, "_run_onboarding_if_needed", lambda: None)
 
