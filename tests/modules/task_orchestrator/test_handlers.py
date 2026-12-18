@@ -51,14 +51,23 @@ def test_executes_steps_in_order() -> None:
     assert calls == ["ok:{'a': '1'}", "ok:{'b': '2'}"]
 
 
-def test_auto_confirms_dangerous_step_without_asking_again() -> None:
+def test_stops_before_a_dangerous_step_without_running_it() -> None:
     dispatcher, calls = _build_dispatcher()
-    params = {"steps": [{"command": "step_dangerous", "params": {}}]}
+    params = {
+        "steps": [
+            {"command": "step_ok", "params": {"a": "1"}},
+            {"command": "step_dangerous", "params": {}},
+            {"command": "step_ok", "params": {"b": "2"}},
+        ]
+    }
 
     result = asyncio.run(_dispatch_and_confirm(dispatcher, params))
 
     assert result.status == CommandStatus.EXECUTED
-    assert calls == ["dangerous:{}"]
+    assert result.result is not None
+    assert result.result[handlers.AWAITING_CONFIRMATION_KEY] == 1
+    assert "step_dangerous" in result.message
+    assert calls == ["ok:{'a': '1'}"]
 
 
 def test_stops_at_first_failing_step() -> None:

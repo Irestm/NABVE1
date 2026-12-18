@@ -140,6 +140,41 @@ CONFIRMATION_QUESTIONS: dict[str, Message] = {
         "Перезавантажити комп'ютер? Скажіть «так» або «ні».",
         "Restart the computer? Say yes or no.",
     ),
+    "delete_folder": Message(
+        "Удалить папку или файл безвозвратно? Скажите «да» или «нет».",
+        "Видалити теку або файл безповоротно? Скажіть «так» або «ні».",
+        "Permanently delete the folder or file? Say yes or no.",
+    ),
+    "switch_keyboard_layout": Message(
+        "Переключить раскладку клавиатуры? Скажите «да» или «нет».",
+        "Перемкнути розкладку клавіатури? Скажіть «так» або «ні».",
+        "Switch the keyboard layout? Say yes or no.",
+    ),
+    "change_system_locale": Message(
+        "Сменить язык системы? Скажите «да» или «нет».",
+        "Змінити мову системи? Скажіть «так» або «ні».",
+        "Change the system language? Say yes or no.",
+    ),
+    "run_command": Message(
+        "Выполнить команду в терминале? Скажите «да» или «нет».",
+        "Виконати команду в терміналі? Скажіть «так» або «ні».",
+        "Run the terminal command? Say yes or no.",
+    ),
+    "password_store": Message(
+        "Сохранить пароль в хранилище? Скажите «да» или «нет».",
+        "Зберегти пароль у сховищі? Скажіть «так» або «ні».",
+        "Save the password to the keyring? Say yes or no.",
+    ),
+    "password_get": Message(
+        "Достать сохранённый пароль? Скажите «да» или «нет».",
+        "Дістати збережений пароль? Скажіть «так» або «ні».",
+        "Retrieve the saved password? Say yes or no.",
+    ),
+    "password_delete": Message(
+        "Удалить сохранённый пароль? Скажите «да» или «нет».",
+        "Видалити збережений пароль? Скажіть «так» або «ні».",
+        "Delete the saved password? Say yes or no.",
+    ),
 }
 CONFIRMATION_EXPIRED = Message(
     "Неизвестный или просроченный токен подтверждения.",

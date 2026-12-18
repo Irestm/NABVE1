@@ -10,42 +10,40 @@ from modules.task_orchestrator import messages as msg
 
 logger = get_logger(__name__)
 
+AWAITING_CONFIRMATION_KEY = "awaiting_confirmation"
+
 
 def register_commands(dispatcher: CommandDispatcher) -> None:
     async def _handle_run_task_plan(params: dict[str, Any]) -> dict[str, Any]:
         """Executes an already-built, already-announced TaskPlan step by
-        step through this same dispatcher — a "dumb executor" in the same
-        sense as modules.ui_automation.handlers._handle_ui_action: the
-        actual planning (modules.task_orchestrator.service_layer.build_plan)
-        and the spoken announcement both already happened earlier, in
-        core/voice/flows/screen_actions.py's perform_task_plan —
-        by the time this runs, `steps` is just a list of plain-primitive
-        {command, params} dicts.
-
-        A step that's itself dangerous=True (e.g. a plan that includes
-        "shutdown") is auto-confirmed rather than asking a second time:
-        the whole plan was already spoken aloud and confirmed once, up
-        front — see perform_task_plan's docstring, same reasoning
-        perform_ui_action already established for a single dangerous
-        action.
+        step through this same dispatcher. The announcement covers only the
+        safe steps: a step the dispatcher marks dangerous (shutdown,
+        delete_folder) is never auto-confirmed, because a summary of the
+        goal is not a "yes" to that particular action. The plan stops right
+        before it and reports its index in `awaiting_confirmation`; the voice
+        flow asks about that step by name and resumes with the rest.
 
         Stops at the first step that doesn't reach EXECUTED rather than
-        continuing blindly through the rest of the plan — a later step
-        often depends on an earlier one having actually succeeded (e.g.
-        "open X and then click Y" makes no sense to continue if X never
-        opened)."""
+        continuing blindly through the rest of the plan: a later step often
+        depends on an earlier one having actually succeeded."""
         steps = params.get("steps")
         if not steps or not isinstance(steps, list):
             raise ValueError("Не указаны шаги плана.")
 
         results: list[dict[str, Any]] = []
-        for step in steps:
+        for index, step in enumerate(steps):
             command = step.get("command")
             step_params = step.get("params") or {}
 
+            if dispatcher.is_dangerous(command):
+                logger.info("Task plan stopped before dangerous step '%s' awaiting confirmation", command)
+                return {
+                    "steps": results,
+                    AWAITING_CONFIRMATION_KEY: index,
+                    "message": t(msg.STEP_NEEDS_CONFIRMATION, command=command),
+                }
+
             response = await dispatcher.dispatch(command, step_params)
-            if response.status == CommandStatus.CONFIRMATION_REQUIRED and response.token:
-                response = await dispatcher.confirm(response.token, True)
 
             results.append({"command": command, "status": response.status.value, "message": response.message})
             if response.status != CommandStatus.EXECUTED:
