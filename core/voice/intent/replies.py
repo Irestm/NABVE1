@@ -124,8 +124,8 @@ _FITNESS_EXIT_PHRASES: dict[str, set[str]] = {
 
 
 def is_stop_command(text: str, language: str) -> bool:
-    """Fuzzy, not exact set membership — same reasoning as is_affirmative
-    below. This used to be the one holdout still doing a byte-for-byte
+    """Fuzzy, not exact set membership: stopping is harmless, missing a stop
+    is not. This used to be the one holdout still doing a byte-for-byte
     comparison of the *entire* normalized utterance against STOP_PHRASES,
     which meant barge-in (see core/voice/barge_in.py's 1.2s rolling window)
     failed to recognize the stop word whenever the window also captured so
@@ -153,28 +153,110 @@ def is_fitness_exit_command(text: str, language: str) -> bool:
     return fuzzy_matches_any(normalized, _FITNESS_EXIT_PHRASES.get(language, set()))
 
 
+_AGREEING_NEGATIONS: dict[str, set[str]] = {
+    "ru": {"не вопрос", "не против", "не возражаю", "без проблем", "почему бы и нет", "почему нет"},
+    "uk": {"не питання", "не проти", "не заперечую", "без проблем", "чому б і ні", "чому ні"},
+    "en": {"no problem", "no problem at all", "why not", "not a problem", "no worries"},
+}
+
+_NEGATION_WORDS: frozenset[str] = frozenset(
+    {
+        "не",
+        "нет",
+        "неа",
+        "ни",
+        "никогда",
+        "ні",
+        "ніколи",
+        "no",
+        "not",
+        "nope",
+        "nah",
+        "never",
+        "don't",
+        "dont",
+        "won't",
+        "can't",
+        "shouldn't",
+    }
+)
+
+_HESITATION_PHRASES: dict[str, set[str]] = {
+    "ru": {
+        "подумать",
+        "подумаю",
+        "подумай",
+        "может",
+        "может быть",
+        "наверное",
+        "потом",
+        "позже",
+        "попозже",
+        "отменим",
+        "отменяй",
+        "передумал",
+        "передумала",
+        "не знаю",
+        "сомневаюсь",
+        "назад",
+    },
+    "uk": {
+        "подумати",
+        "подумаю",
+        "можливо",
+        "може",
+        "мабуть",
+        "потім",
+        "пізніше",
+        "скасовуй",
+        "передумав",
+        "передумала",
+        "не знаю",
+        "назад",
+    },
+    "en": {"maybe", "perhaps", "later", "not sure", "go back", "hold on", "let me think", "undo"},
+}
+
+
+def _contains_phrase(padded: str, phrases: set[str]) -> bool:
+    return any(f" {phrase} " in padded for phrase in phrases)
+
+
+def _padded(text: str) -> str:
+    return f" {' '.join(normalize(text).split())} "
+
+
+def _all_languages(table: dict[str, set[str]]) -> set[str]:
+    return set().union(*table.values())
+
+
 def is_affirmative(text: str, language: str) -> bool:
-    """Fuzzy, not exact set membership — this gates real actions
-    (dangerous-command confirmation, "did you mean X?" resolution), so a
-    confirmation shouldn't silently fail just because the user said "да,
-    давай" or "ну да" instead of a byte-for-byte "да". Known trade-off: an
-    idiom where an affirmative word doesn't mean agreement ("да ладно" as
-    disbelief, not "yes") could misfire — accepted because the reported,
-    everyday failure mode was the opposite (a clear yes not being
-    recognized), not a false confirmation."""
-    normalized = normalize(text)
-    if not normalized:
+    """Exact words and phrases on word boundaries, never fuzzy: this gates
+    shutting the computer down and deleting files, and fuzzy matching took
+    "два" or "еда" for "да". Any refusal, negation or hesitation in the
+    reply wins ("да нет", "absolutely not", "давай потом"), except for set
+    phrases that agree through a negation ("не вопрос", "why not"). Saying
+    "да ладно" in disbelief still counts as yes: that is the accepted cost."""
+    padded = _padded(text)
+    if not padded.strip():
         return False
-    if is_negative(normalized, language):
+    agreeing = _all_languages(_AGREEING_NEGATIONS)
+    if _contains_phrase(padded, agreeing):
+        for phrase in agreeing:
+            padded = padded.replace(f" {phrase} ", " ")
+        if not padded.strip():
+            return True
+        return not is_negative(padded, language)
+    if is_negative(padded, language):
         return False
-    return fuzzy_matches_any(normalized, AFFIRMATIVE_PHRASES.get(language, set()) | AFFIRMATIVE_PHRASES["ru"])
+    return _contains_phrase(padded, AFFIRMATIVE_PHRASES.get(language, set()) | AFFIRMATIVE_PHRASES["ru"])
 
 
 def is_negative(text: str, language: str) -> bool:
-    """An explicit refusal always wins over any agreement word in the same
-    reply ("да нет, не надо"), so background speech can't turn a "нет" into
-    a confirmation. Checked with exact word boundaries rather than fuzzily:
-    short words like "нет"/"не" sit too close to common noise transcriptions."""
-    normalized = f" {' '.join(normalize(text).split())} "
-    phrases = NEGATIVE_PHRASES.get(language, set()) | NEGATIVE_PHRASES["ru"]
-    return any(f" {phrase} " in normalized for phrase in phrases)
+    """Exact word boundaries, never fuzzy: short words like "нет"/"не" sit
+    too close to common noise transcriptions. Refusals, negations and
+    hesitations of every language count, since the reply language is a guess."""
+    padded = _padded(text)
+    if any(word in _NEGATION_WORDS for word in padded.split()):
+        return True
+    return _contains_phrase(padded, _all_languages(NEGATIVE_PHRASES) | _all_languages(_HESITATION_PHRASES))
