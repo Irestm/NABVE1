@@ -226,13 +226,7 @@ async def _resolve_and_dispatch(
             reply_text = not_understood(response_language)
 
     if command is not None and command.name == "open_app":
-        try:
-            resolved = await app_resolver.resolve(command.params.get("target", ""))
-        except Exception:
-            logger.exception("App/game target resolution failed; using raw spoken text")
-            resolved = None
-        if resolved is not None and resolved.is_confident:
-            command = Command(name=command.name, params={**command.params, "target": resolved.app.launch_target})
+        command = await _with_installed_app(command)
 
     if command is not None and command.name == "ui_action":
         raw_text = command.params.get("raw_text", "").strip()
@@ -298,6 +292,19 @@ async def _resolve_and_dispatch(
     return reply_text, status, token
 
 
+async def _with_installed_app(command: Command) -> Command:
+    """Replaces a spoken name ("калькулятор") with the installed app it
+    surely means; otherwise the command stays as it was said."""
+    try:
+        resolved = await app_resolver.resolve(command.params.get("target", ""))
+    except Exception:
+        logger.exception("App/game target resolution failed; using raw spoken text")
+        return command
+    if resolved is None or not resolved.is_confident:
+        return command
+    return Command(name=command.name, params={**command.params, "target": resolved.app.launch_target})
+
+
 async def _schedule_delayed(
     dispatcher: CommandDispatcher,
     delay: delayed_command_parser.DelaySpec | delayed_command_parser.UnclearDelay,
@@ -321,6 +328,8 @@ async def _schedule_delayed(
         response = await dispatcher.dispatch(planned.command.name, planned.command.params)
         return localize_response(response, response_language), response.status, response.token
     command = planned.command
+    if command.name == "open_app":
+        command = await _with_installed_app(command)
     if dispatcher.is_dangerous(command.name):
         return t(delayed_msg.DANGEROUS_NEEDS_DESKTOP, response_language, command=delay.remainder), None, None
     await asyncio.to_thread(

@@ -8,7 +8,7 @@ from core.ai_adapter_chain import candidate_chain
 from core.logger import get_logger
 from modules.app_catalog import catalog
 from modules.app_catalog.domain import InstalledApp
-from modules.app_catalog.matching import shortlist_candidates
+from modules.app_catalog.matching import same_name_app, shortlist_candidates
 
 logger = get_logger(__name__)
 
@@ -75,7 +75,7 @@ async def resolve(query: str) -> ResolvedApp | None:
     adapter choice) is what decides whether to escalate to cloud: a
     confidence below CONFIDENCE_THRESHOLD from one adapter is treated like a
     failure and the next adapter is tried. If nothing reaches the threshold,
-    the best guess seen (if any) is still returned: the caller uses
+    an app with almost the same name is taken, and without one the best guess seen (if any) is still returned: the caller uses
     ResolvedApp.is_confident to decide between launching it directly and
     asking "did you mean X?" first. Returns None only when there's nothing
     to offer at all (no installed-app candidates, or every adapter failed
@@ -108,4 +108,7 @@ async def resolve(query: str) -> ResolvedApp | None:
         if resolved.is_confident:
             return resolved
 
+    if (same := same_name_app(query, apps)) is not None:
+        app, similarity = same
+        return ResolvedApp(app=app, confidence=round(similarity * 100))
     return best

@@ -42,10 +42,29 @@ _CYRILLIC_TO_LATIN: dict[str, str] = {
 }
 
 _MIN_USEFUL_SCORE = 0.3
+_SAME_NAME_SCORE = 0.75
 
 
 def transliterate(text: str) -> str:
     return "".join(_CYRILLIC_TO_LATIN.get(char, char) for char in text.lower())
+
+
+def _similarity(query: str, app: InstalledApp) -> float:
+    candidate = app.display_name.lower()
+    return max(
+        SequenceMatcher(None, query, candidate).ratio(),
+        SequenceMatcher(None, transliterate(query), candidate).ratio(),
+    )
+
+
+def same_name_app(query: str, apps: Sequence[InstalledApp]) -> tuple[InstalledApp, float] | None:
+    """The app whose name sounds almost the same ("калькулятор" is
+    "Calculator"), for when no model could tell. Bare executables from PATH
+    are left out: too many of them, and some are unsafe to start by guess."""
+    normalized = query.strip().lower()
+    scored = [(_similarity(normalized, app), app) for app in apps if app.source != "path"]
+    score, app = max(scored, key=lambda pair: pair[0], default=(0.0, None))
+    return (app, score) if app is not None and score >= _SAME_NAME_SCORE else None
 
 
 def shortlist_candidates(query: str, apps: Sequence[InstalledApp], limit: int = 15) -> list[InstalledApp]:
@@ -63,17 +82,7 @@ def shortlist_candidates(query: str, apps: Sequence[InstalledApp], limit: int = 
         return apps
 
     normalized_query = query.strip().lower()
-    transliterated_query = transliterate(normalized_query)
-
-    scored: list[tuple[float, InstalledApp]] = []
-    for app in apps:
-        candidate = app.display_name.lower()
-        score = max(
-            SequenceMatcher(None, normalized_query, candidate).ratio(),
-            SequenceMatcher(None, transliterated_query, candidate).ratio(),
-        )
-        scored.append((score, app))
-
+    scored = [(_similarity(normalized_query, app), app) for app in apps]
     scored.sort(key=lambda pair: pair[0], reverse=True)
     if scored[0][0] < _MIN_USEFUL_SCORE:
         return apps[:limit]

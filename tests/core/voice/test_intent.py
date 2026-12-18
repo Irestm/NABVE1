@@ -797,3 +797,18 @@ def test_refusals_and_noise_are_not_yes(answer: str) -> None:
 def test_english_session_still_accepts_russian_yes() -> None:
     assert is_affirmative("да", "en")
     assert not is_affirmative("no, cancel", "en")
+
+
+@pytest.mark.parametrize(
+    ("phrase", "target"),
+    [
+        ("Открой gnome-calculator.", "gnome-calculator"),
+        ("открой test-nabve_2.txt", "test-nabve_2.txt"),
+        ("открой «Visual Studio Code»!", "visual studio code"),
+        ("Открой, пожалуйста, Steam...", "пожалуйста steam"),
+        ("открой /home/user/Мои Файлы", "/home/user/Мои Файлы"),
+        ("открой стим - стор", "стим стор"),
+    ],
+)
+def test_app_names_keep_their_hyphens_and_dots(phrase: str, target: str) -> None:
+    assert interpret(phrase, "ru") == Command(name="open_app", params={"target": target})

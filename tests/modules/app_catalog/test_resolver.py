@@ -134,4 +134,33 @@ def test_resolve_returns_none_when_every_adapter_fails(monkeypatch: pytest.Monke
     monkeypatch.setattr(resolver.catalog, "list_installed_apps", lambda: _apps())
     use_ai_chain(monkeypatch, _FailingAdapter())
 
-    assert asyncio.run(resolver.resolve("дед селс")) is None
+    assert asyncio.run(resolver.resolve("фотошоп")) is None
+
+
+_CALCULATOR = InstalledApp("Calculator", "gnome-calculator", "desktop")
+
+
+@pytest.mark.parametrize("adapter", [_FailingAdapter(), _FakeAdapter("weak", '{"index": null, "confidence": 100}')])
+def test_an_app_named_almost_the_same_is_found_without_a_useful_model(
+    monkeypatch: pytest.MonkeyPatch, adapter: object
+) -> None:
+    monkeypatch.setattr(resolver.catalog, "list_installed_apps", lambda: [*_apps(), _CALCULATOR])
+    use_ai_chain(monkeypatch, adapter)
+
+    resolved = asyncio.run(resolver.resolve("калькулятор"))
+
+    assert resolved is not None
+    assert resolved.app == _CALCULATOR and resolved.is_confident
+
+
+@pytest.mark.parametrize(
+    ("query", "app"),
+    [("стим", InstalledApp("Steam", "steam", "desktop")), ("киллалл", InstalledApp("killall", "killall", "path"))],
+)
+def test_a_vague_name_or_a_bare_executable_is_not_guessed(
+    monkeypatch: pytest.MonkeyPatch, query: str, app: InstalledApp
+) -> None:
+    monkeypatch.setattr(resolver.catalog, "list_installed_apps", lambda: [app])
+    use_ai_chain(monkeypatch, _FailingAdapter())
+
+    assert asyncio.run(resolver.resolve(query)) is None

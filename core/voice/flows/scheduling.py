@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from core.voice import messages as msg
+from core.voice.flows import launching
 from core.voice.flows.turn import FlowResult, VoiceTurn
 from core.voice.intent import Command
 from modules.calendar import extraction
@@ -57,6 +58,11 @@ def schedule_delayed_command(delay: DelaySpec | UnclearDelay, original_text: str
         return turn.say_response(turn.run(turn.dispatcher.dispatch(planned.command.name, planned.command.params)))
 
     command = planned.command
+    if command.name == "open_app":
+        resolved, interrupted = launching.open_app(command, turn)
+        if resolved is None:
+            return interrupted
+        command = resolved
     dangerous = turn.dispatcher.is_dangerous(command.name)
     if dangerous:
         approved = turn.ask_yes_no(

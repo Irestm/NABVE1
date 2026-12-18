@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import numpy as np
 
 import core.voice.pipeline as pipeline_module
 from core.dispatcher import CommandDispatcher
-from core.voice.flows import scheduling
+from core.voice.flows import launching, scheduling
 from core.voice.intent import Command
 from core.voice.pipeline import VoiceAssistantLoop
 from core.voice.stt import TranscriptionResult
@@ -26,14 +28,23 @@ class _FakeTTS:
 class _ScheduleSpy:
     def __init__(self) -> None:
         self.calls: list[tuple] = []
+        self.params: list[dict] = []
 
     def schedule(self, uow, command, run_at, original_text, pre_confirmed=False):
+        self.params.append(command.params)
         self.calls.append((command.name, pre_confirmed))
         return 1
 
 
-def _loop(monkeypatch, dispatcher, resolved: Command | None) -> tuple[VoiceAssistantLoop, _ScheduleSpy, list[str]]:
+def _loop(
+    monkeypatch, dispatcher, resolved: Command | None, app: object | None = None
+) -> tuple[VoiceAssistantLoop, _ScheduleSpy, list[str]]:
     loop = VoiceAssistantLoop(dispatcher)
+
+    async def resolve_app(query: str) -> object | None:
+        return app
+
+    monkeypatch.setattr(launching.app_resolver, "resolve", resolve_app)
     spy = _ScheduleSpy()
     spoken: list[str] = []
     monkeypatch.setattr(scheduling, "delayed_service_layer", spy)
@@ -185,3 +196,20 @@ def test_delayed_media_without_a_query_is_answered_not_queued(monkeypatch) -> No
 
     assert spy.calls == []
     assert any("что именно включить" in text for text in spoken)
+
+
+def test_delayed_open_app_is_queued_with_the_installed_app(monkeypatch) -> None:
+    async def open_app(_params):
+        return {}
+
+    dispatcher = CommandDispatcher()
+    dispatcher.register("open_app", open_app, dangerous=False, description="")
+    app = SimpleNamespace(
+        is_confident=True, app=SimpleNamespace(launch_target="gnome-calculator", display_name="Calculator")
+    )
+    command = Command(name="open_app", params={"target": "калькулятор"})
+    loop, spy, _spoken = _loop(monkeypatch, dispatcher, command, app)
+
+    loop._handle_command(_FakeSTT(["открой калькулятор через 1 минуту"]), _FakeTTS())
+
+    assert spy.params == [{"target": "gnome-calculator"}]
