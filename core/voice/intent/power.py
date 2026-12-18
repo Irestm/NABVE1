@@ -13,18 +13,31 @@ _LOCK_SCREEN_PHRASES: dict[str, set[str]] = {
         "заблокируй экран",
         "блокировка экрана",
         "поставь блокировку экрана",
+        "заблокируй комп",
+        "заблокируй ноутбук",
+        "заблокируй ноут",
+        "заблокировать экран",
+        "заблокировать компьютер",
+        "блокируй экран",
     },
     "uk": {
         "заблокуй комп'ютер",
         "заблокуй пк",
         "заблокуй екран",
         "блокування екрана",
+        "заблокуй ноутбук",
+        "заблокувати екран",
     },
     "en": {
         "lock screen",
         "lock my screen",
         "lock the workstation",
         "lock the session",
+        "lock the screen",
+        "lock the computer",
+        "lock my computer",
+        "lock the pc",
+        "lock computer",
     },
 }
 
@@ -36,9 +49,34 @@ _SUSPEND_PHRASES: dict[str, set[str]] = {
         "уйти в сон",
         "уйди в сон",
         "усыпи",
+        "усыпи компьютер",
+        "усыпи ноутбук",
+        "включи спящий режим",
+        "перейди в спящий режим",
+        "переведи компьютер в спящий режим",
+        "переведи ноутбук в спящий режим",
+        "спящий режим компьютера",
     },
-    "uk": {"режим сну", "переведи в сплячий режим", "приспати"},
-    "en": {"go to sleep", "sleep mode", "suspend to ram"},
+    "uk": {
+        "режим сну",
+        "сплячий режим",
+        "переведи в сплячий режим",
+        "увімкни сплячий режим",
+        "переведи комп'ютер в сплячий режим",
+        "приспати",
+        "приспи комп'ютер",
+    },
+    "en": {
+        "go to sleep",
+        "sleep mode",
+        "suspend to ram",
+        "suspend",
+        "suspend the computer",
+        "put the computer to sleep",
+        "put my computer to sleep",
+        "put the pc to sleep",
+        "enable sleep mode",
+    },
 }
 
 _POWER_PROFILE_GET_PHRASES: dict[str, set[str]] = {
@@ -162,8 +200,8 @@ def _same_phrase(heard: list[str], expected: str) -> bool:
 
 
 def _whole_phrase_rule(command_name: str, phrases: dict[str, set[str]]) -> Rule:
-    """Shutting the computer down is too costly to guess at, so unlike the
-    fuzzy rules above the whole utterance has to be one of the phrases,
+    """Shutting down, sleeping or locking the computer by mistake is too
+    costly to guess at, so unlike the fuzzy rules the whole utterance has to be one of the phrases,
     give or take a few filler words and a slightly misheard long word after
     the verb ("выключи компьютир"); the verb itself must be exact, since
     "включи" and "выключи" differ by two letters. "выключи звук", "включи компьютер",
@@ -189,8 +227,8 @@ def _set_power_profile(utterance: Utterance) -> Command | None:
 
 
 RULES: tuple[Rule, ...] = (
-    phrase_rule("lock_screen", _LOCK_SCREEN_PHRASES),
-    phrase_rule("suspend", _SUSPEND_PHRASES),
+    _whole_phrase_rule("lock_screen", _LOCK_SCREEN_PHRASES),
+    _whole_phrase_rule("suspend", _SUSPEND_PHRASES),
     phrase_rule("get_power_profile", _POWER_PROFILE_GET_PHRASES),
     _set_power_profile,
     _whole_phrase_rule("shutdown", _SHUTDOWN_PHRASES),

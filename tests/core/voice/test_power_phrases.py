@@ -86,3 +86,43 @@ async def test_dispatcher_asks_about_the_named_action() -> None:
     with language_scope("en"):
         response = await dispatcher.dispatch("shutdown", {})
     assert response.message == "Shut down the computer? Say yes or no."
+
+
+@pytest.mark.parametrize(
+    ("text", "language", "name"),
+    [
+        ("заблокируй экран", "ru", "lock_screen"),
+        ("джарвис, заблокируй компьютер", "ru", "lock_screen"),
+        ("заблокуй екран", "uk", "lock_screen"),
+        ("lock the screen", "en", "lock_screen"),
+        ("переведи в спящий режим", "ru", "suspend"),
+        ("спящий режим", "ru", "suspend"),
+        ("усыпи ноутбук", "ru", "suspend"),
+        ("переведи в сплячий режим", "uk", "suspend"),
+        ("put the computer to sleep", "en", "suspend"),
+        ("go to sleep", "en", "suspend"),
+    ],
+)
+def test_sleep_and_lock_phrases_still_work(text: str, language: str, name: str) -> None:
+    assert interpret(text, language) == Command(name, {})
+
+
+@pytest.mark.parametrize(
+    ("text", "language"),
+    [
+        ("в", "ru"),
+        ("на", "ru"),
+        ("сон", "ru"),
+        ("мне приснился сон", "ru"),
+        ("что такое спящий режим", "ru"),
+        ("как включить спящий режим", "ru"),
+        ("разблокируй экран", "ru"),
+        ("не блокируй экран", "ru"),
+        ("розблокуй екран", "uk"),
+        ("the", "en"),
+        ("unlock the screen", "en"),
+        ("i want to sleep", "en"),
+    ],
+)
+def test_other_phrases_do_not_sleep_or_lock(text: str, language: str) -> None:
+    assert interpret(text, language) not in (Command("suspend", {}), Command("lock_screen", {}))
