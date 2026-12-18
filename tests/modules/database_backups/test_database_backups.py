@@ -237,3 +237,27 @@ def test_healthy_databases_are_left_alone(tmp_path: Path) -> None:
     assert service.recover_damaged_databases() == []
 
     assert _read(db) == "fine"
+
+
+def test_locked_database_at_start_is_not_mistaken_for_a_damaged_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    db = tmp_path / "assistant.db"
+    _write(db, "old")
+    service.create_manual_backups()
+    _write(db, "new")
+    real_connect = sqlite3.connect
+    monkeypatch.setattr(
+        service.sqlite3, "connect", lambda *args, **kwargs: real_connect(*args, **{**kwargs, "timeout": 0})
+    )
+    holder = real_connect(db, isolation_level=None)
+    holder.execute("PRAGMA journal_mode=DELETE")
+    holder.execute("BEGIN EXCLUSIVE")
+    try:
+        assert service.recover_damaged_databases() == []
+    finally:
+        holder.execute("ROLLBACK")
+        holder.close()
+
+    assert _read(db) == "new"
+    assert not list((tmp_path / "backups").glob("*.damaged"))

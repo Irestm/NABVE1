@@ -165,6 +165,9 @@ def _is_healthy(path: Path) -> bool:
             verdict = connection.execute("PRAGMA quick_check").fetchone()
         finally:
             connection.close()
+    except sqlite3.OperationalError:
+        logger.exception("%s is busy or cannot be opened; leaving it in place", path.name)
+        return True
     except sqlite3.DatabaseError:
         logger.exception("Integrity check of %s failed", path.name)
         return False
