@@ -58,15 +58,22 @@ async def check_due_reminders(uow: CalendarUnitOfWork, bus: MessageBus, now: dat
     something useful without caring about the events themselves."""
     now = now or datetime.now()
     with uow:
-        due = [event for event in uow.events.list_not_notified() if event.is_due(now)]
-        for event in due:
+        due: list[CalendarEvent] = []
+        for event in uow.events.list_not_notified():
             assert event.id is not None
-            if event.recurrence == RecurrenceRule.NONE:
-                uow.events.mark_notified(event.id)
-            else:
-                reference = max(now, event.event_time) + timedelta(seconds=1)
-                next_occurrence = event.next_occurrence_on_or_after(reference)
-                uow.events.reschedule_recurrence(event.id, next_occurrence)
+            try:
+                if not event.is_due(now):
+                    continue
+                if event.recurrence == RecurrenceRule.NONE:
+                    uow.events.mark_notified(event.id)
+                else:
+                    reference = max(now, event.event_time) + timedelta(seconds=1)
+                    next_occurrence = event.next_occurrence_on_or_after(reference)
+                    uow.events.reschedule_recurrence(event.id, next_occurrence)
+            except Exception:
+                logger.exception("Skipping calendar event %s: its reminder cannot be computed", event.id)
+                continue
+            due.append(event)
         uow.commit()
 
     for event in due:

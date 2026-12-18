@@ -3,10 +3,13 @@ from __future__ import annotations
 import sqlite3
 from datetime import datetime
 
+from core.logger import get_logger
 from core.migrations import Migration, MigrationSet, run_migrations
 from core.ports import AbstractRepository
 from core.sqlite_connection import inserted_id
 from modules.calendar.domain import CalendarEvent, RecurrenceRule
+
+logger = get_logger(__name__)
 
 _TABLE = "calendar_events"
 
@@ -107,7 +110,13 @@ class CalendarEventRepository(AbstractRepository[CalendarEvent, int]):
 
     def list_not_notified(self) -> list[CalendarEvent]:
         rows = self._conn.execute(f"SELECT * FROM {_TABLE} WHERE notified = 0").fetchall()
-        return [_row_to_event(row) for row in rows]
+        events: list[CalendarEvent] = []
+        for row in rows:
+            try:
+                events.append(_row_to_event(row))
+            except (ValueError, TypeError):
+                logger.exception("Skipping unreadable calendar event row %s", row["id"])
+        return events
 
     def delete(self, key: int) -> bool:
         cursor = self._conn.execute(f"DELETE FROM {_TABLE} WHERE id = ?", (key,))

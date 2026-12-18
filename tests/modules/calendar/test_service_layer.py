@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from pathlib import Path
 
+import pytest
+
 from core.message_bus import MessageBus
 from modules.calendar import service_layer
 from modules.calendar.domain import CalendarEvent, RecurrenceRule
@@ -172,3 +174,43 @@ async def test_check_due_reminders_propagates_the_critical_flag() -> None:
 
     by_title = {e.title: e.critical for e in received}
     assert by_title == {"Normal": False, "Critical": True}
+
+
+async def test_check_due_reminders_handles_timezone_aware_and_huge_remind_before() -> None:
+    uow = FakeCalendarUnitOfWork()
+    now = datetime.now()
+    aware_id = service_layer.create_event(uow, "Aware", (now - timedelta(minutes=1)).astimezone())
+    huge_id = service_layer.create_event(uow, "Huge", now + timedelta(days=30), remind_before_minutes=10**12)
+    plain_id = service_layer.create_event(uow, "Plain", now - timedelta(minutes=1))
+
+    handled = await service_layer.check_due_reminders(uow, MessageBus(), now=now)
+
+    assert handled == 3
+    assert all(uow.events.get(key).notified for key in (aware_id, huge_id, plain_id))
+
+
+async def test_check_due_reminders_skips_a_broken_event_and_handles_the_rest(monkeypatch: pytest.MonkeyPatch) -> None:
+    uow = FakeCalendarUnitOfWork()
+    now = datetime.now()
+    broken_id = service_layer.create_event(uow, "Broken", now - timedelta(minutes=1), recurrence=RecurrenceRule.DAILY)
+    ok_id = service_layer.create_event(uow, "Ok", now - timedelta(minutes=1))
+    broken = uow.events.get(broken_id)
+
+    def _explode(reference: datetime) -> datetime:
+        raise OverflowError(str(reference))
+
+    monkeypatch.setattr(broken, "next_occurrence_on_or_after", _explode)
+
+    handled = await service_layer.check_due_reminders(uow, MessageBus(), now=now)
+
+    assert handled == 1
+    assert uow.events.get(ok_id).notified is True
+
+
+def test_domain_normalizes_aware_event_time_and_clamps_remind_before() -> None:
+    aware = datetime(2026, 12, 18, 10, 0).astimezone()
+    event = CalendarEvent(title="x", event_time=aware, remind_before_minutes=-5)
+
+    assert event.event_time.tzinfo is None
+    assert event.event_time == aware.astimezone().replace(tzinfo=None)
+    assert event.remind_before_minutes == 0

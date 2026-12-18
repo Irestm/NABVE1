@@ -22,6 +22,15 @@ def _add_months(dt: datetime, months: int) -> datetime:
     return dt.replace(year=year, month=month, day=day)
 
 
+MAX_REMIND_BEFORE_MINUTES: int = 366 * 24 * 60
+
+
+def to_local_naive(moment: datetime) -> datetime:
+    if moment.tzinfo is None:
+        return moment
+    return moment.astimezone().replace(tzinfo=None)
+
+
 @dataclass
 class CalendarEvent:
     title: str
@@ -35,11 +44,18 @@ class CalendarEvent:
     recurrence: RecurrenceRule = RecurrenceRule.NONE
     critical: bool = False
 
+    def __post_init__(self) -> None:
+        self.event_time = to_local_naive(self.event_time)
+        self.remind_before_minutes = min(max(0, int(self.remind_before_minutes)), MAX_REMIND_BEFORE_MINUTES)
+
     def is_due(self, now: datetime) -> bool:
         if self.notified:
             return False
-        remind_at = self.event_time - timedelta(minutes=self.remind_before_minutes)
-        return now >= remind_at
+        try:
+            remind_at = self.event_time - timedelta(minutes=self.remind_before_minutes)
+        except OverflowError:
+            return True
+        return to_local_naive(now) >= remind_at
 
     def next_occurrence_on_or_after(self, reference: datetime) -> datetime:
         """For a recurring event, projects event_time forward to the next
