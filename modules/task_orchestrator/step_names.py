@@ -374,6 +374,27 @@ _STEP_NAMES: dict[str, tuple[Message, str | None]] = {
 }
 
 
+_DIRECTIONS: dict[str, tuple[Message, Message]] = {
+    "change_volume": (
+        Message("сделать громче", "зробити гучніше", "turn the volume up"),
+        Message("сделать тише", "зробити тихіше", "turn the volume down"),
+    ),
+    "change_brightness": (
+        Message("сделать экран ярче", "зробити екран яскравішим", "make the screen brighter"),
+        Message("сделать экран темнее", "зробити екран темнішим", "make the screen dimmer"),
+    ),
+}
+
+
+def _direction(command: str, params: Mapping[str, Any]) -> Message | None:
+    up_and_down = _DIRECTIONS.get(command)
+    try:
+        delta = float(str(params.get("delta_percent", "")).rstrip("%"))
+    except ValueError:
+        return None
+    return up_and_down[0 if delta > 0 else 1] if up_and_down is not None and delta else None
+
+
 def lacks_value(command: str, params: Mapping[str, Any]) -> bool:
     """Whether the parameter that says what to act on is missing."""
     key = _STEP_NAMES[command][1] if command in _STEP_NAMES else None
@@ -383,6 +404,9 @@ def lacks_value(command: str, params: Mapping[str, Any]) -> bool:
 def step_name(command: str, params: Mapping[str, Any], language: str) -> str:
     """What a plan step does, in plain words; the command's own name when it
     has none or the parameter to show is missing."""
+    direction = _direction(command, params)
+    if direction is not None:
+        return t(direction, language)
     known = _STEP_NAMES.get(command)
     if known is None:
         return command.replace("_", " ")

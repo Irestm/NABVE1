@@ -15,6 +15,7 @@ logger = get_logger(__name__)
 _MODEL_NAME = "paraphrase-multilingual-MiniLM-L12-v2"
 
 _SIMILARITY_THRESHOLD = 0.80
+_SURE_SIMILARITY = 0.90
 
 
 @dataclass(frozen=True)
@@ -45,6 +46,11 @@ _CATALOG: tuple[_CommandSpec, ...] = (
             "сделай тише на 20",
             "прибавь громкость на 10",
             "сделай погромче",
+            "убавь звук",
+            "прибавь звук",
+            "сделай музыку потише",
+            "зроби звук тихіше",
+            "зроби звук гучніше",
             "сделай потише",
             "увеличь громкость",
             "уменьши громкость",
@@ -808,7 +814,9 @@ def match_system_command(text: str) -> Command | None:
     is ever sent to modules.ai_bridge's intent classifier / any external AI
     provider. Returns None (never raises) whenever it can't confidently
     resolve the utterance, so the caller falls through to the normal AI
-    pipeline exactly as if this fast path didn't exist."""
+    pipeline exactly as if this fast path didn't exist. A match below
+    _SURE_SIMILARITY is marked as guessed: unrelated phrases reach 0.88, so
+    the user is asked before it runs."""
     stripped = text.strip()
     if not stripped:
         return None
@@ -847,7 +855,7 @@ def match_system_command(text: str) -> Command | None:
         best_score,
         text,
     )
-    return Command(name=command_name, params=params)
+    return Command(name=command_name, params=params, guessed=best_score < _SURE_SIMILARITY)
 
 
 def unavailable_reason() -> str | None:

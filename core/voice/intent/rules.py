@@ -10,8 +10,8 @@ from core.voice.phrase_matching import fuzzy_matches_any
 
 @dataclass(frozen=True)
 class Command:
-    """`guessed`: picked by a small local model, which is wrong often enough
-    that the user is asked before it runs."""
+    """`guessed`: picked by a small local model or by a loose resemblance,
+    wrong often enough that the user is asked before it runs."""
 
     name: str
     params: dict[str, Any]

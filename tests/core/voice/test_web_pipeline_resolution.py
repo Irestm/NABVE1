@@ -475,3 +475,13 @@ def test_a_spoilt_reminder_is_saved_only_after_a_yes(resolution: _Resolution, ap
     assert calls["calendar_create_event"] == []
     asyncio.run(dispatcher.confirm(token, approved))
     assert [params["title"] for params in calls["calendar_create_event"]] == (["полить цветы"] if approved else [])
+
+
+def test_a_loose_local_match_is_asked_about(resolution: _Resolution) -> None:
+    dispatcher, calls = _dispatcher("change_volume")
+    resolution.classifier = Command(name="change_volume", params={"delta_percent": "10"}, guessed=True)
+
+    reply, status, _token = _run(dispatcher)
+
+    assert (reply, status) == ("Вы имели в виду: сделать громче?", "confirmation_required")
+    assert calls["change_volume"] == []

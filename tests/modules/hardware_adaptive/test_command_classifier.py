@@ -175,3 +175,13 @@ def test_unavailable_reason_reflects_initialization_failure(monkeypatch: pytest.
     )
 
     assert cc.unavailable_reason() == "sentence-transformers is not installed: boom"
+
+
+@pytest.mark.parametrize(("score", "guessed"), [(0.82, True), (0.89, True), (0.90, False), (1.0, False)])
+def test_a_loose_match_is_marked_as_a_guess(monkeypatch: pytest.MonkeyPatch, score: float, guessed: bool) -> None:
+    monkeypatch.setattr(cc, "_ensure_initialized", lambda: True)
+    monkeypatch.setattr(cc._matcher, "best_match", lambda query: ("change_volume", score))
+
+    result = cc.match_system_command("расскажи коротко")
+
+    assert result is not None and result.guessed is guessed

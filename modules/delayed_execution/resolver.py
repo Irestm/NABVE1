@@ -92,11 +92,13 @@ DelayedPlan = Refused | RunNow | Postpone | NotDelayed
 
 
 def resolve_command(remainder: str, language: str) -> Command | None:
-    return (
-        interpret(remainder, language)
-        or match_plugin_command(remainder)
-        or command_classifier.match_system_command(remainder)
-    )
+    """A loose resemblance is not enough here: nobody is asked about it when
+    the timer elapses."""
+    command = interpret(remainder, language) or match_plugin_command(remainder)
+    if command is not None:
+        return command
+    matched = command_classifier.match_system_command(remainder)
+    return None if matched is not None and matched.guessed else matched
 
 
 def _names_another_day(title: str, delay: DelaySpec) -> bool:

@@ -118,9 +118,9 @@ def _interpret(text: str, turn: VoiceTurn) -> FlowResult:
         command = match_plugin_command(text)
     if command is None:
         command = command_classifier.match_system_command(text)
-    if command is not None:
-        return command, False
-    command, interrupted = free_text.ask(text, turn)
+    interrupted = False
+    if command is None:
+        command, interrupted = free_text.ask(text, turn)
     if command is None or not command.guessed:
         return command, interrupted
     return _confirm_guess(command, turn)

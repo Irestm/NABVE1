@@ -24,3 +24,10 @@ def test_a_password_is_never_part_of_the_step_name() -> None:
     params = {"service": "почта", "username": "я", "password": "секрет"}
 
     assert step_name("password_store", params, "ru") == "сохранить пароль для «почта»"
+
+
+@pytest.mark.parametrize(
+    ("delta", "name"), [("10", "сделать громче"), ("-10", "сделать тише"), ("", "изменить громкость")]
+)
+def test_a_relative_change_says_its_direction(delta: str, name: str) -> None:
+    assert step_name("change_volume", {"delta_percent": delta}, "ru") == name

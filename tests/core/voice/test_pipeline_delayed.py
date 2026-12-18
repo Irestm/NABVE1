@@ -255,3 +255,23 @@ def test_a_guess_of_a_local_model_is_asked_about_by_voice(monkeypatch, answer: s
 
     assert "Вы имели в виду: узнать громкость?" in spoken
     assert len(ran) == runs
+
+
+@pytest.mark.parametrize(("answer", "runs"), [("да", 1), ("нет", 0)])
+def test_a_loose_local_match_is_asked_about_by_voice(monkeypatch, answer: str, runs: int) -> None:
+    ran: list[dict] = []
+
+    async def change_volume(params):
+        ran.append(params)
+        return {}
+
+    dispatcher = CommandDispatcher()
+    dispatcher.register("change_volume", change_volume, dangerous=False, description="")
+    loop, _spy, spoken = _loop(monkeypatch, dispatcher, None)
+    guess = Command(name="change_volume", params={"delta_percent": "10"}, guessed=True)
+    monkeypatch.setattr(utterance.command_classifier, "match_system_command", lambda text: guess)
+
+    loop._handle_command(_FakeSTT(["расскажи коротко", answer]), _FakeTTS())
+
+    assert "Вы имели в виду: сделать громче?" in spoken
+    assert len(ran) == runs

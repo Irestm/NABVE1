@@ -46,3 +46,20 @@ def test_live_classifier_matches_realistic_paraphrases(utterance: str, expected_
 )
 def test_live_classifier_rejects_small_talk(utterance: str) -> None:
     assert cc.match_system_command(utterance) is None
+
+
+@pytest.mark.parametrize("utterance", ["расскажи коротко", "хватит", "давай дальше", "сделай проще"])
+def test_live_unrelated_phrases_never_run_without_a_question(utterance: str) -> None:
+    result = cc.match_system_command(utterance)
+
+    assert result is None or result.guessed
+
+
+@pytest.mark.parametrize(
+    ("utterance", "louder"), [("убавь звук", False), ("зроби звук тихіше", False), ("прибавь звук", True)]
+)
+def test_live_turning_the_sound_up_or_down_is_certain(utterance: str, louder: bool) -> None:
+    result = cc.match_system_command(utterance)
+
+    assert result is not None and result.name == "change_volume" and not result.guessed
+    assert (float(result.params["delta_percent"]) > 0) is louder
