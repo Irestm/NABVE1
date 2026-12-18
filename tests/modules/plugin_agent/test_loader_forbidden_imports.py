@@ -90,3 +90,27 @@ def test_other_secret_stores_are_forbidden(source: str) -> None:
 )
 def test_dynamic_imports_of_forbidden_modules_are_detected(source: str) -> None:
     assert find_forbidden_import(source) is not None
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("import runpy\nrunpy.run_module('core.secret_store')\n", "runpy"),
+        ("from runpy import run_path\n", "runpy"),
+        ("import pkgutil\npkgutil.resolve_name('core.secret_store:get')\n", "pkgutil"),
+        ("import shutil\nshutil.rmtree('/home')\n", "rmtree"),
+        ("from shutil import rmtree\n", "shutil.rmtree"),
+        ("import shutil\ngetattr(shutil, 'rmtree')('/home')\n", "rmtree"),
+        ("import ctypes\n", "ctypes"),
+        ("import pickle\n", "pickle"),
+        ("import marshal\n", "marshal"),
+        ("import code\n", "code"),
+        ("import zipimport\n", "zipimport"),
+    ],
+)
+def test_indirect_import_and_destructive_calls_are_detected(source: str, expected: str) -> None:
+    assert find_forbidden_import(source) == expected
+
+
+def test_ordinary_shutil_use_is_allowed() -> None:
+    assert find_forbidden_import("import shutil\nshutil.copy2('a', 'b')\n") is None

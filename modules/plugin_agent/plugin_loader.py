@@ -54,6 +54,18 @@ _FORBIDDEN_IMPORTS: tuple[str, ...] = (
     "modules.telegram_userbot.client_manager",
     "importlib",
     "builtins",
+    "runpy",
+    "pkgutil",
+    "zipimport",
+    "imp",
+    "code",
+    "codeop",
+    "ctypes",
+    "marshal",
+    "pickle",
+    "_pickle",
+    "shelve",
+    "shutil.rmtree",
 )
 _FORBIDDEN_NAMES: frozenset[str] = frozenset(
     {
@@ -77,6 +89,7 @@ _FORBIDDEN_ATTRIBUTES: frozenset[str] = frozenset(
         "__globals__",
         "__subclasses__",
         "__code__",
+        "rmtree",
     }
 )
 
