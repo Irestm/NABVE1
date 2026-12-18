@@ -191,3 +191,33 @@ async def test_free_text_without_any_ai_provider_is_reported_as_unhandled(monkey
 
     assert result == (None, None)
     assert tried == []
+
+
+@pytest.mark.parametrize("matched", ["get_volume", None])
+async def test_a_failed_classifier_hands_over_to_the_next_provider(
+    monkeypatch: pytest.MonkeyPatch, matched: str | None
+) -> None:
+    out_of_credits = _FakeAdapter("gemini", raises=True)
+    working = _FakeAdapter("groq", answer="Ответ")
+    monkeypatch.setattr(ai_router, "_candidate_adapters", lambda text: [out_of_credits, working])
+
+    async def fake_classify(text, commands, adapter, *, context_hint=None):
+        return ClassificationResult(
+            matched_command=matched if adapter is working else None,
+            is_direct_question=matched is None,
+            params={},
+            classification_failed=adapter is out_of_credits,
+        )
+
+    async def no_gap(text, bus) -> None:
+        return None
+
+    monkeypatch.setattr(ai_router, "classify", fake_classify)
+    monkeypatch.setattr(ai_router, "_record_gap_candidate", no_gap)
+    monkeypatch.setattr(ai_router, "_with_memory_context", lambda text, context_hint=None: text)
+    tried: list[str] = []
+
+    command, answer = await ai_router.resolve_free_text("что по звуку", [], on_progress=tried.append)
+
+    assert (command.name if command else None, answer) == (matched, None if matched else "Ответ")
+    assert tried == (["gemini", "groq"] if matched else ["gemini", "groq", "groq"])

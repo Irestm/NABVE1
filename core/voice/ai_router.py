@@ -155,9 +155,15 @@ async def resolve_free_text(
         logger.warning("No AI provider is available for free text; reporting as unhandled")
         return None, None
 
-    if on_progress is not None:
-        on_progress(adapters[0].name)
-    result = await classify(text, commands, adapters[0], context_hint=context_hint)
+    for index, classifier in enumerate(adapters):
+        if on_progress is not None:
+            on_progress(classifier.name)
+        result = await classify(text, commands, classifier, context_hint=context_hint)
+        if not result.classification_failed:
+            adapters = adapters[index:] + adapters[:index]
+            break
+        logger.warning("AI adapter '%s' failed to classify the command", classifier.name)
+
     if result.matched_command is not None:
         return Command(name=result.matched_command, params=dict(result.params)), None
 
