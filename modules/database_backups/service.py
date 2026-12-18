@@ -129,6 +129,48 @@ def apply_pending_restore() -> None:
         logger.exception("Could not save the restore result")
 
 
+def recover_damaged_databases() -> list[str]:
+    """Called once at startup, before anything opens a database. A damaged
+    one is moved next to the backups, and its newest sound copy takes its
+    place; without such a copy the module starts with an empty database."""
+    recovered: list[str] = []
+    for name, path in databases().items():
+        if _is_healthy(path):
+            continue
+        logger.error("Database %s is damaged", path.name)
+        try:
+            _set_aside(path)
+        except OSError:
+            logger.exception("Could not move the damaged %s aside", path.name)
+            continue
+        for backup in list_backups(name):
+            try:
+                _check_integrity(backup.path)
+                restore_backup(backup.path, path)
+            except Exception:
+                logger.exception("Backup %s cannot replace the damaged %s", backup.path.name, path.name)
+                path.unlink(missing_ok=True)
+                continue
+            recovered.append(backup.path.name)
+            break
+        else:
+            logger.warning("No sound backup of %s; it starts empty", path.name)
+    return recovered
+
+
+def _is_healthy(path: Path) -> bool:
+    try:
+        connection = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
+        try:
+            verdict = connection.execute("PRAGMA quick_check").fetchone()
+        finally:
+            connection.close()
+    except sqlite3.DatabaseError:
+        logger.exception("Integrity check of %s failed", path.name)
+        return False
+    return verdict is not None and verdict[0] == "ok"
+
+
 def _restore(backup: BackupInfo) -> None:
     """Old copies are rotated only afterwards: the one being restored may be
     the oldest."""
@@ -149,6 +191,7 @@ def _set_aside(path: Path) -> None:
     """A damaged database can be neither copied nor overwritten through
     sqlite; it is kept next to the backups."""
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    backup_dir().mkdir(parents=True, exist_ok=True)
     for suffix in ("", "-wal", "-shm"):
         part = path.with_name(path.name + suffix)
         if part.exists():

@@ -206,3 +206,34 @@ def test_mismatch_found_only_at_start_leaves_the_database_untouched(tmp_path: Pa
     result = service.last_restore()
     assert result is not None and result.error == "Резервная копия от другой базы данных."
     assert _read(db) == "current"
+
+
+def test_damaged_database_at_start_is_replaced_by_the_newest_sound_copy(tmp_path: Path) -> None:
+    db = tmp_path / "assistant.db"
+    _write(db, "saved")
+    (name,) = service.create_manual_backups()
+    db.write_bytes(b"not a database at all" * 100)
+
+    assert service.recover_damaged_databases() == [name]
+
+    assert _read(db) == "saved"
+    assert [path.name for path in (tmp_path / "backups").glob("*.damaged")]
+
+
+def test_damaged_database_without_backups_is_set_aside_so_the_module_starts_empty(tmp_path: Path) -> None:
+    db = tmp_path / "assistant.db"
+    db.write_bytes(b"not a database at all" * 100)
+
+    assert service.recover_damaged_databases() == []
+
+    assert not db.exists()
+    assert [path.name for path in (tmp_path / "backups").glob("*.damaged")]
+
+
+def test_healthy_databases_are_left_alone(tmp_path: Path) -> None:
+    db = tmp_path / "assistant.db"
+    _write(db, "fine")
+
+    assert service.recover_damaged_databases() == []
+
+    assert _read(db) == "fine"
