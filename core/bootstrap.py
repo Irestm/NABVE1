@@ -54,6 +54,7 @@ from modules.password_manager import register_commands as register_password_mana
 from modules.plugin_agent import register_commands as register_plugin_agent_commands
 from modules.plugin_agent.events import PluginCandidateReadyForReview
 from modules.plugin_agent.hot_reload import PluginHotReloader
+from modules.plugin_agent.plugin_loader import load_plugins
 from modules.plugin_agent.promotion_worker import GapPromotionWorker
 from modules.power_management.gpu_worker_link import link_gpu_worker
 from modules.power_management.service import get_power_service
@@ -172,6 +173,7 @@ def compose(bus: MessageBus = message_bus) -> Composed:
     register_delayed_execution_commands(dispatcher)
     register_discussion_commands(dispatcher, voice_loop)
     register_gesture_control_commands(dispatcher)
+    load_plugins()
 
     announcer = ReminderAnnouncer(voice_loop)
     bus.subscribe(ReminderDue, announcer.handle)

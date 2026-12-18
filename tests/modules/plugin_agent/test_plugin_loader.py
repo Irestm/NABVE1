@@ -42,3 +42,41 @@ def test_register_routes_execution_through_the_sandbox(monkeypatch) -> None:
     assert response.message == "from sandbox"
     assert captured["plugin_path"] == Path("/fake/stub_plugin.py")
     assert captured["params"] == {"a": "1"}
+
+
+def test_plugin_cannot_take_the_name_of_a_built_in_command() -> None:
+    dispatcher = CommandDispatcher()
+
+    async def built_in(params: dict) -> dict:
+        return {"message": "built-in"}
+
+    dispatcher.register("shutdown", built_in, dangerous=True)
+    registry = PluginRegistry(dispatcher)
+
+    registry.register(
+        LoadedPlugin(
+            name="shutdown",
+            description="Fake.",
+            trigger_patterns=["выключи"],
+            file_path=Path("/fake/shutdown.py"),
+        )
+    )
+
+    assert "shutdown" not in registry.plugins
+    assert dispatcher.is_dangerous("shutdown") is True
+    assert registry.match_command("выключи") is None
+
+
+def test_reloading_a_plugin_replaces_its_own_registration() -> None:
+    dispatcher = CommandDispatcher()
+    registry = PluginRegistry(dispatcher)
+    first = LoadedPlugin(name="greet", description="v1", trigger_patterns=["привет"], file_path=Path("/fake/greet.py"))
+    second = LoadedPlugin(
+        name="greet", description="v2", trigger_patterns=["здравствуй"], file_path=Path("/fake/greet.py")
+    )
+
+    registry.register(first)
+    registry.register(second)
+
+    assert registry.plugins["greet"].description == "v2"
+    assert registry.match_command("здравствуй") == "greet"

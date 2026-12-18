@@ -199,7 +199,13 @@ class PluginRegistry:
         with self._lock:
             if loaded.name in self._plugins:
                 self._unlock_unregister(loaded.name)
-            self._dispatcher.unregister(loaded.name)
+            elif self._dispatcher.is_registered(loaded.name):
+                logger.warning(
+                    "Plugin %s is not loaded: its name '%s' belongs to a built-in command",
+                    loaded.file_path.name,
+                    loaded.name,
+                )
+                return
             self._dispatcher.register(
                 loaded.name,
                 self._make_handler(loaded.file_path),
@@ -269,10 +275,15 @@ def get_registry() -> PluginRegistry:
 
 
 def init_plugin_loader(dispatcher: CommandDispatcher) -> PluginRegistry:
+    """Plugins are loaded later, by load_plugins(), once every built-in
+    command is registered, so that none of them can take a built-in name."""
     global _registry
     _registry = PluginRegistry(dispatcher)
-    _registry.load_all()
     return _registry
+
+
+def load_plugins() -> None:
+    get_registry().load_all()
 
 
 def match_command(text: str) -> str | None:
