@@ -106,3 +106,82 @@ def test_dangerous_delayed_command_declined_is_not_scheduled(monkeypatch) -> Non
 
     assert spy.calls == []
     assert any("не откладываю" in text.lower() for text in spoken)
+
+
+def _shutdown_dispatcher(ran: list[str]) -> CommandDispatcher:
+    async def shutdown(_params):
+        ran.append("shutdown")
+        return {}
+
+    dispatcher = CommandDispatcher()
+    dispatcher.register("shutdown", shutdown, dangerous=True, description="")
+    return dispatcher
+
+
+def test_unreadable_delay_is_refused_and_never_runs_now(monkeypatch) -> None:
+    ran: list[str] = []
+    dispatcher = _shutdown_dispatcher(ran)
+    loop, spy, spoken = _loop(monkeypatch, dispatcher, Command(name="shutdown", params={}))
+
+    result = loop._handle_command(_FakeSTT(["выключи компьютер через несколько часов", "да"]), _FakeTTS())
+
+    assert ran == []
+    assert spy.calls == []
+    assert any("когда выполнить" in text and "через несколько часов" in text for text in spoken)
+    assert result is False
+
+
+def test_delay_said_in_words_is_scheduled_not_run(monkeypatch) -> None:
+    ran: list[str] = []
+    dispatcher = _shutdown_dispatcher(ran)
+    loop, spy, spoken = _loop(monkeypatch, dispatcher, Command(name="shutdown", params={}))
+
+    loop._handle_command(_FakeSTT(["выключи компьютер через два часа", "да"]), _FakeTTS())
+
+    assert ran == []
+    assert [c[0] for c in spy.calls] == ["shutdown"]
+    assert any("через 2 ч" in text for text in spoken)
+
+
+def test_delayed_reminder_is_saved_in_the_calendar(monkeypatch) -> None:
+    created: list[dict] = []
+
+    async def calendar_create_event(params):
+        created.append(params)
+        return {"message": f"Событие «{params['title']}» добавлено."}
+
+    dispatcher = CommandDispatcher()
+    dispatcher.register("calendar_create_event", calendar_create_event, dangerous=False, description="")
+    loop, spy, spoken = _loop(monkeypatch, dispatcher, None)
+
+    loop._handle_command(_FakeSTT(["напомни через 10 минут позвонить маме"]), _FakeTTS())
+
+    assert spy.calls == []
+    assert [params["title"] for params in created] == ["позвонить маме"]
+    assert any("позвонить маме" in text for text in spoken)
+
+
+def test_delayed_command_unknown_to_the_dispatcher_is_answered(monkeypatch) -> None:
+    loop, spy, spoken = _loop(monkeypatch, CommandDispatcher(), Command(name="mystery", params={}))
+
+    loop._handle_command(_FakeSTT(["сделай загадку через 10 минут"]), _FakeTTS())
+
+    assert spy.calls == []
+    assert any("такой команды нет" in text for text in spoken)
+
+
+def test_delayed_media_without_a_query_is_answered_not_queued(monkeypatch) -> None:
+    dispatcher = CommandDispatcher()
+
+    async def open_media(_params):
+        return {}
+
+    dispatcher.register("open_media", open_media, dangerous=False, description="")
+    loop, spy, spoken = _loop(
+        monkeypatch, dispatcher, Command(name="open_media", params={"kind": "music", "query": ""})
+    )
+
+    loop._handle_command(_FakeSTT(["включи музыку через 10 минут"]), _FakeTTS())
+
+    assert spy.calls == []
+    assert any("что именно включить" in text for text in spoken)

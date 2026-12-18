@@ -50,10 +50,23 @@ async def run_due(uow: DelayedExecutionUnitOfWork, dispatcher: CommandDispatcher
     DONE/FAILED first (so a crash mid-dispatch can't replay it on the next
     poll) and dispatched through dispatch_preconfirmed when it was confirmed
     at schedule time — the timer has nobody to answer a confirmation prompt.
-    Returns how many were handled, for the poller's log line."""
+    A task overdue by more than OVERDUE_GRACE is marked SKIPPED instead of
+    run. Returns how many were handled, for the poller's log line."""
     now = now or datetime.now()
     with uow:
-        due = [task for task in uow.commands.list_pending() if task.is_due(now)]
+        pending = uow.commands.list_pending()
+        missed = [task for task in pending if task.is_missed(now)]
+        due = [task for task in pending if task.is_due(now) and not task.is_missed(now)]
+        for task in missed:
+            assert task.id is not None
+            uow.commands.set_status(task.id, DelayedCommandStatus.SKIPPED)
+            logger.warning(
+                "Delayed command %s (%s) skipped: it was due at %s, %s ago",
+                task.id,
+                task.command_name,
+                task.run_at.isoformat(),
+                now - task.run_at,
+            )
         for task in due:
             assert task.id is not None
             uow.commands.set_status(task.id, DelayedCommandStatus.DONE)
@@ -77,4 +90,4 @@ async def run_due(uow: DelayedExecutionUnitOfWork, dispatcher: CommandDispatcher
                 uow.commands.force_status(task.id, DelayedCommandStatus.FAILED)
                 uow.commit()
 
-    return len(due)
+    return len(due) + len(missed)

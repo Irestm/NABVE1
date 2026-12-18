@@ -7,6 +7,7 @@ _ONE_HOUR = Message("час", "годину", "an hour")
 _HOURS = Message("{count} ч", "{count} год", "{count} h")
 _MINUTES = Message("{count} мин", "{count} хв", "{count} min")
 _SECONDS = Message("{count} с", "{count} с", "{count} s")
+_HOURS_MINUTES = Message("{hours} ч {minutes} мин", "{hours} год {minutes} хв", "{hours} h {minutes} min")
 
 _IN = Message("через {duration}", "через {duration}", "in {duration}")
 _AT = Message("в {time}", "о {time}", "at {time}")
@@ -30,6 +31,32 @@ DANGEROUS_NEEDS_DESKTOP = Message(
     "«{command}» потребує підтвердження — відкласти це можна лише через голосового асистента на комп'ютері.",
     "“{command}” needs confirmation — it can be postponed only through the voice assistant on the computer.",
 )
+UNCLEAR_TIME = Message(
+    "Не понял, когда выполнить: «{marker}». Скажите, например, «через 10 минут» или «в 18:30».",
+    "Не зрозумів, коли виконати: «{marker}». Скажіть, наприклад, «через 10 хвилин» або «о 18:30».",
+    "I didn't understand when to do it: “{marker}”. Say, for example, “in 10 minutes” or “at 6:30 pm”.",
+)
+CANNOT_POSTPONE = Message(
+    "«{command}» нельзя отложить — скажите это, когда нужно выполнить.",
+    "«{command}» не можна відкласти — скажіть це, коли треба виконати.",
+    "“{command}” can't be postponed — say it when it should be done.",
+)
+UNKNOWN_COMMAND = Message(
+    "Не могу отложить «{command}»: такой команды нет.",
+    "Не можу відкласти «{command}»: такої команди немає.",
+    "I can't postpone “{command}”: there is no such command.",
+)
+MEDIA_NEEDS_QUERY = Message(
+    "Не понял, что именно включить позже: назовите, например, «включи музыку queen через 10 минут».",
+    "Не зрозумів, що саме увімкнути пізніше: назвіть, наприклад, «увімкни музику queen через 10 хвилин».",
+    "I didn't catch what to play later: name it, for example, “play music queen in 10 minutes”.",
+)
+REMINDER_DATE_UNCLEAR = Message(
+    "Не понял дату напоминания «{command}». Скажите, например, «напомни мне завтра в 9 утра позвонить маме».",
+    "Не зрозумів дату нагадування «{command}». Скажіть, наприклад, «нагадай мені завтра о 9 ранку подзвонити мамі».",
+    "I didn't understand the date of the reminder “{command}”. Say, for example, “remind me tomorrow at 9 am to call mom”.",
+)
+REMINDER_DEFAULT_TITLE = Message("Напоминание", "Нагадування", "Reminder")
 NO_TASKS = Message("Отложенных задач нет.", "Відкладених завдань немає.", "There are no scheduled tasks.")
 TASK_LINE = Message("№{number}: {text} — в {time}", "№{number}: {text} — о {time}", "No. {number}: {text} at {time}")
 TASKS = Message("Отложенные задачи: {tasks}.", "Відкладені завдання: {tasks}.", "Scheduled tasks: {tasks}.")
@@ -45,6 +72,8 @@ def _duration(seconds: int, language: str | None) -> str:
         return t(_ONE_HOUR, language)
     if seconds % 3600 == 0:
         return t(_HOURS, language, count=seconds // 3600)
+    if seconds > 3600 and seconds % 60 == 0:
+        return t(_HOURS_MINUTES, language, hours=seconds // 3600, minutes=seconds % 3600 // 60)
     if seconds % 60 == 0:
         return t(_MINUTES, language, count=seconds // 60)
     return t(_SECONDS, language, count=seconds)

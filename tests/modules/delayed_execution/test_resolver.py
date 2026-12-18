@@ -15,8 +15,9 @@ def test_returns_none_when_the_whole_local_chain_declines(monkeypatch) -> None:
     assert resolver.resolve_command("что-то невнятное", "ru") is None
 
 
-def test_rejects_unschedulable_multi_turn_command(monkeypatch) -> None:
+def test_resolve_command_returns_the_raw_command_for_plan_to_judge(monkeypatch) -> None:
     from core.voice.intent import Command
 
     monkeypatch.setattr(resolver, "interpret", lambda text, language: Command(name="start_board_game", params={}))
-    assert resolver.resolve_command("сыграем партию", "ru") is None
+    command = resolver.resolve_command("сыграем партию", "ru")
+    assert command is not None and command.name == "start_board_game"

@@ -27,8 +27,9 @@ def run(text: str, turn: VoiceTurn) -> bool:
     delay = delayed_command_parser.extract_delay(text, turn.spoken_language)
     if delay is not None:
         interrupted = schedule_delayed_command(delay, text, turn)
-        state_manager.set_state(AssistantState.IDLE)
-        return interrupted
+        if interrupted is not None:
+            state_manager.set_state(AssistantState.IDLE)
+            return interrupted
 
     parts = multi_command_parser.split_commands(text, turn.spoken_language)
     if len(parts) > 1 and custom_commands.match(text) is None and interpret(text, turn.spoken_language) is None:

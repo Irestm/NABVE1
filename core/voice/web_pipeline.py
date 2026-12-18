@@ -150,7 +150,9 @@ async def _resolve_and_dispatch(
     gets resolved. Returns (reply_text, status, token)."""
     delay = delayed_command_parser.extract_delay(text, input_language)
     if delay is not None:
-        return await _schedule_delayed(dispatcher, delay, text, input_language, response_language)
+        scheduled = await _schedule_delayed(dispatcher, delay, text, input_language, response_language)
+        if scheduled is not None:
+            return scheduled
 
     parts = multi_command_parser.split_commands(text, input_language)
     if len(parts) > 1 and custom_commands_registry.match(text) is None and interpret(text, input_language) is None:
@@ -292,18 +294,27 @@ async def _resolve_and_dispatch(
 
 async def _schedule_delayed(
     dispatcher: CommandDispatcher,
-    delay: delayed_command_parser.DelaySpec,
+    delay: delayed_command_parser.DelaySpec | delayed_command_parser.UnclearDelay,
     original_text: str,
     input_language: str,
     response_language: str,
-) -> tuple[str, CommandStatus | None, str | None]:
+) -> tuple[str, CommandStatus | None, str | None] | None:
     """Stores the non-time part of the request to run at delay.run_at. A
     dangerous command can't be pre-confirmed on this stateless endpoint (no
     place to hold the yes/no round-trip), so it's refused with a pointer to
-    the desktop voice assistant, same as the other multi-turn commands."""
-    command = await asyncio.to_thread(delayed_resolver.resolve_command, delay.remainder, input_language)
-    if command is None:
-        return t(delayed_msg.NOT_UNDERSTOOD, response_language, command=delay.remainder), None, None
+    the desktop voice assistant, same as the other multi-turn commands. None
+    when the time words belong to the command itself."""
+    if isinstance(delay, delayed_command_parser.UnclearDelay):
+        return t(delayed_msg.UNCLEAR_TIME, response_language, marker=delay.marker), None, None
+    planned = await asyncio.to_thread(delayed_resolver.plan, delay, input_language, dispatcher)
+    if isinstance(planned, delayed_resolver.NotDelayed):
+        return None
+    if isinstance(planned, delayed_resolver.Refused):
+        return t(planned.message, response_language, command=delay.remainder), None, None
+    if isinstance(planned, delayed_resolver.RunNow):
+        response = await dispatcher.dispatch(planned.command.name, planned.command.params)
+        return localize_response(response, response_language), response.status, response.token
+    command = planned.command
     if dispatcher.is_dangerous(command.name):
         return t(delayed_msg.DANGEROUS_NEEDS_DESKTOP, response_language, command=delay.remainder), None, None
     await asyncio.to_thread(

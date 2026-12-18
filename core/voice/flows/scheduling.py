@@ -7,7 +7,7 @@ from modules.calendar import extraction
 from modules.delayed_execution import messages as delayed_msg
 from modules.delayed_execution import resolver as delayed_resolver
 from modules.delayed_execution import service_layer as delayed_service_layer
-from modules.delayed_execution.command_parser import DelaySpec
+from modules.delayed_execution.command_parser import DelaySpec, UnclearDelay
 from modules.delayed_execution.uow import DelayedExecutionUnitOfWork
 
 
@@ -40,14 +40,23 @@ def schedule_event(command: Command, turn: VoiceTurn) -> FlowResult:
     return Command(name="calendar_create_event", params=params), False
 
 
-def schedule_delayed_command(delay: DelaySpec, original_text: str, turn: VoiceTurn) -> bool:
+def schedule_delayed_command(delay: DelaySpec | UnclearDelay, original_text: str, turn: VoiceTurn) -> bool | None:
     """Stores the non-time part of the utterance to run at delay.run_at. A
     dangerous command is confirmed right here: there is nobody to ask when
-    the timer elapses. Returns True on a stop-word barge-in."""
-    command = delayed_resolver.resolve_command(delay.remainder, turn.spoken_language)
-    if command is None:
-        return turn.say(turn.text(delayed_msg.NOT_UNDERSTOOD, command=delay.remainder))
+    the timer elapses. Returns True on a stop-word barge-in, None when the
+    time words turned out to belong to the command itself."""
+    if isinstance(delay, UnclearDelay):
+        return turn.say(turn.text(delayed_msg.UNCLEAR_TIME, marker=delay.marker))
 
+    planned = delayed_resolver.plan(delay, turn.spoken_language, turn.dispatcher)
+    if isinstance(planned, delayed_resolver.NotDelayed):
+        return None
+    if isinstance(planned, delayed_resolver.Refused):
+        return turn.say(turn.text(planned.message, command=delay.remainder))
+    if isinstance(planned, delayed_resolver.RunNow):
+        return turn.say_response(turn.run(turn.dispatcher.dispatch(planned.command.name, planned.command.params)))
+
+    command = planned.command
     dangerous = turn.dispatcher.is_dangerous(command.name)
     if dangerous:
         approved = turn.ask_yes_no(

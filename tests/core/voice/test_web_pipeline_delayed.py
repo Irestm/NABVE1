@@ -67,3 +67,60 @@ def test_dangerous_delayed_command_is_refused_on_the_stateless_endpoint(monkeypa
 
     assert spy.calls == []
     assert "подтверждени" in reply.lower()
+
+
+def test_unreadable_delay_is_refused_on_the_web_endpoint(monkeypatch) -> None:
+    dispatched: list[str] = []
+
+    async def open_app(_params):
+        dispatched.append("open_app")
+        return {}
+
+    dispatcher = CommandDispatcher()
+    dispatcher.register("open_app", open_app, dangerous=False, description="")
+    spy = _patch(monkeypatch, Command(name="open_app", params={"target": "браузер"}))
+
+    reply, status, token = asyncio.run(
+        web_pipeline._resolve_and_dispatch(dispatcher, "open the browser in a few minutes", "en", "en")
+    )
+
+    assert dispatched == []
+    assert spy.calls == []
+    assert "in a few minutes" in reply and "when" in reply
+
+
+def test_delayed_reminder_goes_to_the_calendar_on_the_web_endpoint(monkeypatch) -> None:
+    created: list[dict] = []
+
+    async def calendar_create_event(params):
+        created.append(params)
+        return {"message": "ok"}
+
+    dispatcher = CommandDispatcher()
+    dispatcher.register("calendar_create_event", calendar_create_event, dangerous=False, description="")
+    spy = _patch(monkeypatch, None)
+
+    reply, status, token = asyncio.run(
+        web_pipeline._resolve_and_dispatch(dispatcher, "нагадай через пів години подзвонити мамі", "uk", "uk")
+    )
+
+    assert spy.calls == []
+    assert [params["title"] for params in created] == ["подзвонити мамі"]
+    assert reply == "ok"
+
+
+def test_delayed_media_without_a_query_is_answered_on_the_web_endpoint(monkeypatch) -> None:
+    dispatcher = CommandDispatcher()
+
+    async def open_media(_params):
+        return {}
+
+    dispatcher.register("open_media", open_media, dangerous=False, description="")
+    spy = _patch(monkeypatch, Command(name="open_media", params={"kind": "music", "query": ""}))
+
+    reply, status, token = asyncio.run(
+        web_pipeline._resolve_and_dispatch(dispatcher, "увімкни музику о 23:00", "uk", "uk")
+    )
+
+    assert spy.calls == []
+    assert "що саме увімкнути" in reply.lower()
