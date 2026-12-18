@@ -35,13 +35,23 @@ describe("ConfirmDialog", () => {
     expect(buttons().confirm.textContent).toBe("Создать");
   });
 
+  it("рисуется вне карточки, чтобы её backdrop-filter не сдвигал диалог", () => {
+    const { container } = render(
+      <div className="section">
+        <ConfirmDialog title="T" message="M" onConfirm={vi.fn()} onCancel={vi.fn()} />
+      </div>,
+    );
+    expect(container.querySelector(".confirm-overlay")).toBeNull();
+    expect(document.body.querySelector(":scope > .confirm-overlay")).not.toBeNull();
+  });
+
   it("кнопки и клик по фону вызывают колбэки", () => {
     const onConfirm = vi.fn();
     const onCancel = vi.fn();
-    const { container } = render(<ConfirmDialog title="T" message="M" onConfirm={onConfirm} onCancel={onCancel} />);
+    render(<ConfirmDialog title="T" message="M" onConfirm={onConfirm} onCancel={onCancel} />);
     fireEvent.click(buttons().confirm);
     fireEvent.click(buttons().cancel);
-    const backdrop = container.querySelector(".confirm-overlay__backdrop");
+    const backdrop = document.querySelector(".confirm-overlay__backdrop");
     if (!backdrop) {
       throw new Error("backdrop not found");
     }

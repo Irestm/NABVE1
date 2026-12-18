@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import "./ImageLightbox.css";
 import { t } from "../i18n";
 
@@ -47,7 +48,7 @@ export function ImageLightbox({ loadImage, alt, onClose }: ImageLightboxProps): 
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [onClose]);
 
-  return (
+  return createPortal(
     <div className="image-lightbox">
       <div className="image-lightbox__backdrop" onClick={onClose} />
       <div className="image-lightbox__panel" role="dialog" aria-modal="true" aria-label={alt}>
@@ -58,6 +59,7 @@ export function ImageLightbox({ loadImage, alt, onClose }: ImageLightboxProps): 
         {objectUrl === null && !failed && <p className="status-detail">{t("Загрузка…")}</p>}
         {failed && <p className="status-error">{t("Не удалось открыть изображение.")}</p>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

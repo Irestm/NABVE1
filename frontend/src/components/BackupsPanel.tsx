@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { createBackup, getBackups, restoreBackup, type Backup, type BackupKind } from "../api/backups";
 import { ConfirmDialog } from "./ConfirmDialog";
 import "./BackupsPanel.css";
@@ -166,17 +165,15 @@ export function BackupsPanel(): JSX.Element {
         )}
       </div>
 
-      {selected &&
-        createPortal(
-          <ConfirmDialog
-            title={t("Восстановить базу?")}
-            message={t("{databaseLabel} вернётся к состоянию на {formatDate}. Всё, что добавлено позже, из неё исчезнет. Текущая база сначала сохранится отдельной копией. Ассистент перезапустится.", { databaseLabel: databaseLabel(selected), formatDate: formatDate(selected.created_at) })}
-            confirmLabel={t("Восстановить")}
-            onConfirm={() => void handleRestore(selected)}
-            onCancel={() => setSelected(null)}
-          />,
-          document.body,
-        )}
+      {selected && (
+        <ConfirmDialog
+          title={t("Восстановить базу?")}
+          message={t("{databaseLabel} вернётся к состоянию на {formatDate}. Всё, что добавлено позже, из неё исчезнет. Текущая база сначала сохранится отдельной копией. Ассистент перезапустится.", { databaseLabel: databaseLabel(selected), formatDate: formatDate(selected.created_at) })}
+          confirmLabel={t("Восстановить")}
+          onConfirm={() => void handleRestore(selected)}
+          onCancel={() => setSelected(null)}
+        />
+      )}
     </div>
   );
 }

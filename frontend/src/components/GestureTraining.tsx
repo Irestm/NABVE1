@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import { Check, RefreshCw, X } from "lucide-react";
 import type { GestureCalibration } from "../types";
 import "./GestureTraining.css";
@@ -148,7 +149,7 @@ export function GestureTraining({
   const repsDone = calibration?.reps_done ?? 0;
   const repsTarget = calibration?.reps_target ?? 3;
 
-  return (
+  return createPortal(
     <div className="gtrain" ref={rootRef} role="dialog" aria-label={t("Обучение жестам")}>
       <div className="gtrain__top">
         <div className="gtrain__crumbs">
@@ -315,7 +316,8 @@ export function GestureTraining({
           <p className="gtrain__task">{t("Обучение пройдено. Управление подстроено под тебя.")}</p>
         </div>
       ) : null}
-    </div>
+    </div>,
+    document.body,
   );
 }
 

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
 import "./ConfirmDialog.css";
 import { t } from "../i18n";
 
@@ -25,7 +26,7 @@ export function ConfirmDialog({
   onCancel,
   children,
 }: ConfirmDialogProps): JSX.Element {
-  return (
+  return createPortal(
     <div className="confirm-overlay">
       <div className="confirm-overlay__backdrop" onClick={onCancel} />
       <div
@@ -51,6 +52,7 @@ export function ConfirmDialog({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
