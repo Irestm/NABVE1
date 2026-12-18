@@ -9,6 +9,7 @@ import pytest
 
 import core.dispatcher as dispatcher_module
 import modules.app_catalog.catalog as catalog_module
+from core.errors import UserFacingError
 from core.models import GENERIC_FAILED_MESSAGE, CommandStatus
 
 
@@ -224,10 +225,10 @@ def test_open_app_passes_catalog_argv_explicitly(adapter: _FakeAdapter, monkeypa
     ]
 
 
-def test_open_app_failure_raises_russian_runtime_error(adapter: _FakeAdapter) -> None:
+def test_open_app_failure_explains_itself(adapter: _FakeAdapter) -> None:
     adapter.open_result = False
 
-    with pytest.raises(RuntimeError, match="Не удалось открыть «телеграм»"):
+    with pytest.raises(UserFacingError, match="Не удалось открыть «телеграм»"):
         _run(dispatcher_module._handle_open_app({"target": "телеграм"}))
 
 
@@ -241,7 +242,7 @@ def test_close_app_success_and_failure(adapter: _FakeAdapter) -> None:
     assert _run(dispatcher_module._handle_close_app({"target": "Telegram"})) == {"target": "Telegram"}
 
     adapter.close_result = False
-    with pytest.raises(RuntimeError, match="Не найдено открытое приложение"):
+    with pytest.raises(UserFacingError, match="Не нашлось открытого приложения"):
         _run(dispatcher_module._handle_close_app({"target": "Nothing"}))
 
 

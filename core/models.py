@@ -64,6 +64,7 @@ class CommandResponse(BaseModel):
     message: str = ""
     token: str | None = None
     result: dict[str, Any] | None = None
+    explained: bool = False
 
 
 class GestureCalibrationState(BaseModel):

@@ -8,6 +8,16 @@ POWER_APP_REFUSED = Message(
     "Це команда вимкнення або перезавантаження — скажіть «вимкни комп'ютер» або «перезавантаж комп'ютер».",
     'That is a shutdown or restart command — say "shut down the computer" or "restart the computer".',
 )
+APP_NOT_OPENED = Message(
+    "Не удалось открыть «{target}».", "Не вдалося відкрити «{target}».", "Could not open “{target}”."
+)
+APP_NOT_RUNNING = Message(
+    "Не нашлось открытого приложения «{target}».",
+    "Не знайшлося відкритої програми «{target}».",
+    "No open app matches “{target}”.",
+)
+WINDOW_NOT_FOUND = Message("Не нашлось окна «{name}».", "Не знайшлося вікна «{name}».", "No window matches “{name}”.")
+NO_ACTIVE_WINDOW = Message("Нет активного окна.", "Немає активного вікна.", "There is no active window.")
 SUSPENDING = Message(
     "Перевожу компьютер в спящий режим.", "Переводжу комп'ютер у режим сну.", "Putting the computer to sleep."
 )

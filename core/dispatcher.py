@@ -12,6 +12,7 @@ from typing import Any
 from core import system_messages as msg
 from core.capabilities import CAPABILITIES_MESSAGES
 from core.confirmation_question import confirmation_question
+from core.errors import UserFacingError
 from core.i18n import t
 from core.log_redaction import redact
 from core.logger import get_logger
@@ -180,6 +181,7 @@ class CommandDispatcher:
                 status=CommandStatus.FAILED,
                 command=command,
                 message=message,
+                explained=isinstance(exc, UserFacingError),
             )
 
 
@@ -203,19 +205,19 @@ async def _handle_open_app(params: dict[str, Any]) -> dict[str, Any]:
     if not target:
         raise ValueError("Не указано, что открыть.")
     if _is_power_executable(target):
-        raise ValueError(t(msg.POWER_APP_REFUSED))
+        raise UserFacingError(t(msg.POWER_APP_REFUSED))
     from modules.app_catalog.catalog import find_launch_argv
 
     adapter = get_os_adapter()
     catalog_argv = await asyncio.to_thread(find_launch_argv, target)
     if catalog_argv and _is_power_executable(catalog_argv[0]):
-        raise ValueError(t(msg.POWER_APP_REFUSED))
+        raise UserFacingError(t(msg.POWER_APP_REFUSED))
     if catalog_argv:
         success = await asyncio.to_thread(adapter.open_application, target, catalog_argv)
     else:
         success = await asyncio.to_thread(adapter.open_application, target)
     if not success:
-        raise RuntimeError(f"Не удалось открыть «{target}».")
+        raise UserFacingError(t(msg.APP_NOT_OPENED, target=target))
     return {"target": target}
 
 
@@ -226,7 +228,7 @@ async def _handle_close_app(params: dict[str, Any]) -> dict[str, Any]:
     adapter = get_os_adapter()
     success = await asyncio.to_thread(adapter.close_application, target)
     if not success:
-        raise RuntimeError(f"Не найдено открытое приложение, подходящее под «{target}».")
+        raise UserFacingError(t(msg.APP_NOT_RUNNING, target=target))
     return {"target": target}
 
 
@@ -345,7 +347,7 @@ async def _handle_focus_window(params: dict[str, Any]) -> dict[str, Any]:
     adapter = get_os_adapter()
     focused = await asyncio.to_thread(adapter.focus_window, title)
     if not focused:
-        raise RuntimeError(f"Не найдено окно, подходящее под «{title}».")
+        raise UserFacingError(t(msg.WINDOW_NOT_FOUND, name=title))
     return {"title": title}
 
 
@@ -459,7 +461,7 @@ async def _handle_minimize_window(params: dict[str, Any]) -> dict[str, Any]:
     adapter = get_os_adapter()
     ok = await asyncio.to_thread(adapter.hide_window, app_name)
     if not ok:
-        raise RuntimeError(f"Не найдено окно, подходящее под «{app_name}»." if app_name else "Нет активного окна.")
+        raise UserFacingError(t(msg.WINDOW_NOT_FOUND, name=app_name) if app_name else t(msg.NO_ACTIVE_WINDOW))
     message = t(msg.NAMED_WINDOW_MINIMIZED, name=app_name) if app_name else t(msg.WINDOW_MINIMIZED)
     return {"app_name": app_name, "message": message}
 
@@ -469,7 +471,7 @@ async def _handle_close_os_window(params: dict[str, Any]) -> dict[str, Any]:
     adapter = get_os_adapter()
     ok = await asyncio.to_thread(adapter.close_window, app_name)
     if not ok:
-        raise RuntimeError(f"Не найдено окно, подходящее под «{app_name}»." if app_name else "Нет активного окна.")
+        raise UserFacingError(t(msg.WINDOW_NOT_FOUND, name=app_name) if app_name else t(msg.NO_ACTIVE_WINDOW))
     return {"app_name": app_name}
 
 
@@ -510,7 +512,7 @@ async def _handle_delete_folder(params: dict[str, Any]) -> dict[str, Any]:
     if not path:
         raise ValueError("Не указан путь к папке.")
     if not _is_absolute_path(str(path)):
-        raise ValueError(t(msg.FOLDER_PATH_NOT_ABSOLUTE, path=path))
+        raise UserFacingError(t(msg.FOLDER_PATH_NOT_ABSOLUTE, path=path))
     force_admin = _parse_bool(params.get("force_admin", False))
     adapter = get_os_adapter()
     result = await asyncio.to_thread(adapter.delete_folder, path, force_admin)

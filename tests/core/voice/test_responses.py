@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from core.i18n import t
+from core.dispatcher import build_dispatcher
+from core.i18n import language_scope, t
 from core.models import GENERIC_EXECUTED_MESSAGE, CommandResponse, CommandStatus
 from core.system_messages import CONFIRMATION_REQUIRED
 from core.voice import responses as responses_module
@@ -60,3 +61,24 @@ def test_tray_hide_and_show_ack_per_language() -> None:
     assert tray_hide_ack("ru") == "Хорошо, ухожу в фон."
     assert tray_show_ack("uk") == "Повертаюся."
     assert tray_hide_ack("fr") == "Okay, going to the background."
+
+
+async def test_a_refusal_that_explains_itself_is_said_as_it_is() -> None:
+    with language_scope("uk"):
+        response = await build_dispatcher(60).dispatch("open_app", {"target": "poweroff"})
+        reply = localize_response(response, "uk")
+
+    assert response.status is CommandStatus.FAILED
+    assert "вимкни комп'ютер" in reply
+
+
+async def test_a_technical_failure_stays_general() -> None:
+    dispatcher = build_dispatcher(60)
+
+    async def broken(_params: dict[str, object]) -> dict[str, object]:
+        raise RuntimeError("xrandr reports no connected display")
+
+    dispatcher.register("broken", broken)
+    response = await dispatcher.dispatch("broken", {})
+
+    assert localize_response(response, "ru") == "Не удалось выполнить команду."

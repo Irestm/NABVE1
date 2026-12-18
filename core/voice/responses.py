@@ -19,6 +19,8 @@ def localize_response(response: CommandResponse, language: str) -> str:
         and reply_language() == supported(language)
     ):
         return response.message
+    if response.status == CommandStatus.FAILED and response.explained and reply_language() == supported(language):
+        return response.message
     question = CONFIRMATION_QUESTIONS.get(response.command)
     if response.status == CommandStatus.CONFIRMATION_REQUIRED and question is not None:
         return t(question, language)

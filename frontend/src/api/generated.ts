@@ -2157,6 +2157,8 @@ export interface components {
         };
         CommandResponse: {
             command: string;
+            /** @default false */
+            explained: boolean;
             /** @default  */
             message: string;
             result: {

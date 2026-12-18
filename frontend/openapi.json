@@ -1105,6 +1105,10 @@
           "command": {
             "type": "string"
           },
+          "explained": {
+            "default": false,
+            "type": "boolean"
+          },
           "message": {
             "default": "",
             "type": "string"
@@ -1139,7 +1143,8 @@
           "command",
           "message",
           "token",
-          "result"
+          "result",
+          "explained"
         ],
         "type": "object"
       },

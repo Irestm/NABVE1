@@ -21,7 +21,7 @@ function jsonResponse(body: unknown, status: number = 200): Response {
 }
 
 function response(overrides: Partial<CommandResponse> = {}): CommandResponse {
-  return { status: "executed", command: "x", message: "", token: null, result: null, ...overrides };
+  return { status: "executed", command: "x", message: "", token: null, result: null, explained: false, ...overrides };
 }
 
 function button(name: string, overrides: Partial<CommandButtonDescriptor> = {}): CommandButtonDescriptor {
