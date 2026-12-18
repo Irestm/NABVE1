@@ -15,7 +15,7 @@ from core.models import CommandStatus
 from core.voice.intent import Command
 from modules.delayed_execution import handlers as handlers_module
 from modules.delayed_execution import service_layer
-from modules.delayed_execution.command_parser import extract_delay
+from modules.delayed_execution.command_parser import UnclearDelay, extract_delay
 from modules.delayed_execution.domain import DelayedCommand, DelayedCommandStatus
 from modules.delayed_execution.messages import postpone_text, when_text
 from modules.delayed_execution.scheduler import DelayedCommandRunner
@@ -104,11 +104,10 @@ def test_extract_delay_exact_current_minute_rolls_to_tomorrow() -> None:
     assert spec.run_at == datetime(2026, 8, 31, 12, 0)
 
 
-def test_extract_delay_relative_wins_over_absolute() -> None:
-    spec = extract_delay("открой почту через 10 минут в 18 часов", "ru", now=_NOW)
-
-    assert spec is not None
-    assert spec.run_at == _NOW + timedelta(minutes=10)
+def test_extract_delay_relative_and_absolute_that_disagree_are_unclear() -> None:
+    assert extract_delay("открой почту через 10 минут в 18 часов", "ru", now=_NOW) == UnclearDelay(
+        marker="через 10 минут в 18 часов", remainder="открой почту"
+    )
 
 
 def test_extract_delay_zero_count_is_rejected() -> None:

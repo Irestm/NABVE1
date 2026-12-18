@@ -150,6 +150,7 @@ _DAY_PARTS: tuple[tuple[tuple[str, ...], _DayPart], ...] = (
 
 _MIDNIGHT: frozenset[str] = frozenset({"полночь", "опівночі", "midnight"})
 _NOON: frozenset[str] = frozenset({"полдень", "опівдні", "noon", "midday"})
+_SAME_MOMENT = timedelta(minutes=5)
 _SELF_STANDING_TIMES: frozenset[str] = frozenset({"опівночі", "опівдні"})
 
 
@@ -400,7 +401,7 @@ def _date_of(dates: list[SpokenDate], tokens: list[Token], clock: _Clock) -> Spo
 
 
 def _find(tokens: list[Token]) -> tuple[_Duration | _Clock | None, _Unclear | None]:
-    """A relative delay wins over a clock time when both are said; an
+    """A relative delay wins over a clock time said elsewhere in the phrase; an
     unreadable marker only matters if nothing readable was found."""
     clock: _Clock | None = None
     unclear: _Unclear | None = None
@@ -419,6 +420,16 @@ def _find(tokens: list[Token]) -> tuple[_Duration | _Clock | None, _Unclear | No
         if isinstance(found, _Unclear) and unclear is None:
             unclear = found
     return clock, unclear
+
+
+def _adjacent_clock(tokens: list[Token], duration: _Duration) -> _Clock | None:
+    for index, token in enumerate(tokens):
+        if token.text not in _CLOCK_TRIGGERS:
+            continue
+        clock = _parse_clock(tokens, index)
+        if isinstance(clock, _Clock) and (clock.end + 1 == duration.start or duration.end + 1 == clock.start):
+            return clock
+    return None
 
 
 def extract_delay(text: str, language: str, *, now: datetime | None = None) -> DelaySpec | UnclearDelay | None:
@@ -444,7 +455,19 @@ def extract_delay(text: str, language: str, *, now: datetime | None = None) -> D
         remainder = _strip_spans(text, spans)
         if seconds <= 0 or not remainder:
             return None
-        return DelaySpec(run_at=reference + timedelta(seconds=seconds), remainder=remainder, seconds=seconds)
+        run_at = reference + timedelta(seconds=seconds)
+        clock = _adjacent_clock(tokens, found)
+        if clock is not None:
+            start, end = min(found.start, clock.start), max(found.end, clock.end)
+            both = (tokens[start].start, tokens[end].end)
+            remainder = _strip_spans(text, [both])
+            if not remainder:
+                return None
+            named = run_at.replace(hour=clock.hour, minute=clock.minute, second=0, microsecond=0)
+            if abs(named - run_at) > _SAME_MOMENT:
+                return UnclearDelay(marker=text[both[0] : both[1]], remainder=remainder)
+            return DelaySpec(run_at=max(named, reference), remainder=remainder)
+        return DelaySpec(run_at=run_at, remainder=remainder, seconds=seconds)
 
     spoken_date = _date_of(find_dates(tokens, reference), tokens, found)
     if spoken_date is not None:

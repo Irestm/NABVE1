@@ -146,3 +146,27 @@ def test_a_following_command_is_not_eaten_by_the_connector() -> None:
     spec = _spec("выключи свет через 10 минут и открой браузер", "ru")
     assert spec.run_at == _NOW + timedelta(minutes=10)
     assert spec.remainder == "выключи свет и открой браузер"
+
+
+@pytest.mark.parametrize(
+    "text", ["выключи компьютер через 10 минут в 18 часов", "напомни в 18:00 через 10 минут позвонить"]
+)
+def test_delay_contradicting_the_clock_next_to_it_is_unclear(text: str) -> None:
+    found = extract_delay(text, "ru", now=datetime(2026, 12, 18, 15, 0))
+
+    assert isinstance(found, UnclearDelay)
+    assert "10 минут" in found.marker and "18" in found.marker
+
+
+def test_delay_agreeing_with_the_clock_uses_the_clock() -> None:
+    found = extract_delay("выключи компьютер через час в 18:00", "ru", now=datetime(2026, 12, 18, 16, 58))
+
+    assert isinstance(found, DelaySpec)
+    assert (found.run_at, found.remainder) == (datetime(2026, 12, 18, 18, 0), "выключи компьютер")
+
+
+def test_clock_inside_the_matter_does_not_conflict_with_the_delay() -> None:
+    found = extract_delay("напомни через 10 минут что в 18:00 встреча", "ru", now=datetime(2026, 12, 18, 15, 0))
+
+    assert isinstance(found, DelaySpec)
+    assert (found.run_at, found.remainder) == (datetime(2026, 12, 18, 15, 10), "напомни что в 18:00 встреча")
