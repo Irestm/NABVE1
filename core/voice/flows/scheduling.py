@@ -9,6 +9,7 @@ from modules.delayed_execution import messages as delayed_msg
 from modules.delayed_execution import resolver as delayed_resolver
 from modules.delayed_execution import service_layer as delayed_service_layer
 from modules.delayed_execution.command_parser import DelaySpec, UnclearDelay
+from modules.delayed_execution.heard_reminder import extract_heard_reminder
 from modules.delayed_execution.uow import DelayedExecutionUnitOfWork
 
 
@@ -39,6 +40,29 @@ def schedule_event(command: Command, turn: VoiceTurn) -> FlowResult:
         "critical": event.critical,
     }
     return Command(name="calendar_create_event", params=params), False
+
+
+def save_heard_reminder(text: str, turn: VoiceTurn) -> bool | None:
+    """Saves a reminder whose words had to be repaired, after a "yes". None
+    when the utterance is not one; True on a stop-word barge-in."""
+    heard = extract_heard_reminder(text, turn.spoken_language)
+    if heard is None:
+        return None
+    planned = delayed_resolver.plan(heard, turn.spoken_language, turn.dispatcher)
+    if not isinstance(planned, delayed_resolver.RunNow):
+        return None
+    command = planned.command
+    question = turn.text(
+        delayed_msg.CONFIRM_HEARD_REMINDER,
+        when=delayed_msg.when_text(heard, turn.response_language),
+        title=command.params["title"],
+    )
+    approved = turn.ask_yes_no(question, turn.spoken_language)
+    if approved is None:
+        return True
+    if not approved:
+        return turn.say(turn.text(delayed_msg.NOT_REMINDING))
+    return turn.say_response(turn.run(turn.dispatcher.dispatch(command.name, command.params)))
 
 
 def schedule_delayed_command(delay: DelaySpec | UnclearDelay, original_text: str, turn: VoiceTurn) -> bool | None:

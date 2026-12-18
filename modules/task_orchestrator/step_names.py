@@ -374,6 +374,12 @@ _STEP_NAMES: dict[str, tuple[Message, str | None]] = {
 }
 
 
+def lacks_value(command: str, params: Mapping[str, Any]) -> bool:
+    """Whether the parameter that says what to act on is missing."""
+    key = _STEP_NAMES[command][1] if command in _STEP_NAMES else None
+    return key is not None and not str(params.get(key) or "").strip()
+
+
 def step_name(command: str, params: Mapping[str, Any], language: str) -> str:
     """What a plan step does, in plain words; the command's own name when it
     has none or the parameter to show is missing."""

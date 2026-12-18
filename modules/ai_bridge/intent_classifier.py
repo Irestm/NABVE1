@@ -2,12 +2,14 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from difflib import SequenceMatcher
 
+from core.ai_adapter_chain import LOCAL_PROVIDER_NAMES
 from core.logger import get_logger
 from core.models import CommandDescriptor
 from core.ports import PromptProviderPort
+from modules.hardware_adaptive.local_commands import shortlist
 
 logger = get_logger(__name__)
 
@@ -16,12 +18,19 @@ _DIRECT_MATCH_SIMILARITY_THRESHOLD = 0.82
 _JSON_OBJECT_PATTERN = re.compile(r"\{.*\}", re.DOTALL)
 
 
+_NOT_A_COMMAND_HINT = (
+    "Приветствие, благодарность, просьба рассказать или объяснить и вопрос о мире — не команда: "
+    '"matched_command": null, "is_direct_question": true.'
+)
+
+
 @dataclass(frozen=True)
 class ClassificationResult:
     matched_command: str | None
     is_direct_question: bool
     params: dict[str, str]
     classification_failed: bool = False
+    guessed: bool = False
 
 
 def _normalize(text: str) -> str:
@@ -143,7 +152,12 @@ async def classify(
     if best_name is not None and score >= similarity_threshold:
         return ClassificationResult(matched_command=best_name, is_direct_question=False, params={})
 
+    local = getattr(provider_manager, "name", "") in LOCAL_PROVIDER_NAMES
+    if local:
+        commands = shortlist(commands)
     prompt = _build_prompt(text, commands, context_hint)
+    if local:
+        prompt = f"{prompt} {_NOT_A_COMMAND_HINT}"
     try:
         raw = await provider_manager.send_prompt(prompt, fast_mode=True)
     except Exception:
@@ -152,4 +166,4 @@ async def classify(
             matched_command=None, is_direct_question=True, params={}, classification_failed=True
         )
 
-    return _parse_classification(raw, commands)
+    return replace(_parse_classification(raw, commands), guessed=local)

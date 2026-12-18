@@ -3,10 +3,11 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import numpy as np
+import pytest
 
 import core.voice.pipeline as pipeline_module
 from core.dispatcher import CommandDispatcher
-from core.voice.flows import launching, scheduling
+from core.voice.flows import free_text, launching, scheduling, utterance
 from core.voice.intent import Command
 from core.voice.pipeline import VoiceAssistantLoop
 from core.voice.stt import TranscriptionResult
@@ -213,3 +214,44 @@ def test_delayed_open_app_is_queued_with_the_installed_app(monkeypatch) -> None:
     loop._handle_command(_FakeSTT(["открой калькулятор через 1 минуту"]), _FakeTTS())
 
     assert spy.params == [{"target": "gnome-calculator"}]
+
+
+@pytest.mark.parametrize(("answer", "saved"), [("да", ["полить цветы"]), ("нет", [])])
+def test_a_spoilt_reminder_is_asked_about_by_voice(monkeypatch, answer: str, saved: list[str]) -> None:
+    created: list[str] = []
+
+    async def calendar_create_event(params):
+        created.append(params["title"])
+        return {}
+
+    dispatcher = CommandDispatcher()
+    dispatcher.register("calendar_create_event", calendar_create_event, dangerous=False, description="")
+    loop, _spy, spoken = _loop(monkeypatch, dispatcher, None)
+
+    loop._handle_command(_FakeSTT(["Напомню воскресенье 12 часов полить цветы.", answer]), _FakeTTS())
+
+    assert any(text.startswith("Напомнить ") for text in spoken)
+    assert created == saved
+
+
+@pytest.mark.parametrize(("answer", "runs"), [("да", 1), ("нет", 0)])
+def test_a_guess_of_a_local_model_is_asked_about_by_voice(monkeypatch, answer: str, runs: int) -> None:
+    ran: list[dict] = []
+
+    async def get_volume(params):
+        ran.append(params)
+        return {}
+
+    async def resolve_free_text(text, commands, **kwargs):
+        return Command(name="get_volume", params={}, guessed=True), None
+
+    dispatcher = CommandDispatcher()
+    dispatcher.register("get_volume", get_volume, dangerous=False, description="")
+    loop, _spy, spoken = _loop(monkeypatch, dispatcher, None)
+    monkeypatch.setattr(free_text.ai_router, "resolve_free_text", resolve_free_text)
+    monkeypatch.setattr(utterance.command_classifier, "match_system_command", lambda text: None)
+
+    loop._handle_command(_FakeSTT(["что там по звуку", answer]), _FakeTTS())
+
+    assert "Вы имели в виду: узнать громкость?" in spoken
+    assert len(ran) == runs

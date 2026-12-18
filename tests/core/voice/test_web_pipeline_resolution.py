@@ -420,3 +420,58 @@ def test_chained_text_that_is_itself_a_single_command_is_not_split(
 
     assert status == "executed"
     assert calls["search"] == [{"q": "кошки и собаки"}]
+
+
+@pytest.mark.parametrize("approved", [True, False])
+def test_a_guess_of_a_local_model_runs_only_after_a_yes(resolution: _Resolution, approved: bool) -> None:
+    dispatcher, calls = _dispatcher("get_volume")
+    resolution.free_text = (Command(name="get_volume", params={}, guessed=True), None)
+
+    reply, status, token = _run(dispatcher)
+
+    assert (reply, status) == ("Вы имели в виду: узнать громкость?", "confirmation_required")
+    assert calls["get_volume"] == []
+    assert token is not None
+    asyncio.run(dispatcher.confirm(token, approved))
+    assert calls["get_volume"] == ([{}] if approved else [])
+
+
+def test_a_dangerous_guess_is_asked_about_once(resolution: _Resolution) -> None:
+    dispatcher, calls = _dispatcher(dangerous=("delete_folder",))
+    resolution.free_text = (Command(name="delete_folder", params={"path": "/tmp/x"}, guessed=True), None)
+
+    reply, status, token = _run(dispatcher)
+
+    assert status == "confirmation_required" and token is not None
+    assert reply.startswith("Безвозвратно удалить «/tmp/x»?")
+    asyncio.run(dispatcher.confirm(token, True))
+    assert calls["delete_folder"] == [{"path": "/tmp/x"}]
+
+
+def test_a_guess_without_its_parameter_is_not_understood(resolution: _Resolution) -> None:
+    dispatcher, calls = _dispatcher("web_search")
+    resolution.free_text = (Command(name="web_search", params={"query": ""}, guessed=True), None)
+
+    assert _run(dispatcher)[:2] == (not_understood("ru"), None)
+    assert calls["web_search"] == []
+
+
+def test_a_command_chosen_by_a_cloud_model_runs_at_once(resolution: _Resolution) -> None:
+    dispatcher, calls = _dispatcher("get_volume")
+    resolution.free_text = (Command(name="get_volume", params={}), None)
+
+    assert _run(dispatcher)[1] == "executed"
+    assert calls["get_volume"] == [{}]
+
+
+@pytest.mark.parametrize("approved", [True, False])
+def test_a_spoilt_reminder_is_saved_only_after_a_yes(resolution: _Resolution, approved: bool) -> None:
+    dispatcher, calls = _dispatcher("calendar_create_event")
+
+    reply, status, token = _run(dispatcher, "Напомню воскресенье 12 часов полить цветы.")
+
+    assert reply.startswith("Напомнить ") and reply.endswith(" в 12:00: «полить цветы»?")
+    assert status == "confirmation_required" and token is not None
+    assert calls["calendar_create_event"] == []
+    asyncio.run(dispatcher.confirm(token, approved))
+    assert [params["title"] for params in calls["calendar_create_event"]] == (["полить цветы"] if approved else [])

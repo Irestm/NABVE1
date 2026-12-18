@@ -14,7 +14,7 @@ import numpy as np
 from core.dispatcher import CommandDispatcher
 from core.i18n import language_scope, t
 from core.logger import get_logger
-from core.models import CommandStatus
+from core.models import CommandResponse, CommandStatus
 from core.voice import ai_router, voice_preference
 from core.voice import messages as msg
 from core.voice.command_chain import one_command
@@ -38,6 +38,7 @@ from modules.delayed_execution import command_parser as delayed_command_parser
 from modules.delayed_execution import messages as delayed_msg
 from modules.delayed_execution import resolver as delayed_resolver
 from modules.delayed_execution import service_layer as delayed_service_layer
+from modules.delayed_execution.heard_reminder import extract_heard_reminder
 from modules.delayed_execution.uow import DelayedExecutionUnitOfWork
 from modules.hardware_adaptive import command_classifier
 from modules.media import query_correction as media_query_correction
@@ -45,6 +46,7 @@ from modules.media import youtube as media_youtube
 from modules.task_orchestrator import announce as task_orchestrator_announce
 from modules.task_orchestrator import service_layer as task_orchestrator_service_layer
 from modules.task_orchestrator.confirmation import request_plan
+from modules.task_orchestrator.step_names import lacks_value, step_name
 from modules.ui_automation import announce as ui_announce
 from modules.ui_automation import service_layer as ui_service_layer
 
@@ -151,6 +153,10 @@ async def _resolve_and_dispatch(
     process_text_query (text typed directly into the desktop UI) — kept in
     one place so the two entry points can't drift on how a command actually
     gets resolved. Returns (reply_text, status, token)."""
+    heard = await _ask_about_heard_reminder(dispatcher, text, input_language, response_language)
+    if heard is not None:
+        return heard
+
     delay = delayed_command_parser.extract_delay(text, input_language)
     if delay is not None:
         scheduled = await _schedule_delayed(dispatcher, delay, text, input_language, response_language)
@@ -190,6 +196,10 @@ async def _resolve_and_dispatch(
 
     if command is None and reply_text is None:
         command, reply_text = await ai_router.resolve_free_text(text_to_interpret, dispatcher.list_commands())
+
+    guessed = command is not None and command.guessed
+    if guessed and command is not None and lacks_value(command.name, command.params):
+        command = None
 
     if command is not None and command.name == "schedule_event":
         raw_text = command.params.get("raw_text", "").strip()
@@ -282,7 +292,10 @@ async def _resolve_and_dispatch(
     token: str | None = None
 
     if command is not None:
-        response = await dispatcher.dispatch(command.name, command.params)
+        if guessed and not dispatcher.is_dangerous(command.name):
+            response = _ask_about_guess(dispatcher, command, response_language)
+        else:
+            response = await dispatcher.dispatch(command.name, command.params)
         reply_text = localize_response(response, response_language)
         status = response.status
         token = response.token
@@ -290,6 +303,38 @@ async def _resolve_and_dispatch(
         reply_text = not_understood(response_language)
 
     return reply_text, status, token
+
+
+def _ask_about_guess(dispatcher: CommandDispatcher, command: Command, language: str) -> CommandResponse:
+    action = step_name(command.name, command.params, language)
+    return dispatcher.request_confirmation(
+        command.name,
+        command.params,
+        t(msg.DID_YOU_MEAN_COMMAND, language, action=action),
+        declined=t(msg.NOT_RUNNING, language),
+    )
+
+
+async def _ask_about_heard_reminder(
+    dispatcher: CommandDispatcher, text: str, input_language: str, response_language: str
+) -> tuple[str, CommandStatus | None, str | None] | None:
+    """A reminder whose words had to be repaired is saved only after a
+    "yes"; None when the text is not one."""
+    heard = extract_heard_reminder(text, input_language)
+    if heard is None:
+        return None
+    planned = await asyncio.to_thread(delayed_resolver.plan, heard, input_language, dispatcher)
+    if not isinstance(planned, delayed_resolver.RunNow):
+        return None
+    command = planned.command
+    when = delayed_msg.when_text(heard, response_language)
+    response = dispatcher.request_confirmation(
+        command.name,
+        command.params,
+        t(delayed_msg.CONFIRM_HEARD_REMINDER, response_language, when=when, title=command.params["title"]),
+        declined=t(delayed_msg.NOT_REMINDING, response_language),
+    )
+    return localize_response(response, response_language), response.status, response.token
 
 
 async def _with_installed_app(command: Command) -> Command:

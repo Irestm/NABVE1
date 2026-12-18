@@ -52,6 +52,7 @@ WHAT_AND_WHEN = Message(
     "Что и на какое время записать?", "Що і на який час записати?", "What should I add, and for what time?"
 )
 RUN_CUSTOM_COMMAND = Message("Выполнить «{phrase}»?", "Виконати «{phrase}»?", "Run “{phrase}”?")
+DID_YOU_MEAN_COMMAND = Message("Вы имели в виду: {action}?", "Ви мали на увазі: {action}?", "Did you mean: {action}?")
 NOT_RUNNING = Message("Хорошо, не выполняю.", "Добре, не виконую.", "Okay, not running it.")
 PART_NOT_UNDERSTOOD = Message(
     "Часть «{text}» не понял.", "Частину «{text}» не зрозумів.", "I didn't understand the part “{text}”."

@@ -165,7 +165,7 @@ async def resolve_free_text(
         logger.warning("AI adapter '%s' failed to classify the command", classifier.name)
 
     if result.matched_command is not None:
-        return Command(name=result.matched_command, params=dict(result.params)), None
+        return Command(name=result.matched_command, params=dict(result.params), guessed=result.guessed), None
 
     if result.classification_failed:
         logger.warning("Command classification failed for %r; reporting as unhandled, not asking a chat model", text)

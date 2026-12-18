@@ -7,7 +7,7 @@ from core.voice import messages as msg
 from core.voice.command_chain import one_command
 from core.voice.flows import free_text, messaging
 from core.voice.flows.registry import COMMAND_FLOWS, UTTERANCE_CLAIMS
-from core.voice.flows.scheduling import schedule_delayed_command
+from core.voice.flows.scheduling import save_heard_reminder, schedule_delayed_command
 from core.voice.flows.turn import FlowResult, VoiceTurn
 from core.voice.intent import Command, interpret
 from core.voice.interruption import TurnCancelled
@@ -17,6 +17,7 @@ from modules.custom_commands import dispatcher as custom_commands
 from modules.custom_commands.domain import ActionType, CustomCommand
 from modules.delayed_execution import command_parser as delayed_command_parser
 from modules.hardware_adaptive import command_classifier
+from modules.task_orchestrator.step_names import lacks_value, step_name
 
 _NEEDS_PENDING_MESSAGE = ("messaging_reply", "messaging_snooze")
 
@@ -25,6 +26,11 @@ def run(text: str, turn: VoiceTurn) -> bool:
     """Handles one transcribed utterance: a delayed command, several chained
     ones ("X и Y") or a single one. Returns True if the stop word
     interrupted it. The assistant is IDLE again when this returns."""
+    heard = save_heard_reminder(text, turn)
+    if heard is not None:
+        state_manager.set_state(AssistantState.IDLE)
+        return heard
+
     delay = delayed_command_parser.extract_delay(text, turn.spoken_language)
     if delay is not None:
         interrupted = schedule_delayed_command(delay, text, turn)
@@ -114,7 +120,26 @@ def _interpret(text: str, turn: VoiceTurn) -> FlowResult:
         command = command_classifier.match_system_command(text)
     if command is not None:
         return command, False
-    return free_text.ask(text, turn)
+    command, interrupted = free_text.ask(text, turn)
+    if command is None or not command.guessed:
+        return command, interrupted
+    return _confirm_guess(command, turn)
+
+
+def _confirm_guess(command: Command, turn: VoiceTurn) -> FlowResult:
+    """A dangerous command without a flow of its own is asked about by the
+    dispatcher, so it is not asked about twice."""
+    if lacks_value(command.name, command.params):
+        return None, turn.say_not_understood()
+    if turn.dispatcher.is_dangerous(command.name) and command.name not in COMMAND_FLOWS:
+        return command, False
+    action = step_name(command.name, command.params, turn.response_language)
+    approved = turn.ask_yes_no(turn.text(msg.DID_YOU_MEAN_COMMAND, action=action), turn.spoken_language)
+    if approved is None:
+        return None, True
+    if not approved:
+        return None, turn.say(turn.text(msg.NOT_RUNNING))
+    return command, False
 
 
 def _execute(command: Command, turn: VoiceTurn) -> bool:

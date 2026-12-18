@@ -22,6 +22,12 @@ CONFIRM_DANGEROUS = Message(
     "Відкласти «{command}» {when}? Ця дія потребує підтвердження.",
     "Postpone “{command}” {when}? This action needs confirmation.",
 )
+CONFIRM_HEARD_REMINDER = Message(
+    "Напомнить {when}: «{title}»?", "Нагадати {when}: «{title}»?", "Remind you {when}: “{title}”?"
+)
+NOT_REMINDING = Message(
+    "Хорошо, напоминание не создаю.", "Добре, нагадування не створюю.", "Okay, no reminder created."
+)
 NOT_POSTPONING = Message("Хорошо, не откладываю.", "Добре, не відкладаю.", "Okay, not postponing it.")
 NOT_UNDERSTOOD = Message(
     "Не понял, что именно отложить: «{command}».",

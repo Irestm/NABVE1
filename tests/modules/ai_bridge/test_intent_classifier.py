@@ -140,3 +140,26 @@ async def test_classify_passes_context_hint_into_the_prompt_sent_to_the_provider
     assert result.params == {"city": "Киев", "when": "today"}
     sent_prompt = manager.send_prompt.call_args[0][0]
     assert "Пользователь спросил про погоду в Киеве на завтра." in sent_prompt
+
+
+@pytest.mark.parametrize(("name", "guessed"), [("ollama", True), ("groq_api", False)])
+async def test_only_a_local_model_gets_the_short_list_and_is_marked_as_guessing(name: str, guessed: bool) -> None:
+    prompts: list[str] = []
+
+    class Port:
+        def __init__(self) -> None:
+            self.name = name
+
+        async def send_prompt(self, text: str, *, fast_mode: bool = True) -> str:
+            prompts.append(text)
+            return '{"matched_command": "get_volume", "params": {}, "is_direct_question": false}'
+
+    commands = [
+        CommandDescriptor(name="get_volume", dangerous=False, description="volume"),
+        CommandDescriptor(name="password_get", dangerous=True, description="password"),
+    ]
+
+    result = await intent_classifier.classify("что там по звуку", commands, Port())
+
+    assert (result.matched_command, result.guessed) == ("get_volume", guessed)
+    assert ("password_get" in prompts[0]) is not guessed

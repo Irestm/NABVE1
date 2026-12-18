@@ -17,7 +17,7 @@ logger = get_logger(__name__)
 _BASE_URL: str = env.ollama_url.rstrip("/")
 _REQUEST_TIMEOUT_SECONDS = 60.0
 _PULL_TIMEOUT_SECONDS = 1800.0
-_DEFAULT_CONTEXT_SIZE = 4096
+_DEFAULT_CONTEXT_SIZE = 8192
 _DEFAULT_MAX_TOKENS = 512
 
 
