@@ -17,6 +17,7 @@ from core.logger import get_logger
 from core.models import CommandStatus
 from core.voice import ai_router, voice_preference
 from core.voice import messages as msg
+from core.voice.command_chain import one_command
 from core.voice.config import voice_settings
 from core.voice.intent import Command, interpret, is_affirmative
 from core.voice.language import resolve_language, resolve_response_language
@@ -24,6 +25,7 @@ from core.voice.plugin_match import match_plugin_command
 from core.voice.responses import localize_response, not_understood
 from core.voice.silero_tts import VOICE_OPTIONS
 from core.voice.stt import SpeechToText
+from core.voice.text_language import detect_text_language
 from core.voice.tts import TextToSpeech
 from core.voice.whisper_engine import import_faster_whisper
 from modules import multi_command_parser
@@ -155,7 +157,11 @@ async def _resolve_and_dispatch(
             return scheduled
 
     parts = multi_command_parser.split_commands(text, input_language)
-    if len(parts) > 1 and custom_commands_registry.match(text) is None and interpret(text, input_language) is None:
+    if (
+        len(parts) > 1
+        and custom_commands_registry.match(text) is None
+        and not one_command(text, parts, input_language, interpret)
+    ):
         return await _resolve_and_dispatch_multi(dispatcher, parts, input_language, response_language)
 
     text_to_interpret = text
@@ -480,7 +486,8 @@ async def process_text_query(dispatcher: CommandDispatcher, text: str, language:
     always None here (VoiceQueryResult's shape is reused as-is so the
     frontend can render both kinds of query with the same component)."""
     text = text.strip()
-    input_language = language if language in voice_settings.supported_languages else voice_settings.fallback_language
+    preferred = language if language in voice_settings.supported_languages else voice_settings.fallback_language
+    input_language = detect_text_language(text, preferred)
     response_language = resolve_response_language(input_language, voice_settings)
 
     if not text:

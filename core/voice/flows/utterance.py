@@ -4,6 +4,7 @@ from core.models import AssistantState, CommandStatus
 from core.state import state_manager
 from core.voice import confirmation_phrase
 from core.voice import messages as msg
+from core.voice.command_chain import one_command
 from core.voice.flows import free_text, messaging
 from core.voice.flows.registry import COMMAND_FLOWS, UTTERANCE_CLAIMS
 from core.voice.flows.scheduling import schedule_delayed_command
@@ -32,7 +33,11 @@ def run(text: str, turn: VoiceTurn) -> bool:
             return interrupted
 
     parts = multi_command_parser.split_commands(text, turn.spoken_language)
-    if len(parts) > 1 and custom_commands.match(text) is None and interpret(text, turn.spoken_language) is None:
+    if (
+        len(parts) > 1
+        and custom_commands.match(text) is None
+        and not one_command(text, parts, turn.spoken_language, interpret)
+    ):
         return any(_run_one(part, turn, part_of_multi=True) for part in parts)
     return _run_one(text, turn, part_of_multi=False)
 

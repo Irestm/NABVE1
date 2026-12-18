@@ -80,7 +80,7 @@ def test_text_query_records_both_turns_in_conversation_log(recorder: Recorder) -
     assert turns == [("user", "который час", "text"), ("assistant", "Сейчас 12:00.", "text")]
 
 
-@pytest.mark.parametrize("language,expected", [("en", "en"), ("uk", "uk"), ("de", "ru"), (None, "ru"), ("RU", "ru")])
+@pytest.mark.parametrize("language,expected", [("en", "ru"), ("uk", "uk"), ("de", "ru"), (None, "ru"), ("RU", "ru")])
 def test_text_query_falls_back_to_default_language_for_unsupported_values(
     recorder: Recorder, language: str | None, expected: str
 ) -> None:

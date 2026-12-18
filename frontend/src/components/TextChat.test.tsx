@@ -126,7 +126,7 @@ describe("TextChat", () => {
     expect(await screen.findByText("ответ: открой стим")).toBeTruthy();
     expect(requests.find((request) => request.url === "/api/voice/text_query")?.body).toEqual({
       text: "открой стим",
-      language: null,
+      language: "ru",
     });
     expect(screen.getAllByText("открой стим")).toHaveLength(1);
   });

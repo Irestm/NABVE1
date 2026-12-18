@@ -4,7 +4,7 @@ import { usePolling } from "../hooks/usePolling";
 import { clearConversation, confirmCommand, getConversation, sendTextQuery } from "../api/client";
 import type { ConversationTurn } from "../types";
 import "./TextChat.css";
-import { t } from "../i18n";
+import { interfaceLanguage, t } from "../i18n";
 
 interface PendingConfirmation {
   token: string;
@@ -80,7 +80,7 @@ export function TextChat(): JSX.Element {
     setSending(true);
     setError("");
     try {
-      const response = await sendTextQuery(text);
+      const response = await sendTextQuery(text, interfaceLanguage());
       setPending(response.status === "confirmation_required" && response.token ? { token: response.token } : null);
       await refresh();
     } catch (err) {
