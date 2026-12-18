@@ -14,6 +14,7 @@ let turns: ConversationTurn[] = [];
 let queryResponse: VoiceQueryResponse;
 let queryFails: boolean = false;
 let clearFails: boolean = false;
+let confirmResult: typeof COMMAND_OK = { status: "executed", command: "x", message: "", token: null, result: null };
 
 function jsonResponse(body: unknown, status: number = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -38,6 +39,7 @@ function reply(overrides: Partial<VoiceQueryResponse> = {}): VoiceQueryResponse 
 const COMMAND_OK = { status: "executed", command: "x", message: "", token: null, result: null };
 
 beforeEach(() => {
+  confirmResult = { ...COMMAND_OK };
   requests = [];
   turns = [];
   queryResponse = reply();
@@ -65,7 +67,7 @@ beforeEach(() => {
       }
       if (url === "/api/command/confirm") {
         turns = [...turns, turn("assistant", "выполнено")];
-        return jsonResponse(COMMAND_OK);
+        return jsonResponse(confirmResult);
       }
       if (url === "/api/conversation/clear") {
         if (clearFails) {
@@ -162,6 +164,16 @@ describe("TextChat", () => {
       approved: true,
     });
     expect(screen.getByPlaceholderText("Например: открой стим")).toBeTruthy();
+  });
+
+  it("ошибка выполнения после подтверждения показывается", async () => {
+    confirmResult = { ...COMMAND_OK, status: "failed", message: "Папка не найдена." };
+    queryResponse = reply({ status: "confirmation_required", token: "tok-3" });
+    render(<TextChat />);
+    fireEvent.change(input(), { target: { value: "удали папку" } });
+    fireEvent.keyDown(input(), { key: "Enter" });
+    fireEvent.click(await screen.findByRole("button", { name: "Подтвердить" }));
+    expect(await screen.findByText("Папка не найдена.")).toBeTruthy();
   });
 
   it("отмена подтверждения отправляет approved=false", async () => {

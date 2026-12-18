@@ -625,6 +625,10 @@ export const commonPhrases = {
     "Не вдалося очистити контекст.",
     "Could not clear the context.",
   ],
+  "Не удалось выполнить действие.": [
+    "Не вдалося виконати дію.",
+    "Could not complete the action.",
+  ],
   "Не удалось подтвердить действие.": [
     "Не вдалося підтвердити дію.",
     "Could not confirm the action.",

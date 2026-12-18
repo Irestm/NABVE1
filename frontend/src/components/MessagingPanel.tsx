@@ -46,13 +46,17 @@ export function MessagingPanel(): JSX.Element {
     setBusyId(message.id);
     setError("");
     try {
-      const response = await runCommand("messaging_reply", {
+      let response = await runCommand("messaging_reply", {
         message_id: message.id,
         text,
         expected_received_at: message.received_at,
       });
       if (response.status === "confirmation_required" && response.token) {
-        await confirmCommand(response.token, true);
+        response = await confirmCommand(response.token, true);
+      }
+      if (response.status === "failed") {
+        setError(response.message || t("Не удалось отправить ответ."));
+        return;
       }
       setMessages((current) => current.filter((m) => m.id !== message.id));
       setReplyDrafts((current) => {
