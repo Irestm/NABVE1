@@ -298,7 +298,9 @@ def test_run_task_plan_builds_steps_and_requires_confirmation(
 ) -> None:
     dispatcher, calls = _dispatcher(dangerous=("run_task_plan",))
     resolution.interpret = Command(name="run_task_plan", params={"raw_text": "подготовь отчёт"})
-    plan = SimpleNamespace(steps=[SimpleNamespace(command="open_app", params={"target": "writer"})])
+    plan = SimpleNamespace(
+        goal_text="подготовь отчёт", steps=[SimpleNamespace(command="open_app", params={"target": "writer"})]
+    )
 
     async def build(raw_text: str, disp: CommandDispatcher) -> Any:
         assert disp is dispatcher

@@ -14,7 +14,7 @@ let turns: ConversationTurn[] = [];
 let queryResponse: VoiceQueryResponse;
 let queryFails: boolean = false;
 let clearFails: boolean = false;
-let confirmResult: typeof COMMAND_OK = { status: "executed", command: "x", message: "", token: null, result: null };
+let confirmResult: Omit<typeof COMMAND_OK, "token"> & { token: string | null } = { status: "executed", command: "x", message: "", token: null, result: null };
 
 function jsonResponse(body: unknown, status: number = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -174,6 +174,25 @@ describe("TextChat", () => {
     fireEvent.keyDown(input(), { key: "Enter" });
     fireEvent.click(await screen.findByRole("button", { name: "Подтвердить" }));
     expect(await screen.findByText("Папка не найдена.")).toBeTruthy();
+  });
+
+  it("после подтверждения плана спрашивает об опасном шаге", async () => {
+    confirmResult = { ...COMMAND_OK, status: "confirmation_required", message: "Удалить?", token: "tok-step" };
+    queryResponse = reply({ status: "confirmation_required", token: "tok-plan" });
+    render(<TextChat />);
+    fireEvent.change(input(), { target: { value: "открой стим и удали папку" } });
+    fireEvent.keyDown(input(), { key: "Enter" });
+    fireEvent.click(await screen.findByRole("button", { name: "Подтвердить" }));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Подтвердить" }).hasAttribute("disabled")).toBe(false),
+    );
+    confirmResult = { ...COMMAND_OK };
+    fireEvent.click(screen.getByRole("button", { name: "Подтвердить" }));
+    expect(await screen.findByPlaceholderText("Например: открой стим")).toBeTruthy();
+    const tokens = requests
+      .filter((request) => request.url === "/api/command/confirm")
+      .map((request) => (request.body as { token: string }).token);
+    expect(tokens).toEqual(["tok-plan", "tok-step"]);
   });
 
   it("отмена подтверждения отправляет approved=false", async () => {

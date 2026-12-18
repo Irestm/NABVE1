@@ -387,7 +387,9 @@ function BrowserVoiceRecorder({ onRecordingChange, onSpeakingChange }: VoiceReco
     setBusy(true);
     try {
       const response = await confirmCommand(result.token, approved);
-      setResult({ ...result, reply_text: response.message, status: response.status, token: null });
+      setResult({ ...result, reply_text: response.message, status: response.status, token: response.token });
+      pendingConfirmTokenRef.current =
+        response.status === "confirmation_required" && response.token ? response.token : null;
       const spoken = await speak(response.message, result.language);
       if (spoken.audio_wav_base64) {
         playReply(spoken.audio_wav_base64);

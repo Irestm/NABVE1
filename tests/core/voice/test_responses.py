@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+from core.i18n import t
 from core.models import GENERIC_EXECUTED_MESSAGE, CommandResponse, CommandStatus
+from core.system_messages import CONFIRMATION_REQUIRED
 from core.voice import responses as responses_module
 from core.voice.responses import localize_response, not_understood, tray_hide_ack, tray_show_ack
 
@@ -20,7 +22,9 @@ def test_localize_response_speaks_a_custom_handler_message_verbatim() -> None:
 
 
 def test_localize_response_confirmation_required() -> None:
-    text = localize_response(_response(CommandStatus.CONFIRMATION_REQUIRED), "ru")
+    text = localize_response(
+        CommandResponse(status=CommandStatus.CONFIRMATION_REQUIRED, command="x", message=t(CONFIRMATION_REQUIRED)), "ru"
+    )
 
     assert "подтверждение" in text
 

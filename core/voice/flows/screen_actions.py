@@ -83,7 +83,9 @@ def _run_plan_steps(command_name: str, steps: list[dict[str, Any]], announcement
             return turn.say_response(response)
 
         step = remaining[index]
-        question = task_orchestrator_announce.step_confirmation_question(step["command"], turn.response_language)
+        question = task_orchestrator_announce.step_confirmation_question(
+            step["command"], step["params"], turn.response_language
+        )
         approved = turn.ask_yes_no(question, turn.spoken_language)
         if approved is None:
             return True

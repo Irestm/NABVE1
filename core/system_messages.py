@@ -139,6 +139,11 @@ NO_UPDATE_TOOL = Message(
 CONFIRMATION_REQUIRED = Message(
     "Это действие требует подтверждения.", "Ця дія потребує підтвердження.", "This action needs confirmation."
 )
+DELETE_PATH_QUESTION = Message(
+    "Безвозвратно удалить «{path}»? Скажите «да» или «нет».",
+    "Безповоротно видалити «{path}»? Скажіть «так» або «ні».",
+    "Permanently delete “{path}”? Say yes or no.",
+)
 CONFIRMATION_QUESTIONS: dict[str, Message] = {
     "shutdown": Message(
         "Выключить компьютер? Скажите «да» или «нет».",

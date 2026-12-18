@@ -44,6 +44,7 @@ from modules.media import query_correction as media_query_correction
 from modules.media import youtube as media_youtube
 from modules.task_orchestrator import announce as task_orchestrator_announce
 from modules.task_orchestrator import service_layer as task_orchestrator_service_layer
+from modules.task_orchestrator.confirmation import request_plan
 from modules.ui_automation import announce as ui_announce
 from modules.ui_automation import service_layer as ui_service_layer
 
@@ -260,17 +261,16 @@ async def _resolve_and_dispatch(
             except Exception:
                 logger.exception("Task plan building failed; giving up on this request")
         if task_plan and task_plan.steps:
-            announcement = task_orchestrator_announce.describe_plan(task_plan, response_language)
-            command = Command(
-                name=command.name,
-                params={
-                    "steps": [{"command": step.command, "params": step.params} for step in task_plan.steps],
-                    "announcement": announcement,
-                },
+            response = request_plan(
+                dispatcher,
+                [{"command": step.command, "params": step.params} for step in task_plan.steps],
+                task_plan.goal_text,
+                task_orchestrator_announce.describe_plan(task_plan, response_language),
+                response_language,
             )
-        else:
-            command = None
-            reply_text = not_understood(response_language)
+            return localize_response(response, response_language), response.status, response.token
+        command = None
+        reply_text = not_understood(response_language)
 
     if command is not None and command.name == "start_board_game":
         command = None

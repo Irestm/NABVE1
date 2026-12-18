@@ -194,7 +194,7 @@ def test_task_plan_does_not_delete_a_folder_without_a_yes(monkeypatch) -> None:
     assert executed == ["open_app"]
     assert spoken == [
         "Выполняю план.",
-        "Удалить папку или файл безвозвратно? Скажите «да» или «нет».",
+        "Безвозвратно удалить «/home/user/docs»? Скажите «да» или «нет».",
         "Хорошо, этот шаг и остаток плана не выполняю.",
     ]
 

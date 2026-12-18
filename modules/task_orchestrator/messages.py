@@ -11,6 +11,11 @@ STEP_NEEDS_CONFIRMATION = Message(
     "План зупинено перед кроком «{command}»: його треба підтвердити окремо.",
     "The plan stopped before the “{command}” step: it has to be confirmed separately.",
 )
+CONFIRM_PLAN = Message(
+    "Выполнить план «{goal}»? Шаги: {steps}.",
+    "Виконати план «{goal}»? Кроки: {steps}.",
+    "Run the plan “{goal}”? Steps: {steps}.",
+)
 CONFIRM_STEP = Message(
     "Следующий шаг плана — «{command}». Выполнить? Скажите «да» или «нет».",
     "Наступний крок плану — «{command}». Виконати? Скажіть «так» або «ні».",

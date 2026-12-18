@@ -10,6 +10,7 @@ from modules.task_orchestrator import messages as msg
 
 logger = get_logger(__name__)
 
+RUN_TASK_PLAN = "run_task_plan"
 AWAITING_CONFIRMATION_KEY = "awaiting_confirmation"
 
 
@@ -21,7 +22,8 @@ def register_commands(dispatcher: CommandDispatcher) -> None:
         delete_folder) is never auto-confirmed, because a summary of the
         goal is not a "yes" to that particular action. The plan stops right
         before it and reports its index in `awaiting_confirmation`; the voice
-        flow asks about that step by name and resumes with the rest.
+        flow, or confirmation.py for typed chats, asks about that step by
+        name and resumes with the rest.
 
         Stops at the first step that doesn't reach EXECUTED rather than
         continuing blindly through the rest of the plan: a later step often
@@ -57,7 +59,7 @@ def register_commands(dispatcher: CommandDispatcher) -> None:
         return {"steps": results, "message": params.get("announcement") or t(msg.ALL_DONE)}
 
     dispatcher.register(
-        "run_task_plan",
+        RUN_TASK_PLAN,
         _handle_run_task_plan,
         dangerous=True,
         description=(

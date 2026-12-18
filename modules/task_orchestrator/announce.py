@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+from typing import Any
+
+from core.confirmation_question import confirmation_question
 from core.i18n import t
-from core.system_messages import CONFIRMATION_QUESTIONS
 from modules.task_orchestrator import messages as msg
 from modules.task_orchestrator.domain import TaskPlan
 
@@ -17,11 +19,8 @@ def describe_plan(plan: TaskPlan, language: str) -> str:
     return template.format(count=len(plan.steps), goal=plan.goal_text)
 
 
-def step_confirmation_question(command: str, language: str) -> str:
-    question = CONFIRMATION_QUESTIONS.get(command)
-    if question is not None:
-        return t(question, language)
-    return t(msg.CONFIRM_STEP, language, command=command)
+def step_confirmation_question(command: str, params: dict[str, Any], language: str) -> str:
+    return confirmation_question(command, params, language) or t(msg.CONFIRM_STEP, language, command=command)
 
 
 def step_declined_text(language: str) -> str:

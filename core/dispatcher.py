@@ -11,6 +11,7 @@ from typing import Any
 
 from core import system_messages as msg
 from core.capabilities import CAPABILITIES_MESSAGES
+from core.confirmation_question import confirmation_question
 from core.i18n import t
 from core.log_redaction import redact
 from core.logger import get_logger
@@ -26,6 +27,7 @@ from core.os_adapter import get_os_adapter
 logger = get_logger(__name__)
 
 CommandHandler = Callable[[dict[str, Any]], Awaitable[dict[str, Any]]]
+ResponseHandler = Callable[[CommandResponse], Awaitable[CommandResponse]]
 
 
 @dataclass
@@ -33,6 +35,8 @@ class PendingConfirmation:
     command: str
     params: dict[str, Any]
     created_at: float
+    then: ResponseHandler | None = None
+    declined: str | None = None
 
 
 class UnknownCommandError(Exception):
@@ -96,18 +100,34 @@ class CommandDispatcher:
             raise UnknownCommandError(command)
 
         if command in self._dangerous:
-            self._purge_expired()
-            token = uuid.uuid4().hex
-            self._pending[token] = PendingConfirmation(command=command, params=params, created_at=time.monotonic())
-            logger.info("Command '%s' requires confirmation (token=%s)", command, token)
-            return CommandResponse(
-                status=CommandStatus.CONFIRMATION_REQUIRED,
-                command=command,
-                message=t(msg.CONFIRMATION_QUESTIONS.get(command, msg.CONFIRMATION_REQUIRED)),
-                token=token,
-            )
+            question = confirmation_question(command, params) or t(msg.CONFIRMATION_REQUIRED)
+            return self.request_confirmation(command, params, question)
 
         return await self._execute(command, params)
+
+    def request_confirmation(
+        self,
+        command: str,
+        params: dict[str, Any],
+        question: str,
+        *,
+        then: ResponseHandler | None = None,
+        declined: str | None = None,
+    ) -> CommandResponse:
+        """Holds `command` until confirm() is called with the returned token.
+        After a "yes", `then` gets the command's response and may replace it,
+        for example with a question about what follows."""
+        if command not in self._handlers:
+            raise UnknownCommandError(command)
+        self._purge_expired()
+        token = uuid.uuid4().hex
+        self._pending[token] = PendingConfirmation(
+            command=command, params=params, created_at=time.monotonic(), then=then, declined=declined
+        )
+        logger.info("Command '%s' requires confirmation (token=%s)", command, token)
+        return CommandResponse(
+            status=CommandStatus.CONFIRMATION_REQUIRED, command=command, message=question, token=token
+        )
 
     async def dispatch_preconfirmed(self, command: str, params: dict[str, Any]) -> CommandResponse:
         """Runs `command` immediately, skipping the dangerous-command
@@ -135,10 +155,11 @@ class CommandDispatcher:
             return CommandResponse(
                 status=CommandStatus.CANCELLED,
                 command=pending.command,
-                message=t(msg.COMMAND_CANCELLED),
+                message=pending.declined or t(msg.COMMAND_CANCELLED),
             )
 
-        return await self._execute(pending.command, pending.params)
+        response = await self._execute(pending.command, pending.params)
+        return response if pending.then is None else await pending.then(response)
 
     async def _execute(self, command: str, params: dict[str, Any]) -> CommandResponse:
         handler = self._handlers[command]

@@ -112,8 +112,12 @@ export function TextChat(): JSX.Element {
     }
     setSending(true);
     setError("");
+    let next: { token: string } | null = null;
     try {
       const response = await confirmCommand(pending.token, approved);
+      if (response.status === "confirmation_required" && response.token) {
+        next = { token: response.token };
+      }
       if (response.status === "failed") {
         setError(response.message || t("Не удалось выполнить действие."));
       }
@@ -121,7 +125,7 @@ export function TextChat(): JSX.Element {
       console.error("Failed to confirm a pending command:", err);
       setError(t("Не удалось подтвердить действие."));
     } finally {
-      setPending(null);
+      setPending(next);
       setSending(false);
       await refresh();
     }
