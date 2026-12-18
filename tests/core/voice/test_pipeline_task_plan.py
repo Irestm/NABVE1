@@ -4,6 +4,8 @@ import asyncio
 from types import SimpleNamespace
 
 from core.dispatcher import CommandDispatcher
+from core.models import AssistantState
+from core.state import state_manager
 from core.voice.flows import screen_actions
 from core.voice.flows import turn as turn_module
 from core.voice.intent import Command
@@ -237,3 +239,21 @@ def test_task_plan_stops_on_a_second_refusal_after_a_first_yes(monkeypatch) -> N
 
     assert executed == ["delete_folder", "list_windows"]
     assert spoken[-1] == "Хорошо, этот шаг и остаток плана не выполняю."
+
+
+def test_state_is_processing_while_a_confirmed_step_runs(monkeypatch) -> None:
+    steps = (PlanStep(command="shutdown", params={}),)
+    turn, command, _executed, _spoken = _dangerous_plan_loop(monkeypatch, steps, ["да"])
+    states: list[AssistantState] = []
+    original = turn.dispatch_announced
+
+    def observed(name: str, params: dict):
+        if name == "shutdown":
+            states.append(state_manager.state)
+        return original(name, params)
+
+    monkeypatch.setattr(type(turn), "dispatch_announced", lambda self, name, params: observed(name, params))
+
+    screen_actions.perform_task_plan(command, turn)
+
+    assert states == [AssistantState.PROCESSING]

@@ -129,6 +129,5 @@ def _execute(command: Command, turn: VoiceTurn) -> bool:
     if response.status == CommandStatus.CONFIRMATION_REQUIRED and response.token:
         turn.say_response(response)
         approved = turn.listen_yes_no(turn.spoken_language)
-        state_manager.set_state(AssistantState.PROCESSING)
         response = turn.run(turn.dispatcher.confirm(response.token, approved))
     return turn.say_response(response)

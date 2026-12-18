@@ -86,6 +86,7 @@ class VoiceTurn:
             return None
         state_manager.set_state(AssistantState.LISTENING, detail)
         audio = audio_io.record_until_silence(self.settings, self.stop_event)
+        state_manager.set_state(AssistantState.PROCESSING)
         return self.command_stt.transcribe(audio).text.strip()
 
     def ask_yes_no(self, question: str, answer_language: str, *, detail: str = "Жду подтверждения") -> bool | None:
@@ -97,6 +98,7 @@ class VoiceTurn:
     def listen_yes_no(self, answer_language: str, *, detail: str = "Жду подтверждения") -> bool:
         state_manager.set_state(AssistantState.LISTENING, detail)
         audio = audio_io.record_confirmation(self.settings, self.stop_event)
+        state_manager.set_state(AssistantState.PROCESSING)
         return is_affirmative(self.command_stt.transcribe(audio).text, answer_language)
 
     def run(self, coro: Coroutine[Any, Any, T]) -> T:

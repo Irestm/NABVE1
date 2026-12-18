@@ -48,7 +48,10 @@ async def _answer(dispatcher: CommandDispatcher, response: CommandResponse, appr
 async def test_every_dangerous_step_is_asked_about_and_the_plan_goes_on() -> None:
     dispatcher, calls = _dispatcher()
     plan = _request(dispatcher, "open_app", "delete_folder", "list_windows", "shutdown")
-    assert "порядок" in plan.message and calls == []
+    assert plan.message == (
+        "Выполнить план «порядок»? Шаги: open app → удалить «/tmp/old» → показать список окон → выключить компьютер."
+    )
+    assert calls == []
 
     first = await _answer(dispatcher, plan, True)
     assert first.message == "Безвозвратно удалить «/tmp/old»? Скажите «да» или «нет»."

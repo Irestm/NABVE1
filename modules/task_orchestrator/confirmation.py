@@ -8,6 +8,7 @@ from core.models import CommandResponse, CommandStatus
 from modules.task_orchestrator import messages as msg
 from modules.task_orchestrator.announce import step_confirmation_question
 from modules.task_orchestrator.handlers import AWAITING_CONFIRMATION_KEY, RUN_TASK_PLAN
+from modules.task_orchestrator.step_names import step_name
 
 
 def request_plan(
@@ -23,7 +24,12 @@ def request_plan(
     return dispatcher.request_confirmation(
         RUN_TASK_PLAN,
         {"steps": steps, "announcement": announcement},
-        t(msg.CONFIRM_PLAN, language, goal=goal, steps=" → ".join(str(step["command"]) for step in steps)),
+        t(
+            msg.CONFIRM_PLAN,
+            language,
+            goal=goal,
+            steps=" → ".join(step_name(step["command"], step.get("params") or {}, language) for step in steps),
+        ),
         then=run,
     )
 
