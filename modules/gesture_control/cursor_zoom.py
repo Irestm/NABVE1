@@ -42,7 +42,7 @@ class CursorZoom:
         that could not write it back), or None if there's nothing valid
         pending."""
         try:
-            raw = _RECOVERY_FILE.read_text().strip()
+            raw = _RECOVERY_FILE.read_text(encoding="utf-8", errors="replace").strip()
         except OSError:
             return None
         try:
@@ -53,7 +53,7 @@ class CursorZoom:
 
     def _recover_locked(self) -> None:
         try:
-            raw = _RECOVERY_FILE.read_text().strip()
+            raw = _RECOVERY_FILE.read_text(encoding="utf-8", errors="replace").strip()
         except OSError:
             return
         try:

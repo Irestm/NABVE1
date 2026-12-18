@@ -4,9 +4,12 @@ import json
 import sqlite3
 from datetime import datetime
 
+from core.logger import get_logger
 from core.migrations import Migration, MigrationSet, run_migrations
 from core.ports import AbstractRepository
 from modules.custom_commands.domain import ActionType, CustomCommand
+
+logger = get_logger(__name__)
 
 _TABLE = "custom_commands"
 
@@ -74,7 +77,13 @@ class CustomCommandRepository(AbstractRepository[CustomCommand, str]):
 
     def list_all(self) -> list[CustomCommand]:
         rows = self._conn.execute(f"SELECT * FROM {_TABLE} ORDER BY created_at ASC").fetchall()
-        return [_row_to_command(row) for row in rows]
+        commands: list[CustomCommand] = []
+        for row in rows:
+            try:
+                commands.append(_row_to_command(row))
+            except (ValueError, TypeError):
+                logger.exception("Skipping unreadable row %s of custom_commands", row["id"])
+        return commands
 
     def update(self, item: CustomCommand) -> None:
         self._conn.execute(

@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
+import re
 import secrets
 from dataclasses import dataclass
 from pathlib import Path
@@ -23,6 +25,9 @@ LOOPBACK_BIND_HOST: str = "127.0.0.1"
 LAN_BIND_HOST: str = "0.0.0.0"
 
 
+_TOKEN_RE: re.Pattern[str] = re.compile(r"[!-~]+")
+
+
 def _restrict_permissions(path: Path) -> None:
     try:
         os.chmod(path, 0o600)
@@ -35,9 +40,11 @@ def _load_or_create_token(path: Path, env_token: str | None) -> str:
         return env_token
     if path.is_file():
         _restrict_permissions(path)
-        stored: str = path.read_text(encoding="utf-8").strip()
-        if stored:
+        stored: str = path.read_text(encoding="utf-8", errors="replace").strip()
+        if _TOKEN_RE.fullmatch(stored):
             return stored
+        if stored:
+            logging.getLogger(__name__).warning("%s is damaged; a new token replaces it", path.name)
     token: str = secrets.token_urlsafe(32)
     descriptor: int = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(descriptor, "w", encoding="utf-8") as handle:

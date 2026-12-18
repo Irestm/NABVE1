@@ -45,7 +45,7 @@ def _read_yaml(path: Path) -> dict[str, Any]:
         return {}
     try:
         loaded = yaml.safe_load(path.read_text(encoding="utf-8"))
-    except (OSError, yaml.YAMLError):
+    except (OSError, UnicodeDecodeError, yaml.YAMLError):
         logger.exception("Could not read provider config %s; ignoring it", path)
         return {}
     return loaded if isinstance(loaded, dict) else {}

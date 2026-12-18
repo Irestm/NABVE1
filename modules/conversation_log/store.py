@@ -68,7 +68,7 @@ class ConversationLog:
 
     def _read_lines_locked(self) -> list[str]:
         try:
-            with self._path.open("r", encoding="utf-8") as handle:
+            with self._path.open("r", encoding="utf-8", errors="replace") as handle:
                 return [line for line in handle.read().splitlines() if line.strip()]
         except FileNotFoundError:
             return []
@@ -85,6 +85,6 @@ class ConversationLog:
 def _parse_line(line: str) -> ConversationTurn | None:
     try:
         return ConversationTurn.from_dict(json.loads(line))
-    except (json.JSONDecodeError, KeyError, TypeError) as exc:
+    except (ValueError, KeyError, TypeError, AttributeError) as exc:
         logger.warning("Skipping a malformed conversation_log line: %s", exc)
         return None

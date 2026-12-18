@@ -93,7 +93,7 @@ def request_restore(backup_name: str) -> str:
 def last_restore() -> RestoreResult | None:
     try:
         return RestoreResult.model_validate_json(_state_file(_RESULT_FILE).read_text(encoding="utf-8"))
-    except (OSError, ValidationError):
+    except (OSError, ValueError):
         return None
 
 
@@ -102,7 +102,7 @@ def apply_pending_restore() -> None:
     a restore that fails is not repeated on every start."""
     request = _state_file(_PENDING_FILE)
     try:
-        raw = request.read_text(encoding="utf-8")
+        raw = request.read_text(encoding="utf-8", errors="replace")
         request.unlink()
     except FileNotFoundError:
         return

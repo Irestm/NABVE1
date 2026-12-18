@@ -181,7 +181,7 @@ class PluginRegistry:
 
         try:
             source = path.read_text(encoding="utf-8")
-        except OSError as exc:
+        except (OSError, UnicodeDecodeError) as exc:
             logger.error("Could not read plugin file %s: %s", path, exc)
             return None
 

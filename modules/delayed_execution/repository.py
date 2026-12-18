@@ -4,10 +4,13 @@ import json
 import sqlite3
 from datetime import datetime
 
+from core.logger import get_logger
 from core.migrations import Migration, MigrationSet, run_migrations
 from core.ports import AbstractRepository
 from core.sqlite_connection import inserted_id
 from modules.delayed_execution.domain import DelayedCommand, DelayedCommandStatus
+
+logger = get_logger(__name__)
 
 _TABLE = "delayed_commands"
 
@@ -86,7 +89,13 @@ class DelayedCommandRepository(AbstractRepository[DelayedCommand, int]):
             f"SELECT * FROM {_TABLE} WHERE status = ? ORDER BY run_at",
             (DelayedCommandStatus.PENDING.value,),
         ).fetchall()
-        return [_row_to_command(row) for row in rows]
+        commands: list[DelayedCommand] = []
+        for row in rows:
+            try:
+                commands.append(_row_to_command(row))
+            except (ValueError, TypeError):
+                logger.exception("Skipping unreadable row %s of delayed_execution", row["id"])
+        return commands
 
     def set_status(self, key: int, status: DelayedCommandStatus) -> bool:
         """Only advances a row that is still PENDING — a guard against two
