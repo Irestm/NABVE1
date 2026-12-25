@@ -4,14 +4,9 @@ html.page-inactive *::after {
   animation-play-state: paused !important;
 }
 
-html.page-dormant .blob-backdrop *,
-html.page-dormant .theme-backdrop,
-html.page-dormant .theme-backdrop *,
-html.page-dormant .theme-backdrop *::before,
-html.page-dormant .theme-backdrop *::after {
+html.page-inactive .theme-backdrop,
+html.page-inactive .theme-backdrop *,
+html.page-inactive .theme-backdrop *::before,
+html.page-inactive .theme-backdrop *::after {
   animation-play-state: paused !important;
-}
-
-.blob-backdrop {
-  contain: strict;
 }

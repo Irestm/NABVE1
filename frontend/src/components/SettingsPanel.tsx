@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { getProfileFact, runCommand, saveAboutMe, setProfileFact } from "../api/client";
+import { COLOR_SCHEME_OPTIONS } from "../design/colorScheme";
+import type { ColorSchemePreference } from "../design/colorScheme";
 import { DESIGNS } from "../design/registry";
 import { BackupsPanel } from "./BackupsPanel";
 import { CustomCommandsPanel } from "./CustomCommandsPanel";
@@ -35,9 +37,16 @@ interface ClaudeAuthStatus {
 interface SettingsPanelProps {
   designId: DesignId;
   onDesignChange: (id: DesignId) => void;
+  colorScheme?: ColorSchemePreference;
+  onColorSchemeChange?: (preference: ColorSchemePreference) => void;
 }
 
-export function SettingsPanel({ designId, onDesignChange }: SettingsPanelProps): JSX.Element {
+export function SettingsPanel({
+  designId,
+  onDesignChange,
+  colorScheme,
+  onColorSchemeChange,
+}: SettingsPanelProps): JSX.Element {
   const language = useInterfaceLanguage();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<SettingsTab>("design");
@@ -322,33 +331,57 @@ export function SettingsPanel({ designId, onDesignChange }: SettingsPanelProps):
             {error && <p className="status-error">{error}</p>}
 
             {tab === "design" ? (
-              <div className="settings-panel__design-grid">
-                {DESIGNS.map((design) => {
-                  const Component = design.Component;
-                  const active = design.id === designId;
-                  return (
-                    <div
-                      key={design.id}
-                      role="button"
-                      tabIndex={0}
-                      className={`design-card${active ? " design-card--active" : ""}`}
-                      onClick={() => onDesignChange(design.id)}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter" || event.key === " ") {
-                          event.preventDefault();
-                          onDesignChange(design.id);
-                        }
-                      }}
-                      title={t(design.description)}
-                    >
-                      <span className="design-card__preview" aria-hidden="true">
-                        <Component state="idle" />
-                      </span>
-                      <span className="design-card__name">{t(design.name)}</span>
-                      <span className="design-card__tagline">{t(design.tagline)}</span>
+              <div className="settings-panel__design">
+                {colorScheme && onColorSchemeChange && (
+                  <div className="settings-panel__field">
+                    <span className="settings-panel__label">{t("Тема интерфейса")}</span>
+                    <div className="segmented" role="radiogroup" aria-label={t("Тема интерфейса")}>
+                      {COLOR_SCHEME_OPTIONS.map((option) => (
+                        <button
+                          key={option.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={colorScheme === option.id}
+                          className={`segmented__option${colorScheme === option.id ? " segmented__option--active" : ""}`}
+                          onClick={() => onColorSchemeChange(option.id)}
+                        >
+                          {t(option.label)}
+                        </button>
+                      ))}
                     </div>
-                  );
-                })}
+                    {DESIGNS.find((design) => design.id === designId)?.colorScheme && (
+                      <span className="settings-panel__hint">{t("У этого дизайна всегда дневная тема.")}</span>
+                    )}
+                  </div>
+                )}
+                <div className="settings-panel__design-grid">
+                  {DESIGNS.map((design) => {
+                    const Component = design.Component;
+                    const active = design.id === designId;
+                    return (
+                      <div
+                        key={design.id}
+                        role="button"
+                        tabIndex={0}
+                        className={`design-card${active ? " design-card--active" : ""}`}
+                        onClick={() => onDesignChange(design.id)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            onDesignChange(design.id);
+                          }
+                        }}
+                        title={t(design.description)}
+                      >
+                        <span className="design-card__preview" aria-hidden="true">
+                          <Component state="idle" />
+                        </span>
+                        <span className="design-card__name">{t(design.name)}</span>
+                        <span className="design-card__tagline">{t(design.tagline)}</span>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             ) : tab === "profile" ? (
               <div className="settings-panel__profile">

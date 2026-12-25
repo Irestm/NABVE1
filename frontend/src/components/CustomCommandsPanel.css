@@ -36,7 +36,7 @@
   padding: 0;
   border-radius: 8px;
   background: var(--accent-blue);
-  color: #04070c;
+  color: var(--on-accent);
   border: none;
   cursor: pointer;
   transition: box-shadow var(--transition-fast);

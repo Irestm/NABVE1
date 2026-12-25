@@ -99,7 +99,7 @@
 
 .settings-panel__tab--active {
   background: var(--accent-blue);
-  color: #04070c;
+  color: var(--on-accent);
   border-color: transparent;
   box-shadow: 0 0 14px color-mix(in srgb, var(--accent-blue) 55%, transparent);
 }
@@ -225,4 +225,15 @@
   .settings-panel__design-grid {
     grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
   }
+}
+
+.settings-panel__design {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.settings-panel__hint {
+  font-size: 13px;
+  color: var(--text-faint);
 }

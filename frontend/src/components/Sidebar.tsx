@@ -2,6 +2,7 @@ import { Cpu, Dumbbell, GraduationCap, MessageCircle, Plug, Terminal } from "luc
 import type { CSSProperties, ReactNode } from "react";
 import type { CollapsibleCardAccent } from "./CollapsibleCard";
 import { SettingsPanel } from "./SettingsPanel";
+import type { ColorSchemePreference } from "../design/colorScheme";
 import type { DesignId } from "../design/types";
 import "./Sidebar.css";
 import { phrase, t } from "../i18n";
@@ -39,11 +40,24 @@ interface SidebarProps {
   onSelect: (page: Page) => void;
   designId: DesignId;
   onDesignChange: (id: DesignId) => void;
+  colorScheme: ColorSchemePreference;
+  onColorSchemeChange: (preference: ColorSchemePreference) => void;
 }
 
-export function Sidebar({ activePage, onSelect, designId, onDesignChange }: SidebarProps): JSX.Element {
+export function Sidebar({
+  activePage,
+  onSelect,
+  designId,
+  onDesignChange,
+  colorScheme,
+  onColorSchemeChange,
+}: SidebarProps): JSX.Element {
   return (
     <nav className="sidebar" aria-label={t("Разделы NABVE")}>
+      <div className="sidebar__brand" aria-hidden="true">
+        <span className="sidebar__brand-mark">N</span>
+        <span className="sidebar__brand-name">NABVE</span>
+      </div>
       <div className="sidebar__items">
         {ITEMS.map((item) => (
           <button
@@ -63,7 +77,12 @@ export function Sidebar({ activePage, onSelect, designId, onDesignChange }: Side
       </div>
 
       <div className="sidebar__footer">
-        <SettingsPanel designId={designId} onDesignChange={onDesignChange} />
+        <SettingsPanel
+          designId={designId}
+          onDesignChange={onDesignChange}
+          colorScheme={colorScheme}
+          onColorSchemeChange={onColorSchemeChange}
+        />
       </div>
     </nav>
   );

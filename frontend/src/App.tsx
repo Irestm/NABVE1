@@ -32,6 +32,7 @@ import { ProvidersPanel } from "./components/ProvidersPanel";
 import { LearningPage } from "./learning/LearningPage";
 import { GestureInfo } from "./components/GestureInfo";
 import { LanQrPanel } from "./components/LanQrPanel";
+import { HelpCenter } from "./components/HelpCenter";
 import { MessagingPanel } from "./components/MessagingPanel";
 import { PlannerView } from "./components/PlannerView";
 import { PluginSuggestions } from "./components/PluginSuggestions";
@@ -43,31 +44,31 @@ import { VoiceRecorder } from "./components/VoiceRecorder";
 import { VoiceWaveform } from "./components/VoiceWaveform";
 import { getStatus } from "./api/client";
 import { AssistantAvatar } from "./design/AssistantAvatar";
-import { BlobBackdrop } from "./design/BlobBackdrop";
-import { GojoOverlay } from "./design/GojoOverlay";
-import { DEFAULT_DESIGN_ID } from "./design/registry";
+import { useColorScheme } from "./design/colorScheme";
+import { DEFAULT_DESIGN_ID, getDesign, isDesignId } from "./design/registry";
 import { ThemeBackdrop } from "./design/ThemeBackdrop";
 import type { DesignId } from "./design/types";
-import { useGojoEasterEgg } from "./design/useGojoEasterEgg";
 import { usePageActivityClasses } from "./hooks/usePageActive";
 import { usePolling } from "./hooks/usePolling";
 import { isElectron } from "./platform/electronAdapter";
 import type { AssistantState } from "./types";
 import "./theme.css";
-import "./design/themes.css";
 import "./App.css";
 import "./pageActivity.css";
+import "./design/saas.css";
+import "./design/themes.css";
 import { phrase, serverText, t, useInterfaceLanguage } from "./i18n";
 import type { Phrase } from "./i18n";
 
 const STATUS_POLL_INTERVAL_MS = 1500;
 const IDLE_STATES: ReadonlySet<AssistantState> = new Set<AssistantState>(["idle", "background_listening", "paused"]);
 
-const DESIGN_STORAGE_KEY = "assistantDesign";
+const DESIGN_STORAGE_KEY = "assistantDesign.v2";
 
 function readStoredDesign(): DesignId {
   try {
-    return (window.localStorage.getItem(DESIGN_STORAGE_KEY) as DesignId | null) ?? DEFAULT_DESIGN_ID;
+    const stored = window.localStorage.getItem(DESIGN_STORAGE_KEY);
+    return stored !== null && isDesignId(stored) ? stored : DEFAULT_DESIGN_ID;
   } catch (error) {
     console.error("Failed to read the stored design from localStorage:", error);
     return DEFAULT_DESIGN_ID;
@@ -103,11 +104,7 @@ export function App(): JSX.Element {
   const [voiceRecording, setVoiceRecording] = useState(false);
   const [voiceSpeaking, setVoiceSpeaking] = useState(false);
   const [designId, setDesignId] = useState<DesignId>(readStoredDesign);
-  const {
-    convergeTo: gojoConvergeTo,
-    merged: gojoMerged,
-    notifyConverged: gojoNotifyConverged,
-  } = useGojoEasterEgg(designId);
+  const [colorScheme, setColorScheme] = useColorScheme(getDesign(designId).colorScheme);
   const [gamesOpenSignal, setGamesOpenSignal] = useState(0);
 
   useEffect(() => {
@@ -151,17 +148,21 @@ export function App(): JSX.Element {
   return (
     <>
       <ThemeBackdrop state={displayState} designId={designId} />
-      <BlobBackdrop designId={designId} convergeTo={gojoConvergeTo} onConverged={gojoNotifyConverged} />
       <BoardGameImageModal />
+      <HelpCenter />
       <div className="app-shell">
-        <Sidebar activePage={activePage} onSelect={setActivePage} designId={designId} onDesignChange={handleDesignChange} />
+        <Sidebar
+          activePage={activePage}
+          onSelect={setActivePage}
+          designId={designId}
+          onDesignChange={handleDesignChange}
+          colorScheme={colorScheme}
+          onColorSchemeChange={setColorScheme}
+        />
 
         <div className="app-main">
-          <div className={`app-shell__stage${gojoMerged ? " app-shell__stage--gojo" : ""}`}>
-            <div style={gojoMerged ? { visibility: "hidden", minHeight: 300 } : undefined}>
-              <AssistantAvatar state={displayState} designId={designId} />
-            </div>
-            {designId === "eye" && gojoMerged && <GojoOverlay />}
+          <div className="app-shell__stage">
+            <AssistantAvatar state={displayState} designId={designId} />
             <div className="app-shell__waveforms">
               <VoiceWaveform mode="listening" active={displayState === "listening"} />
               <VoiceWaveform mode="speaking" active={displayState === "speaking"} />

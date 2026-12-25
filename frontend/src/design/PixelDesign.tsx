@@ -56,12 +56,3 @@ export function PixelDesign({ state }: DesignComponentProps): JSX.Element {
     </div>
   );
 }
-
-export function PixelBackground({ state }: DesignComponentProps): JSX.Element {
-  return (
-    <div className={`pixel-backdrop pixel-backdrop--${state}`}>
-      <div className="pixel-backdrop__base" />
-      <div className="pixel-backdrop__dither" />
-    </div>
-  );
-}

@@ -1,7 +1,8 @@
 import type { Phrase } from "../i18n";
 import type { AssistantState } from "../types";
+import type { ResolvedColorScheme } from "./colorScheme";
 
-export type DesignId = "standard" | "sun" | "clown" | "cloud_green" | "pixel" | "eye" | "cloud_calm";
+export type DesignId = "saas" | "sun" | "pixel" | "cloud_calm";
 
 export interface DesignComponentProps {
   state: AssistantState;
@@ -14,4 +15,5 @@ export interface DesignDefinition {
   description: Phrase;
   Component: (props: DesignComponentProps) => JSX.Element;
   Background?: (props: DesignComponentProps) => JSX.Element;
+  colorScheme?: ResolvedColorScheme;
 }

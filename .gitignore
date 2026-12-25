@@ -79,3 +79,4 @@ frontend/coverage/
 
 data/*
 !data/voice_preference.json
+logs/*.jsonl*

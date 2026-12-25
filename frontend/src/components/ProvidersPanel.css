@@ -69,7 +69,7 @@
 
 .providers__segmented button.providers__segment--active {
   background: var(--accent-amber);
-  color: #04070c;
+  color: var(--on-accent);
   font-weight: 600;
 }
 

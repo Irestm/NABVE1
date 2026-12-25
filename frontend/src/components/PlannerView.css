@@ -109,7 +109,7 @@
 
 .planner__day--selected {
   background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
-  color: #04070c;
+  color: var(--on-accent);
   font-weight: 700;
 }
 
@@ -123,7 +123,7 @@
 }
 
 .planner__day--selected .planner__day-dot {
-  background: #04070c;
+  background: var(--on-accent);
 }
 
 .planner__form {

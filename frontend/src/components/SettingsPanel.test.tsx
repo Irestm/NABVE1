@@ -6,8 +6,8 @@ import { SettingsPanel } from "./SettingsPanel";
 vi.mock("../design/registry", async () => {
   const { phrase } = await import("../i18n");
   const designs: DesignDefinition[] = [
-    { id: "standard", name: phrase("Классика"), tagline: phrase("Оригинальный HUD-шар"), description: phrase("Классика"), Component: () => <span>orb-standard</span> },
-    { id: "sun", name: phrase("Живое Солнце"), tagline: phrase("Клоун-Пищалка"), description: phrase("Живое Солнце"), Component: () => <span>orb-sun</span> },
+    { id: "saas", name: phrase("Студия"), tagline: phrase("Базовое ядро в строгом интерфейсе"), description: phrase("Студия"), Component: () => <span>orb-saas</span> },
+    { id: "sun", name: phrase("Живое Солнце"), tagline: phrase("Тёплое солнце с живыми лучами"), description: phrase("Живое Солнце"), Component: () => <span>orb-sun</span> },
   ];
   return { DESIGNS: designs };
 });
@@ -82,7 +82,7 @@ afterEach(() => {
 });
 
 function openPanel(onDesignChange: (id: string) => void = vi.fn()): void {
-  render(<SettingsPanel designId="standard" onDesignChange={onDesignChange} />);
+  render(<SettingsPanel designId="saas" onDesignChange={onDesignChange} />);
   fireEvent.click(screen.getByRole("button", { name: "Настройки ассистента" }));
 }
 
@@ -100,7 +100,7 @@ function profileSets(): Array<Record<string, unknown>> {
 
 describe("SettingsPanel", () => {
   it("открывается в портале и закрывается крестиком и фоном", () => {
-    const { container } = render(<SettingsPanel designId="standard" onDesignChange={vi.fn()} />);
+    const { container } = render(<SettingsPanel designId="saas" onDesignChange={vi.fn()} />);
     expect(screen.queryByRole("dialog")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Настройки ассистента" }));
     expect(container.contains(settingsDialog())).toBe(false);
@@ -118,13 +118,31 @@ describe("SettingsPanel", () => {
   it("вкладка дизайна: выделяет текущий и меняет по клику и клавиатуре", () => {
     const onDesignChange = vi.fn();
     openPanel(onDesignChange);
-    const cards = within(settingsDialog()).getAllByRole("button", { name: /HUD-шар|Клоун-Пищалка/ });
+    const cards = within(settingsDialog()).getAllByRole("button", { name: /Базовое ядро в строгом интерфейсе|Тёплое солнце/ });
     expect(cards.map((card) => card.className.includes("design-card--active"))).toEqual([true, false]);
     fireEvent.click(within(settingsDialog()).getByText("Живое Солнце"));
     fireEvent.keyDown(cards[0] as HTMLElement, { key: "Enter" });
     fireEvent.keyDown(cards[1] as HTMLElement, { key: " " });
     fireEvent.keyDown(cards[1] as HTMLElement, { key: "a" });
-    expect(onDesignChange.mock.calls).toEqual([["sun"], ["standard"], ["sun"]]);
+    expect(onDesignChange.mock.calls).toEqual([["sun"], ["saas"], ["sun"]]);
+  });
+
+  it("вкладка дизайна: переключает светлую и тёмную тему", () => {
+    const onColorSchemeChange = vi.fn();
+    render(
+      <SettingsPanel
+        designId="saas"
+        onDesignChange={vi.fn()}
+        colorScheme="system"
+        onColorSchemeChange={onColorSchemeChange}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Настройки ассистента" }));
+    const options = within(settingsDialog()).getAllByRole("radio");
+    expect(options.map((option) => option.getAttribute("aria-checked"))).toEqual(["true", "false", "false"]);
+    fireEvent.click(within(settingsDialog()).getByRole("radio", { name: "Светлая" }));
+    fireEvent.click(within(settingsDialog()).getByRole("radio", { name: "Тёмная" }));
+    expect(onColorSchemeChange.mock.calls).toEqual([["light"], ["dark"]]);
   });
 
   it("профиль загружается один раз при первом открытии", async () => {

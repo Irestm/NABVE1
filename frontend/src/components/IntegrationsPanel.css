@@ -11,7 +11,7 @@
     var(--section-accent, var(--accent-blue)),
     color-mix(in srgb, var(--section-accent, var(--accent-blue)) 65%, white)
   );
-  color: #04070c;
+  color: var(--on-accent);
   font-weight: 600;
   font-size: 15px;
   text-decoration: none;

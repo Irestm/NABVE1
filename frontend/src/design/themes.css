@@ -1,249 +1,129 @@
-/* Full app-wide re-skins, one per DesignId (see registry.tsx) — not just the
-   central avatar. App.tsx stamps html[data-assistant-theme] with the
-   selected design's id whenever it changes; every color used across the
-   whole app (button fills, tab highlights, section corner brackets, the
-   background grid/vignette, focus rings, the state-label glow) already
-   reads from theme.css's :root custom properties, so overriding the same
-   variable names here re-themes the entire shell, not just the orb. See
-   App.css for where each variable is consumed (corner brackets read
-   --hud-line, buttons/tabs read --accent-blue, etc).
-
-   "standard" has no block — it's the original theme.css palette verbatim. */
-
-html[data-assistant-theme="sun"] {
-  --bg: #170c05;
-  --bg-elevated: #26150a;
-  --bg-panel: #2e1a0c;
-  --border: #4f2c13;
-
-  --text: #fff3e0;
-  --text-dim: #d9a76a;
-  --text-faint: #b37c44;
-
-  --accent-blue: #ff9d4d;
-  --accent-purple: #ff5e3a;
-  --accent-green: #ffd166;
-  --accent-amber: #ffb703;
-  --accent-red: #d90429;
-
-  --glow-idle: #ffb703;
-  --glow-listening: #ffe066;
-  --glow-thinking: #fb5607;
-  --glow-speaking: #ffd60a;
-  --glow-error: #d90429;
-  --glow-paused: #6b3e1f;
-
-  --hud-line: #ff9d4d;
-  --hud-grid: rgba(255, 157, 77, 0.07);
+:root[data-assistant-theme="saas"] {
+  --design-backdrop: radial-gradient(
+    1100px 480px at 100% -20%,
+    color-mix(in srgb, var(--accent-blue) 10%, transparent),
+    transparent 70%
+  );
 }
 
-html[data-assistant-theme="clown"] {
-  --bg: #150512;
-  --bg-elevated: #220a1d;
-  --bg-panel: #2a0d24;
-  --border: #4d1f40;
-
-  --text: #fff0f6;
-  --text-dim: #e6a8c9;
-  --text-faint: #ac6f95;
-
-  --accent-blue: #ff3d5a;
-  --accent-purple: #ffb703;
-  --accent-green: #06d6a0;
-  --accent-amber: #ffb703;
-  --accent-red: #ff1744;
-
-  --glow-idle: #ff8a80;
-  --glow-listening: #ffd166;
-  --glow-thinking: #c77dff;
-  --glow-speaking: #ff5e78;
-  --glow-error: #ff1744;
-  --glow-paused: #5c3a4a;
-
-  --hud-line: #ff3d5a;
-  --hud-grid: rgba(255, 61, 90, 0.06);
+:root[data-assistant-theme="sun"] {
+  --bg: #110c07;
+  --bg-elevated: #1d150c;
+  --bg-panel: color-mix(in srgb, #17110a 78%, transparent);
+  --border: #2f2414;
+  --border-strong: #463619;
+  --text: #fbf3e6;
+  --text-dim: #d4bf9e;
+  --text-faint: #9c8563;
+  --accent-blue: #f59e0b;
+  --accent-purple: #fb923c;
+  --on-accent: #1a0f02;
+  --glow-idle: #f59e0b;
+  --glow-listening: #fbbf24;
+  --glow-thinking: #f97316;
+  --glow-speaking: #facc15;
+  --design-backdrop: linear-gradient(180deg, #1a1108 0%, #110c07 50%);
 }
 
-html[data-assistant-theme="cloud_green"] {
-  --bg: #020e08;
-  --bg-elevated: #05180f;
-  --bg-panel: #071f14;
-  --border: #123a28;
-
-  --text: #e8fff2;
-  --text-dim: #7fd9ab;
-  --text-faint: #4b926e;
-
-  --accent-blue: #22c55e;
-  --accent-purple: #14b8a6;
-  --accent-green: #4ade80;
-  --accent-amber: #a3e635;
-  --accent-red: #ef4444;
-
-  --glow-idle: #22c55e;
-  --glow-listening: #34d399;
-  --glow-thinking: #14b8a6;
-  --glow-speaking: #4ade80;
-  --glow-error: #ef4444;
-  --glow-paused: #2f4b3c;
-
-  --hud-line: #22c55e;
-  --hud-grid: rgba(34, 197, 94, 0.07);
+:root[data-assistant-theme="sun"][data-color-scheme="light"] {
+  --bg: #f8f3ea;
+  --bg-elevated: #f6ecdc;
+  --bg-panel: color-mix(in srgb, #fffcf6 86%, transparent);
+  --border: #eadcc2;
+  --border-strong: #dcc7a2;
+  --text: #2a1a06;
+  --text-dim: #6b4f2a;
+  --text-faint: #96764a;
+  --accent-blue: #c2410c;
+  --accent-purple: #ea580c;
+  --accent-green: #15803d;
+  --accent-amber: #b45309;
+  --accent-red: #b91c1c;
+  --on-accent: #ffffff;
+  --glow-idle: #f59e0b;
+  --glow-listening: #fbbf24;
+  --glow-thinking: #f97316;
+  --glow-speaking: #facc15;
+  --shadow-card: 0 1px 2px rgba(146, 64, 14, 0.06), 0 2px 6px rgba(146, 64, 14, 0.05);
+  --design-backdrop: linear-gradient(180deg, #faf1e2 0%, #f8f3ea 45%);
+  color-scheme: light;
 }
 
-html[data-assistant-theme="pixel"] {
-  --bg: #020617;
-  --bg-elevated: #050e26;
-  --bg-panel: #07132f;
-  --border: #123a63;
-
-  --text: #dff4ff;
-  --text-dim: #6fc3ee;
-  --text-faint: #4584ba;
-
-  --accent-blue: #00e5ff;
-  --accent-purple: #33bbff;
-  --accent-green: #00e5ff;
-  --accent-amber: #7df9ff;
-  --accent-red: #ff4d6d;
-
-  --glow-idle: #00e5ff;
-  --glow-listening: #4df0ff;
-  --glow-thinking: #33bbff;
-  --glow-speaking: #ffffff;
-  --glow-error: #ff4d6d;
-  --glow-paused: #0e4a63;
-
-  --hud-line: #00e5ff;
-  --hud-grid: rgba(0, 229, 255, 0.09);
+:root[data-assistant-theme="cloud_calm"] {
+  --bg-panel: color-mix(in srgb, #111114 72%, transparent);
+  --accent-blue: #60a5fa;
+  --accent-purple: #a78bfa;
+  --on-accent: #0b1220;
+  --glow-idle: #93c5fd;
+  --glow-listening: #a5b4fc;
+  --glow-thinking: #c4b5fd;
+  --glow-speaking: #bfdbfe;
+  --design-backdrop:
+    radial-gradient(800px 420px at 15% -10%, color-mix(in srgb, #60a5fa 14%, transparent), transparent 70%),
+    radial-gradient(700px 400px at 95% 10%, color-mix(in srgb, #a78bfa 12%, transparent), transparent 70%);
 }
 
-/* Monospace body copy (long text stays readable) + the display pixel font
-   (self-hosted, see PixelDesign.css's @font-face) reserved for short UI
-   chrome - headings/buttons/tabs/labels - where Press Start 2P's blocky
-   glyphs read as "8-bit" instead of becoming illegible at paragraph size.
-   Plus a faint scanline overlay - retro terminal touch no other theme
-   needs, so it's opted in per-theme here rather than added globally. */
-html[data-assistant-theme="pixel"] body {
-  font-family: "Courier New", ui-monospace, Consolas, monospace;
+:root[data-assistant-theme="cloud_calm"][data-color-scheme="light"] {
+  --bg-panel: color-mix(in srgb, #ffffff 78%, transparent);
+  --bg: #e4eefb;
+  --bg-elevated: #eef4fc;
+  --border: #d6e2f3;
+  --design-backdrop: linear-gradient(180deg, #d4e5fa 0%, #e4eefb 55%, #ede9fb 100%);
+  --accent-blue: #2563eb;
+  --accent-purple: #7c3aed;
+  --on-accent: #ffffff;
+  --glow-idle: #60a5fa;
+  --glow-listening: #818cf8;
+  --glow-thinking: #a78bfa;
+  --glow-speaking: #93c5fd;
 }
 
-html[data-assistant-theme="pixel"] h1,
-html[data-assistant-theme="pixel"] h2,
-html[data-assistant-theme="pixel"] h3,
-html[data-assistant-theme="pixel"] button,
-html[data-assistant-theme="pixel"] .app-shell__state-label,
-html[data-assistant-theme="pixel"] .voice-option__label,
-html[data-assistant-theme="pixel"] .voice-option__gender {
-  font-family: "Press Start 2P", "Courier New", ui-monospace, monospace;
-  letter-spacing: 0.03em;
-  line-height: 1.6;
+:root[data-assistant-theme="pixel"] {
+  --accent-blue: #22d3ee;
+  --accent-purple: #38bdf8;
+  --on-accent: #031317;
+  --glow-idle: #22d3ee;
+  --glow-listening: #67e8f9;
+  --glow-thinking: #38bdf8;
+  --glow-speaking: #a5f3fc;
+  --radius-card: 4px;
+  --radius-control: 2px;
+  --design-backdrop: radial-gradient(color-mix(in srgb, #22d3ee 16%, transparent) 1px, transparent 1.6px);
+  --design-backdrop-size: 18px 18px;
 }
 
-html[data-assistant-theme="pixel"] .sidebar__item,
-html[data-assistant-theme="pixel"] .voice-lang-toggle button {
-  font-size: 0.7em;
+:root[data-assistant-theme="pixel"][data-color-scheme="light"] {
+  --accent-blue: #0e7490;
+  --accent-purple: #0369a1;
+  --on-accent: #ffffff;
+  --glow-idle: #06b6d4;
+  --glow-listening: #0891b2;
+  --glow-thinking: #0284c7;
+  --glow-speaking: #22d3ee;
+  --design-backdrop: radial-gradient(color-mix(in srgb, #0e7490 14%, transparent) 1px, transparent 1.6px);
 }
 
-html[data-assistant-theme="pixel"] body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 999;
-  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.18) 0px, transparent 1px, transparent 3px);
-  mix-blend-mode: multiply;
-  opacity: 0.5;
+:root[data-assistant-theme="pixel"] .sidebar__brand-name,
+:root[data-assistant-theme="pixel"] .collapsible-card__title,
+:root[data-assistant-theme="pixel"] .section h3,
+:root[data-assistant-theme="pixel"] .settings-panel__header h2 {
+  font-family: ui-monospace, "JetBrains Mono", "DejaVu Sans Mono", "Cascadia Mono", Consolas, monospace;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
-/* Hard 8-bit edges everywhere: zero border-radius app-wide (cosmetic-only,
-   safe as a blanket rule) plus a targeted stepped/hard-edge box-shadow on
-   actual chrome surfaces (buttons, panels, dialogs) - NOT on the central
-   avatar or voice-level glow rings, which are state indicators rather than
-   "buttons/borders" and keep their soft glow on every theme. */
-html[data-assistant-theme="pixel"] * {
-  border-radius: 0 !important;
+:root[data-assistant-theme="pixel"] .sidebar__brand-name {
+  font-family: "Press Start 2P", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 400;
 }
 
-html[data-assistant-theme="pixel"] .section,
-html[data-assistant-theme="pixel"] .status-panel,
-html[data-assistant-theme="pixel"] .planner__calendar,
-html[data-assistant-theme="pixel"] .plugin-suggestion-card,
-html[data-assistant-theme="pixel"] .confirm-dialog,
-html[data-assistant-theme="pixel"] .plugin-suggestion-warning,
-html[data-assistant-theme="pixel"] .plugin-suggestion-code,
-html[data-assistant-theme="pixel"] .sidebar,
-html[data-assistant-theme="pixel"] .collapsible-card,
-html[data-assistant-theme="pixel"] .integration-tile,
-html[data-assistant-theme="pixel"] .integration-detail--open,
-html[data-assistant-theme="pixel"] button,
-html[data-assistant-theme="pixel"] .voice-option,
-html[data-assistant-theme="pixel"] input,
-html[data-assistant-theme="pixel"] select {
-  box-shadow: 3px 3px 0 0 var(--border);
+:root[data-assistant-theme="cloud_calm"][data-color-scheme="light"] .calm-cloud-design {
+  filter: saturate(1.8) brightness(0.88) contrast(1.15);
 }
 
-html[data-assistant-theme="pixel"] .sidebar__item--active,
-html[data-assistant-theme="pixel"] button:hover:not(:disabled) {
-  box-shadow: 3px 3px 0 0 var(--accent-blue);
-}
-
-html[data-assistant-theme="eye"] {
-  --bg: #0a0304;
-  --bg-elevated: #160608;
-  --bg-panel: #1d080a;
-  --border: #401319;
-
-  --text: #f5e6e6;
-  --text-dim: #c98a90;
-  --text-faint: #af6870;
-
-  --accent-blue: #e0344a;
-  --accent-purple: #a83250;
-  --accent-green: #d24f61;
-  --accent-amber: #c9484f;
-  --accent-red: #ff2e4d;
-
-  --glow-idle: #e0344a;
-  --glow-listening: #ff5b76;
-  --glow-thinking: #a83250;
-  --glow-speaking: #ff8095;
-  --glow-error: #ff0022;
-  --glow-paused: #5c2129;
-
-  --hud-line: #e0344a;
-  --hud-grid: rgba(224, 52, 74, 0.06);
-}
-
-html[data-assistant-theme="cloud_calm"] {
-  --bg: #0b0e1a;
-  --bg-elevated: #12162a;
-  --bg-panel: #161b32;
-  --border: #262c4a;
-
-  --text: #e8ecfb;
-  --text-dim: #a3aed6;
-  --text-faint: #7d84a5;
-
-  --accent-blue: #9db4ff;
-  --accent-purple: #c9b6ff;
-  --accent-green: #9fe8c8;
-  --accent-amber: #ffd58a;
-  --accent-red: #ff9c9c;
-
-  --glow-idle: #c7d2fe;
-  --glow-listening: #bdf7d8;
-  --glow-thinking: #c9b6ff;
-  --glow-speaking: #b8e6ff;
-  --glow-error: #ffb8ae;
-  --glow-paused: #4a5178;
-
-  --hud-line: #9db4ff;
-  --hud-grid: rgba(157, 180, 255, 0.05);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html[data-assistant-theme="pixel"] body::after {
-    display: none;
-  }
+:root[data-assistant-theme="pixel"] .sidebar__brand-mark {
+  font-family: "Press Start 2P", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 400;
 }

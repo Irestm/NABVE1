@@ -29,7 +29,7 @@
 .fitness-chat-widget__message--user {
   align-self: flex-end;
   background: var(--accent-green);
-  color: #04070c;
+  color: var(--on-accent);
 }
 
 .fitness-chat-widget__message--assistant {

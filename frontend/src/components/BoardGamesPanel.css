@@ -183,7 +183,7 @@
 
 .board-games-panel__slide-token--disc.board-games-panel__slide-token--white::after {
   background: #f0f0f0;
-  border: 2px solid #04070c;
+  border: 2px solid var(--on-accent);
   box-shadow: 0 0 10px rgba(240, 240, 240, 0.7);
 }
 

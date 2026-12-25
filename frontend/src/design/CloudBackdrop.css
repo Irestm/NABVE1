@@ -1,0 +1,104 @@
+.cloud-backdrop {
+  --cloud-mid: #dbe4ff;
+  --cloud-shadow: rgba(120, 140, 200, 0.25);
+  --cloud-alpha: 0.3;
+  position: absolute;
+  inset: 0;
+}
+
+:root:not([data-color-scheme="light"]) .cloud-backdrop {
+  --cloud-mid: #f1f4ff;
+  --cloud-shadow: transparent;
+}
+
+:root[data-color-scheme="light"] .cloud-backdrop {
+  --cloud-alpha: 1;
+}
+
+.cloud-backdrop__cloud {
+  position: absolute;
+  width: 288px;
+  height: 168px;
+  opacity: calc(var(--cloud-opacity, 0.85) * var(--cloud-alpha));
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.cloud-backdrop__puff {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, var(--cloud-mid) 70%);
+  box-shadow: 0 12px 40px var(--cloud-shadow);
+}
+
+.cloud-backdrop__cloud--left {
+  left: 0;
+  animation-name: cloud-drift-ltr;
+}
+
+.cloud-backdrop__cloud--right {
+  right: 0;
+  animation-name: cloud-drift-rtl;
+}
+
+.cloud-backdrop__puff--base {
+  left: 18px;
+  top: 54px;
+  width: 252px;
+  height: 114px;
+  border-radius: 120px;
+}
+
+.cloud-backdrop__puff--1 {
+  left: 0;
+  top: 18px;
+  width: 114px;
+  height: 114px;
+}
+
+.cloud-backdrop__puff--2 {
+  left: 78px;
+  top: -24px;
+  width: 150px;
+  height: 150px;
+}
+
+.cloud-backdrop__puff--3 {
+  left: 168px;
+  top: 6px;
+  width: 120px;
+  height: 120px;
+}
+
+.cloud-backdrop__puff--4 {
+  left: 210px;
+  top: 48px;
+  width: 78px;
+  height: 78px;
+}
+
+@keyframes cloud-drift-ltr {
+  from {
+    transform: translateX(-300px) scale(var(--cloud-scale, 1));
+  }
+  to {
+    transform: translateX(calc(100vw + 20px)) scale(var(--cloud-scale, 1));
+  }
+}
+
+@keyframes cloud-drift-rtl {
+  from {
+    transform: translateX(300px) scale(var(--cloud-scale, 1));
+  }
+  to {
+    transform: translateX(calc(-100vw - 20px)) scale(var(--cloud-scale, 1));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloud-backdrop__cloud {
+    animation: none;
+    transform: scale(var(--cloud-scale, 1));
+  }
+}

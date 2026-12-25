@@ -1,0 +1,694 @@
+:root {
+  --field-bg: color-mix(in srgb, #ffffff 3%, var(--bg));
+  --field-bg-focus: var(--bg);
+  --field-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+  --bg: #0b0b0d;
+  --bg-elevated: #17171a;
+  --bg-panel: #111114;
+  --bg-panel-glass: var(--bg-panel);
+  --bg-elevated-glass: var(--bg-elevated);
+  --border: #26262b;
+  --border-strong: #3a3a41;
+
+  --text: #f4f4f5;
+  --text-dim: #a1a1aa;
+  --text-faint: #71717a;
+
+  --accent-blue: #6366f1;
+  --accent-purple: #a78bfa;
+  --accent-green: #34d399;
+  --accent-amber: #fbbf24;
+  --accent-red: #f87171;
+  --on-accent: #ffffff;
+
+  --glow-idle: #6366f1;
+  --glow-listening: #34d399;
+  --glow-thinking: #a78bfa;
+  --glow-speaking: #818cf8;
+  --glow-error: #f87171;
+  --glow-paused: #fbbf24;
+
+  --hud-line: transparent;
+  --hud-grid: transparent;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-pop: 0 12px 32px -12px rgba(0, 0, 0, 0.6);
+  --radius-card: 12px;
+  --radius-control: 8px;
+
+  --font-heading: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+
+:root[data-color-scheme="light"] {
+  --field-bg: #ffffff;
+  --field-bg-focus: #ffffff;
+  --field-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --bg: #f6f6f7;
+  --bg-elevated: #f1f1f3;
+  --bg-panel: #ffffff;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+
+  --text: #18181b;
+  --text-dim: #52525b;
+  --text-faint: #71717a;
+
+  --accent-blue: #4f46e5;
+  --accent-purple: #7c3aed;
+  --accent-green: #059669;
+  --accent-amber: #d97706;
+  --accent-red: #dc2626;
+
+  --glow-idle: #4f46e5;
+  --glow-listening: #059669;
+  --glow-thinking: #7c3aed;
+  --glow-speaking: #4f46e5;
+  --glow-error: #dc2626;
+  --glow-paused: #d97706;
+
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.05);
+  --shadow-pop: 0 16px 40px -12px rgba(16, 24, 40, 0.18);
+  color-scheme: light;
+}
+
+html body {
+  background-color: var(--bg);
+  background-image: var(--design-backdrop, none);
+  background-size: var(--design-backdrop-size, auto);
+  background-attachment: fixed;
+}
+
+html h2 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+html .app-shell {
+  padding: 0;
+  gap: 0;
+  align-items: stretch;
+}
+
+html .app-main {
+  padding: 24px 72px 40px 32px;
+  gap: 16px;
+  max-width: 1120px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+html .app-page {
+  gap: 12px;
+}
+
+html .sidebar {
+  top: 0;
+  width: 232px;
+  height: 100vh;
+  max-height: 100vh;
+  padding: 16px 12px;
+  border-radius: 0;
+  border: none;
+  border-right: 1px solid var(--border);
+  background: var(--bg-panel);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  justify-content: flex-start;
+}
+
+html .sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px 16px;
+}
+
+html .sidebar__brand-mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--accent-blue);
+  color: var(--on-accent);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+html .sidebar__brand-name {
+  font-weight: 650;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+html .sidebar__items {
+  flex: 1 1 auto;
+  gap: 2px;
+}
+
+html .sidebar__item {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-control);
+  border: none;
+  font-size: 14px;
+  text-align: left;
+}
+
+html .sidebar__item:hover {
+  background: var(--bg-elevated);
+  transform: none;
+}
+
+html .sidebar__item--active {
+  background: color-mix(in srgb, var(--accent-blue) 12%, transparent);
+  color: var(--text);
+  box-shadow: none;
+}
+
+html .sidebar__item-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 0;
+  color: var(--text-faint);
+  opacity: 1;
+}
+
+html .sidebar__item-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+html .sidebar__item:hover .sidebar__item-icon {
+  color: var(--text-dim);
+}
+
+html .sidebar__item--active .sidebar__item-icon {
+  color: var(--accent-blue);
+  transform: none;
+}
+
+html .sidebar__item-label {
+  text-align: left;
+}
+
+html .app-shell__stage {
+  flex-direction: row;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  padding: 16px 20px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  box-shadow: var(--shadow-card);
+}
+
+html .app-shell__waveforms {
+  flex: 1 1 200px;
+  height: 48px;
+  margin: 0;
+  order: 3;
+}
+
+html .app-shell__state-label {
+  order: 2;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  text-shadow: none;
+  color: var(--text-dim);
+}
+
+html .app-shell__module-context {
+  order: 2;
+}
+
+html .status-detail,
+html .status-error {
+  order: 4;
+  flex-basis: 100%;
+  text-align: left;
+  font-size: 14px;
+}
+
+html .section,
+html .collapsible-card,
+html .plugin-suggestion-card,
+html .confirm-dialog {
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: var(--shadow-card);
+}
+
+html .section {
+  padding: 16px 20px;
+  gap: 10px;
+}
+
+html .confirm-dialog {
+  border-color: color-mix(in srgb, var(--accent-red) 45%, var(--border));
+}
+
+html .collapsible-card:has(.collapsible-card__header--open) {
+  box-shadow: var(--shadow-card);
+}
+
+html .collapsible-card__header {
+  padding: 14px 20px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+html .collapsible-card__header:hover {
+  background: var(--bg-elevated);
+}
+
+html .collapsible-card__icon {
+  width: 28px;
+  height: 28px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+
+html .collapsible-card__chevron {
+  color: var(--text-faint);
+}
+
+html .collapsible-card__body > * {
+  padding: 4px 20px 20px;
+  gap: 10px;
+}
+
+html .section h3,
+html .plugin-suggestions h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+html :is(input:is(:not([type]), [type="text"], [type="search"], [type="email"], [type="password"], [type="url"], [type="number"], [type="tel"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea, select) {
+  min-height: 38px;
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  background-color: var(--field-bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  outline: none;
+  box-shadow: var(--field-shadow);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+html textarea:is(textarea, [type]) {
+  min-height: 88px;
+  resize: vertical;
+}
+
+html select:is(select, [name]) {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 34px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238b8b94' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 16px;
+}
+
+html select option {
+  background: var(--bg-elevated);
+  color: var(--text);
+}
+
+html :is(input:is(:not([type]), [type="text"], [type="search"], [type="email"], [type="password"], [type="url"], [type="number"], [type="tel"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea, select)::placeholder {
+  color: var(--text-faint);
+  opacity: 1;
+}
+
+html :is(input:is(:not([type]), [type="text"], [type="search"], [type="email"], [type="password"], [type="url"], [type="number"], [type="tel"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea, select):hover:not(:disabled):not(:focus) {
+  border-color: var(--border-strong);
+}
+
+html :is(input:is(:not([type]), [type="text"], [type="search"], [type="email"], [type="password"], [type="url"], [type="number"], [type="tel"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea, select):focus {
+  border-color: var(--accent-blue);
+  background-color: var(--field-bg-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-blue) 20%, transparent);
+}
+
+html :is(input:is(:not([type]), [type="text"], [type="search"], [type="email"], [type="password"], [type="url"], [type="number"], [type="tel"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea, select):disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+html input[type="checkbox"],
+html input[type="radio"] {
+  accent-color: var(--accent-blue);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+:where(html) button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  line-height: 1.25;
+  border-radius: var(--radius-control);
+  background: var(--section-accent, var(--accent-blue));
+  color: var(--on-accent);
+  font-weight: 550;
+  font-size: 13.5px;
+}
+
+:where(html) button:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: none;
+  box-shadow: none;
+}
+
+:where(html) button:active:not(:disabled) {
+  transform: none;
+  filter: brightness(0.95);
+}
+
+html button.danger {
+  background: var(--accent-red);
+  color: #ffffff;
+}
+
+:where(html) button:where(:disabled) {
+  opacity: 1;
+  background: var(--bg-elevated);
+  color: var(--text-faint);
+  box-shadow: inset 0 0 0 1px var(--border);
+  filter: none;
+}
+
+:where(html) button:where(:focus-visible) {
+  outline: 2px solid color-mix(in srgb, var(--accent-blue) 70%, transparent);
+  outline-offset: 2px;
+}
+
+html button.button--secondary {
+  background: var(--bg-panel);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--border-strong), 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+html button.button--secondary:hover:not(:disabled) {
+  background: var(--bg-elevated);
+  filter: none;
+}
+
+html button.button--secondary:disabled {
+  color: var(--text-faint);
+}
+
+html .section,
+html .voice-recorder,
+html .command-panel,
+html .custom-commands-panel,
+html .integrations-panel {
+  --section-accent: var(--accent-blue);
+}
+
+html .collapsible-card {
+  --section-accent: var(--accent-blue) !important;
+}
+
+html .voice-lang-toggle button,
+html .voice-option__select {
+  background: var(--bg-panel);
+  color: var(--text-dim);
+  border: 1px solid var(--border-strong);
+}
+
+html .voice-lang-toggle button.active,
+html .voice-option__select.active {
+  background: var(--accent-blue);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+
+html .voice-option {
+  background: var(--bg-panel);
+}
+
+html .segmented__option {
+  background: transparent;
+  color: var(--text-dim);
+}
+
+html .segmented__option--active {
+  background: var(--bg-panel);
+  color: var(--text);
+  box-shadow: var(--shadow-card);
+}
+
+html input[type="range"]::-webkit-slider-thumb {
+  background: var(--on-accent);
+  border: 2px solid var(--section-accent, var(--accent-blue));
+  box-shadow: var(--shadow-card);
+}
+
+html ::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+}
+
+html .ql {
+  --ql-bg: var(--bg-panel);
+  --ql-surface: var(--bg-elevated);
+  --ql-surface-raised: var(--bg-panel);
+  --ql-surface-sunken: var(--bg);
+  --ql-border: var(--border-strong);
+  --ql-text: var(--text);
+  --ql-text-dim: var(--text-dim);
+  --ql-text-faint: var(--text-faint);
+  --ql-accent: var(--accent-blue);
+  --ql-accent-hover: color-mix(in srgb, var(--accent-blue) 88%, white);
+  --ql-accent-soft: color-mix(in srgb, var(--accent-blue) 14%, transparent);
+  --ql-good: var(--accent-green);
+  --ql-good-strong: var(--accent-green);
+  --ql-good-soft: color-mix(in srgb, var(--accent-green) 14%, transparent);
+  --ql-bad: var(--accent-red);
+  --ql-bad-soft: color-mix(in srgb, var(--accent-red) 12%, transparent);
+  --ql-warn: var(--accent-amber);
+  --ql-warn-soft: color-mix(in srgb, var(--accent-amber) 14%, transparent);
+  --ql-radius: var(--radius-card);
+  --ql-radius-sm: var(--radius-control);
+  --ql-shadow: var(--shadow-card);
+  border: 1px solid var(--border);
+}
+
+html .app-shell__stage {
+  align-items: center;
+  padding: 10px 20px;
+}
+
+html .app-shell__stage .assistant-avatar {
+  zoom: 0.73;
+  overflow: hidden;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent-blue) 12%, var(--bg-elevated));
+  box-shadow: inset 0 0 0 2px var(--border);
+}
+
+html .app-shell__stage .assistant-avatar > * {
+  zoom: 0.7;
+}
+
+html .settings-panel__header h2 {
+  text-transform: none;
+  letter-spacing: -0.01em;
+  font-size: 18px;
+}
+
+html .command-panel__button,
+html .command-panel__stopwatch {
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: var(--shadow-card);
+  font-size: 13px;
+}
+
+html .command-panel__button svg {
+  color: var(--item-accent, var(--accent-blue));
+}
+
+html .command-panel__button:hover:not(:disabled) {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  transform: none;
+  box-shadow: var(--shadow-card);
+}
+
+html .command-panel__stopwatch-actions button {
+  border-width: 1px;
+}
+
+html .providers__claude,
+html .providers__row {
+  padding: 14px 16px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: none;
+}
+
+html .providers__claude {
+  gap: 12px;
+}
+
+html .providers__claude .providers__row {
+  box-shadow: none;
+  background: var(--bg-elevated);
+}
+
+html .providers__claude-title {
+  font-size: 16px;
+}
+
+html .providers__segmented {
+  gap: 2px;
+  padding: 3px;
+  background: var(--bg-elevated);
+}
+
+html .providers__segmented button {
+  min-height: 30px;
+  padding: 0 14px;
+  background: transparent;
+  color: var(--text-dim);
+  font-weight: 500;
+  box-shadow: none;
+}
+
+html .providers__segmented button.providers__segment--active {
+  background: var(--bg-panel);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: var(--shadow-card);
+}
+
+html .providers__badge {
+  padding: 2px 10px;
+  border: none;
+  font-size: 12px;
+  font-weight: 550;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+html .providers__switch-track {
+  background: var(--border-strong);
+}
+
+html .providers__switch-track::after {
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+html .providers__switch input:checked + .providers__switch-track {
+  background: var(--accent-blue);
+}
+
+html .providers__chain-item {
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+}
+
+html .providers__warning {
+  border: 1px solid color-mix(in srgb, var(--accent-amber) 30%, transparent);
+}
+
+html .api-key-field__toggle,
+html .api-key-field__eye {
+  border: none;
+  font-size: 13.5px;
+}
+
+html .api-key-field__eye {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+}
+
+html .settings-panel__tabs {
+  gap: 2px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+html .settings-panel__tab {
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-weight: 500;
+}
+
+html .settings-panel__tab:hover:not(:disabled) {
+  background: var(--bg-elevated);
+  color: var(--text);
+  filter: none;
+}
+
+html .settings-panel__tab--active {
+  background: color-mix(in srgb, var(--accent-blue) 14%, transparent);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+@media (max-width: 760px) {
+  html .sidebar {
+    width: 64px;
+    padding: 12px 8px;
+  }
+
+  html .sidebar__brand-name,
+  html .sidebar__item-label {
+    display: none;
+  }
+
+  html .sidebar__item {
+    justify-content: center;
+  }
+
+  html .app-main {
+    padding: 16px;
+  }
+}
+
+html .settings-panel {
+  background: var(--bg-elevated);
+  backdrop-filter: none;
+}
+
+:root[data-color-scheme="light"] .settings-panel,
+:root[data-color-scheme="light"] .help-center__panel {
+  background: #ffffff;
+}

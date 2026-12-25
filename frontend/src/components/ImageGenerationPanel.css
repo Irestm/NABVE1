@@ -52,7 +52,7 @@
   padding: 6px 12px;
   border-radius: 8px;
   background: var(--accent-blue);
-  color: #04070c;
+  color: var(--on-accent);
   font-weight: 600;
   font-size: var(--font-size-xs);
   text-decoration: none;

@@ -10,7 +10,7 @@
   padding: 7px 14px;
   border-radius: 8px;
   background: linear-gradient(135deg, var(--section-accent), color-mix(in srgb, var(--section-accent) 65%, white));
-  color: #04070c;
+  color: var(--on-accent);
   font-weight: 600;
   font-size: 13px;
   cursor: pointer;

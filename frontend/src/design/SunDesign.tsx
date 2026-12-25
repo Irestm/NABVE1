@@ -14,13 +14,3 @@ export function SunDesign({ state }: DesignComponentProps): JSX.Element {
     </div>
   );
 }
-
-export function SunBackground({ state }: DesignComponentProps): JSX.Element {
-  return (
-    <div className={`sun-backdrop sun-backdrop--${state}`}>
-      <div className="sun-backdrop__sky" />
-      <div className="sun-backdrop__rays" />
-      <div className="sun-backdrop__rays sun-backdrop__rays--reverse" />
-    </div>
-  );
-}

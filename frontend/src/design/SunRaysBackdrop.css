@@ -1,0 +1,46 @@
+.sun-rays {
+  position: absolute;
+  inset: 0;
+}
+
+.sun-rays__beams {
+  position: absolute;
+  width: 220vmax;
+  height: 220vmax;
+  right: calc(-110vmax + 60px);
+  top: calc(-110vmax + 40px);
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 205, 110, 0.2) 0deg,
+    rgba(255, 215, 130, 0.08) 3deg,
+    transparent 6deg,
+    transparent 15deg
+  );
+  filter: blur(3px);
+  -webkit-mask-image: radial-gradient(circle at center, #000 0%, rgba(0, 0, 0, 0.5) 20%, transparent 42%);
+  mask-image: radial-gradient(circle at center, #000 0%, rgba(0, 0, 0, 0.5) 20%, transparent 42%);
+  animation: sun-rays-spin 240s linear infinite;
+  will-change: transform;
+}
+
+.sun-rays__disc {
+  position: absolute;
+  right: -40px;
+  top: -60px;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 236, 170, 0.85) 0%, rgba(255, 214, 120, 0.4) 35%, transparent 70%);
+}
+
+@keyframes sun-rays-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sun-rays__beams {
+    animation: none;
+  }
+}

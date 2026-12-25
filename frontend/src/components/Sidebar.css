@@ -121,3 +121,7 @@
     display: none;
   }
 }
+
+.sidebar__brand {
+  display: none;
+}
