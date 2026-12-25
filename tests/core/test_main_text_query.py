@@ -10,6 +10,7 @@ from core.dispatcher import CommandDispatcher
 from core.main import app
 from core.voice import web_pipeline
 from modules.conversation_log import conversation_log
+from tests.app_state import AppStateSetter
 
 client: TestClient = TestClient(app)
 AUTH: dict[str, str] = {"X-Assistant-Token": settings.api_token}
@@ -24,7 +25,7 @@ class Recorder:
 
 
 @pytest.fixture
-def recorder(monkeypatch: pytest.MonkeyPatch) -> Recorder:
+def recorder(monkeypatch: pytest.MonkeyPatch, app_state: AppStateSetter) -> Recorder:
     state: Recorder = Recorder()
 
     async def danger(params: dict[str, Any]) -> dict[str, Any]:
@@ -38,7 +39,7 @@ def recorder(monkeypatch: pytest.MonkeyPatch) -> Recorder:
     fake_dispatcher: CommandDispatcher = CommandDispatcher(confirmation_ttl_seconds=60)
     fake_dispatcher.register("test_danger", danger, dangerous=True)
     fake_dispatcher.register("test_safe", safe)
-    monkeypatch.setattr(app.state, "dispatcher", fake_dispatcher)
+    app_state("dispatcher", fake_dispatcher)
 
     async def fake_resolve(
         dispatcher: CommandDispatcher, text: str, input_language: str, response_language: str

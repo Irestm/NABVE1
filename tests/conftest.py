@@ -9,6 +9,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.app_state import AppStateSetter
+
 _TEST_ROOT: Path = Path(tempfile.mkdtemp(prefix="nabve-tests-"))
 atexit.register(shutil.rmtree, _TEST_ROOT, True)
 os.environ["ASSISTANT_DATA_DIR"] = str(_TEST_ROOT / "data")
@@ -50,6 +52,22 @@ def _isolate_system_secret_stores(monkeypatch: pytest.MonkeyPatch) -> None:
     except ImportError:
         return
     monkeypatch.setattr(secretstorage, "dbus_init", _refuse_real_secret_service)
+
+
+@pytest.fixture
+def app_state() -> Iterator[AppStateSetter]:
+    from core.main import app
+
+    originals: dict[str, object] = {}
+
+    def swap(name: str, value: object) -> None:
+        if name not in originals:
+            originals[name] = getattr(app.state, name)
+        setattr(app.state, name, value)
+
+    yield swap
+    for name, value in originals.items():
+        setattr(app.state, name, value)
 
 
 @pytest.fixture

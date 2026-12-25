@@ -155,8 +155,9 @@ def test_ffmpeg_command_pads_and_clamps() -> None:
 
 
 def test_extract_clip_caches_and_reports_ffmpeg_failures(
-    uow_factory: Callable[[], EnglishUnitOfWork], tmp_path: Path
+    uow_factory: Callable[[], EnglishUnitOfWork], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.setattr(listening.shutil, "which", lambda name: f"/usr/bin/{name}")
     episode_id = _seed(uow_factory, tmp_path)
     quiz = asyncio.run(
         listening.build_quiz(episode_id, str(_video(tmp_path)), complete=_complete, uow_factory=uow_factory)

@@ -42,6 +42,8 @@ def _make_dispatched_loop(monkeypatch, *, command: Command) -> VoiceAssistantLoo
         "record_until_silence",
         lambda settings, stop_event, **kwargs: np.ones(1, dtype=np.float32),
     )
+    monkeypatch.setattr(pipeline_module.audio_io, "play_audio", lambda samples, sample_rate, **kwargs: None)
+    monkeypatch.setattr(loop._barge_in, "run", lambda language, stop_event, interrupted: None)
     monkeypatch.setattr(loop, "_learn_facts", lambda text, language: None)
     return loop
 

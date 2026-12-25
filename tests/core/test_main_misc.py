@@ -23,6 +23,7 @@ from modules.delayed_execution import http_api as delayed_http_api
 from modules.delayed_execution.domain import DelayedCommand
 from modules.delayed_execution.uow import DelayedExecutionUnitOfWork
 from modules.integrations import packager
+from tests.app_state import AppStateSetter
 
 client: TestClient = TestClient(app)
 lenient_client: TestClient = TestClient(app, raise_server_exceptions=False)
@@ -44,7 +45,7 @@ class Handlers:
 
 
 @pytest.fixture
-def handlers(monkeypatch: pytest.MonkeyPatch) -> Handlers:
+def handlers(app_state: AppStateSetter) -> Handlers:
     registry: Handlers = Handlers()
     fake: CommandDispatcher = CommandDispatcher(confirmation_ttl_seconds=60)
     fake.register("shutdown", registry.make("shutdown", {}), dangerous=True, description="Выключить")
@@ -52,7 +53,7 @@ def handlers(monkeypatch: pytest.MonkeyPatch) -> Handlers:
     fake.register("test_unlisted", registry.make("test_unlisted", {}), description="без UI")
     fake.register("test_broken", registry.make("test_broken", ValueError("Сломалось по-русски.")))
     fake.register("test_crash", registry.make("test_crash", KeyError("internal")))
-    monkeypatch.setattr(app.state, "dispatcher", fake)
+    app_state("dispatcher", fake)
     return registry
 
 

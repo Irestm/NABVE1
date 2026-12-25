@@ -11,6 +11,7 @@ from core.dispatcher import CommandDispatcher
 from core.main import app
 from core.voice import voice_preference, web_pipeline
 from core.voice.transcription import TranscriptionResult
+from tests.app_state import AppStateSetter
 
 client: TestClient = TestClient(app)
 AUTH: dict[str, str] = {"X-Assistant-Token": settings.api_token}
@@ -63,12 +64,12 @@ def stt(monkeypatch: pytest.MonkeyPatch) -> FakeStt:
 
 
 @pytest.fixture
-def handlers(monkeypatch: pytest.MonkeyPatch) -> Handlers:
+def handlers(monkeypatch: pytest.MonkeyPatch, app_state: AppStateSetter) -> Handlers:
     registry: Handlers = Handlers()
     fake_dispatcher: CommandDispatcher = CommandDispatcher(confirmation_ttl_seconds=TTL_SECONDS)
     fake_dispatcher.register("test_danger", registry.danger, dangerous=True)
     fake_dispatcher.register("test_safe", registry.safe)
-    monkeypatch.setattr(app.state, "dispatcher", fake_dispatcher)
+    app_state("dispatcher", fake_dispatcher)
 
     async def fake_resolve(
         dispatcher: CommandDispatcher, text: str, input_language: str, response_language: str
