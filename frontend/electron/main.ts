@@ -4,13 +4,14 @@ import { randomBytes } from "node:crypto";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { registerAutostartIpc } from "./autostart";
-import { startBackend, stopBackend } from "./backend";
+import { isExternalBackend, startBackend, stopBackend } from "./backend";
 import { startPowerSourceSync } from "./powerSource";
 import { isDesktopLanguage, message, setDesktopLanguage } from "./messages";
 import { getSetupLogPath, needsSetup, runSetup } from "./setup";
 import { createSetupWindow, sendSetupError, sendSetupProgress } from "./setupWindow";
 import { createTray, TrayHandle } from "./tray";
-import { BACKEND_BASE_URL, DEV_SERVER_URL } from "./config";
+import { BACKEND_BASE_URL, BACKEND_HOST, BACKEND_PORT, DEV_SERVER_URL } from "./config";
+import { isPortFree } from "./portCheck";
 import { applyWindowSecurity } from "./windowSecurity";
 
 app.setName("NABVE1");
@@ -253,7 +254,30 @@ if (!app.requestSingleInstanceLock()) {
     }, UI_VISIBILITY_POLL_INTERVAL_MS);
   }
 
+  async function waitForFreeBackendPort(): Promise<boolean> {
+    while (!isExternalBackend() && !(await isPortFree(BACKEND_HOST, BACKEND_PORT))) {
+      const { response } = await dialog.showMessageBox({
+        type: "warning",
+        title: message("portBusyTitle"),
+        message: message("portBusyTitle"),
+        detail: message("portBusyMessage"),
+        buttons: [message("retry"), message("trayQuit")],
+        defaultId: 0,
+        cancelId: 1,
+        noLink: true,
+      });
+      if (response !== 0) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   async function launchNormally(): Promise<void> {
+    if (!(await waitForFreeBackendPort())) {
+      app.quit();
+      return;
+    }
     await startBackend();
     if (shutdownStarted) {
       return;

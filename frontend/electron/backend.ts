@@ -26,7 +26,7 @@ function resolvePythonBinary(): string {
   return process.platform === "win32" ? "python" : "python3";
 }
 
-function isExternalBackend(): boolean {
+export function isExternalBackend(): boolean {
   return process.env.ASSISTANT_EXTERNAL_BACKEND === "1";
 }
 

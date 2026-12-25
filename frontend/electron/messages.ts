@@ -31,6 +31,19 @@ const MESSAGES = {
   trayHide: { ru: "Скрыть окно", uk: "Сховати вікно", en: "Hide window" },
   trayOnTop: { ru: "Поверх всех окон", uk: "Поверх усіх вікон", en: "Always on top" },
   trayQuit: { ru: "Выход", uk: "Вихід", en: "Quit" },
+  retry: { ru: "Повторить", uk: "Повторити", en: "Retry" },
+  portBusyTitle: { ru: "Порт ассистента занят", uk: "Порт асистента зайнятий", en: "The assistant's port is busy" },
+  portBusyMessage: {
+    ru:
+      "Порт 8756 уже занят — скорее всего, работает другая копия ассистента (например, версия в Docker " +
+      "или ещё одно окно программы). Закройте её и нажмите «Повторить». В Docker: docker compose stop в папке проекта.",
+    uk:
+      "Порт 8756 уже зайнятий — найімовірніше, працює інша копія асистента (наприклад, версія в Docker " +
+      "або ще одне вікно програми). Закрийте її та натисніть «Повторити». У Docker: docker compose stop у теці проєкту.",
+    en:
+      "Port 8756 is already in use, most likely by another copy of the assistant (for example the Docker version " +
+      "or another app window). Close it and press Retry. For Docker: run docker compose stop in the project folder.",
+  },
 } satisfies Record<string, Record<DesktopLanguage, string>>;
 
 let current: DesktopLanguage = "ru";
