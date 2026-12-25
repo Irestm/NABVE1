@@ -65,7 +65,7 @@ def test_safe_is_omitted_when_there_is_nothing_to_hide() -> None:
     "secret",
     [
         "sk-ant-" + "a1B2" * 6,
-        "AIzaSyA1234567890abcdefghijklmnopqrstuv",
+        "AIza" + "SyA" + "1234567890abcdefghijklmnopqrstuv",
         "ghp_abcdefghijklmnopqrstuvwxyz0123456789",
         "123456789:AAEhBP0av28abcdefghijklmnopqrstuvwxy",
         "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcDEF123",
