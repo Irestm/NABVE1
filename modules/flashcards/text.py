@@ -10,6 +10,7 @@ MAX_TITLE_LEN = 120
 
 _SEPARATORS = ("\t", " — ", " – ", " - ", " = ", ": ")
 _PUNCT = re.compile(r"[^\w\s]", re.UNICODE)
+_SOFT_PUNCT = re.compile(r"[.,!?;:…\"'`´()\[\]{}«»„“”‘’\-–—_/\\¿¡]")
 _SPACES = re.compile(r"\s+")
 _ARTICLES = {"a", "an", "the", "der", "die", "das", "le", "la", "les", "el", "los", "las"}
 
@@ -30,20 +31,31 @@ def parse_terms(raw: str) -> tuple[list[tuple[str, str]], list[int]]:
                     break
         else:
             bad.append(n)
-    return pairs[:MAX_TERMS], bad
+    return pairs, bad
 
 
 def clean_title(raw: str) -> str:
     return " ".join((raw or "").split())[:MAX_TITLE_LEN]
 
 
-def normalize(text: str) -> str:
-    text = unicodedata.normalize("NFKC", text or "").lower().replace("ё", "е").replace("’", "'")
-    text = _SPACES.sub(" ", _PUNCT.sub(" ", text)).strip()
-    words = text.split(" ")
+def _fold(text: str) -> str:
+    return unicodedata.normalize("NFKC", text or "").lower().replace("ё", "е").replace("’", "'")
+
+
+def _without(punctuation: re.Pattern[str], folded: str) -> str:
+    words = punctuation.sub(" ", folded).split()
     if len(words) > 1 and words[0] in _ARTICLES:
         words = words[1:]
     return " ".join(words)
+
+
+def normalize(text: str) -> str:
+    return _without(_PUNCT, _fold(text))
+
+
+def identity(text: str) -> str:
+    folded = _fold(text)
+    return _without(_SOFT_PUNCT, folded) or " ".join(folded.split())
 
 
 def levenshtein(a: str, b: str) -> int:
@@ -77,10 +89,13 @@ def alternatives(expected: str) -> list[str]:
 
 def _close(answer: str, option: str) -> bool:
     target = normalize(option)
-    return levenshtein(answer, target) <= allowed_typos(len(target))
+    limit = allowed_typos(len(target))
+    return abs(len(answer) - len(target)) <= limit and levenshtein(answer, target) <= limit
 
 
 def judge_answer(expected: str, given: str) -> tuple[bool, list[str]]:
+    if not normalize(expected):
+        return identity(given) == identity(expected), []
     answer = normalize(given)
     if not answer:
         return False, []
@@ -98,8 +113,8 @@ def judge_answer(expected: str, given: str) -> tuple[bool, list[str]]:
     return True, [o for i, o in enumerate(options) if i not in named]
 
 
-_HEADER = re.compile(r"^\s*(?:набір|набор)\s*[:：]\s*(.+?)\s*$", re.IGNORECASE)
-_LANG_LINE = re.compile(r"^\s*(?:мова|язык|language)\s*[:：]\s*(.+?)\s*$", re.IGNORECASE)
+_HEADER = re.compile(r"^\s*(?:набір|набор)\s*[:：]\s*(\S.*)$", re.IGNORECASE)
+_LANG_LINE = re.compile(r"^\s*(?:мова|язык|language)\s*[:：]\s*(\S.*)$", re.IGNORECASE)
 _LANG_CODE = re.compile(r"\(\s*([a-z]{2})\s*\)|^([a-z]{2})$")
 
 VOICE_LANGUAGES: tuple[str, ...] = ("en", "sk", "cs", "pl", "de", "fr", "es", "it", "uk", "ru")
@@ -140,8 +155,11 @@ def parse_lang(raw: str) -> str | None:
     value = (raw or "").strip().lower()
     found = _LANG_CODE.search(value)
     if found:
-        return found.group(1) or found.group(2)
-    return next((code for name, code in _LANG_NAMES.items() if name in value), None)
+        code = found.group(1) or found.group(2)
+        if code in VOICE_LANGUAGES:
+            return code
+    words = re.findall(r"\w+", value)
+    return next((code for name, code in _LANG_NAMES.items() if any(word.startswith(name) for word in words)), None)
 
 
 def parse_set_blocks(raw: str) -> list[tuple[str, list[tuple[str, str]], list[int], str | None]]:
@@ -156,10 +174,10 @@ def parse_set_blocks(raw: str) -> list[tuple[str, list[tuple[str, str]], list[in
         if header:
             blocks.append((clean_title(header.group(1)), [], [None]))
             collecting = True
-        elif collecting and (lang_line := _LANG_LINE.match(line)):
+        elif collecting and not any(blocks[-1][1]) and (lang_line := _LANG_LINE.match(line)):
             blocks[-1][2][0] = parse_lang(lang_line.group(1))
         elif collecting:
-            blocks[-1][1].append(line)
+            blocks[-1][1].append(line.strip())
     out: list[tuple[str, list[tuple[str, str]], list[int], str | None]] = []
     for title, lines, lang in blocks:
         pairs, bad = parse_terms("\n".join(lines))

@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from core.i18n import t
+from core.request_types import CleanText, RowId
 from modules.flashcards import game, library, messages, speech
 from modules.flashcards.domain import FlashcardsError, NotFoundError, StaleGameError
 from modules.flashcards.game import GameMode
@@ -68,13 +69,13 @@ class SetDetailsModel(BaseModel):
 
 
 class CreateSetRequest(BaseModel):
-    title: str = Field(max_length=1000)
-    text: str = Field(max_length=MAX_TEXT_CHARS)
+    title: CleanText = Field(max_length=1000)
+    text: CleanText = Field(max_length=MAX_TEXT_CHARS)
     lang: str | None = None
 
 
 class TextRequest(BaseModel):
-    text: str = Field(max_length=MAX_TEXT_CHARS)
+    text: CleanText = Field(max_length=MAX_TEXT_CHARS)
 
 
 class LanguageRequest(BaseModel):
@@ -98,11 +99,11 @@ class ImportedSetModel(BaseModel):
 
 
 class MergePreviewRequest(BaseModel):
-    set_ids: list[int] = Field(max_length=library.MAX_SETS)
+    set_ids: list[RowId] = Field(max_length=library.MAX_SETS)
 
 
 class MergeRequest(MergePreviewRequest):
-    title: str | None = Field(default=None, max_length=1000)
+    title: CleanText | None = Field(default=None, max_length=1000)
 
 
 class MergePreviewModel(BaseModel):
@@ -125,7 +126,7 @@ class SpeechModel(BaseModel):
 
 class StartGameRequest(BaseModel):
     mode: GameMode
-    set_id: int = 0
+    set_id: RowId = 0
 
 
 class ActionRequest(BaseModel):
@@ -133,7 +134,7 @@ class ActionRequest(BaseModel):
     action: ActionName
     index: int | None = None
     side: Side | None = None
-    text: str | None = Field(default=None, max_length=MAX_ANSWER_CHARS)
+    text: CleanText | None = Field(default=None, max_length=MAX_ANSWER_CHARS)
 
 
 class PauseRequest(BaseModel):
@@ -196,7 +197,7 @@ async def create_set(request: CreateSetRequest) -> AddResultModel:
 
 
 @router.get("/sets/{set_id}", response_model=SetDetailsModel)
-async def get_set(set_id: int) -> SetDetailsModel:
+async def get_set(set_id: RowId) -> SetDetailsModel:
     with _http_errors():
         details = await asyncio.to_thread(library.set_details, set_id)
     return SetDetailsModel(
@@ -210,20 +211,20 @@ async def get_set(set_id: int) -> SetDetailsModel:
 
 
 @router.delete("/sets/{set_id}", response_model=DoneModel)
-async def delete_set(set_id: int) -> DoneModel:
+async def delete_set(set_id: RowId) -> DoneModel:
     with _http_errors():
         await asyncio.to_thread(library.delete_set, set_id)
     return DoneModel()
 
 
 @router.post("/sets/{set_id}/terms", response_model=AddResultModel)
-async def add_terms(set_id: int, request: TextRequest) -> AddResultModel:
+async def add_terms(set_id: RowId, request: TextRequest) -> AddResultModel:
     with _http_errors():
         return _add_result_model(await asyncio.to_thread(library.add_terms, set_id, request.text))
 
 
 @router.put("/sets/{set_id}/language", response_model=DoneModel)
-async def set_language(set_id: int, request: LanguageRequest) -> DoneModel:
+async def set_language(set_id: RowId, request: LanguageRequest) -> DoneModel:
     with _http_errors():
         await asyncio.to_thread(library.set_language, set_id, request.lang)
     return DoneModel()
@@ -255,7 +256,7 @@ async def merge_sets(request: MergeRequest) -> SetIdModel:
 
 
 @router.post("/cards/{card_id}/speech", response_model=SpeechModel)
-async def speak_card(card_id: int) -> SpeechModel:
+async def speak_card(card_id: RowId) -> SpeechModel:
     with _http_errors():
         card = await asyncio.to_thread(library.card, card_id)
     spoken = await asyncio.to_thread(speech.speak, card.term, card.lang)
@@ -289,7 +290,7 @@ async def start_problem_words() -> GameModel:
 
 
 @router.post("/game/resume/{set_id}", response_model=GameModel)
-async def resume_game(set_id: int) -> GameModel:
+async def resume_game(set_id: RowId) -> GameModel:
     with _http_errors():
         return game_model(await asyncio.to_thread(game.resume, set_id))
 

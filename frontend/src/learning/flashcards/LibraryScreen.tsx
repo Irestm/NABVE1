@@ -154,18 +154,19 @@ export function LibraryScreen({
       )}
 
       {dialog === "create" && (
-        <CreateSetDialog languages={overview.voice_languages} onClose={close} onCreated={onOpenSet} />
+        <CreateSetDialog languages={overview.voice_languages} onClose={close} onCreated={onOpenSet} onChanged={onChanged} />
       )}
       {dialog === "import" && (
         <ImportDialog
           onClose={close}
+          onChanged={onChanged}
           onImported={() => {
             close();
             onChanged();
           }}
         />
       )}
-      {dialog === "merge" && <MergeDialog sets={sets} onClose={close} onMerged={onOpenSet} />}
+      {dialog === "merge" && <MergeDialog sets={sets} onClose={close} onMerged={onOpenSet} onChanged={onChanged} />}
     </div>
   );
 }

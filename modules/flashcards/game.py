@@ -218,9 +218,10 @@ def act(step: int, action: Action, env: GameEnvironment = DEFAULT_ENVIRONMENT) -
             after = _study_after_learn(uow, after, cards, env)
             feedback = replace(feedback, stage_passed=True) if feedback else None
         after = {**_settle(uow, after), "step": step + 1}
+        new_day = _tick_streak(uow, env.today())
         uow.game.save(after)
         uow.commit()
-        return Turn(state=after, cards=cards, feedback=feedback)
+        return Turn(state=after, cards=cards, feedback=feedback, new_day=new_day)
 
 
 def pause(step: int, env: GameEnvironment = DEFAULT_ENVIRONMENT) -> int | None:

@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { Lightbulb, SendHorizontal, Volume2 } from "lucide-react";
 import type { GameAction, Question } from "../../api/flashcards";
 import { t } from "../../i18n";
+import { isGameShortcut } from "./shortcuts";
 
 interface QuestionCardProps {
   question: Question;
@@ -93,7 +94,7 @@ export function QuestionCard({ question, step, busy, onAction, onSpeak }: Questi
     }
     function onKey(event: KeyboardEvent): void {
       const index = Number(event.key) - 1;
-      if (!event.repeat && Number.isInteger(index) && index >= 0 && index < choices) {
+      if (isGameShortcut(event) && Number.isInteger(index) && index >= 0 && index < choices) {
         onAction({ action: "choose", index });
       }
     }

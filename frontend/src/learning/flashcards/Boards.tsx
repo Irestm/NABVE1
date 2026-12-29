@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { ArrowLeft, ArrowRight, Check, RotateCw, Volume2 } from "lucide-react";
 import type { Game, GameAction } from "../../api/flashcards";
 import { t } from "../../i18n";
+import { isGameShortcut } from "./shortcuts";
 
 interface BoardProps {
   busy: boolean;
@@ -19,7 +20,7 @@ export function CardsBoard({ view, busy, onAction, onSpeak }: CardsBoardProps): 
   useEffect(() => {
     function onKey(event: KeyboardEvent): void {
       const action = CARD_KEYS[event.key];
-      if (action && !event.repeat) {
+      if (action && isGameShortcut(event)) {
         event.preventDefault();
         onAction({ action });
       }

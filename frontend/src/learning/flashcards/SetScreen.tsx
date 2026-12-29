@@ -84,6 +84,7 @@ export function SetScreen({ setId, languages, starting, onBack, onStart, onResum
   const [details, setDetails] = useState<SetDetails | null>(null);
   const [dialog, setDialog] = useState<OpenDialog>(null);
   const { busy, error, run } = useTask();
+  const speech = useTask();
   const isProblemSet = setId === PROBLEM_SET_ID;
 
   const reload = useCallback(async (): Promise<void> => setDetails(await getSet(setId)), [setId]);
@@ -130,9 +131,9 @@ export function SetScreen({ setId, languages, starting, onBack, onStart, onResum
       </ChatHeader>
 
       <div className="ql-chat">
-        {error && (
+        {(error || speech.error) && (
           <p className="ql-service ql-service--bad" role="alert">
-            {error}
+            {error || speech.error}
           </p>
         )}
 
@@ -207,8 +208,8 @@ export function SetScreen({ setId, languages, starting, onBack, onStart, onResum
                     <button
                       type="button"
                       className="ql-icon-button"
-                      disabled={busy}
-                      onClick={() => void run(() => speakCard(word.id))}
+                      disabled={speech.busy}
+                      onClick={() => void speech.run(() => speakCard(word.id))}
                       aria-label={t("Озвучить: {word}", { word: word.term })}
                     >
                       <Volume2 size={18} />
@@ -240,6 +241,7 @@ export function SetScreen({ setId, languages, starting, onBack, onStart, onResum
         <AddTermsDialog
           setId={setId}
           onClose={() => setDialog(null)}
+          onChanged={() => void run(reload)}
           onAdded={() => {
             setDialog(null);
             void run(reload);

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { PROBLEM_SET_ID, getGame, getOverview, resumeGame, startGame } from "../api/flashcards";
 import type { Game, Overview } from "../api/flashcards";
 import { t } from "../i18n";
@@ -16,21 +16,41 @@ export function LearningPage(): JSX.Element {
   const [playing, setPlaying] = useState(false);
   const [setId, setSetId] = useState<number | null>(null);
   const { busy, error, run } = useTask();
+  const startedGames = useRef(0);
+  const visitedViews = useRef(0);
 
   const reload = useCallback(async (): Promise<void> => {
+    const known = startedGames.current;
     const [nextOverview, nextGame] = await Promise.all([getOverview(), getGame()]);
     setOverview(nextOverview);
-    setGame(nextGame && !nextGame.finished ? nextGame : null);
+    if (startedGames.current === known) {
+      setGame(nextGame && !nextGame.finished ? nextGame : null);
+    }
   }, []);
 
   useEffect(() => {
     void run(reload);
   }, [reload, run]);
 
+  const openView = useCallback((nextSetId: number | null): void => {
+    visitedViews.current += 1;
+    setSetId(nextSetId);
+  }, []);
+
+  function enterGame(): void {
+    startedGames.current += 1;
+    setPlaying(true);
+  }
+
   function play(load: () => Promise<Game>): void {
     void run(async () => {
-      setGame(await load());
-      setPlaying(true);
+      const view = visitedViews.current;
+      const loaded = await load();
+      startedGames.current += 1;
+      setGame(loaded);
+      if (visitedViews.current === view) {
+        setPlaying(true);
+      }
     });
   }
 
@@ -44,14 +64,14 @@ export function LearningPage(): JSX.Element {
     if (playing) {
       leaveGame();
     }
-    setSetId(Number(key));
+    openView(Number(key));
   });
   usePinTarget(
     GENERAL_TRAINING.id,
     () => {
-      setSetId(null);
+      openView(null);
       if (game?.variant === "general" && !game.finished) {
-        setPlaying(true);
+        enterGame();
       } else {
         startGeneral();
       }
@@ -65,7 +85,7 @@ export function LearningPage(): JSX.Element {
   }
 
   function showLibrary(): void {
-    setSetId(null);
+    openView(null);
     void run(reload);
   }
 
@@ -99,8 +119,8 @@ export function LearningPage(): JSX.Element {
       <LibraryScreen
         overview={overview}
         activeGame={game}
-        onOpenSet={setSetId}
-        onContinue={() => setPlaying(true)}
+        onOpenSet={openView}
+        onContinue={enterGame}
         onStartGeneral={startGeneral}
         onChanged={() => void run(reload)}
       />

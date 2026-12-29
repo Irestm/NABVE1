@@ -533,4 +533,8 @@ export const learningPhrases = {
     "Слова з помилками самі збираються в «Проблемні слова», а тренування щодня продовжує серію.",
     "Missed words gather in “Problem words”, and a session every day keeps the streak going.",
   ],
+  "Немецкие, французские и другие слова озвучивает Google: слово отправляется на его сервер. Русский, украинский и английский звучат на вашем компьютере.": [
+    "Німецькі, французькі та інші слова озвучує Google: слово надсилається на його сервер. Російська, українська й англійська звучать на вашому комп'ютері.",
+    "German, French and other words are voiced by Google, so the word is sent to its server. Russian, Ukrainian and English are voiced on your computer.",
+  ],
 } satisfies PhraseTable;

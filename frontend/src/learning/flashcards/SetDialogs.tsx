@@ -6,6 +6,7 @@ import type { AddResult, ImportedSet, MergePreview, SetSummary } from "../../api
 import { t } from "../../i18n";
 import { Dialog } from "./Dialog";
 import { VoiceLanguageSelect } from "./VoiceLanguageSelect";
+import { useMounted } from "../../hooks/useMounted";
 import { useTask } from "../../hooks/useTask";
 
 const SHOWN_BAD_LINES = 15;
@@ -116,19 +117,23 @@ interface CreateSetDialogProps {
   languages: string[];
   onClose: () => void;
   onCreated: (setId: number) => void;
+  onChanged: () => void;
 }
 
-export function CreateSetDialog({ languages, onClose, onCreated }: CreateSetDialogProps): JSX.Element {
+export function CreateSetDialog({ languages, onClose, onCreated, onChanged }: CreateSetDialogProps): JSX.Element {
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
   const [lang, setLang] = useState<string | null>(null);
   const [result, setResult] = useState<AddResult | null>(null);
+  const mounted = useMounted();
   const { busy, error, run } = useTask();
 
   function submit(): void {
     void run(async () => {
       const created = await createSet(title, text, lang);
-      if (created.skipped > 0 || created.bad_lines.length > 0) {
+      if (!mounted.current) {
+        onChanged();
+      } else if (created.skipped > 0 || created.bad_lines.length > 0) {
         setResult(created);
       } else {
         onCreated(created.set_id);
@@ -167,12 +172,25 @@ interface AddTermsDialogProps {
   setId: number;
   onClose: () => void;
   onAdded: () => void;
+  onChanged: () => void;
 }
 
-export function AddTermsDialog({ setId, onClose, onAdded }: AddTermsDialogProps): JSX.Element {
+export function AddTermsDialog({ setId, onClose, onAdded, onChanged }: AddTermsDialogProps): JSX.Element {
   const [text, setText] = useState("");
   const [result, setResult] = useState<AddResult | null>(null);
+  const mounted = useMounted();
   const { busy, error, run } = useTask();
+
+  function submit(): void {
+    void run(async () => {
+      const added = await addTerms(setId, text);
+      if (mounted.current) {
+        setResult(added);
+      } else {
+        onChanged();
+      }
+    });
+  }
 
   if (result) {
     return (
@@ -188,7 +206,7 @@ export function AddTermsDialog({ setId, onClose, onAdded }: AddTermsDialogProps)
       disabled={!text.trim()}
       busy={busy}
       error={error}
-      onSubmit={() => void run(async () => setResult(await addTerms(setId, text)))}
+      onSubmit={submit}
       onClose={onClose}
     >
       <TermsField value={text} onChange={setText} />
@@ -205,11 +223,29 @@ function importedLine(item: ImportedSet): string {
     : t("«{title}» — дополнен, новых слов: {count}", { title: item.title, count: item.added });
 }
 
-export function ImportDialog({ onClose, onImported }: { onClose: () => void; onImported: () => void }): JSX.Element {
+interface ImportDialogProps {
+  onClose: () => void;
+  onImported: () => void;
+  onChanged: () => void;
+}
+
+export function ImportDialog({ onClose, onImported, onChanged }: ImportDialogProps): JSX.Element {
   const [text, setText] = useState("");
   const [copied, setCopied] = useState(false);
   const [imported, setImported] = useState<ImportedSet[] | null>(null);
+  const mounted = useMounted();
   const { busy, error, run } = useTask();
+
+  function submit(): void {
+    void run(async () => {
+      const sets = await importSets(text);
+      if (mounted.current) {
+        setImported(sets);
+      } else {
+        onChanged();
+      }
+    });
+  }
 
   function copyPrompt(): void {
     void run(async () => {
@@ -246,7 +282,7 @@ export function ImportDialog({ onClose, onImported }: { onClose: () => void; onI
       disabled={!text.trim()}
       busy={busy}
       error={error}
-      onSubmit={() => void run(async () => setImported(await importSets(text)))}
+      onSubmit={submit}
       onClose={onClose}
     >
       <ol className="ql-steps">
@@ -277,13 +313,26 @@ interface MergeDialogProps {
   sets: SetSummary[];
   onClose: () => void;
   onMerged: (setId: number) => void;
+  onChanged: () => void;
 }
 
-export function MergeDialog({ sets, onClose, onMerged }: MergeDialogProps): JSX.Element {
+export function MergeDialog({ sets, onClose, onMerged, onChanged }: MergeDialogProps): JSX.Element {
   const [picked, setPicked] = useState<number[]>([]);
   const [preview, setPreview] = useState<MergePreview | null>(null);
   const [title, setTitle] = useState("");
+  const mounted = useMounted();
   const { busy, error, run } = useTask();
+
+  function merge(): void {
+    void run(async () => {
+      const mergedId = await mergeSets(picked, title);
+      if (mounted.current) {
+        onMerged(mergedId);
+      } else {
+        onChanged();
+      }
+    });
+  }
 
   useEffect(() => {
     if (preview) {
@@ -303,7 +352,7 @@ export function MergeDialog({ sets, onClose, onMerged }: MergeDialogProps): JSX.
         disabled={!title.trim()}
         busy={busy}
         error={error}
-        onSubmit={() => void run(async () => onMerged(await mergeSets(picked, title)))}
+        onSubmit={merge}
         onClose={onClose}
       >
         <label className="ql-field">

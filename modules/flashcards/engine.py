@@ -4,7 +4,7 @@ import random
 from typing import Any
 
 from modules.flashcards.domain import Card, State
-from modules.flashcards.text import judge_answer
+from modules.flashcards.text import identity, judge_answer
 
 PORTION = 10
 FIRE_EVERY = 10
@@ -88,8 +88,14 @@ def flashcards_move(state: State, action: str) -> State:
     return s
 
 
+def _right_definitions(card: Card, cards: list[Card]) -> set[str]:
+    word = identity(card.term)
+    return {other.definition for other in cards if identity(other.term) == word}
+
+
 def _options(card: Card, cards: dict[int, Card], extra: list[str], rng: random.Random) -> list[str] | None:
-    pool = [d for d in dict.fromkeys([c.definition for c in cards.values()] + extra) if d != card.definition]
+    right = _right_definitions(card, list(cards.values()))
+    pool = [d for d in dict.fromkeys([c.definition for c in cards.values()] + extra) if d not in right]
     if not pool:
         return None
     options = rng.sample(pool, min(CHOICES - 1, len(pool))) + [card.definition]
@@ -329,9 +335,10 @@ def start_test(set_id: int, cards: list[Card], rng: random.Random, extra_definit
     own = [c.definition for c in cards]
     questions = []
     for card in pool:
-        wrong = list(dict.fromkeys(d for d in own if d != card.definition))
+        right = _right_definitions(card, cards)
+        wrong = list(dict.fromkeys(d for d in own if d not in right))
         if len(wrong) < CHOICES - 1:
-            wrong += [d for d in dict.fromkeys(extra_definitions or []) if d != card.definition and d not in wrong]
+            wrong += [d for d in dict.fromkeys(extra_definitions or []) if d not in right and d not in wrong]
         kind = "choice" if len(wrong) >= CHOICES - 1 and rng.random() < 0.5 else "input"
         q: dict[str, Any] = {"card": card.id, "kind": kind}
         if kind == "choice":
@@ -406,6 +413,18 @@ def start_match(set_id: int, cards: list[Card], rng: random.Random, now: float) 
     }
 
 
+def _pair_equal_tiles(tiles: list[dict[str, Any]], first: int, second: int) -> list[dict[str, Any]]:
+    for tile, other in ((first, second), (second, first)):
+        pair = tiles[tile]["pair"]
+        partner = next(i for i, item in enumerate(tiles) if item["pair"] == pair and i != tile)
+        if partner != other and tiles[partner]["text"] == tiles[other]["text"]:
+            swapped = list(tiles)
+            swapped[partner] = {**tiles[partner], "pair": tiles[other]["pair"]}
+            swapped[other] = {**tiles[other], "pair": pair}
+            return swapped
+    return tiles
+
+
 def match_pick(state: State, tile: int, now: float) -> State:
     s = dict(state)
     if tile < 0 or tile >= len(s["tiles"]) or tile in s["done"] or s["finished"]:
@@ -414,6 +433,7 @@ def match_pick(state: State, tile: int, now: float) -> State:
         s["selected"] = None if s["selected"] == tile else tile
         return s
     first = s["selected"]
+    s["tiles"] = _pair_equal_tiles(s["tiles"], first, tile)
     if s["tiles"][first]["pair"] == s["tiles"][tile]["pair"]:
         s["done"] = [*s["done"], first, tile]
         if len(s["done"]) == len(s["tiles"]):

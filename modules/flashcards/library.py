@@ -12,7 +12,7 @@ from modules.flashcards.text import (
     MAX_TERMS,
     VOICE_LANGUAGES,
     clean_title,
-    normalize,
+    identity,
     parse_set_blocks,
     parse_terms,
 )
@@ -146,9 +146,11 @@ def _add_pairs(
     room = max(0, MAX_TERMS - len(cards))
     fresh: list[tuple[str, str]] = []
     for term, definition in pairs:
-        identity = key(term, definition)
-        if normalize(term) and identity not in known and len(fresh) < room:
-            known.add(identity)
+        if len(fresh) == room:
+            break
+        pair_key = key(term, definition)
+        if pair_key[0] and pair_key not in known:
+            known.add(pair_key)
             fresh.append((term, definition))
     uow.cards.add(set_id, fresh)
     uow.sets.touch(set_id)
@@ -156,11 +158,11 @@ def _add_pairs(
 
 
 def _pair_key(term: str, definition: str) -> tuple[str, ...]:
-    return normalize(term), normalize(definition)
+    return identity(term), identity(definition)
 
 
 def _term_key(term: str, definition: str) -> tuple[str, ...]:
-    return (normalize(term),)
+    return (identity(term),)
 
 
 def _require_pairs(text: str) -> tuple[list[tuple[str, str]], list[int]]:
