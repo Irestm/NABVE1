@@ -90,12 +90,21 @@ function withTokenParam(url: string): string {
   return `${url}${separator}token=${encodeURIComponent(API_TOKEN)}`;
 }
 
+function detailText(detail: unknown): string {
+  if (!Array.isArray(detail)) {
+    return String(detail);
+  }
+  return detail
+    .map((item: unknown) => (typeof item === "object" && item !== null && "msg" in item ? String(item.msg) : String(item)))
+    .join("; ");
+}
+
 async function responseError(path: string, response: Response): Promise<Error> {
   const detail = await response
     .json()
     .then((body: unknown) =>
       typeof body === "object" && body !== null && "detail" in body
-        ? String((body as { detail: unknown }).detail)
+        ? detailText(body.detail)
         : null,
     )
     .catch(() => null);

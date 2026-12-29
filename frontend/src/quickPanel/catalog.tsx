@@ -216,5 +216,5 @@ export function toPin(item: Feature): StoredPin {
 }
 
 export function customPin(command: CustomCommand): StoredPin {
-  return { id: `custom:${command.id}`, title: command.trigger_phrase.slice(0, MAX_TITLE), icon: null };
+  return { id: `custom:${command.id}`, title: [...command.trigger_phrase].slice(0, MAX_TITLE).join(""), icon: null };
 }

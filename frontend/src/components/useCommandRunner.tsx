@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useState } from "react";
+import { Fragment, useCallback, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { confirmCommand, runCommand } from "../api/client";
 import type { CommandButtonDescriptor, CommandParamField } from "../types";
@@ -186,6 +186,7 @@ export function useCommandRunner(): CommandRunner {
   const [busyCommand, setBusyCommand] = useState<string | null>(null);
   const [openCommand, setOpenCommand] = useState<CommandButtonDescriptor | null>(null);
   const [formValues, setFormValues] = useState<FormValues>({});
+  const running = useRef(new Set<string>());
 
   const clear = useCallback((): void => {
     setResultMessage("");
@@ -193,6 +194,10 @@ export function useCommandRunner(): CommandRunner {
   }, []);
 
   async function execute(command: CommandButtonDescriptor, params: Record<string, unknown>): Promise<void> {
+    if (running.current.has(command.name)) {
+      return;
+    }
+    running.current.add(command.name);
     setBusyCommand(command.name);
     setResultError("");
     try {
@@ -217,8 +222,9 @@ export function useCommandRunner(): CommandRunner {
       console.error(`Command ${command.name} failed:`, error);
       setResultError(t("Не удалось выполнить «{label}».", { label: serverText(command.label) }));
     } finally {
-      setBusyCommand(null);
-      setOpenCommand(null);
+      running.current.delete(command.name);
+      setBusyCommand((current) => (current === command.name ? null : current));
+      setOpenCommand((current) => (current?.name === command.name ? null : current));
     }
   }
 

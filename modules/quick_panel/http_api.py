@@ -6,6 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter
 from pydantic import BaseModel, ConfigDict, Field
 
+from core.request_types import CleanText
 from modules.quick_panel import service
 from modules.quick_panel.domain import Pin
 
@@ -20,7 +21,7 @@ class PinModel(BaseModel):
     id: str = Field(
         pattern=r"^(page|card|game|tool|command|integration|set|script|settings|custom|training):[A-Za-z0-9_-]{1,80}$"
     )
-    title: str = Field(min_length=1, max_length=200)
+    title: CleanText = Field(min_length=1, max_length=200)
     icon: str | None = Field(default=None, max_length=60)
 
 

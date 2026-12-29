@@ -173,7 +173,9 @@ async def _resolve_and_dispatch(
     custom_match = custom_commands_registry.match(text) if match_custom else None
     parts = multi_command_parser.split_commands(text, input_language)
     if len(parts) > 1 and custom_match is None and not one_command(text, parts, input_language, interpret):
-        return await _resolve_and_dispatch_multi(dispatcher, parts, input_language, response_language)
+        return await _resolve_and_dispatch_multi(
+            dispatcher, parts, input_language, response_language, match_custom=match_custom
+        )
 
     text_to_interpret = text
     reply_text: str | None = None
@@ -393,7 +395,12 @@ def _quoted(parts: list[str]) -> str:
 
 
 async def _resolve_and_dispatch_multi(
-    dispatcher: CommandDispatcher, parts: list[str], input_language: str, response_language: str
+    dispatcher: CommandDispatcher,
+    parts: list[str],
+    input_language: str,
+    response_language: str,
+    *,
+    match_custom: bool = True,
 ) -> tuple[str, CommandStatus | None, str | None]:
     """Runs each sub-command of a chained utterance through
     _resolve_and_dispatch in order and reports a combined result. A dangerous
@@ -405,7 +412,9 @@ async def _resolve_and_dispatch_multi(
     deferred: list[str] = []
     failed: list[str] = []
     for part in parts:
-        reply_text, status, token = await _resolve_and_dispatch(dispatcher, part, input_language, response_language)
+        reply_text, status, token = await _resolve_and_dispatch(
+            dispatcher, part, input_language, response_language, match_custom=match_custom
+        )
         if status == CommandStatus.CONFIRMATION_REQUIRED:
             if token:
                 await dispatcher.confirm(token, approved=False)
