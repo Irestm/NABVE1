@@ -23,6 +23,7 @@ EXPECTED_NON_API_HTTP_PATHS: frozenset[str] = frozenset()
 EXPECTED_ROUTER_PREFIXES: tuple[str, ...] = (
     "/api/flashcards/",
     "/api/teleprompter/",
+    "/api/quick-panel/",
     "/api/providers",
     "/api/power",
     "/api/diagnostics",

@@ -1,22 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import {
-  SiBlender,
-  SiBlenderHex,
-  SiFigma,
-  SiFigmaHex,
-  SiGithub,
-  SiSpotify,
-  SiSpotifyHex,
-  SiTelegram,
-  SiTelegramHex,
-  SiWordpress,
-  SiWordpressHex,
-  SiYoutube,
-  SiYoutubeHex,
-} from "@icons-pack/react-simple-icons";
-import { Briefcase, Globe } from "lucide-react";
-import {
   deleteGithubPat,
   deleteYoutubeApiKey,
   disconnectSpotify,
@@ -36,14 +20,13 @@ import { IntegrationTile } from "./IntegrationTile";
 import { StatusPanel } from "./StatusPanel";
 import { TelegramIntegrationPanel } from "./TelegramIntegrationPanel";
 import type { GithubStatus, SpotifyStatus, YouTubeStatus } from "../types";
+import { INTEGRATIONS, featureTitle, keyOf, toPin } from "../quickPanel/catalog";
+import { reveal, usePinTarget } from "../quickPanel/context";
+import { Pinnable } from "../quickPanel/PinButton";
 import "./IntegrationTile.css";
 import "./IntegrationsPanel.css";
 import { phrase, t } from "../i18n";
 import type { Phrase } from "../i18n";
-
-const GITHUB_TILE_COLOR = "#c9d1d9";
-
-const OFFICE_TILE_COLOR = "#2b7de9";
 
 const OFFICE_GUIDE_STEPS = [
   phrase("Нужен уже установленный LibreOffice (Linux) или Microsoft Office (Windows) — NABVE использует его напрямую, свой редактор не ставит и ничего скачивать не нужно."),
@@ -211,6 +194,7 @@ function DownloadableDetail({ integration }: { integration: DownloadableIntegrat
 
 export function IntegrationsPanel(): JSX.Element {
   const [openId, setOpenId] = useState<string | null>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
 
   const [youtubeStatus, setYoutubeStatus] = useState<YouTubeStatus | null>(null);
   const [youtubeError, setYoutubeError] = useState("");
@@ -319,23 +303,19 @@ export function IntegrationsPanel(): JSX.Element {
     }
   }
 
+  usePinTarget("integration:", setOpenId);
+
+  useEffect(() => {
+    if (openId !== null) {
+      reveal(() => detailRef.current);
+    }
+  }, [openId]);
+
   function toggle(id: string): void {
     setOpenId((current) => (current === id ? null : id));
   }
 
-  const TILES: { id: string; name: string; icon: JSX.Element; color: string }[] = [
-    { id: "wordpress", name: "WordPress", icon: <SiWordpress size={20} color={SiWordpressHex} />, color: SiWordpressHex },
-    { id: "figma", name: "Figma", icon: <SiFigma size={20} color={SiFigmaHex} />, color: SiFigmaHex },
-    { id: "blender", name: "Blender", icon: <SiBlender size={20} color={SiBlenderHex} />, color: SiBlenderHex },
-    { id: "youtube", name: "YouTube", icon: <SiYoutube size={20} color={SiYoutubeHex} />, color: SiYoutubeHex },
-    { id: "spotify", name: "Spotify", icon: <SiSpotify size={20} color={SiSpotifyHex} />, color: SiSpotifyHex },
-    { id: "github", name: "GitHub", icon: <SiGithub size={20} color={GITHUB_TILE_COLOR} />, color: GITHUB_TILE_COLOR },
-    { id: "telegram", name: "Telegram", icon: <SiTelegram size={20} color={SiTelegramHex} />, color: SiTelegramHex },
-    { id: "ai_sessions", name: t("ИИ через браузер"), icon: <Globe size={20} />, color: "var(--accent-blue)" },
-    { id: "office", name: t("Офисный пакет"), icon: <Briefcase size={20} color={OFFICE_TILE_COLOR} />, color: OFFICE_TILE_COLOR },
-  ];
-
-  const openTile = TILES.find((tile) => tile.id === openId) ?? null;
+  const openTile = INTEGRATIONS.find((tile) => keyOf(tile.id) === openId) ?? null;
 
   return (
     <div className="section integrations-panel">
@@ -343,19 +323,24 @@ export function IntegrationsPanel(): JSX.Element {
       <p className="status-detail">{t("Нажмите на плитку, чтобы подключить или настроить.")}</p>
 
       <div className="integration-tile-grid">
-        {TILES.map((tile) => (
-          <IntegrationTile
-            key={tile.id}
-            name={tile.name}
-            icon={tile.icon}
-            brandColor={tile.color}
-            active={openId === tile.id}
-            onClick={() => toggle(tile.id)}
-          />
-        ))}
+        {INTEGRATIONS.map((tile) => {
+          const name = featureTitle(tile);
+          return (
+            <Pinnable key={tile.id} pin={toPin(tile)} title={name}>
+              <IntegrationTile
+                name={name}
+                icon={<tile.Icon size={20} />}
+                brandColor={tile.color}
+                active={openId === keyOf(tile.id)}
+                onClick={() => toggle(keyOf(tile.id))}
+              />
+            </Pinnable>
+          );
+        })}
       </div>
 
       <div
+        ref={detailRef}
         className={`integration-detail${openTile ? " integration-detail--open" : ""}`}
         style={openTile ? ({ "--brand-color": openTile.color } as CSSProperties) : undefined}
       >
@@ -363,13 +348,13 @@ export function IntegrationsPanel(): JSX.Element {
           {openTile && (
             <>
               <p className="integration-detail__title">
-                {openTile.icon}
-                {openTile.name}
+                <openTile.Icon size={20} />
+                {featureTitle(openTile)}
               </p>
 
-              {openTile.id in DOWNLOADABLE && <DownloadableDetail integration={DOWNLOADABLE[openTile.id]} />}
+              {openId !== null && openId in DOWNLOADABLE && <DownloadableDetail integration={DOWNLOADABLE[openId]} />}
 
-              {openTile.id === "youtube" && (
+              {openId === "youtube" && (
                 <>
                   <p className="status-detail">
                     {t("Поиск и управление видео: через браузер — работает из коробки, ничего не нужно вводить. Свой ключ — необязательный апгрейд: бесплатно, но не безлимитно (~100 поисков в день).")}
@@ -390,7 +375,7 @@ export function IntegrationsPanel(): JSX.Element {
                 </>
               )}
 
-              {openTile.id === "spotify" && (
+              {openId === "spotify" && (
                 <>
                   <p className="status-detail">
                     {t("Официальный API Spotify + вход через браузер. Нужен бесплатный Client ID из своего приложения в Spotify — Client Secret не требуется.")}
@@ -460,7 +445,7 @@ export function IntegrationsPanel(): JSX.Element {
                 </>
               )}
 
-              {openTile.id === "github" && (
+              {openId === "github" && (
                 <>
                   {githubError && <p className="status-error">{githubError}</p>}
                   {githubStatus && (
@@ -479,14 +464,14 @@ export function IntegrationsPanel(): JSX.Element {
                 </>
               )}
 
-              {openTile.id === "telegram" && (
+              {openId === "telegram" && (
                 <>
                   <TelegramIntegrationPanel />
                   <InstructionToggle steps={TELEGRAM_GUIDE_STEPS} />
                 </>
               )}
 
-              {openTile.id === "ai_sessions" && (
+              {openId === "ai_sessions" && (
                 <>
                   <p className="status-detail">
                     {t("Экспериментальная браузерная цепочка (Gemini/ChatGPT/DeepSeek/Grok). По умолчанию выключена — включается на странице «Провайдеры ИИ». Здесь можно войти в аккаунт или импортировать уже открытую сессию браузера.")}
@@ -499,7 +484,7 @@ export function IntegrationsPanel(): JSX.Element {
                 </>
               )}
 
-              {openTile.id === "office" && (
+              {openId === "office" && (
                 <>
                   <p className="status-detail">
                     {t("Word, Excel, PowerPoint, Access, OneNote — голосом или текстом, без API-ключей и без скачивания: NABVE управляет уже установленным на этом компьютере офисным пакетом напрямую.")}

@@ -40,6 +40,16 @@
   transform: scale(0.99);
 }
 
+.collapsible-card__top {
+  position: relative;
+}
+
+.collapsible-card__top > .pin-button {
+  position: absolute;
+  top: calc(50% - 12px);
+  right: 38px;
+}
+
 .collapsible-card__icon {
   display: inline-flex;
   align-items: center;

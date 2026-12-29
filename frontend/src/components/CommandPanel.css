@@ -41,6 +41,15 @@
   margin-top: 8px;
 }
 
+.command-panel__tool {
+  display: grid;
+  min-width: 0;
+}
+
+.command-panel__grid > :is(.pinnable, .command-panel__tool):has(.command-panel__stopwatch, .gesture-mode) {
+  grid-column: 1 / -1;
+}
+
 .command-panel__button {
   display: flex;
   flex-direction: column;
@@ -271,4 +280,8 @@
 
 .command-panel__timer-presets button:hover {
   background: var(--bg-elevated-glass);
+}
+
+.pinnable > :is(.command-panel__stopwatch, .gesture-mode) {
+  padding-right: 42px;
 }

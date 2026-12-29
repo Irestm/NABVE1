@@ -1,20 +1,15 @@
-import { Bomb, Crown } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
-import type { MouseEvent, ReactNode } from "react";
+import type { MouseEvent } from "react";
 import { finishBoardGame, getCurrentBoardGame, playBoardGameMove, startBoardGame } from "../api/client";
 import type { BoardGameDifficulty, BoardGameKind, BoardGameState } from "../types";
-import { CheckersIcon } from "./CheckersIcon";
 import { MinesweeperGame } from "./MinesweeperGame";
 import { SolitaireGame } from "./SolitaireGame";
-import { SolitaireIcon } from "./SolitaireIcon";
+import { GAMES, featureTitle, keyOf, toPin } from "../quickPanel/catalog";
+import { usePinTarget } from "../quickPanel/context";
+import { Pinnable } from "../quickPanel/PinButton";
 import "./BoardGamesPanel.css";
 import { phrase, t } from "../i18n";
 import type { Phrase } from "../i18n";
-
-const KIND_ICON: Record<BoardGameKind, (props: { size?: number }) => ReactNode> = {
-  chess: Crown,
-  checkers: CheckersIcon,
-};
 
 const KIND_LABEL: Record<BoardGameKind, Phrase> = {
   chess: phrase("Шахматы"),
@@ -33,6 +28,18 @@ const DIFFICULTY_OPTIONS: BoardGameDifficulty[] = [
   "very_hard_plus",
   "impossible",
 ];
+
+const DIFFICULTY_STORAGE_KEY = "boardGameDifficulty";
+
+function readDifficulty(): BoardGameDifficulty {
+  try {
+    const stored = window.localStorage.getItem(DIFFICULTY_STORAGE_KEY);
+    return DIFFICULTY_OPTIONS.find((option) => option === stored) ?? "medium";
+  } catch (error) {
+    console.error("Failed to read the stored game difficulty:", error);
+    return "medium";
+  }
+}
 
 const DIFFICULTY_LABEL: Record<BoardGameDifficulty, Phrase> = {
   very_easy: phrase("Очень легко"),
@@ -211,7 +218,7 @@ export function BoardGamesPanel(): JSX.Element {
   const [starting, setStarting] = useState<BoardGameKind | null>(null);
   const [movePending, setMovePending] = useState(false);
   const [error, setError] = useState("");
-  const [selectedDifficulty, setSelectedDifficulty] = useState<BoardGameDifficulty>("medium");
+  const [selectedDifficulty, setSelectedDifficulty] = useState<BoardGameDifficulty>(readDifficulty);
   const [selectedOrigin, setSelectedOrigin] = useState<string | null>(null);
   const [moveSeq, setMoveSeq] = useState(0);
   const [invalidSquare, setInvalidSquare] = useState<string | null>(null);
@@ -334,6 +341,41 @@ export function BoardGamesPanel(): JSX.Element {
       cancelled = true;
     };
   }, []);
+
+  function chooseDifficulty(difficulty: BoardGameDifficulty): void {
+    setSelectedDifficulty(difficulty);
+    try {
+      window.localStorage.setItem(DIFFICULTY_STORAGE_KEY, difficulty);
+    } catch (error) {
+      console.error("Failed to store the game difficulty:", error);
+    }
+  }
+
+  async function showCurrentGame(): Promise<void> {
+    try {
+      setState(await getCurrentBoardGame());
+      setMoveSeq((n) => n + 1);
+    } catch (err) {
+      console.error("Failed to load the current board game:", err);
+    }
+  }
+
+  function openGame(key: string): void {
+    setError("");
+    setSolitaireOpen(key === "solitaire");
+    setMinesweeperOpen(key === "minesweeper");
+    if (key === "current") {
+      void showCurrentGame();
+    } else if (key === "chess" || key === "checkers") {
+      if (!state || state.is_over) {
+        void handleStart(key);
+      } else if (state.kind !== key) {
+        setError(t("Сначала закончите текущую партию."));
+      }
+    }
+  }
+
+  usePinTarget("game:", openGame, loaded && starting === null);
 
   async function handleStart(kind: BoardGameKind): Promise<void> {
     setStarting(kind);
@@ -489,7 +531,7 @@ export function BoardGamesPanel(): JSX.Element {
             style={{
               ["--range-fill" as string]: `${(DIFFICULTY_OPTIONS.indexOf(selectedDifficulty) / (DIFFICULTY_OPTIONS.length - 1)) * 100}%`,
             }}
-            onChange={(event) => setSelectedDifficulty(DIFFICULTY_OPTIONS[Number(event.target.value)])}
+            onChange={(event) => chooseDifficulty(DIFFICULTY_OPTIONS[Number(event.target.value)])}
             disabled={starting !== null}
           />
           <p className="status-detail">
@@ -497,39 +539,23 @@ export function BoardGamesPanel(): JSX.Element {
           </p>
 
           <div className="board-games-panel__start-row">
-            {(["chess", "checkers"] as const).map((kind) => {
-              const Icon = KIND_ICON[kind];
+            {GAMES.map((game) => {
+              const kind = keyOf(game.id);
+              const title = featureTitle(game);
               return (
-                <button
-                  key={kind}
-                  type="button"
-                  className="board-games-panel__start-tile"
-                  onClick={() => void handleStart(kind)}
-                  disabled={starting !== null}
-                >
-                  <Icon size={26} />
-                  <span>{starting === kind ? "…" : t(KIND_LABEL[kind])}</span>
-                </button>
+                <Pinnable key={kind} pin={toPin(game)} title={title}>
+                  <button
+                    type="button"
+                    className={`board-games-panel__start-tile board-games-panel__start-tile--${kind}`}
+                    onClick={() => openGame(kind)}
+                    disabled={starting !== null}
+                  >
+                    <game.Icon size={26} />
+                    <span>{starting === kind ? "…" : title}</span>
+                  </button>
+                </Pinnable>
               );
             })}
-            <button
-              type="button"
-              className="board-games-panel__start-tile board-games-panel__start-tile--solitaire"
-              onClick={() => setSolitaireOpen(true)}
-              disabled={starting !== null}
-            >
-              <SolitaireIcon size={26} />
-              <span>{t("Пасьянс")}</span>
-            </button>
-            <button
-              type="button"
-              className="board-games-panel__start-tile board-games-panel__start-tile--minesweeper"
-              onClick={() => setMinesweeperOpen(true)}
-              disabled={starting !== null}
-            >
-              <Bomb size={26} />
-              <span>{t("Сапёр")}</span>
-            </button>
           </div>
         </>
       ) : (

@@ -3,7 +3,10 @@ import type { ReactNode } from "react";
 import { Combine, Import, Plus } from "lucide-react";
 import { PROBLEM_SET_ID } from "../../api/flashcards";
 import type { Game, Overview, SetSummary } from "../../api/flashcards";
+import type { StoredPin } from "../../api/quickPanel";
 import { t } from "../../i18n";
+import { PinButton } from "../../quickPanel/PinButton";
+import { PROBLEM_WORDS, toPin } from "../../quickPanel/catalog";
 import { Avatar } from "./Avatar";
 import { CreateSetDialog, ImportDialog, MergeDialog } from "./SetDialogs";
 import { StreakCard } from "./StreakCard";
@@ -28,12 +31,13 @@ interface ChatRowProps {
   subtitle: string;
   badge?: ReactNode;
   disabled?: boolean;
+  pin?: StoredPin;
   onOpen: () => void;
 }
 
-function ChatRow({ avatar, title, subtitle, badge, disabled, onOpen }: ChatRowProps): JSX.Element {
+function ChatRow({ avatar, title, subtitle, badge, disabled, pin, onOpen }: ChatRowProps): JSX.Element {
   return (
-    <li>
+    <li className="ql-chat-item">
       <button type="button" className="ql-chat-row" disabled={disabled} onClick={onOpen}>
         {avatar}
         <span className="ql-chat-row__text">
@@ -42,6 +46,7 @@ function ChatRow({ avatar, title, subtitle, badge, disabled, onOpen }: ChatRowPr
         </span>
         {badge}
       </button>
+      {pin && <PinButton pin={pin} title={title} />}
     </li>
   );
 }
@@ -59,6 +64,7 @@ function SetRow({ item, onOpen }: { item: SetSummary; onOpen: () => void }): JSX
           {t("Пройдено: {percent}%", { percent: item.percent })}
         </span>
       }
+      pin={{ id: `set:${item.id}`, title: item.title, icon: null }}
       onOpen={onOpen}
     />
   );
@@ -130,6 +136,7 @@ export function LibraryScreen({
             title={t("Проблемные слова")}
             subtitle={t("Слова с ошибками из всех наборов")}
             badge={problemCount > 0 && <span className="ql-badge ql-badge--count">{problemCount}</span>}
+            pin={toPin(PROBLEM_WORDS)}
             onOpen={() => onOpenSet(PROBLEM_SET_ID)}
           />
           <ChatRow

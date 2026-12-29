@@ -14,11 +14,11 @@
   font-size: 13px;
 }
 
-.board-games-panel__start-tile:nth-child(1) {
+.board-games-panel__start-tile--chess {
   --section-accent: var(--accent-amber);
 }
 
-.board-games-panel__start-tile:nth-child(2) {
+.board-games-panel__start-tile--checkers {
   --section-accent: var(--accent-red);
 }
 

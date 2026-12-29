@@ -1,4 +1,4 @@
-import { CircleHelp, Clock, Cpu, Dumbbell, GraduationCap, Keyboard, Mic, Plug, ScrollText, Settings, Terminal, X } from "lucide-react";
+import { CircleHelp, Clock, Cpu, Dumbbell, GraduationCap, Keyboard, Mic, Plug, Plus, ScrollText, Settings, Terminal, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -64,6 +64,14 @@ const SECTIONS: HelpSection[] = [
     items: [
       phrase("Наборы карточек: вставьте список слов или соберите набор через Claude и учите его в разных режимах."),
       phrase("Слова с ошибками сами собираются в «Проблемные слова», а тренировка каждый день продолжает серию."),
+    ],
+  },
+  {
+    icon: <Plus size={18} />,
+    title: phrase("Быстрый доступ"),
+    items: [
+      phrase("Нажмите «+» в меню слева, чтобы закрепить игру, команду или раздел. Плюс есть и на самих карточках и плитках."),
+      phrase("Закреплённое можно перетаскивать, а крестик его убирает. Команды выполняются сразу, без перехода в раздел."),
     ],
   },
   {

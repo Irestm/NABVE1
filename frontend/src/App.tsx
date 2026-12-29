@@ -1,23 +1,7 @@
-import {
-  CalendarDays,
-  Camera,
-  Code2,
-  Edit3,
-  Gamepad2,
-  Hand,
-  Image as ImageIcon,
-  MessageCircle,
-  QrCode,
-  Ruler,
-  Target,
-  User,
-  Utensils,
-} from "lucide-react";
 import { useEffect, useState } from "react";
 import { BoardGameImageModal } from "./components/BoardGameImageModal";
 import { BoardGamesPanel } from "./components/BoardGamesPanel";
 import { CodeAnalysisPanel } from "./components/CodeAnalysisPanel";
-import { CollapsibleCard } from "./components/CollapsibleCard";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { CommandPanel } from "./components/CommandPanel";
 import { FitnessChatWidget } from "./components/FitnessChatWidget";
@@ -35,7 +19,6 @@ import { HelpCenter } from "./components/HelpCenter";
 import { MessagingPanel } from "./components/MessagingPanel";
 import { PlannerView } from "./components/PlannerView";
 import { PluginSuggestions } from "./components/PluginSuggestions";
-import type { Page } from "./components/Sidebar";
 import { Sidebar } from "./components/Sidebar";
 import { TextChat } from "./components/TextChat";
 import { TextEditingPanel } from "./components/TextEditingPanel";
@@ -58,6 +41,10 @@ import "./design/saas.css";
 import "./design/themes.css";
 import { phrase, serverText, t, useInterfaceLanguage } from "./i18n";
 import { LearningPage } from "./learning/LearningPage";
+import { FeatureCard } from "./quickPanel/FeatureCard";
+import { QuickPanelProvider } from "./quickPanel/QuickPanelProvider";
+import { CARDS } from "./quickPanel/catalog";
+import type { Page } from "./quickPanel/catalog";
 import { TeleprompterPage } from "./teleprompter/TeleprompterPage";
 import type { Phrase } from "./i18n";
 
@@ -106,7 +93,6 @@ export function App(): JSX.Element {
   const [voiceSpeaking, setVoiceSpeaking] = useState(false);
   const [designId, setDesignId] = useState<DesignId>(readStoredDesign);
   const [colorScheme, setColorScheme] = useColorScheme(getDesign(designId).colorScheme);
-  const [gamesOpenSignal, setGamesOpenSignal] = useState(0);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-assistant-theme", designId);
@@ -147,14 +133,13 @@ export function App(): JSX.Element {
   usePolling(pollStatus, STATUS_POLL_INTERVAL_MS);
 
   return (
-    <>
+    <QuickPanelProvider onNavigate={setActivePage}>
       <ThemeBackdrop state={displayState} designId={designId} />
       <BoardGameImageModal />
       <HelpCenter />
       <div className="app-shell">
         <Sidebar
           activePage={activePage}
-          onSelect={setActivePage}
           designId={designId}
           onDesignChange={handleDesignChange}
           colorScheme={colorScheme}
@@ -191,44 +176,39 @@ export function App(): JSX.Element {
                   detail={serverText(detail)}
                 />
 
-                <CollapsibleCard title={t("Текстовый ввод")} icon={<MessageCircle size={16} />} accent="blue" defaultOpen>
+                <FeatureCard feature={CARDS.textChat} defaultOpen>
                   <TextChat />
-                </CollapsibleCard>
+                </FeatureCard>
 
-                <CollapsibleCard title={t("Редактирование текста")} icon={<Edit3 size={16} />} accent="purple">
+                <FeatureCard feature={CARDS.textEditing}>
                   <TextEditingPanel />
-                </CollapsibleCard>
+                </FeatureCard>
 
-                <CollapsibleCard title={t("Анализ кода")} icon={<Code2 size={16} />} accent="blue">
+                <FeatureCard feature={CARDS.codeAnalysis}>
                   <CodeAnalysisPanel />
-                </CollapsibleCard>
+                </FeatureCard>
 
-                <CollapsibleCard title={t("Планировщик")} icon={<CalendarDays size={16} />} accent="amber">
+                <FeatureCard feature={CARDS.planner}>
                   <PlannerView />
-                </CollapsibleCard>
+                </FeatureCard>
 
-                <CollapsibleCard title={t("Генерация изображений")} icon={<ImageIcon size={16} />} accent="green">
+                <FeatureCard feature={CARDS.images}>
                   <ImageGenerationPanel />
-                </CollapsibleCard>
+                </FeatureCard>
 
-                <CollapsibleCard
-                  title={t("Настольные игры")}
-                  icon={<Gamepad2 size={16} />}
-                  accent="red"
-                  openSignal={gamesOpenSignal}
-                >
+                <FeatureCard feature={CARDS.games} contains="game:">
                   <BoardGamesPanel />
-                </CollapsibleCard>
+                </FeatureCard>
 
                 {isElectron() && (
-                  <CollapsibleCard title={t("Подключить телефон")} icon={<QrCode size={16} />} accent="cyan">
+                  <FeatureCard feature={CARDS.phone}>
                     <LanQrPanel />
-                  </CollapsibleCard>
+                  </FeatureCard>
                 )}
 
-                <CollapsibleCard title={t("Управление жестами")} icon={<Hand size={16} />} accent="green">
+                <FeatureCard feature={CARDS.gestureGuide}>
                   <GestureInfo />
-                </CollapsibleCard>
+                </FeatureCard>
 
                 <PluginSuggestions />
               </ErrorBoundary>
@@ -236,40 +216,35 @@ export function App(): JSX.Element {
           ) : activePage === "commands" ? (
             <div key="commands" className="app-page">
               <ErrorBoundary label={t("Системные команды")}>
-                <CommandPanel
-                  onNavigateToGames={() => {
-                    setActivePage("assistant");
-                    setTimeout(() => setGamesOpenSignal((n) => n + 1), 0);
-                  }}
-                />
+                <CommandPanel />
               </ErrorBoundary>
             </div>
           ) : activePage === "fitness" ? (
             <div key="fitness" className="app-page">
               <ErrorBoundary label={t("Фитнес")}>
-                <CollapsibleCard title={t("Профиль")} icon={<User size={16} />} accent="green" defaultOpen>
+                <FeatureCard feature={CARDS.profile} defaultOpen>
                   <FitnessPanel />
-                </CollapsibleCard>
+                </FeatureCard>
 
-                <CollapsibleCard title={t("Замеры")} icon={<Ruler size={16} />} accent="blue">
+                <FeatureCard feature={CARDS.measurements}>
                   <FitnessMeasurementsSection />
-                </CollapsibleCard>
+                </FeatureCard>
 
-                <CollapsibleCard title={t("Цели")} icon={<Target size={16} />} accent="purple">
+                <FeatureCard feature={CARDS.goals}>
                   <FitnessGoalsSection />
-                </CollapsibleCard>
+                </FeatureCard>
 
-                <CollapsibleCard title={t("Дневник питания")} icon={<Utensils size={16} />} accent="amber">
+                <FeatureCard feature={CARDS.meals}>
                   <FitnessMealDiary />
-                </CollapsibleCard>
+                </FeatureCard>
 
-                <CollapsibleCard title={t("Прогресс-фото")} icon={<Camera size={16} />} accent="red">
+                <FeatureCard feature={CARDS.photos}>
                   <FitnessProgressPhotoGallery />
-                </CollapsibleCard>
+                </FeatureCard>
 
-                <CollapsibleCard title={t("Чат с помощником")} icon={<MessageCircle size={16} />} accent="cyan">
+                <FeatureCard feature={CARDS.fitnessChat}>
                   <FitnessChatWidget />
-                </CollapsibleCard>
+                </FeatureCard>
               </ErrorBoundary>
             </div>
           ) : activePage === "learning" ? (
@@ -299,6 +274,6 @@ export function App(): JSX.Element {
           )}
         </div>
       </div>
-    </>
+    </QuickPanelProvider>
   );
 }

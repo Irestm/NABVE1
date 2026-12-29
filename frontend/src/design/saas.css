@@ -144,7 +144,6 @@ html .sidebar__brand-name {
 }
 
 html .sidebar__items {
-  flex: 1 1 auto;
   gap: 2px;
 }
 

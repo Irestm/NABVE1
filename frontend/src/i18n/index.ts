@@ -7,6 +7,7 @@ import { gesturesPhrases } from "./phrases/gestures";
 import { integrationsPhrases } from "./phrases/integrations";
 import { learningPhrases } from "./phrases/learning";
 import { onboardingPhrases } from "./phrases/onboarding";
+import { quickPanelPhrases } from "./phrases/quickPanel";
 import { serverPhrases } from "./phrases/server";
 import { settingsPhrases } from "./phrases/settings";
 import { teleprompterPhrases } from "./phrases/teleprompter";
@@ -24,6 +25,7 @@ export const PHRASES = {
   ...learningPhrases,
   ...teleprompterPhrases,
   ...onboardingPhrases,
+  ...quickPanelPhrases,
   ...serverPhrases,
   ...settingsPhrases,
 };

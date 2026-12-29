@@ -59,10 +59,10 @@ describe("ErrorBoundary", () => {
   it("упавшая карточка не роняет соседние", () => {
     render(
       <div>
-        <CollapsibleCard title="Сломанная" icon={null} accent="red" defaultOpen>
+        <CollapsibleCard title="Сломанная" icon={null} color="red" defaultOpen>
           <Flaky />
         </CollapsibleCard>
-        <CollapsibleCard title="Рабочая" icon={null} accent="green" defaultOpen>
+        <CollapsibleCard title="Рабочая" icon={null} color="green" defaultOpen>
           <p>соседняя карточка</p>
         </CollapsibleCard>
       </div>,

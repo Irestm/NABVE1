@@ -1,0 +1,47 @@
+.feature-card {
+  scroll-margin-top: 16px;
+}
+
+.pinnable {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+
+html .pin-button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg-panel);
+  box-shadow: none;
+  color: var(--text-dim);
+  opacity: 0.55;
+  transition: opacity var(--transition-fast), color var(--transition-fast);
+}
+
+html .pin-button:hover,
+html .pin-button:focus-visible {
+  border-color: var(--accent-blue);
+  background: var(--bg-panel);
+  color: var(--accent-blue);
+  opacity: 1;
+}
+
+html .pin-button--on {
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+  opacity: 1;
+}
+
+.pinnable > .pin-button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 1;
+}

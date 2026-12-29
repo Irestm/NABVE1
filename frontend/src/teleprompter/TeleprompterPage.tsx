@@ -5,6 +5,8 @@ import { Download, FileUp, Play, Plus, Trash2 } from "lucide-react";
 import { importDocument } from "../api/teleprompter";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { useTask } from "../hooks/useTask";
+import { PinButton } from "../quickPanel/PinButton";
+import { usePinTarget, useSyncPins } from "../quickPanel/context";
 import { t } from "../i18n";
 import { Prompter } from "./Prompter";
 import { PrompterPreview } from "./PrompterPreview";
@@ -107,6 +109,9 @@ export function TeleprompterPage(): JSX.Element {
       unsubscribe();
     };
   }, [desktop, reload]);
+
+  usePinTarget("script:", (key) => void run(() => open(Number(key))), scripts !== null && !busy && !live);
+  useSyncPins("script", scripts);
 
   const html = current?.content ?? "";
   const words = useMemo(() => countWords(html), [html]);
@@ -251,6 +256,10 @@ export function TeleprompterPage(): JSX.Element {
                   maxLength={200}
                   aria-label={t("Название")}
                   onChange={(event) => edit({ title: event.target.value })}
+                />
+                <PinButton
+                  pin={{ id: `script:${current.id}`, title: current.title || t("Без названия"), icon: null }}
+                  title={current.title}
                 />
                 <button
                   type="button"

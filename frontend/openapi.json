@@ -2661,6 +2661,35 @@
         ],
         "type": "object"
       },
+      "PinModel": {
+        "properties": {
+          "icon": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "pattern": "^(page|card|game|tool|command|integration|set|script):[A-Za-z0-9_-]{1,80}$",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "type": "object"
+      },
       "PowerSettingsUpdate": {
         "properties": {
           "gpu_on_battery": {
@@ -7550,6 +7579,71 @@
         },
         "tags": [
           "providers"
+        ]
+      }
+    },
+    "/api/quick-panel/pins": {
+      "get": {
+        "operationId": "list_pins_api_quick_panel_pins_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PinModel"
+                  },
+                  "type": "array"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "quick-panel"
+        ]
+      },
+      "put": {
+        "operationId": "save_pins_api_quick_panel_pins_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "items": {
+                  "$ref": "#/components/schemas/PinModel"
+                },
+                "maxItems": 40,
+                "type": "array"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PinModel"
+                  },
+                  "type": "array"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "quick-panel"
         ]
       }
     },

@@ -47,6 +47,7 @@ from modules.meeting_recorder.uow import MeetingRecordingUnitOfWork
 from modules.messaging.http_api import router as messaging_router
 from modules.network_access.http_api import router as network_router
 from modules.power_management.http_api import router as power_router
+from modules.quick_panel.http_api import router as quick_panel_router
 from modules.spotify_control.http_api import router as spotify_control_router
 from modules.telegram_userbot import client_manager as telegram_client_manager
 from modules.telegram_userbot.http_api import router as telegram_userbot_router
@@ -95,6 +96,7 @@ _ROUTERS: tuple[APIRouter, ...] = (
     fitness_tracker_router,
     flashcards_router,
     teleprompter_router,
+    quick_panel_router,
 )
 
 

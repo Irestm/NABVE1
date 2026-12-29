@@ -76,6 +76,7 @@
 }
 
 .tp-title {
+  align-items: center;
   display: flex;
   gap: 4px;
 }

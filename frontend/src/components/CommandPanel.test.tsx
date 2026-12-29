@@ -2,6 +2,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CommandButtonDescriptor, CommandParamField, CommandResponse } from "../types";
 import { CommandPanel } from "./CommandPanel";
+import { QuickPanelContext } from "../quickPanel/context";
+import type { QuickPanelState } from "../quickPanel/context";
 
 vi.mock("./GestureModeControl", () => ({ GestureModeControl: () => <span>жесты-заглушка</span> }));
 vi.mock("./DiscussionEndButton", () => ({ DiscussionEndButton: () => <span>дискуссия-заглушка</span> }));
@@ -239,8 +241,8 @@ describe("CommandPanel", () => {
     expect(commandRequests()[2]?.body).toEqual({ command: "toggle_timer", params: {} });
   });
 
-  it("запуск настольной игры переводит на вкладку игр", async () => {
-    const onNavigateToGames = vi.fn();
+  it("запуск настольной игры открывает текущую партию", async () => {
+    const open = vi.fn();
     buttons = [
       button("start_board_game", {
         label: "Режим игры",
@@ -248,10 +250,24 @@ describe("CommandPanel", () => {
         params_schema: [field("game", { type: "select", options: ["Шахматы", "Шашки"] })],
       }),
     ];
-    render(<CommandPanel onNavigateToGames={onNavigateToGames} />);
+    const panel: QuickPanelState = {
+      pins: null,
+      error: "",
+      target: null,
+      open,
+      take: () => false,
+      toggle: vi.fn(),
+      move: vi.fn(),
+      sync: vi.fn(),
+    };
+    render(
+      <QuickPanelContext.Provider value={panel}>
+        <CommandPanel />
+      </QuickPanelContext.Provider>,
+    );
     fireEvent.click(await screen.findByText("Режим игры"));
     fireEvent.click(screen.getByRole("button", { name: "Выполнить" }));
-    await waitFor(() => expect(onNavigateToGames).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(open).toHaveBeenCalledWith("game:current"));
     expect(commandRequests()[0]?.body).toEqual({ command: "start_board_game", params: { game: "Шахматы" } });
   });
 

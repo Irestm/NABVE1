@@ -5,6 +5,7 @@ import { t } from "../i18n";
 import { GameScreen } from "./flashcards/GameScreen";
 import { LibraryScreen } from "./flashcards/LibraryScreen";
 import { SetScreen } from "./flashcards/SetScreen";
+import { usePinTarget, useSyncPins } from "../quickPanel/context";
 import { useTask } from "../hooks/useTask";
 import "./LearningPage.css";
 
@@ -37,6 +38,14 @@ export function LearningPage(): JSX.Element {
     setGame(null);
     void reload().catch((failure: unknown) => console.error("Failed to refresh the flashcard sets:", failure));
   }, [reload]);
+
+  usePinTarget("set:", (key) => {
+    if (playing) {
+      leaveGame();
+    }
+    setSetId(Number(key));
+  });
+  useSyncPins("set", overview?.sets);
 
   function showLibrary(): void {
     setSetId(null);

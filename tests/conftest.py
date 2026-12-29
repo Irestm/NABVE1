@@ -104,3 +104,10 @@ def _isolate_teleprompter_storage(tmp_path_factory: pytest.TempPathFactory, monk
     from modules.teleprompter import uow
 
     monkeypatch.setattr(uow, "TELEPROMPTER_DB_PATH", tmp_path_factory.mktemp("teleprompter") / "teleprompter.db")
+
+
+@pytest.fixture(autouse=True)
+def _isolate_quick_panel_storage(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch) -> None:
+    from modules.quick_panel import uow
+
+    monkeypatch.setattr(uow, "QUICK_PANEL_DB_PATH", tmp_path_factory.mktemp("quick_panel") / "quick_panel.db")
