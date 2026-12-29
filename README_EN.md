@@ -44,9 +44,6 @@ Set up during onboarding. Say it, and the assistant stops responding to anything
 ### Languages
 The assistant understands and speaks Russian, Ukrainian and English, and replies in the language of your phrase. The interface language is chosen separately in "Settings → Profile". The first-run window is Russian-only.
 
-### Learning English
-The "Learning" section turns a link to an episode or film (or an `.srt` file) into cards with words, idioms and phrasal verbs at your level, plus tests and a listening quiz. An assistant next to it explains words and tells you whether a series is within your reach. Card translations are in Russian.
-
 ### Power, diagnostics, backups
 "Settings → Power" covers battery saving and unloading idle models. "Settings → Diagnostics" shows service states, builds a report archive for the developer (it is never sent by itself) and creates and restores database backups.
 

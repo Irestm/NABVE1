@@ -14,7 +14,6 @@ RUN npm run build:vite
 # image gets them as a single COPY without pip, caches or build leftovers.
 FROM python:3.12-slim-bookworm AS python-deps
 ARG TORCH_INDEX_URL=https://download.pytorch.org/whl/cpu
-ARG SPACY_MODEL=en_core_web_sm
 ENV VIRTUAL_ENV=/opt/venv \
     PATH=/opt/venv/bin:$PATH \
     PIP_DISABLE_PIP_VERSION_CHECK=1
@@ -24,8 +23,7 @@ RUN python -m venv "$VIRTUAL_ENV"
 # Silero TTS; TORCH_INDEX_URL is where pip finds that +cpu wheel.
 COPY requirements-cpu.lock .
 RUN --mount=type=cache,target=/root/.cache/pip \
-    pip install --require-hashes --extra-index-url "$TORCH_INDEX_URL" -r requirements-cpu.lock \
-    && python -m spacy download "$SPACY_MODEL"
+    pip install --require-hashes --extra-index-url "$TORCH_INDEX_URL" -r requirements-cpu.lock
 
 # Stage 3 — runtime.
 FROM python:3.12-slim-bookworm AS runtime
@@ -39,7 +37,7 @@ ARG GID=1000
 #   playerctl             -> pause/resume media (critical reminders)
 #   power-profiles-daemon -> powerprofilesctl client for power profiles
 #   libnotify-bin         -> desktop notifications (modules/calendar/notifier.py)
-#   ffmpeg                -> faster-whisper decoding, English listening clips
+#   ffmpeg                -> faster-whisper decoding
 #   libportaudio2         -> microphone capture (sounddevice)
 #   libasound2-plugins    -> ALSA -> host PulseAudio/PipeWire bridge (docker/asound.conf)
 #   libreoffice           -> office suite bridge and file conversion

@@ -93,18 +93,6 @@ def _isolate_providers_config(tmp_path_factory: pytest.TempPathFactory, monkeypa
 
 
 @pytest.fixture(autouse=True)
-def _isolate_english_learning_storage(
-    tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    from modules.english_learning import listening, subtitle_store, uow
-
-    root = tmp_path_factory.mktemp("english_learning")
-    monkeypatch.setattr(uow, "ENGLISH_DB_PATH", root / "english_learning.db")
-    monkeypatch.setattr(subtitle_store, "SUBTITLES_DIR", root / "subtitles")
-    monkeypatch.setattr(listening, "CLIPS_DIR", root / "listening")
-
-
-@pytest.fixture(autouse=True)
 def _isolate_flashcards_storage(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch) -> None:
     from modules.flashcards import uow
 

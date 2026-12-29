@@ -340,390 +340,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/english/assistant/analyze": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["analyze_title_api_english_assistant_analyze_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/english/assistant/threads": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["list_threads_api_english_assistant_threads_get"];
-        put?: never;
-        post: operations["create_thread_api_english_assistant_threads_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/english/assistant/threads/{thread_id}/messages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["list_messages_api_english_assistant_threads__thread_id__messages_get"];
-        put?: never;
-        post: operations["post_message_api_english_assistant_threads__thread_id__messages_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/english/assistant/titles/{title_id}/above-level": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["above_level_api_english_assistant_titles__title_id__above_level_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/english/assistant/titles/{title_id}/generate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["generate_title_cards_api_english_assistant_titles__title_id__generate_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/english/cards/{card_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["delete_card_api_english_cards__card_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/english/credentials": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_credentials_status_api_english_credentials_get"];
-        put: operations["put_credentials_api_english_credentials_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/english/episodes/{episode_id}/cards": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_episode_cards_api_english_episodes__episode_id__cards_get"];
-        put?: never;
-        post: operations["start_card_generation_api_english_episodes__episode_id__cards_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/english/episodes/{episode_id}/listening": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_listening_quiz_api_english_episodes__episode_id__listening_get"];
-        put?: never;
-        post: operations["create_listening_quiz_api_english_episodes__episode_id__listening_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/english/episodes/{episode_id}/listening/clips/{cue_index}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_listening_clip_api_english_episodes__episode_id__listening_clips__cue_index__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/english/episodes/{episode_id}/reanalyze": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["reanalyze_episode_api_english_episodes__episode_id__reanalyze_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/english/episodes/{episode_id}/sessions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["start_session_api_english_episodes__episode_id__sessions_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/english/episodes/{episode_id}/stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_episode_stats_api_english_episodes__episode_id__stats_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/english/episodes/{episode_id}/words": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_episode_words_api_english_episodes__episode_id__words_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/english/filters/{scope}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_filter_api_english_filters__scope__get"];
-        put: operations["put_filter_api_english_filters__scope__put"];
-        post?: never;
-        delete: operations["delete_filter_api_english_filters__scope__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/english/import": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["import_from_link_api_english_import_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/english/import/srt": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["import_srt_api_english_import_srt_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/english/jobs/{job_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_job_api_english_jobs__job_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/english/library": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_library_api_english_library_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/english/reanalyze": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["reanalyze_library_api_english_reanalyze_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/english/sessions/{session_id}/answers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["post_answer_api_english_sessions__session_id__answers_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/english/sessions/{session_id}/finish": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["finish_session_api_english_sessions__session_id__finish_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/english/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_module_settings_api_english_settings_get"];
-        put: operations["put_module_settings_api_english_settings_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/english/ui-settings/{key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_ui_setting_api_english_ui_settings__key__get"];
-        put: operations["put_ui_setting_api_english_ui_settings__key__put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/fitness/chat": {
         parameters: {
             query?: never;
@@ -2280,20 +1896,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        AboveLevelWord: {
-            count: number;
-            lemma: string;
-            level: string;
-        };
-        ActionModel: {
-            kind?: string | null;
-            /** @default  */
-            title?: string;
-            title_id?: number | null;
-            /** @enum {string} */
-            type: "difficulty_check" | "difficulty_general";
-            year?: number | null;
-        };
         ActionRequest: {
             /** @enum {string} */
             action: "flip" | "next" | "prev" | "choose" | "answer" | "dont_know" | "hint" | "override" | "continue" | "pick" | "check";
@@ -2320,31 +1922,6 @@ export interface components {
                 [key: string]: boolean;
             };
             order: ("gemini" | "chatgpt" | "deepseek" | "grok")[];
-        };
-        AnalyzeBody: {
-            kind?: string | null;
-            title: string;
-            year?: number | null;
-        };
-        AnalyzeResult: {
-            /** @default  */
-            message: string;
-            options: string[];
-            /** @enum {string} */
-            status: "analyzed" | "needs_input";
-            title_id: number | null;
-        };
-        AnswerBody: {
-            answer: string;
-            card_id: number;
-            /** @enum {string} */
-            mode: "choice" | "input";
-        };
-        AnswerModel: {
-            correct: boolean;
-            exact: boolean;
-            expected: string[];
-            matched: string | null;
         };
         ApiKeyRequest: {
             api_key: string;
@@ -2405,23 +1982,6 @@ export interface components {
             trigger_phrase: string;
             url?: string | null;
         };
-        Body_import_srt_api_english_import_srt_post: {
-            episode?: number | null;
-            episode_title?: string | null;
-            file: string;
-            /**
-             * @default series
-             * @enum {string}
-             */
-            kind?: "series" | "movie";
-            /** @default 20 */
-            part_minutes?: number;
-            season?: number | null;
-            series_title: string;
-            /** @default true */
-            split_movie?: boolean;
-            year?: number | null;
-        };
         Body_log_fitness_meal_photo_api_fitness_meals_photo_post: {
             note?: string | null;
             photo: string;
@@ -2445,44 +2005,14 @@ export interface components {
             rewrite_with_ai?: boolean;
             site_url: string;
         };
-        CardModel: {
-            /** @default false */
-            archived: boolean;
-            /** @enum {string} */
-            category: "core" | "extra";
-            cefr: string | null;
-            cefr_source: ("list" | "lexicon" | "ai") | null;
-            confidence: number | null;
-            definition_en: string;
-            episode_id: number;
-            example: string;
-            id: number;
-            /**
-             * @default word
-             * @enum {string}
-             */
-            kind: "word" | "phrasal_verb" | "idiom" | "collocation" | "slang";
-            lemma: string;
-            literal_translation: string | null;
-            pos: string;
-            sense_label: string | null;
-            surface_form: string | null;
-            timestamp_ms: number;
-            translations_ru: string[];
-            word: string;
-        };
         CardsView: {
             flipped: boolean;
             position: number;
             total: number;
-            word: components["schemas"]["modules__flashcards__views__WordModel"];
+            word: components["schemas"]["WordModel"];
         };
         ClaudeKeyStatusResponse: {
             key_configured: boolean;
-        };
-        ClipModel: {
-            audio_base64: string;
-            mime: string;
         };
         CommandButtonDescriptor: {
             dangerous: boolean;
@@ -2534,24 +2064,6 @@ export interface components {
             approved?: boolean;
             token: string;
         };
-        ContextModel: {
-            /** @default true */
-            answered?: boolean;
-            card_id?: number | null;
-            /**
-             * @default en_ru
-             * @enum {string}
-             */
-            direction?: "en_ru" | "ru_en";
-            episode_id?: number | null;
-            mistake_card_ids?: number[];
-            /**
-             * @default library
-             * @enum {string}
-             */
-            screen?: "library" | "episode" | "learn";
-            title_id?: number | null;
-        };
         ConversationTurnResponse: {
             /** @enum {string} */
             role: "user" | "assistant";
@@ -2564,17 +2076,6 @@ export interface components {
             lang?: string | null;
             text: string;
             title: string;
-        };
-        CredentialsStatusModel: {
-            opensubtitles_account: boolean;
-            opensubtitles_api_key: boolean;
-            tmdb: boolean;
-        };
-        CredentialsUpdate: {
-            opensubtitles_api_key?: string | null;
-            opensubtitles_password?: string | null;
-            opensubtitles_username?: string | null;
-            tmdb_api_key?: string | null;
         };
         CustomCommandListResponse: {
             commands: components["schemas"]["CustomCommandResponse"][];
@@ -2595,9 +2096,6 @@ export interface components {
             original_text: string;
             run_at: string;
         };
-        DeletedModel: {
-            deleted: boolean;
-        };
         DiagnosticsOverview: {
             app_version: string;
             services: components["schemas"]["ServiceHealthResponse"][];
@@ -2606,35 +2104,6 @@ export interface components {
             /** @default true */
             done: boolean;
         };
-        EpisodeModel: {
-            /** @default 0 */
-            card_count: number;
-            code: string;
-            /** @default  */
-            display_name: string;
-            end_ms: number | null;
-            episode: number | null;
-            /** @default false */
-            has_override: boolean;
-            id: number;
-            part: number | null;
-            /** @default 0 */
-            phrases: number;
-            season: number | null;
-            /** @enum {string} */
-            source: "youtube" | "opensubtitles" | "manual" | "ai_guess";
-            start_ms: number | null;
-            title: string | null;
-            title_id: number;
-            /** @default 0 */
-            word_count: number;
-            /** @default 0 */
-            words: number;
-        };
-        ExampleModel: {
-            text: string;
-            timestamp_ms: number;
-        };
         FeedbackModel: {
             also: string[];
             pairs: components["schemas"]["PairResultModel"][];
@@ -2642,21 +2111,7 @@ export interface components {
             streak: number | null;
             /** @enum {string} */
             verdict: "correct" | "wrong" | "accepted";
-            word: components["schemas"]["modules__flashcards__views__WordModel"] | null;
-        };
-        FilterModel: {
-            include_unleveled: boolean;
-            levels: ("A1" | "A2" | "B1" | "B2")[];
-            /** @enum {string} */
-            mwe_mode: "follow_levels" | "always";
-        };
-        FilterViewModel: {
-            include_unleveled: boolean;
-            levels: ("A1" | "A2" | "B1" | "B2")[];
-            /** @enum {string} */
-            mwe_mode: "follow_levels" | "always";
-            /** @enum {string} */
-            source: "global" | "title" | "episode";
+            word: components["schemas"]["WordModel"] | null;
         };
         FitnessBioProfileResponse: {
             age: number | null;
@@ -2763,9 +2218,6 @@ export interface components {
             prompt: string;
             source: string;
         };
-        GenerateResult: {
-            jobs: number;
-        };
         GestureCalibrationState: {
             done: boolean;
             instruction: string;
@@ -2786,19 +2238,6 @@ export interface components {
         GithubStatusResponse: {
             pat_configured: boolean;
         };
-        GuessModel: {
-            episode: number | null;
-            is_youtube: boolean;
-            kind: ("series" | "movie") | null;
-            page_title: string | null;
-            season: number | null;
-            series_title: string | null;
-            year: number | null;
-        };
-        HardWordModel: {
-            card: components["schemas"]["CardModel"];
-            mistakes: number;
-        };
         HTTPValidationError: {
             detail?: components["schemas"]["ValidationError"][];
         };
@@ -2813,29 +2252,6 @@ export interface components {
             /** @enum {string} */
             status: "created" | "extended" | "limit";
             title: string;
-        };
-        ImportResponse: {
-            episode: components["schemas"]["EpisodeModel"];
-            episodes: components["schemas"]["EpisodeModel"][];
-            job: components["schemas"]["JobModel"] | null;
-            title: components["schemas"]["TitleModel"];
-            words: components["schemas"]["modules__english_learning__http_api__WordModel"][];
-        };
-        JobModel: {
-            created: number;
-            done: number;
-            episode_id: number;
-            error: string | null;
-            id: number;
-            /**
-             * @default cards
-             * @enum {string}
-             */
-            phase: "expressions" | "cards";
-            skipped: number;
-            /** @enum {string} */
-            state: "running" | "done" | "failed";
-            total: number;
         };
         LanAccessState: {
             active: boolean;
@@ -2868,7 +2284,7 @@ export interface components {
             portion: number;
             portions: number;
             problem_run: boolean;
-            problem_words: components["schemas"]["modules__flashcards__views__WordModel"][];
+            problem_words: components["schemas"]["WordModel"][];
             question: components["schemas"]["QuestionModel"] | null;
             right: number;
             streak: number;
@@ -2879,51 +2295,6 @@ export interface components {
             from_square: string;
             label: string;
             to_square: string;
-        };
-        LibraryResponse: {
-            cefr_attribution: string;
-            lexicon_attribution: string;
-            titles: components["schemas"]["TitleModel"][];
-        };
-        LinkImportBody: {
-            /** @default false */
-            allow_ai_guess?: boolean;
-            episode?: number | null;
-            kind?: ("series" | "movie") | null;
-            /** @default 20 */
-            part_minutes?: number;
-            season?: number | null;
-            series_title?: string | null;
-            /** @default true */
-            split_movie?: boolean;
-            tmdb_id?: number | null;
-            url: string;
-            year?: number | null;
-        };
-        LinkImportResponse: {
-            imported: components["schemas"]["ImportResponse"] | null;
-            needs_input: components["schemas"]["NeedsInputModel"] | null;
-            /** @enum {string} */
-            status: "imported" | "needs_input";
-        };
-        ListeningQuestionModel: {
-            correct_index: number;
-            cue_index: number;
-            end_ms: number;
-            /** @enum {string} */
-            kind: "who" | "meaning" | "next";
-            line: string;
-            options: string[];
-            question: string;
-            start_ms: number;
-        };
-        ListeningQuizModel: {
-            episode_id: number;
-            questions: components["schemas"]["ListeningQuestionModel"][];
-            video_name: string;
-        };
-        ListeningStartBody: {
-            video_path: string;
         };
         MatchView: {
             mistakes: number;
@@ -2982,25 +2353,6 @@ export interface components {
             set_ids: number[];
             title?: string | null;
         };
-        MessageCreate: {
-            action?: components["schemas"]["ActionModel"] | null;
-            /** @default  */
-            content?: string;
-            context?: components["schemas"]["ContextModel"];
-            /** @default false */
-            regenerate?: boolean;
-        };
-        MessageModel: {
-            content: string;
-            id: number;
-            meta: {
-                [key: string]: unknown;
-            } | null;
-            /** @enum {string} */
-            role: "user" | "assistant";
-            /** Format: date-time */
-            ts: string;
-        };
         MessagingIncomingRequest: {
             sender_identifier: string;
             sender_label: string;
@@ -3029,50 +2381,7 @@ export interface components {
             disputable: boolean;
             expected: string;
             given: string;
-            word: components["schemas"]["modules__flashcards__views__WordModel"];
-        };
-        modules__english_learning__http_api__WordModel: {
-            /** @enum {string} */
-            category: "core" | "extra";
-            cefr: string | null;
-            count: number;
-            example: string;
-            /** @default [] */
-            examples: components["schemas"]["ExampleModel"][];
-            id: number | null;
-            /**
-             * @default word
-             * @enum {string}
-             */
-            kind: "word" | "phrasal_verb" | "idiom" | "collocation" | "slang";
-            lemma: string;
-            pos: string;
-            surface: string;
-            timestamp_ms: number;
-        };
-        modules__flashcards__views__WordModel: {
-            definition: string;
-            id: number;
-            term: string;
-        };
-        ModuleSettingsModel: {
-            allow_answer_hints: boolean;
-            /** @enum {string} */
-            user_level: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
-        };
-        ModuleSettingsUpdate: {
-            allow_answer_hints?: boolean | null;
-            user_level?: ("A1" | "A2" | "B1" | "B2" | "C1" | "C2") | null;
-        };
-        NeedsInputModel: {
-            alternatives: string[];
-            guess: components["schemas"]["GuessModel"];
-            /** @enum {string} */
-            kind: "details" | "series" | "title" | "subtitles";
-            message: string;
-            missing: string[];
-            options: components["schemas"]["ShowOptionModel"][];
-            problems: string[];
+            word: components["schemas"]["WordModel"];
         };
         NewDayModel: {
             achievement_emoji: string | null;
@@ -3092,7 +2401,7 @@ export interface components {
         };
         PairResultModel: {
             correct: boolean;
-            word: components["schemas"]["modules__flashcards__views__WordModel"];
+            word: components["schemas"]["WordModel"];
         };
         PartsModel: {
             learn: number;
@@ -3195,18 +2504,6 @@ export interface components {
             prompt: string;
             speech_card_id: number | null;
         };
-        ReanalyzeAllModel: {
-            archived: number;
-            candidates: number;
-            failed: string[];
-            restored: number;
-        };
-        ReanalyzeModel: {
-            archived: number;
-            candidates: number;
-            job: components["schemas"]["JobModel"] | null;
-            restored: number;
-        };
         /** @enum {string} */
         RecordingStatus: "uploading" | "processing" | "ready" | "error";
         ReportRequest: {
@@ -3236,27 +2533,6 @@ export interface components {
             /** @enum {string} */
             state: "running" | "stopped" | "degraded" | "failed";
         };
-        SessionModel: {
-            episode_id: number;
-            id: number;
-            settings: {
-                [key: string]: unknown;
-            };
-        };
-        SessionStartBody: {
-            /**
-             * @default en_ru
-             * @enum {string}
-             */
-            direction?: "en_ru" | "ru_en";
-            /**
-             * @default mixed
-             * @enum {string}
-             */
-            mode?: "choice" | "input" | "mixed";
-            /** @default true */
-            shuffle?: boolean;
-        };
         SetDetailsModel: {
             parts: components["schemas"]["PartsModel"];
             summary: components["schemas"]["SetSummaryModel"];
@@ -3279,17 +2555,6 @@ export interface components {
             id: number;
             learned: boolean;
             term: string;
-        };
-        ShowOptionModel: {
-            /**
-             * @default series
-             * @enum {string}
-             */
-            kind: "series" | "movie";
-            name: string;
-            poster_url: string | null;
-            tmdb_id: number;
-            year: number | null;
         };
         ShutdownAccepted: {
             ok: boolean;
@@ -3323,25 +2588,6 @@ export interface components {
             mode: "cards" | "deep" | "review" | "reviewin" | "test" | "match" | "study" | "general";
             /** @default 0 */
             set_id?: number;
-        };
-        StatsModel: {
-            episode_id: number;
-            expressions_per_1000: number;
-            lemma_count: number;
-            lemmas_by_level: {
-                [key: string]: number;
-            };
-            non_english_share: number;
-            off_list_share: number;
-            token_count: number;
-            tokens_by_level: {
-                [key: string]: number;
-            };
-            top_above_b2: [
-                string,
-                number
-            ][];
-            words_per_minute: number;
         };
         StatusResponse: {
             active_module_context: string | null;
@@ -3383,11 +2629,6 @@ export interface components {
             pair: number | null;
             selected: boolean;
             text: string;
-        };
-        SummaryModel: {
-            hard_words: components["schemas"]["HardWordModel"][];
-            mistakes: number;
-            session_id: number;
         };
         /** @enum {string} */
         SummaryStatus: "pending" | "generating" | "done" | "error" | "skipped";
@@ -3435,7 +2676,7 @@ export interface components {
         };
         TestView: {
             can_override: boolean;
-            missed: components["schemas"]["modules__flashcards__views__WordModel"][];
+            missed: components["schemas"]["WordModel"][];
             position: number;
             question: components["schemas"]["QuestionModel"] | null;
             score: number;
@@ -3449,45 +2690,10 @@ export interface components {
         TextRequest: {
             text: string;
         };
-        ThreadCreate: {
-            /**
-             * @default english
-             * @constant
-             */
-            module?: "english";
-            /** @enum {string} */
-            scope: "library" | "episode";
-            /** @default 0 */
-            scope_id?: number;
-        };
-        ThreadModel: {
-            /** Format: date-time */
-            created_at: string;
-            id: number;
-            module: string;
-            scope: string;
-            scope_id: number;
-        };
         TileModel: {
             done: boolean;
             selected: boolean;
             text: string;
-        };
-        TitleModel: {
-            display_name: string;
-            episodes: components["schemas"]["EpisodeModel"][];
-            /** @default false */
-            has_override: boolean;
-            id: number;
-            imdb_id: string | null;
-            /** @enum {string} */
-            kind: "series" | "movie";
-            name: string;
-            /** @default 0 */
-            phrases: number;
-            /** @default 0 */
-            words: number;
-            year: number | null;
         };
         TranscribeResponse: {
             text: string;
@@ -3523,13 +2729,6 @@ export interface components {
             profile: components["schemas"]["VoiceProfile"];
             /** @enum {string} */
             status: "idle" | "running" | "done" | "failed";
-        };
-        UiSettingModel: {
-            key: string;
-            value: unknown;
-        };
-        UiSettingUpdate: {
-            value: unknown;
         };
         UIVisibilityRequest: {
             action: ("show" | "hide") | null;
@@ -3570,6 +2769,11 @@ export interface components {
             status: components["schemas"]["CommandStatus"] | null;
             token: string | null;
             transcribed_text: string;
+        };
+        WordModel: {
+            definition: string;
+            id: number;
+            term: string;
         };
         WordPressJobStatusResponse: {
             edit_url: string | null;
@@ -4243,970 +3447,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    analyze_title_api_english_assistant_analyze_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AnalyzeBody"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AnalyzeResult"];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_threads_api_english_assistant_threads_get: {
-        parameters: {
-            query?: {
-                module?: string;
-                scope?: string;
-                scope_id?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ThreadModel"][];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_thread_api_english_assistant_threads_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ThreadCreate"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ThreadModel"];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_messages_api_english_assistant_threads__thread_id__messages_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                thread_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MessageModel"][];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    post_message_api_english_assistant_threads__thread_id__messages_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                thread_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MessageCreate"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    above_level_api_english_assistant_titles__title_id__above_level_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                title_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AboveLevelWord"][];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    generate_title_cards_api_english_assistant_titles__title_id__generate_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                title_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GenerateResult"];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_card_api_english_cards__card_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                card_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeletedModel"];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_credentials_status_api_english_credentials_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CredentialsStatusModel"];
-                };
-            };
-        };
-    };
-    put_credentials_api_english_credentials_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CredentialsUpdate"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CredentialsStatusModel"];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_episode_cards_api_english_episodes__episode_id__cards_get: {
-        parameters: {
-            query?: {
-                include_archived?: boolean;
-            };
-            header?: never;
-            path: {
-                episode_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CardModel"][];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    start_card_generation_api_english_episodes__episode_id__cards_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                episode_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JobModel"];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_listening_quiz_api_english_episodes__episode_id__listening_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                episode_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ListeningQuizModel"];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_listening_quiz_api_english_episodes__episode_id__listening_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                episode_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ListeningStartBody"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ListeningQuizModel"];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_listening_clip_api_english_episodes__episode_id__listening_clips__cue_index__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                cue_index: number;
-                episode_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ClipModel"];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    reanalyze_episode_api_english_episodes__episode_id__reanalyze_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                episode_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReanalyzeModel"];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    start_session_api_english_episodes__episode_id__sessions_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                episode_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SessionStartBody"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SessionModel"];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_episode_stats_api_english_episodes__episode_id__stats_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                episode_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StatsModel"];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_episode_words_api_english_episodes__episode_id__words_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                episode_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["modules__english_learning__http_api__WordModel"][];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_filter_api_english_filters__scope__get: {
-        parameters: {
-            query?: {
-                scope_id?: number | null;
-            };
-            header?: never;
-            path: {
-                scope: "global" | "title" | "episode";
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FilterViewModel"];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    put_filter_api_english_filters__scope__put: {
-        parameters: {
-            query?: {
-                scope_id?: number | null;
-            };
-            header?: never;
-            path: {
-                scope: "global" | "title" | "episode";
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FilterModel"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FilterViewModel"];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_filter_api_english_filters__scope__delete: {
-        parameters: {
-            query?: {
-                scope_id?: number | null;
-            };
-            header?: never;
-            path: {
-                scope: "global" | "title" | "episode";
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FilterViewModel"];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    import_from_link_api_english_import_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LinkImportBody"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LinkImportResponse"];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    import_srt_api_english_import_srt_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["Body_import_srt_api_english_import_srt_post"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ImportResponse"];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_job_api_english_jobs__job_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                job_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JobModel"];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_library_api_english_library_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LibraryResponse"];
-                };
-            };
-        };
-    };
-    reanalyze_library_api_english_reanalyze_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReanalyzeAllModel"];
-                };
-            };
-        };
-    };
-    post_answer_api_english_sessions__session_id__answers_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                session_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AnswerBody"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AnswerModel"];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    finish_session_api_english_sessions__session_id__finish_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                session_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SummaryModel"];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_module_settings_api_english_settings_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ModuleSettingsModel"];
-                };
-            };
-        };
-    };
-    put_module_settings_api_english_settings_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ModuleSettingsUpdate"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ModuleSettingsModel"];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_ui_setting_api_english_ui_settings__key__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UiSettingModel"];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    put_ui_setting_api_english_ui_settings__key__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UiSettingUpdate"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UiSettingModel"];
                 };
             };
             422: {

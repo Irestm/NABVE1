@@ -649,30 +649,6 @@ export const serverPhrases = {
     "Можна відстежувати не більше ніж {count} контактів.",
     "You can watch at most {count} contacts.",
   ],
-  "Ни один ИИ-провайдер не ответил: {error}": [
-    "Жоден ШІ-провайдер не відповів: {error}",
-    "No AI provider answered: {error}",
-  ],
-  "Задача не найдена": [
-    "Завдання не знайдено",
-    "The task was not found",
-  ],
-  "Карточка не найдена": [
-    "Картку не знайдено",
-    "The card was not found",
-  ],
-  "Квиз ещё не создан": [
-    "Квіз ще не створено",
-    "The quiz has not been created yet",
-  ],
-  "Статистика эпизода ещё не посчитана": [
-    "Статистику епізоду ще не пораховано",
-    "The episode statistics are not ready yet",
-  ],
-  "Файл субтитров слишком большой": [
-    "Файл субтитрів завеликий",
-    "The subtitle file is too large",
-  ],
   "Тайтл {id} не найден": [
     "Тайтл {id} не знайдено",
     "Title {id} was not found",
@@ -681,173 +657,13 @@ export const serverPhrases = {
     "Тред {id} не знайдено",
     "Chat {id} was not found",
   ],
-  "Пустое сообщение": [
-    "Порожнє повідомлення",
-    "Empty message",
-  ],
   "Эпизод {id} не найден": [
     "Епізод {id} не знайдено",
     "Episode {id} was not found",
   ],
-  "Карточка {id} не из этой сессии": [
-    "Картка {id} не з цієї сесії",
-    "Card {id} is not from this session",
-  ],
   "Сессия {id} не найдена": [
     "Сесію {id} не знайдено",
     "Session {id} was not found",
-  ],
-  "В эпизоде ещё нет карточек": [
-    "В епізоді ще немає карток",
-    "The episode has no cards yet",
-  ],
-  "Скачанный словарь CEFR-J пуст или в неожиданном формате.": [
-    "Завантажений словник CEFR-J порожній або в неочікуваному форматі.",
-    "The downloaded CEFR-J word list is empty or has an unexpected format.",
-  ],
-  "ffmpeg не смог вырезать реплику из видео": [
-    "ffmpeg не зміг вирізати репліку з відео",
-    "ffmpeg could not cut the line from the video",
-  ],
-  "Видеофайл не найден": [
-    "Відеофайл не знайдено",
-    "The video file was not found",
-  ],
-  "В субтитрах слишком мало реплик для квиза": [
-    "У субтитрах замало реплік для квізу",
-    "The subtitles have too few lines for a quiz",
-  ],
-  "Для этого эпизода нет настоящих субтитров — listening-квиз недоступен": [
-    "Для цього епізоду немає справжніх субтитрів — listening-квіз недоступний",
-    "This episode has no real subtitles, so the listening quiz is not available",
-  ],
-  "ИИ не смог составить вопросы — попробуйте ещё раз": [
-    "ШІ не зміг скласти запитання — спробуйте ще раз",
-    "The AI could not write the questions, try again",
-  ],
-  "Не установлен ffmpeg": [
-    "Не встановлено ffmpeg",
-    "ffmpeg is not installed",
-  ],
-  "Файл субтитров эпизода не найден": [
-    "Файл субтитрів епізоду не знайдено",
-    "The episode's subtitle file was not found",
-  ],
-  "Это не похоже на видеофайл": [
-    "Це не схоже на відеофайл",
-    "This does not look like a video file",
-  ],
-  "Квиз для этого эпизода ещё не создан": [
-    "Квіз для цього епізоду ще не створено",
-    "The quiz for this episode has not been created yet",
-  ],
-  "Такой реплики нет в квизе": [
-    "Такої репліки немає у квізі",
-    "There is no such line in the quiz",
-  ],
-  "OpenSubtitles отклонил ключ или логин": [
-    "OpenSubtitles відхилив ключ або логін",
-    "OpenSubtitles rejected the key or username",
-  ],
-  "Для скачивания нужен логин и пароль OpenSubtitles": [
-    "Для завантаження потрібні логін і пароль OpenSubtitles",
-    "Downloads need an OpenSubtitles username and password",
-  ],
-  "OpenSubtitles вернул {status}": [
-    "OpenSubtitles повернув {status}",
-    "OpenSubtitles returned {status}",
-  ],
-  "OpenSubtitles недоступен: {error}": [
-    "OpenSubtitles недоступний: {error}",
-    "OpenSubtitles is not available: {error}",
-  ],
-  "Не удалось скачать файл субтитров ({status})": [
-    "Не вдалося завантажити файл субтитрів ({status})",
-    "Could not download the subtitle file ({status})",
-  ],
-  "OpenSubtitles не вернул ссылку на файл": [
-    "OpenSubtitles не повернув посилання на файл",
-    "OpenSubtitles returned no file link",
-  ],
-  "Исчерпан дневной лимит скачиваний OpenSubtitles": [
-    "Вичерпано денний ліміт завантажень OpenSubtitles",
-    "The daily OpenSubtitles download limit is used up",
-  ],
-  "Файл субтитров эпизода не найден — импортируйте серию заново": [
-    "Файл субтитрів епізоду не знайдено — імпортуйте серію знову",
-    "The episode's subtitle file was not found, import the episode again",
-  ],
-  "Для серии нужны номер сезона и серии": [
-    "Для серії потрібні номер сезону та серії",
-    "An episode needs season and episode numbers",
-  ],
-  "Не указано название сериала": [
-    "Не вказано назву серіалу",
-    "No series title was given",
-  ],
-  "Не указано название фильма": [
-    "Не вказано назву фільму",
-    "No film title was given",
-  ],
-  "Сезон и серия не могут быть отрицательными": [
-    "Сезон і серія не можуть бути від'ємними",
-    "Season and episode cannot be negative",
-  ],
-  "Уровень должен быть от A1 до C2": [
-    "Рівень має бути від A1 до C2",
-    "The level must be from A1 to C2",
-  ],
-  "В субтитрах не найдено ни одной реплики": [
-    "У субтитрах не знайдено жодної репліки",
-    "No lines were found in the subtitles",
-  ],
-  "В файле не найдено ни одной реплики": [
-    "У файлі не знайдено жодної репліки",
-    "No lines were found in the file",
-  ],
-  "Файл не похож на субтитры .srt": [
-    "Файл не схожий на субтитри .srt",
-    "The file does not look like .srt subtitles",
-  ],
-  "TMDB отклонил ключ": [
-    "TMDB відхилив ключ",
-    "TMDB rejected the key",
-  ],
-  "TMDB вернул {status}": [
-    "TMDB повернув {status}",
-    "TMDB returned {status}",
-  ],
-  "TMDB недоступен: {error}": [
-    "TMDB недоступний: {error}",
-    "TMDB is not available: {error}",
-  ],
-  "TMDB: не найдено": [
-    "TMDB: не знайдено",
-    "TMDB: not found",
-  ],
-  "YouTube: не удалось получить данные ролика ({error})": [
-    "YouTube: не вдалося отримати дані ролика ({error})",
-    "YouTube: could not get the video data ({error})",
-  ],
-  "Не удалось скачать субтитры YouTube: {error}": [
-    "Не вдалося завантажити субтитри YouTube: {error}",
-    "Could not download the YouTube subtitles: {error}",
-  ],
-  "У ролика нет английских субтитров": [
-    "У ролика немає англійських субтитрів",
-    "The video has no English subtitles",
-  ],
-  "Подходит": [
-    "Підходить",
-    "Suits you",
-  ],
-  "Подходит с усилием": [
-    "Підходить із зусиллям",
-    "Suits you with effort",
-  ],
-  "Пока рано": [
-    "Поки зарано",
-    "Too early",
   ],
   "Установить распространённую программу по имени (app) через пакетный менеджер системы (apt/dnf/pacman/flatpak/snap/winget). Установка идёт в фоне с голосовым отчётом.": [
     "Встановити поширену програму за назвою через пакетний менеджер системи (apt/dnf/pacman/flatpak/snap/winget). Встановлення триває у фоні з голосовим звітом.",

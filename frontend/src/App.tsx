@@ -29,7 +29,6 @@ import { FitnessProgressPhotoGallery } from "./components/FitnessProgressPhotoGa
 import { ImageGenerationPanel } from "./components/ImageGenerationPanel";
 import { IntegrationsPanel } from "./components/IntegrationsPanel";
 import { ProvidersPanel } from "./components/ProvidersPanel";
-import { LearningPage } from "./learning/LearningPage";
 import { GestureInfo } from "./components/GestureInfo";
 import { LanQrPanel } from "./components/LanQrPanel";
 import { HelpCenter } from "./components/HelpCenter";
@@ -269,12 +268,6 @@ export function App(): JSX.Element {
                 <CollapsibleCard title={t("Чат с помощником")} icon={<MessageCircle size={16} />} accent="cyan">
                   <FitnessChatWidget />
                 </CollapsibleCard>
-              </ErrorBoundary>
-            </div>
-          ) : activePage === "learning" ? (
-            <div key="learning" className="app-page">
-              <ErrorBoundary label={t("Обучение")}>
-                <LearningPage />
               </ErrorBoundary>
             </div>
           ) : activePage === "providers" ? (

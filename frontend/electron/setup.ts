@@ -483,9 +483,6 @@ export async function runSetup(onProgress: (progress: SetupProgress) => void): P
     });
   }
 
-  onProgress({ step: "Скачиваю языковую модель...", percent: 70 });
-  await runCommand("spacy download", venvPython, ["-m", "spacy", "download", "en_core_web_sm"]);
-
   onProgress({ step: "Устанавливаю браузерный движок...", percent: 75 });
   await runCommand("playwright install", venvPython, ["-m", "playwright", "install", "chromium"]);
 

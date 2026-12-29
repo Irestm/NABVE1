@@ -35,7 +35,7 @@ beforeEach(() => {
         return new Response(JSON.stringify({ restore_id: "new", restarting }), { status: 202 });
       }
       if (init?.method === "POST") {
-        backups = [BACKUP, { ...BACKUP, name: "english_learning--1--manual.db", database: "english_learning" }];
+        backups = [BACKUP, { ...BACKUP, name: "flashcards--1--manual.db", database: "flashcards" }];
       }
       return new Response(JSON.stringify({ backups, last_restore: lastRestore }), { status: 200 });
     }),

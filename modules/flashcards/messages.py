@@ -27,7 +27,7 @@ NO_PAIRS = Message(
 NO_BLOCKS = Message(
     "Не нашёл ни одного блока «НАБОР: название» с парами «слово - перевод»",
     "Не знайшов жодного блоку «НАБІР: назва» з парами «слово - переклад»",
-    "No “НАБОР: title” block with “word - translation” pairs found",
+    "No titled set blocks with “word - translation” pairs found",
 )
 TOO_MANY_SETS = Message(
     "Можно иметь до {limit} наборов — удалите лишние",

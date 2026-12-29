@@ -101,14 +101,6 @@ export const onboardingPhrases = {
     "Без ключів відповідає локальна модель (Ollama), якщо її встановлено.",
     "Without keys, the local model (Ollama) answers if it is installed.",
   ],
-  "Английский по сериалам и фильмам: вставьте ссылку или файл .srt — NABVE выберет слова и выражения и соберёт квиз.": [
-    "Англійська за серіалами й фільмами: вставте посилання або файл .srt — NABVE вибере слова й вирази та збере квіз.",
-    "English from shows and films: paste a link or an .srt file and NABVE picks words and phrases and builds a quiz.",
-  ],
-  "Боковой ассистент объясняет слова и фразы прямо во время урока.": [
-    "Бічний асистент пояснює слова й фрази просто під час уроку.",
-    "The side assistant explains words and phrases right during the lesson.",
-  ],
   "Профиль, замеры, цели, дневник питания, прогресс-фото и чат с помощником — в разделе «Фитнес».": [
     "Профіль, заміри, цілі, щоденник харчування, прогрес-фото й чат із помічником — у розділі «Фітнес».",
     "Profile, measurements, goals, meal diary, progress photos and a helper chat — in “Fitness”.",

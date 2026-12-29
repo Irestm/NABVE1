@@ -33,7 +33,6 @@ from modules.custom_commands.http_api import router as custom_commands_router
 from modules.database_backups.http_api import router as database_backups_router
 from modules.delayed_execution.http_api import router as delayed_execution_router
 from modules.diagnostics.http_api import router as diagnostics_router
-from modules.english_learning.http_api import router as english_router
 from modules.figma_control.http_api import router as figma_control_router
 from modules.fitness_tracker.http_api import router as fitness_tracker_router
 from modules.flashcards.http_api import router as flashcards_router
@@ -67,7 +66,6 @@ _SHUTDOWN_BROWSERS_TIMEOUT_SECONDS = 2.0
 
 _ROUTERS: tuple[APIRouter, ...] = (
     providers_router,
-    english_router,
     lifecycle_router,
     power_router,
     network_router,

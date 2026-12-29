@@ -10,7 +10,7 @@ const RESTART_TIMEOUT_MS = 120000;
 
 const DATABASE_LABELS: Record<string, Phrase> = {
   assistant: phrase("Основная база"),
-  english_learning: phrase("Обучение"),
+  flashcards: phrase("Обучение"),
   ai_bridge_state: phrase("Состояние провайдеров ИИ"),
 };
 

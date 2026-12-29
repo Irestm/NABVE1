@@ -46,7 +46,6 @@ _FORBIDDEN_IMPORTS: tuple[str, ...] = (
     "core.browser_cookie_import",
     "modules.ai_bridge.providers.keys",
     "modules.spotify_control.token_store",
-    "modules.english_learning.credentials",
     "modules.user_profile.crypto",
     "modules.gmail.login",
     "modules.gmail.client",

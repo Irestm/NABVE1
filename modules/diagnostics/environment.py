@@ -31,7 +31,6 @@ _PACKAGES: tuple[str, ...] = (
     "opencv-contrib-python",
     "numpy",
     "sounddevice",
-    "spacy",
     "google-genai",
     "anthropic",
     "openai",

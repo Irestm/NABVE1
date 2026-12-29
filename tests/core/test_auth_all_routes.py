@@ -21,9 +21,7 @@ client: TestClient = TestClient(app)
 EXPECTED_UNAUTHENTICATED_API_PATHS: frozenset[str] = frozenset({"/api/spotify/callback"})
 EXPECTED_NON_API_HTTP_PATHS: frozenset[str] = frozenset()
 EXPECTED_ROUTER_PREFIXES: tuple[str, ...] = (
-    "/api/english/",
-    "/api/english/assistant/",
-    "/api/english/ui-settings/",
+    "/api/flashcards/",
     "/api/providers",
     "/api/power",
     "/api/diagnostics",
