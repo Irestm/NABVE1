@@ -2,13 +2,26 @@ import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Check, Plus, X } from "lucide-react";
-import { listCommandButtons } from "../api/client";
+import { listCommandButtons, listCustomCommands } from "../api/client";
 import { getOverview } from "../api/flashcards";
 import type { StoredPin } from "../api/quickPanel";
 import { listScripts } from "../api/teleprompter";
 import { t } from "../i18n";
 import { isElectron } from "../platform/electronAdapter";
-import { CARDS, GAMES, INTEGRATIONS, PAGES, PROBLEM_WORDS, TOOLS, featureTitle, resolveFeature, toPin } from "./catalog";
+import {
+  CARDS,
+  GAMES,
+  GENERAL_TRAINING,
+  INTEGRATIONS,
+  PAGES,
+  PROBLEM_WORDS,
+  SETTINGS,
+  TOOLS,
+  customPin,
+  featureTitle,
+  resolveFeature,
+  toPin,
+} from "./catalog";
 import type { Feature } from "./catalog";
 import { useQuickPanel } from "./context";
 
@@ -18,6 +31,7 @@ interface DynamicPins {
   commands: StoredPin[];
   sets: StoredPin[];
   scripts: StoredPin[];
+  custom: StoredPin[];
   incomplete: boolean;
 }
 
@@ -27,7 +41,7 @@ interface Choice {
   title: string;
 }
 
-const NOTHING_LOADED: DynamicPins = { commands: [], sets: [], scripts: [], incomplete: false };
+const NOTHING_LOADED: DynamicPins = { commands: [], sets: [], scripts: [], custom: [], incomplete: false };
 
 function valueOf<T>(result: PromiseSettledResult<T[]>): T[] {
   if (result.status === "fulfilled") {
@@ -38,10 +52,11 @@ function valueOf<T>(result: PromiseSettledResult<T[]>): T[] {
 }
 
 async function loadDynamicPins(): Promise<DynamicPins> {
-  const [commands, sets, scripts] = await Promise.allSettled([
+  const [commands, sets, scripts, custom] = await Promise.allSettled([
     listCommandButtons(),
     getOverview().then((overview) => overview.sets),
     listScripts(),
+    listCustomCommands(),
   ]);
   return {
     commands: valueOf(commands)
@@ -49,7 +64,8 @@ async function loadDynamicPins(): Promise<DynamicPins> {
       .map((item) => ({ id: `command:${item.name}`, title: item.label, icon: item.icon })),
     sets: valueOf(sets).map((item) => ({ id: `set:${item.id}`, title: item.title, icon: null })),
     scripts: valueOf(scripts).map((item) => ({ id: `script:${item.id}`, title: item.title, icon: null })),
-    incomplete: [commands, sets, scripts].some((result) => result.status === "rejected"),
+    custom: valueOf(custom).map(customPin),
+    incomplete: [commands, sets, scripts, custom].some((result) => result.status === "rejected"),
   };
 }
 
@@ -97,9 +113,11 @@ export function PinPicker({ onClose }: { onClose: () => void }): JSX.Element {
         title: t("Команды"),
         choices: toChoices([...Object.values(TOOLS).map(toPin), ...dynamic.commands]),
       },
-      { title: t("Наборы карточек"), choices: toChoices([toPin(PROBLEM_WORDS), ...dynamic.sets]) },
+      { title: t("Мои команды"), choices: toChoices(dynamic.custom) },
+      { title: t("Наборы карточек"), choices: toChoices([toPin(PROBLEM_WORDS), toPin(GENERAL_TRAINING), ...dynamic.sets]) },
       { title: t("Тексты суфлёра"), choices: toChoices(dynamic.scripts) },
       { title: t("Интеграции"), choices: toChoices(INTEGRATIONS.map(toPin)) },
+      { title: t("Настройки"), choices: toChoices(Object.values(SETTINGS).map(toPin)) },
     ],
     [dynamic],
   );

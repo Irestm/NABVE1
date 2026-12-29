@@ -148,7 +148,12 @@ def select_voice(speaker: str) -> None:
 
 
 async def _resolve_and_dispatch(
-    dispatcher: CommandDispatcher, text: str, input_language: str, response_language: str
+    dispatcher: CommandDispatcher,
+    text: str,
+    input_language: str,
+    response_language: str,
+    *,
+    match_custom: bool = True,
 ) -> tuple[str, CommandStatus | None, str | None]:
     """The interpret -> plugin match -> ai_router -> dispatch pipeline shared
     by process_voice_query (text from Whisper transcription) and
@@ -165,25 +170,17 @@ async def _resolve_and_dispatch(
         if scheduled is not None:
             return scheduled
 
+    custom_match = custom_commands_registry.match(text) if match_custom else None
     parts = multi_command_parser.split_commands(text, input_language)
-    if (
-        len(parts) > 1
-        and custom_commands_registry.match(text) is None
-        and not one_command(text, parts, input_language, interpret)
-    ):
+    if len(parts) > 1 and custom_match is None and not one_command(text, parts, input_language, interpret):
         return await _resolve_and_dispatch_multi(dispatcher, parts, input_language, response_language)
 
     text_to_interpret = text
     reply_text: str | None = None
     command: Command | None = None
 
-    custom_match = custom_commands_registry.match(text)
     if custom_match is not None:
-        needs_confirmation = (
-            custom_match.action_type in (ActionType.LAUNCH_APP, ActionType.TEXT_INSTRUCTION)
-            and custom_commands_registry.requires_confirmation()
-        )
-        if needs_confirmation:
+        if custom_commands_registry.needs_confirmation(custom_match):
             reply_text = t(msg.CUSTOM_COMMAND_NEEDS_DESKTOP, response_language, phrase=custom_match.trigger_phrase)
         elif custom_match.action_type is ActionType.TEXT_INSTRUCTION:
             text_to_interpret = custom_match.action_payload.get("instruction", "")
@@ -529,7 +526,9 @@ async def process_voice_confirmation(
     )
 
 
-async def process_text_query(dispatcher: CommandDispatcher, text: str, language: str | None = None) -> VoiceQueryResult:
+async def process_text_query(
+    dispatcher: CommandDispatcher, text: str, language: str | None = None, *, match_custom: bool = True
+) -> VoiceQueryResult:
     """Typed-text counterpart of process_voice_query, for the desktop UI's
     keyboard input box: skips audio decoding and speech recognition
     entirely since the text is already known, but resolves it through the
@@ -557,7 +556,9 @@ async def process_text_query(dispatcher: CommandDispatcher, text: str, language:
         )
 
     with language_scope(response_language):
-        reply_text, status, token = await _resolve_and_dispatch(dispatcher, text, input_language, response_language)
+        reply_text, status, token = await _resolve_and_dispatch(
+            dispatcher, text, input_language, response_language, match_custom=match_custom
+        )
 
     record_user(text, "text")
     record_assistant(reply_text, "text")

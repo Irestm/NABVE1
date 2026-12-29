@@ -576,6 +576,13 @@ export async function listCustomCommands(): Promise<CustomCommand[]> {
   return response.commands;
 }
 
+export function runCustomCommand(commandId: string, approved: boolean): Promise<CommandResponse> {
+  return requestJson<CommandResponse>(`/api/custom_commands/${encodeURIComponent(commandId)}/run`, {
+    method: "POST",
+    body: jsonBody<"CustomCommandRunRequest">({ approved, language: interfaceLanguage() }),
+  });
+}
+
 export interface SaveCustomCommandInput {
   commandId?: string | undefined;
   triggerPhrase: string;

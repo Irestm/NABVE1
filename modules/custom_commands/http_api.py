@@ -1,10 +1,22 @@
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
-from core.models import CustomCommandListResponse, CustomCommandResponse
+from core.api.deps import DispatcherDep
+from core.dispatcher import UnknownCommandError
+from core.i18n import language_scope, t
+from core.models import (
+    CommandResponse,
+    CommandStatus,
+    CustomCommandListResponse,
+    CustomCommandResponse,
+    CustomCommandRunRequest,
+)
+from core.voice import messages as voice_messages
+from core.voice import web_pipeline
 from modules.custom_commands import dispatcher as custom_commands_registry
 from modules.custom_commands import service_layer as custom_commands_service_layer
 from modules.custom_commands.domain import ActionType
@@ -108,3 +120,37 @@ async def delete_custom_command(command_id: str) -> dict[str, bool]:
         raise HTTPException(status_code=404, detail=f"Unknown custom command: {command_id}")
     custom_commands_registry.refresh()
     return {"removed": True}
+
+
+@router.post("/api/custom_commands/{command_id}/run", response_model=CommandResponse)
+async def run_custom_command(
+    dispatcher: DispatcherDep, command_id: str, request: CustomCommandRunRequest
+) -> CommandResponse:
+    command = await asyncio.to_thread(custom_commands_service_layer.get_command, CustomCommandsUnitOfWork(), command_id)
+    if command is None:
+        raise HTTPException(status_code=404, detail=f"Unknown custom command: {command_id}")
+
+    name = custom_commands_registry.dispatcher_command_name(command.id)
+    if not request.approved and await asyncio.to_thread(custom_commands_registry.needs_confirmation, command):
+        return CommandResponse(
+            status=CommandStatus.CONFIRMATION_REQUIRED,
+            command=name,
+            message=t(voice_messages.RUN_CUSTOM_COMMAND, request.language, phrase=command.trigger_phrase),
+        )
+
+    if command.action_type is ActionType.TEXT_INSTRUCTION:
+        result = await web_pipeline.process_text_query(
+            dispatcher, command.action_payload.get("instruction", ""), request.language, match_custom=False
+        )
+        return CommandResponse(
+            status=result.status or CommandStatus.EXECUTED,
+            command=name,
+            message=result.reply_text,
+            token=result.token,
+        )
+
+    try:
+        with language_scope(request.language):
+            return await dispatcher.dispatch(name, {})
+    except UnknownCommandError as exc:
+        raise HTTPException(status_code=404, detail=f"Unknown command: {exc}") from exc

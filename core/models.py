@@ -314,6 +314,11 @@ class CustomCommandListResponse(BaseModel):
     commands: list[CustomCommandResponse]
 
 
+class CustomCommandRunRequest(BaseModel):
+    approved: bool = False
+    language: str = "ru"
+
+
 class BoardGameStartRequest(BaseModel):
     kind: str
     difficulty: str | None = None

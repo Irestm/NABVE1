@@ -6,7 +6,7 @@ import { t } from "../i18n";
 import { PROBLEM_WORDS, kindOf, pageOf } from "./catalog";
 import type { Page } from "./catalog";
 import { QuickPanelContext } from "./context";
-import type { QuickPanelState } from "./context";
+import type { QuickPanelState, SyncedItem, SyncedKind } from "./context";
 
 const RETRY_MS = 3000;
 const MAX_PINS = 40;
@@ -82,13 +82,12 @@ export function QuickPanelProvider({ onNavigate, children }: QuickPanelProviderP
   const open = useCallback(
     (id: string): void => {
       const page = pageOf(id);
-      if (!page) {
-        return;
-      }
       const next = kindOf(id) === "page" ? null : id;
       pendingTarget.current = next;
       setTarget(next);
-      onNavigate(page);
+      if (page) {
+        onNavigate(page);
+      }
     },
     [onNavigate],
   );
@@ -135,7 +134,7 @@ export function QuickPanelProvider({ onNavigate, children }: QuickPanelProviderP
   );
 
   const sync = useCallback(
-    (kind: "set" | "script", items: { id: number; title: string }[]): void => {
+    (kind: SyncedKind, items: SyncedItem[]): void => {
       const current = latest.current;
       if (!current) {
         return;

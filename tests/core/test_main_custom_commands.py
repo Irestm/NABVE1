@@ -1,13 +1,16 @@
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 
+from core.api.deps import get_dispatcher
 from core.config import settings
 from core.main import app
+from core.models import CommandResponse, CommandStatus
 from modules.custom_commands import http_api
 from modules.custom_commands import service_layer as custom_commands_service_layer
 from modules.custom_commands.uow import CustomCommandsUnitOfWork
@@ -288,3 +291,67 @@ def test_custom_commands_require_auth(attachments_dir: Path) -> None:
     assert client.get(URL).status_code == 401
     assert client.post(URL, data={"trigger_phrase": "x", "action_type": "open_link", "url": "u"}).status_code == 401
     assert client.delete(f"{URL}/abc").status_code == 401
+
+
+def _run(command_id: str, approved: bool = False) -> Any:
+    return client.post(f"{URL}/{command_id}/run", json={"approved": approved, "language": "ru"}, headers=AUTH)
+
+
+@pytest.fixture
+def confirmation(monkeypatch: pytest.MonkeyPatch) -> dict[str, bool]:
+    setting: dict[str, bool] = {"on": False}
+    monkeypatch.setattr(http_api.custom_commands_registry, "requires_confirmation", lambda: setting["on"])
+    return setting
+
+
+def test_run_unknown_command_is_404(attachments_dir: Path, refresh: RefreshCounter) -> None:
+    assert _run("missing").status_code == 404
+
+
+def test_run_app_waits_for_approval_only_when_the_setting_is_on(
+    attachments_dir: Path, refresh: RefreshCounter, confirmation: dict[str, bool]
+) -> None:
+    created = _create({"trigger_phrase": "игра", "action_type": "launch_app", "executable_path": "/opt/game"}).json()
+    ran: list[str] = []
+
+    async def fake_dispatch(name: str, params: dict[str, Any]) -> CommandResponse:
+        ran.append(name)
+        return CommandResponse(status=CommandStatus.EXECUTED, command=name, message="готово")
+
+    app.dependency_overrides[get_dispatcher] = lambda: SimpleNamespace(dispatch=fake_dispatch)
+    try:
+        confirmation["on"] = True
+        asked = _run(created["id"]).json()
+        assert (asked["status"], asked["token"], asked["message"]) == (
+            "confirmation_required",
+            None,
+            "Выполнить «игра»?",
+        )
+        assert ran == []
+        assert _run(created["id"], approved=True).json()["message"] == "готово"
+        confirmation["on"] = False
+        assert _run(created["id"]).json()["status"] == "executed"
+    finally:
+        app.dependency_overrides.pop(get_dispatcher)
+    assert ran == [f"custom_{created['id']}"] * 2
+
+
+def test_run_text_instruction_goes_through_the_text_pipeline(
+    attachments_dir: Path,
+    refresh: RefreshCounter,
+    confirmation: dict[str, bool],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    created = _create(
+        {"trigger_phrase": "погода", "action_type": "text_instruction", "instruction": "погода в Киеве"}
+    ).json()
+    asked: list[tuple[str, bool]] = []
+
+    async def fake_query(_dispatcher: Any, text: str, language: str, *, match_custom: bool) -> Any:
+        asked.append((text, match_custom))
+        return SimpleNamespace(status=None, reply_text="Солнечно.", token=None)
+
+    monkeypatch.setattr(http_api.web_pipeline, "process_text_query", fake_query)
+    body = _run(created["id"]).json()
+    assert (body["status"], body["message"]) == ("executed", "Солнечно.")
+    assert asked == [("погода в Киеве", False)]

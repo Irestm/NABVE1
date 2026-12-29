@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AppWindow,
   Image as ImageIcon,
@@ -17,6 +17,9 @@ import { ConfirmDialog } from "./ConfirmDialog";
 import "./CustomCommandsPanel.css";
 import { phrase, t } from "../i18n";
 import type { Phrase } from "../i18n";
+import { PinButton } from "../quickPanel/PinButton";
+import { customPin } from "../quickPanel/catalog";
+import { useSyncPins } from "../quickPanel/context";
 
 const WAKE_PHRASE_KEY = "wake_phrase";
 const TRAY_HIDE_PHRASE_KEY = "tray_hide_phrase";
@@ -139,6 +142,12 @@ export function CustomCommandsPanel(): JSX.Element {
       cancelled = true;
     };
   }, []);
+
+  const pinItems = useMemo(
+    () => (loaded ? commands.map((command) => ({ id: command.id, title: customPin(command).title })) : null),
+    [commands, loaded],
+  );
+  useSyncPins("custom", pinItems);
 
   async function handleSaveWakePhrase(): Promise<void> {
     const normalized = wakePhraseInput.trim().toLowerCase();
@@ -400,6 +409,7 @@ export function CustomCommandsPanel(): JSX.Element {
                     {preview && ` — ${preview}`}
                   </span>
                 </div>
+                <PinButton pin={customPin(command)} title={command.trigger_phrase} />
                 <div className="custom-commands-panel__card-actions">
                   <button type="button" onClick={() => openEditForm(command)} title={t("Редактировать")}>
                     <Pencil size={16} />

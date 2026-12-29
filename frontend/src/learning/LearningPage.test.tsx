@@ -1,6 +1,8 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Game, Overview, Question, SetDetails } from "../api/flashcards";
+import { QuickPanel } from "../quickPanel/QuickPanel";
+import { QuickPanelProvider } from "../quickPanel/QuickPanelProvider";
 import { LearningPage } from "./LearningPage";
 
 type Reply = unknown;
@@ -113,6 +115,22 @@ async function openGame(game: Game): Promise<void> {
   fireEvent.click(await screen.findByRole("button", { name: "Продолжить" }));
 }
 
+async function openPinnedTraining(): Promise<void> {
+  replies["GET /api/quick-panel/pins"] = [[{ id: "training:general", title: "Проверить все слова", icon: null }]];
+  render(
+    <QuickPanelProvider onNavigate={vi.fn()}>
+      <QuickPanel />
+      <LearningPage />
+    </QuickPanelProvider>,
+  );
+  const panel = screen.getByRole("region", { name: "Быстрый доступ" });
+  fireEvent.click(await within(panel).findByRole("button", { name: "Проверить все слова" }));
+}
+
+function starts(): (Record<string, unknown> | null)[] {
+  return calls.filter((call) => call.method === "POST" && call.path.endsWith("/game")).map((call) => call.body);
+}
+
 function actions(): (Record<string, unknown> | null)[] {
   return calls.filter((call) => call.path.endsWith("/game/actions")).map((call) => call.body);
 }
@@ -221,5 +239,34 @@ describe("LearningPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Удалить" }));
     await waitFor(() => expect(calls.some((call) => call.method === "DELETE")).toBe(true));
     expect(await screen.findByText("Наборы карточек")).toBeTruthy();
+  });
+
+  it("закреплённая проверка всех слов запускает общую тренировку", async () => {
+    reply("GET", "/game", learnGame(5, question({ prompt: "pear" })));
+    reply("POST", "/game", learnGame(1, question(), { variant: "general", set_id: 0 }));
+    await openPinnedTraining();
+    expect(await screen.findByLabelText("Ваш ответ")).toBeTruthy();
+    expect(screen.getByText("apple")).toBeTruthy();
+    expect(starts()).toEqual([{ mode: "general", set_id: 0 }]);
+  });
+
+  it("закреплённая проверка всех слов после итогов начинается заново", async () => {
+    const general = { variant: "general", set_id: 0 } as const;
+    reply("GET", "/game", learnGame(5, question({ prompt: "pear" }), general));
+    reply("POST", "/game/actions", learnGame(6, null, general));
+    reply("POST", "/game", learnGame(7, question({ prompt: "plum" }), general));
+    await openPinnedTraining();
+    fireEvent.click(await screen.findByRole("button", { name: "Не знаю" }));
+    await waitFor(() => expect(screen.queryByText("pear")).toBeNull());
+    fireEvent.click(screen.getByRole("button", { name: "Проверить все слова" }));
+    expect(await screen.findByText("plum")).toBeTruthy();
+    expect(starts()).toEqual([{ mode: "general", set_id: 0 }]);
+  });
+
+  it("закреплённая проверка всех слов продолжает незаконченную", async () => {
+    reply("GET", "/game", learnGame(5, question({ prompt: "pear" }), { variant: "general", set_id: 0 }));
+    await openPinnedTraining();
+    expect(await screen.findByText("pear")).toBeTruthy();
+    expect(starts()).toEqual([]);
   });
 });

@@ -1,6 +1,9 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { StoredPin } from "../api/quickPanel";
 import type { DesignDefinition } from "../design/types";
+import { QuickPanel } from "../quickPanel/QuickPanel";
+import { QuickPanelProvider } from "../quickPanel/QuickPanelProvider";
 import { SettingsPanel } from "./SettingsPanel";
 
 vi.mock("../design/registry", async () => {
@@ -28,6 +31,7 @@ let facts: Record<string, string>;
 let failCommands: Set<string>;
 let claudeStatuses: Array<Record<string, unknown>>;
 let extractedKeys: string[] = [];
+let pins: StoredPin[] = [];
 
 function jsonResponse(body: unknown, status: number = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -43,10 +47,17 @@ beforeEach(() => {
   failCommands = new Set<string>();
   claudeStatuses = [{ loggedIn: false, error: "not logged in" }];
   extractedKeys = [];
+  pins = [{ id: "settings:voice", title: "Голос", icon: null }];
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input) === "/api/quick-panel/pins") {
+        if (init?.method === "PUT") {
+          pins = JSON.parse(String(init.body)) as StoredPin[];
+        }
+        return jsonResponse(pins);
+      }
       if (String(input) !== "/api/command") {
         return jsonResponse({}, 404);
       }
@@ -84,6 +95,17 @@ afterEach(() => {
 function openPanel(onDesignChange: (id: string) => void = vi.fn()): void {
   render(<SettingsPanel designId="saas" onDesignChange={onDesignChange} />);
   fireEvent.click(screen.getByRole("button", { name: "Настройки ассистента" }));
+}
+
+async function openPinnedVoiceTab(): Promise<void> {
+  render(
+    <QuickPanelProvider onNavigate={vi.fn()}>
+      <QuickPanel />
+      <SettingsPanel designId="saas" onDesignChange={vi.fn()} />
+    </QuickPanelProvider>,
+  );
+  fireEvent.click(await screen.findByRole("button", { name: "Голос · настройки" }));
+  await screen.findByRole("dialog", { name: "Настройки" });
 }
 
 function settingsDialog(): HTMLElement {
@@ -268,5 +290,23 @@ describe("SettingsPanel", () => {
     });
     expect(await screen.findByText("Claude подключён (a@b.c)")).toBeTruthy();
     expect(commandCalls.filter((call) => call.command === "claude_cli_status")).toHaveLength(3);
+  });
+
+  it("закреплённая вкладка открывает окно сразу на ней", async () => {
+    await openPinnedVoiceTab();
+    expect(within(settingsDialog()).getByText("voice-stub")).toBeTruthy();
+    expect(within(settingsDialog()).getByRole("button", { name: "Голос" }).className).toContain("settings-panel__tab--active");
+  });
+
+  it("плюс в шапке закрепляет текущую вкладку", async () => {
+    await openPinnedVoiceTab();
+    tab("Питание");
+    fireEvent.click(
+      within(settingsDialog()).getByRole("button", { name: "Закрепить в быстром доступе: Питание · настройки" }),
+    );
+    await waitFor(() => expect(pins.map((pin) => pin.id)).toEqual(["settings:voice", "settings:power"]));
+    expect(
+      within(settingsDialog()).getByRole("button", { name: "Убрать из быстрого доступа: Питание · настройки" }),
+    ).toBeTruthy();
   });
 });

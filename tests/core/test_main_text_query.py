@@ -42,7 +42,12 @@ def recorder(monkeypatch: pytest.MonkeyPatch, app_state: AppStateSetter) -> Reco
     app_state("dispatcher", fake_dispatcher)
 
     async def fake_resolve(
-        dispatcher: CommandDispatcher, text: str, input_language: str, response_language: str
+        dispatcher: CommandDispatcher,
+        text: str,
+        input_language: str,
+        response_language: str,
+        *,
+        match_custom: bool = True,
     ) -> tuple[str, str | None, str | None]:
         state.resolve_calls.append((text, input_language))
         if state.error is not None:

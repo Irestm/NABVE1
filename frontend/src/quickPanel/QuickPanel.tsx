@@ -5,6 +5,7 @@ import { Plus, X } from "lucide-react";
 import { listCommandButtons } from "../api/client";
 import type { StoredPin } from "../api/quickPanel";
 import { useCommandRunner } from "../components/useCommandRunner";
+import { useCustomCommandRunner } from "../components/useCustomCommandRunner";
 import { t } from "../i18n";
 import { isElectron } from "../platform/electronAdapter";
 import { PinPicker } from "./PinPicker";
@@ -31,12 +32,14 @@ function visiblePins(pins: StoredPin[]): VisiblePin[] {
 export function QuickPanel(): JSX.Element | null {
   const panel = useQuickPanel();
   const runner = useCommandRunner();
+  const custom = useCustomCommandRunner();
   const [picking, setPicking] = useState(false);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
   const [failure, setFailure] = useState("");
   const { resultMessage, resultError, clear } = runner;
-  const problem = failure || resultError;
-  const notice = problem || resultMessage;
+  const { clear: clearCustom } = custom;
+  const problem = failure || resultError || custom.error;
+  const notice = problem || resultMessage || custom.message;
 
   useEffect(() => {
     if (!notice) {
@@ -45,9 +48,10 @@ export function QuickPanel(): JSX.Element | null {
     const timer = setTimeout(() => {
       setFailure("");
       clear();
+      clearCustom();
     }, NOTICE_MS);
     return () => clearTimeout(timer);
-  }, [clear, notice]);
+  }, [clear, clearCustom, notice]);
 
   if (!panel) {
     return null;
@@ -56,7 +60,6 @@ export function QuickPanel(): JSX.Element | null {
   const items = visiblePins(pins ?? []);
 
   async function runCommand(name: string): Promise<void> {
-    setFailure("");
     try {
       const command = (await listCommandButtons()).find((item) => item.name === name);
       if (command) {
@@ -70,9 +73,17 @@ export function QuickPanel(): JSX.Element | null {
     }
   }
 
-  function activate(id: string): void {
-    if (kindOf(id) === "command") {
+  function activate({ id, title }: StoredPin): void {
+    const kind = kindOf(id);
+    if (kind === "command" || kind === "custom") {
+      setFailure("");
+      clear();
+      clearCustom();
+    }
+    if (kind === "command") {
       void runCommand(keyOf(id));
+    } else if (kind === "custom") {
+      custom.start(keyOf(id), title);
     } else {
       open(id);
     }
@@ -146,7 +157,7 @@ export function QuickPanel(): JSX.Element | null {
                 className="sidebar__item quick-panel__open"
                 style={{ "--item-accent": feature.color } as CSSProperties}
                 title={title}
-                onClick={() => activate(pin.id)}
+                onClick={() => activate(pin)}
                 onKeyDown={(event) => onKeyDown(event, index)}
               >
                 <span className="sidebar__item-icon" aria-hidden="true">
@@ -170,6 +181,7 @@ export function QuickPanel(): JSX.Element | null {
 
       {picking && <PinPicker onClose={() => setPicking(false)} />}
       {runner.dialog}
+      {custom.dialog}
       {notice &&
         createPortal(
           <p className={`quick-panel__notice${problem ? " quick-panel__notice--bad" : ""}`} role="status">

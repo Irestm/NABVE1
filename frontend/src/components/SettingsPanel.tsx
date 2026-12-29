@@ -14,8 +14,12 @@ import { PowerSettingsPanel } from "./PowerSettingsPanel";
 import { VoiceSettingsPanel } from "./VoiceSettingsPanel";
 import type { DesignId } from "../design/types";
 import "./SettingsPanel.css";
-import { INTERFACE_LANGUAGES, setInterfaceLanguage, t, useInterfaceLanguage } from "../i18n";
+import { INTERFACE_LANGUAGES, setInterfaceLanguage, show, t, useInterfaceLanguage } from "../i18n";
 import type { InterfaceLanguage } from "../i18n";
+import { PinButton } from "../quickPanel/PinButton";
+import { SETTINGS, featureTitle, isSettingsTab, toPin } from "../quickPanel/catalog";
+import type { SettingsTab } from "../quickPanel/catalog";
+import { usePinTarget } from "../quickPanel/context";
 
 const ASSISTANT_NAME_KEY = "assistant_name";
 const ABOUT_ME_KEY = "about_me";
@@ -25,8 +29,6 @@ type Gender = "male" | "female";
 const DEFAULT_GENDER: Gender = "male";
 const CLAUDE_LOGIN_POLL_MS = 3000;
 const CLAUDE_LOGIN_POLL_MAX_ATTEMPTS = 40;
-
-type SettingsTab = "design" | "profile" | "voice" | "personality" | "power" | "code" | "diagnostics";
 
 interface ClaudeAuthStatus {
   loggedIn: boolean;
@@ -73,6 +75,15 @@ export function SettingsPanel({
   const [claudeChecking, setClaudeChecking] = useState(false);
   const [claudeLoggingIn, setClaudeLoggingIn] = useState(false);
   const claudePollTimeout = useRef<number | null>(null);
+
+  function openTab(key: string): void {
+    if (isSettingsTab(key)) {
+      setTab(key);
+      setOpen(true);
+    }
+  }
+
+  usePinTarget("settings:", openTab);
 
   useEffect(() => {
     if (!open || loaded) {
@@ -266,6 +277,7 @@ export function SettingsPanel({
           <div className="settings-panel">
             <div className="settings-panel__header">
               <h2>{t("Настройки")}</h2>
+              <PinButton pin={toPin(SETTINGS[tab])} title={featureTitle(SETTINGS[tab])} />
               <button
                 type="button"
                 className="settings-panel__close"
@@ -277,55 +289,16 @@ export function SettingsPanel({
             </div>
 
             <div className="settings-panel__tabs">
-              <button
-                type="button"
-                className={`settings-panel__tab${tab === "design" ? " settings-panel__tab--active" : ""}`}
-                onClick={() => setTab("design")}
-              >
-                {t("Дизайн")}
-              </button>
-              <button
-                type="button"
-                className={`settings-panel__tab${tab === "profile" ? " settings-panel__tab--active" : ""}`}
-                onClick={() => setTab("profile")}
-              >
-                {t("Профиль")}
-              </button>
-              <button
-                type="button"
-                className={`settings-panel__tab${tab === "voice" ? " settings-panel__tab--active" : ""}`}
-                onClick={() => setTab("voice")}
-              >
-                {t("Голос")}
-              </button>
-              <button
-                type="button"
-                className={`settings-panel__tab${tab === "personality" ? " settings-panel__tab--active" : ""}`}
-                onClick={() => setTab("personality")}
-              >
-                {t("Личность")}
-              </button>
-              <button
-                type="button"
-                className={`settings-panel__tab${tab === "power" ? " settings-panel__tab--active" : ""}`}
-                onClick={() => setTab("power")}
-              >
-                {t("Питание")}
-              </button>
-              <button
-                type="button"
-                className={`settings-panel__tab${tab === "code" ? " settings-panel__tab--active" : ""}`}
-                onClick={() => setTab("code")}
-              >
-                {t("Генерация кода")}
-              </button>
-              <button
-                type="button"
-                className={`settings-panel__tab${tab === "diagnostics" ? " settings-panel__tab--active" : ""}`}
-                onClick={() => setTab("diagnostics")}
-              >
-                {t("Диагностика")}
-              </button>
+              {Object.entries(SETTINGS).map(([id, item]) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={`settings-panel__tab${tab === id ? " settings-panel__tab--active" : ""}`}
+                  onClick={() => openTab(id)}
+                >
+                  {show(item.title)}
+                </button>
+              ))}
             </div>
 
             {error && <p className="status-error">{error}</p>}

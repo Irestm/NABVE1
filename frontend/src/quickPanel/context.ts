@@ -4,6 +4,13 @@ import { keyOf } from "./catalog";
 
 const EXPAND_MS = 320;
 
+export type SyncedKind = "set" | "script" | "custom";
+
+export interface SyncedItem {
+  id: number | string;
+  title: string;
+}
+
 export interface QuickPanelState {
   pins: StoredPin[] | null;
   error: string;
@@ -12,7 +19,7 @@ export interface QuickPanelState {
   take: (id: string) => boolean;
   toggle: (pin: StoredPin) => void;
   move: (id: string, targetId: string) => void;
-  sync: (kind: "set" | "script", items: { id: number; title: string }[]) => void;
+  sync: (kind: SyncedKind, items: SyncedItem[]) => void;
 }
 
 export const QuickPanelContext = createContext<QuickPanelState | null>(null);
@@ -42,7 +49,7 @@ export function usePinTarget(pattern: string, onOpen: (key: string) => void, rea
   }, [pattern, ready, take, target]);
 }
 
-export function useSyncPins(kind: "set" | "script", items: { id: number; title: string }[] | null | undefined): void {
+export function useSyncPins(kind: SyncedKind, items: SyncedItem[] | null | undefined): void {
   const panel = useQuickPanel();
   const sync = panel?.sync;
   const loaded = panel !== null && panel.pins !== null;

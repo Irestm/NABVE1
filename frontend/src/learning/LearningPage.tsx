@@ -5,6 +5,7 @@ import { t } from "../i18n";
 import { GameScreen } from "./flashcards/GameScreen";
 import { LibraryScreen } from "./flashcards/LibraryScreen";
 import { SetScreen } from "./flashcards/SetScreen";
+import { GENERAL_TRAINING } from "../quickPanel/catalog";
 import { usePinTarget, useSyncPins } from "../quickPanel/context";
 import { useTask } from "../hooks/useTask";
 import "./LearningPage.css";
@@ -45,7 +46,23 @@ export function LearningPage(): JSX.Element {
     }
     setSetId(Number(key));
   });
+  usePinTarget(
+    GENERAL_TRAINING.id,
+    () => {
+      setSetId(null);
+      if (game?.variant === "general" && !game.finished) {
+        setPlaying(true);
+      } else {
+        startGeneral();
+      }
+    },
+    overview !== null && !busy,
+  );
   useSyncPins("set", overview?.sets);
+
+  function startGeneral(): void {
+    play(() => startGame("general", PROBLEM_SET_ID));
+  }
 
   function showLibrary(): void {
     setSetId(null);
@@ -84,7 +101,7 @@ export function LearningPage(): JSX.Element {
         activeGame={game}
         onOpenSet={setSetId}
         onContinue={() => setPlaying(true)}
-        onStartGeneral={() => play(() => startGame("general", PROBLEM_SET_ID))}
+        onStartGeneral={startGeneral}
         onChanged={() => void run(reload)}
       />
     );

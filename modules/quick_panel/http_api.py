@@ -17,7 +17,9 @@ MAX_PINS = 40
 class PinModel(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: str = Field(pattern=r"^(page|card|game|tool|command|integration|set|script):[A-Za-z0-9_-]{1,80}$")
+    id: str = Field(
+        pattern=r"^(page|card|game|tool|command|integration|set|script|settings|custom|training):[A-Za-z0-9_-]{1,80}$"
+    )
     title: str = Field(min_length=1, max_length=200)
     icon: str | None = Field(default=None, max_length=60)
 

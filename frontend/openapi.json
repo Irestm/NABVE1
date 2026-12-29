@@ -989,6 +989,19 @@
         ],
         "type": "object"
       },
+      "CustomCommandRunRequest": {
+        "properties": {
+          "approved": {
+            "default": false,
+            "type": "boolean"
+          },
+          "language": {
+            "default": "ru",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "DelayedTaskResponse": {
         "properties": {
           "command_name": {
@@ -2675,7 +2688,7 @@
             ]
           },
           "id": {
-            "pattern": "^(page|card|game|tool|command|integration|set|script):[A-Za-z0-9_-]{1,80}$",
+            "pattern": "^(page|card|game|tool|command|integration|set|script|settings|custom|training):[A-Za-z0-9_-]{1,80}$",
             "type": "string"
           },
           "title": {
@@ -5278,6 +5291,51 @@
                     "type": "boolean"
                   },
                   "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/custom_commands/{command_id}/run": {
+      "post": {
+        "operationId": "run_custom_command_api_custom_commands__command_id__run_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "command_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomCommandRunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResponse"
                 }
               }
             }

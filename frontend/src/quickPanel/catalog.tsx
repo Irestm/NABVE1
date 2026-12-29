@@ -15,6 +15,8 @@ import {
   SiYoutubeHex,
 } from "@icons-pack/react-simple-icons";
 import {
+  Activity,
+  BatteryCharging,
   Bomb,
   Briefcase,
   CalendarDays,
@@ -31,16 +33,21 @@ import {
   Hand,
   Image as ImageIcon,
   Layers,
+  ListChecks,
   MessageCircle,
+  Mic,
+  Palette,
   Plug,
   QrCode,
   Ruler,
   ScrollText,
+  Smile,
   Target,
   Terminal,
   TriangleAlert,
   User,
   Utensils,
+  Volume2,
   Watch,
 } from "lucide-react";
 import type { StoredPin } from "../api/quickPanel";
@@ -49,26 +56,29 @@ import { SolitaireIcon } from "../components/SolitaireIcon";
 import { ACCENT_VARS } from "../components/accents";
 import type { Accent } from "../components/accents";
 import { COMMAND_ICONS } from "../components/commandIcons";
-import { phrase, serverText, show } from "../i18n";
+import { phrase, serverText, show, t } from "../i18n";
 import type { Phrase } from "../i18n";
+import type { CustomCommand } from "../types";
 
 export type Page = "assistant" | "commands" | "fitness" | "learning" | "teleprompter" | "integrations" | "providers";
-export type PinKind = "page" | "card" | "game" | "tool" | "command" | "integration" | "set" | "script";
+export type PinKind = "page" | "card" | "game" | "tool" | "command" | "integration" | "set" | "script" | "settings" | "custom" | "training";
+export type SettingsTab = "design" | "profile" | "voice" | "personality" | "power" | "code" | "diagnostics";
 type Icon = (props: { size?: number }) => ReactNode;
 
 export interface Feature {
   id: string;
-  page: Page;
+  page: Page | null;
   title: Phrase | string;
   Icon: Icon;
   color: string;
   desktopOnly?: boolean;
 }
 
+const MAX_TITLE = 200;
 const GITHUB_COLOR = "#8b949e";
 const OFFICE_COLOR = "#2b7de9";
 
-function feature(id: string, page: Page, title: Phrase | string, Icon: Icon, accent: Accent): Feature {
+function feature(id: string, page: Page | null, title: Phrase | string, Icon: Icon, accent: Accent): Feature {
   return { id, page, title, Icon, color: ACCENT_VARS[accent] };
 }
 
@@ -129,6 +139,22 @@ export const INTEGRATIONS: Feature[] = [
 
 export const PROBLEM_WORDS: Feature = feature("set:0", "learning", phrase("Проблемные слова"), TriangleAlert, "red");
 
+export const GENERAL_TRAINING: Feature = feature("training:general", "learning", phrase("Проверить все слова"), ListChecks, "green");
+
+export const SETTINGS: Record<SettingsTab, Feature> = {
+  design: feature("settings:design", null, phrase("Дизайн"), Palette, "purple"),
+  profile: feature("settings:profile", null, phrase("Профиль"), User, "blue"),
+  voice: feature("settings:voice", null, phrase("Голос"), Volume2, "green"),
+  personality: feature("settings:personality", null, phrase("Личность"), Smile, "amber"),
+  power: feature("settings:power", null, phrase("Питание"), BatteryCharging, "green"),
+  code: feature("settings:code", null, phrase("Генерация кода"), Code2, "blue"),
+  diagnostics: feature("settings:diagnostics", null, phrase("Диагностика"), Activity, "red"),
+};
+
+export function isSettingsTab(key: string): key is SettingsTab {
+  return Object.hasOwn(SETTINGS, key);
+}
+
 const FEATURES: ReadonlyMap<string, Feature> = new Map(
   [
     ...PAGES,
@@ -137,13 +163,16 @@ const FEATURES: ReadonlyMap<string, Feature> = new Map(
     ...Object.values(TOOLS),
     ...INTEGRATIONS,
     PROBLEM_WORDS,
+    GENERAL_TRAINING,
+    ...Object.values(SETTINGS),
   ].map((item) => [item.id, item]),
 );
 
-const DYNAMIC_KINDS: Partial<Record<PinKind, { page: Page; Icon: Icon; accent: Accent }>> = {
+const DYNAMIC_KINDS: Partial<Record<PinKind, { page: Page | null; Icon: Icon; accent: Accent }>> = {
   command: { page: "commands", Icon: Terminal, accent: "purple" },
   set: { page: "learning", Icon: Layers, accent: "blue" },
   script: { page: "teleprompter", Icon: FileText, accent: "purple" },
+  custom: { page: null, Icon: Mic, accent: "cyan" },
 };
 
 export function kindOf(id: string): PinKind {
@@ -176,9 +205,16 @@ export function pageOf(id: string): Page | null {
 }
 
 export function featureTitle(item: Feature): string {
+  if (kindOf(item.id) === "settings") {
+    return t("{title} · настройки", { title: show(item.title) });
+  }
   return kindOf(item.id) === "command" ? serverText(show(item.title)) : show(item.title);
 }
 
 export function toPin(item: Feature): StoredPin {
   return { id: item.id, title: typeof item.title === "string" ? item.title : item.title.key, icon: null };
+}
+
+export function customPin(command: CustomCommand): StoredPin {
+  return { id: `custom:${command.id}`, title: command.trigger_phrase.slice(0, MAX_TITLE), icon: null };
 }

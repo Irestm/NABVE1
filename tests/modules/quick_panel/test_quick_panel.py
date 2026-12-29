@@ -22,7 +22,14 @@ def _pin(pin_id: str, title: str = "Название", icon: str | None = None) 
 
 def test_pins_keep_their_order(client: TestClient) -> None:
     assert client.get(PINS).json() == []
-    pins = [_pin("game:chess"), _pin("command:mute", icon="VolumeX"), _pin("set:7")]
+    pins = [
+        _pin("game:chess"),
+        _pin("command:mute", icon="VolumeX"),
+        _pin("set:7"),
+        _pin("settings:voice"),
+        _pin("custom:ab12"),
+        _pin("training:general"),
+    ]
     assert client.put(PINS, json=pins).json() == pins
     assert client.get(PINS).json() == pins
     client.put(PINS, json=pins[::-1])

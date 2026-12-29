@@ -77,4 +77,8 @@ export const quickPanelPhrases = {
     "Закріплене можна перетягувати, а хрестик його прибирає. Команди виконуються одразу, без переходу до розділу.",
     "Drag pinned items to reorder them, press the cross to remove one. Commands run at once, without leaving the page.",
   ],
+  "{title} · настройки": [
+    "{title} · налаштування",
+    "{title} · settings",
+  ],
 } satisfies PhraseTable;

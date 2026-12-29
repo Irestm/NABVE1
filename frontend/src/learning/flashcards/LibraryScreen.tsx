@@ -6,7 +6,7 @@ import type { Game, Overview, SetSummary } from "../../api/flashcards";
 import type { StoredPin } from "../../api/quickPanel";
 import { t } from "../../i18n";
 import { PinButton } from "../../quickPanel/PinButton";
-import { PROBLEM_WORDS, toPin } from "../../quickPanel/catalog";
+import { GENERAL_TRAINING, PROBLEM_WORDS, toPin } from "../../quickPanel/catalog";
 import { Avatar } from "./Avatar";
 import { CreateSetDialog, ImportDialog, MergeDialog } from "./SetDialogs";
 import { StreakCard } from "./StreakCard";
@@ -144,6 +144,7 @@ export function LibraryScreen({
             title={t("Проверить все слова")}
             subtitle={t("Слов: {count}", { count: wordCount })}
             disabled={wordCount < 2}
+            pin={toPin(GENERAL_TRAINING)}
             onOpen={onStartGeneral}
           />
           {sets.map((item) => (

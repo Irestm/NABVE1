@@ -2,6 +2,7 @@ import { StrictMode, useState } from "react";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { StoredPin } from "../api/quickPanel";
+import type { CommandResponse } from "../types";
 import { FeatureCard } from "./FeatureCard";
 import { QuickPanel } from "./QuickPanel";
 import { QuickPanelProvider } from "./QuickPanelProvider";
@@ -9,10 +10,20 @@ import { CARDS } from "./catalog";
 import type { Page } from "./catalog";
 import { usePinTarget, useSyncPins } from "./context";
 
+interface CustomCall {
+  url: string;
+  body: Record<string, unknown>;
+}
+
+const RUN_URL = "/api/custom_commands/mail/run";
+const CONFIRM_URL = "/api/command/confirm";
+
 let stored: StoredPin[] = [];
 let failSave = false;
 let saves: StoredPin[][] = [];
 let commands: string[] = [];
+let customCalls: CustomCall[] = [];
+let customReplies: (Partial<CommandResponse> | null)[] = [];
 const opened = vi.fn();
 
 function pin(id: string, title = id): StoredPin {
@@ -45,6 +56,18 @@ function reply(url: string, init?: RequestInit): [unknown, number] {
     commands.push((JSON.parse(String(init?.body)) as { command: string }).command);
     return [{ status: "executed", command: "", message: "Звук выключен", token: null, result: null, explained: false }, 200];
   }
+  if (url === "/api/custom_commands") {
+    const command = { id: "mail", trigger_phrase: "открой почту", action_type: "open_link", action_payload: {}, created_at: "" };
+    return [{ commands: [command] }, 200];
+  }
+  if (url === RUN_URL || url === CONFIRM_URL) {
+    customCalls.push({ url, body: JSON.parse(String(init?.body)) as Record<string, unknown> });
+    const next = customReplies.shift();
+    if (!next) {
+      throw new TypeError("network down");
+    }
+    return [{ status: "executed", command: "custom", message: "", token: null, result: null, explained: false, ...next }, 200];
+  }
   return [{}, 404];
 }
 
@@ -60,11 +83,17 @@ function Sets(): JSX.Element {
   return <p>наборы</p>;
 }
 
+function Settings(): JSX.Element {
+  usePinTarget("settings:", opened);
+  return <p>настройки</p>;
+}
+
 function Shell(): JSX.Element {
   const [page, setPage] = useState<Page>("commands");
   return (
     <QuickPanelProvider onNavigate={setPage}>
       <QuickPanel />
+      <Settings />
       <output>{page}</output>
       {page === "learning" && <Sets />}
       {page === "assistant" && (
@@ -84,6 +113,25 @@ function show(): void {
   );
 }
 
+async function startCustom(...replies: (Partial<CommandResponse> | null)[]): Promise<void> {
+  stored = [pin("custom:mail", "открой почту")];
+  customReplies = replies;
+  show();
+  fireEvent.click(await screen.findByRole("button", { name: "открой почту" }));
+}
+
+async function answerDialog(button: "Выполнить" | "Отмена"): Promise<void> {
+  const dialog = await screen.findByRole("alertdialog", { name: "открой почту" });
+  expect(within(dialog).getByText("Выполнить команду?")).toBeTruthy();
+  expect(customCalls).toEqual([runCall(false)]);
+  fireEvent.click(within(dialog).getByRole("button", { name: button }));
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+}
+
+function runCall(approved: boolean): CustomCall {
+  return { url: RUN_URL, body: { approved, language: "ru" } };
+}
+
 function order(): (string | null)[] {
   return screen.queryAllByRole("listitem").map((item) => item.textContent);
 }
@@ -92,6 +140,8 @@ beforeEach(() => {
   stored = [];
   saves = [];
   commands = [];
+  customCalls = [];
+  customReplies = [];
   failSave = false;
   opened.mockClear();
   vi.spyOn(console, "error").mockImplementation(() => undefined);
@@ -172,5 +222,68 @@ describe("быстрый доступ", () => {
     show();
     fireEvent.click(await screen.findByRole("button", { name: "Обучение" }));
     await waitFor(() => expect(order()).toEqual(["Новое имя", "Проблемные слова", "Обучение"]));
+  });
+
+  it("своя команда выполняется на месте", async () => {
+    await startCustom({ message: "Почта открыта" });
+    expect(await screen.findByText("Почта открыта")).toBeTruthy();
+    expect(customCalls).toEqual([runCall(false)]);
+    expect(screen.getByText("commands")).toBeTruthy();
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+
+  it("своя команда с подтверждением запускается повторно только после согласия", async () => {
+    await startCustom({ status: "confirmation_required", message: "Выполнить команду?" }, { message: "Почта открыта" });
+    await answerDialog("Выполнить");
+    expect(await screen.findByText("Почта открыта")).toBeTruthy();
+    expect(customCalls).toEqual([runCall(false), runCall(true)]);
+  });
+
+  it("отмена подтверждения ничего не запускает", async () => {
+    await startCustom({ status: "confirmation_required", message: "Выполнить команду?" });
+    await answerDialog("Отмена");
+    expect(customCalls).toEqual([runCall(false)]);
+  });
+
+  it.each([
+    { button: "Выполнить", approved: true, message: "Готово, выполнено" },
+    { button: "Отмена", approved: false, message: "Запуск отменён" },
+  ] as const)("подтверждение с токеном: «$button» отправляет approved $approved", async ({ button, approved, message }) => {
+    await startCustom({ status: "confirmation_required", message: "Выполнить команду?", token: "t1" }, { message });
+    await answerDialog(button);
+    expect(await screen.findByText(message)).toBeTruthy();
+    expect(customCalls).toEqual([runCall(false), { url: CONFIRM_URL, body: { token: "t1", approved } }]);
+  });
+
+  it.each([
+    { name: "отказ ядра", answer: { status: "failed", message: "Файл не найден" }, expected: "Файл не найден" },
+    { name: "ошибка сети", answer: null, expected: "Не удалось выполнить «открой почту»." },
+  ] as const)("своя команда показывает ошибку: $name", async ({ answer, expected }) => {
+    await startCustom(answer);
+    expect((await screen.findByText(expected)).className).toContain("quick-panel__notice--bad");
+  });
+
+  it("закрепляет свою команду и вкладку настроек из окна выбора", async () => {
+    show();
+    await screen.findByText(/Нажмите «\+»/);
+    fireEvent.click(screen.getByRole("button", { name: "Добавить в быстрый доступ" }));
+    for (const [group, title] of [
+      ["Мои команды", "открой почту"],
+      ["Настройки", "Голос · настройки"],
+    ] as const) {
+      const section = (await screen.findByRole("heading", { name: group })).parentElement as HTMLElement;
+      fireEvent.click(within(section).getByRole("button", { name: title }));
+    }
+    await waitFor(() => expect(stored).toEqual([pin("custom:mail", "открой почту"), pin("settings:voice", "Голос")]));
+    expect(order()).toEqual(["открой почту", "Голос · настройки"]);
+  });
+
+  it("закреплённая вкладка настроек не меняет страницу", async () => {
+    stored = [pin("settings:voice", "Голос")];
+    show();
+    fireEvent.click(await screen.findByRole("button", { name: "Голос · настройки" }));
+    await waitFor(() => expect(opened).toHaveBeenCalledWith("voice"));
+    expect(opened).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("commands")).toBeTruthy();
   });
 });

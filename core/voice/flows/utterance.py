@@ -14,7 +14,7 @@ from core.voice.interruption import TurnCancelled
 from core.voice.plugin_match import match_plugin_command
 from modules import multi_command_parser
 from modules.custom_commands import dispatcher as custom_commands
-from modules.custom_commands.domain import ActionType, CustomCommand
+from modules.custom_commands.domain import ActionType
 from modules.delayed_execution import command_parser as delayed_command_parser
 from modules.hardware_adaptive import command_classifier
 from modules.task_orchestrator.step_names import lacks_value, step_name
@@ -60,19 +60,9 @@ def _run_one(text: str, turn: VoiceTurn, *, part_of_multi: bool) -> bool:
     return interrupted
 
 
-def _needs_confirmation(custom: CustomCommand) -> bool:
-    """The setting is read on every call rather than stored as a dangerous
-    flag on the dispatcher command: it can be toggled without re-registering
-    any custom command (see modules/custom_commands/dispatcher.py)."""
-    return (
-        custom.action_type in (ActionType.LAUNCH_APP, ActionType.TEXT_INSTRUCTION)
-        and custom_commands.requires_confirmation()
-    )
-
-
 def _resolve_and_execute(text: str, turn: VoiceTurn, *, part_of_multi: bool) -> bool:
     custom = custom_commands.match(text)
-    if custom is not None and _needs_confirmation(custom):
+    if custom is not None and custom_commands.needs_confirmation(custom):
         approved = turn.ask_yes_no(
             turn.text(msg.RUN_CUSTOM_COMMAND, phrase=custom.trigger_phrase), turn.response_language
         )

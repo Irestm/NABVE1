@@ -34,6 +34,10 @@ def requires_confirmation() -> bool:
     return get_fact(ProfileUnitOfWork(), CUSTOM_COMMANDS_REQUIRE_CONFIRMATION_KEY) == "1"
 
 
+def needs_confirmation(command: CustomCommand) -> bool:
+    return command.action_type in (ActionType.LAUNCH_APP, ActionType.TEXT_INSTRUCTION) and requires_confirmation()
+
+
 async def execute_custom_command(command: CustomCommand) -> dict[str, Any]:
     """Runs the four self-contained action types (everything except
     TEXT_INSTRUCTION, which core/voice/pipeline.py handles separately by

@@ -1,5 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { StoredPin } from "../api/quickPanel";
+import { QuickPanelProvider } from "../quickPanel/QuickPanelProvider";
 import type { CustomCommand } from "../types";
 import { CustomCommandsPanel } from "./CustomCommandsPanel";
 
@@ -12,6 +14,7 @@ interface RecordedRequest {
 let requests: RecordedRequest[] = [];
 let facts: Record<string, string>;
 let commands: CustomCommand[] = [];
+let pins: StoredPin[] = [];
 let failCommand: string | null = null;
 let saveFails: boolean = false;
 let deleteFails: boolean = false;
@@ -39,6 +42,7 @@ beforeEach(() => {
     customCommand("c2", { action_type: "play_audio", action_payload: { file_path: "C:\\Music\\song.mp3" } }),
     customCommand("c3", { action_type: "text_instruction", action_payload: { instruction: "скажи привет" } }),
   ];
+  pins = [];
   failCommand = null;
   saveFails = false;
   deleteFails = false;
@@ -51,6 +55,12 @@ beforeEach(() => {
       const rawBody = init?.body;
       const body: unknown = typeof rawBody === "string" ? JSON.parse(rawBody) : (rawBody ?? null);
       requests.push({ url, method, body });
+      if (url === "/api/quick-panel/pins") {
+        if (method === "PUT") {
+          pins = body as StoredPin[];
+        }
+        return jsonResponse(pins);
+      }
       if (url === "/api/command") {
         const { command, params } = body as { command: string; params: { key: string; value?: string } };
         if (command === failCommand) {
@@ -121,6 +131,20 @@ function wakeSave(): HTMLButtonElement {
 async function renderLoaded(): Promise<void> {
   render(<CustomCommandsPanel />);
   await screen.findByText("фраза c1");
+}
+
+async function renderPinned(...ids: string[]): Promise<void> {
+  pins = ids.map((id) => customPinOf(id));
+  render(
+    <QuickPanelProvider onNavigate={vi.fn()}>
+      <CustomCommandsPanel />
+    </QuickPanelProvider>,
+  );
+  await screen.findByRole("button", { name: /быстр.* доступ.*: фраза c1$/ });
+}
+
+function customPinOf(id: string, title: string = `фраза ${id}`): StoredPin {
+  return { id: `custom:${id}`, title, icon: null };
 }
 
 function dialog(): HTMLElement {
@@ -289,5 +313,26 @@ describe("CustomCommandsPanel", () => {
     await waitFor(() =>
       expect((within(dialog()).getByPlaceholderText("/usr/bin/...") as HTMLInputElement).value).toBe("/usr/bin/steam"),
     );
+  });
+
+  it("плюс на карточке закрепляет команду", async () => {
+    await renderPinned();
+    fireEvent.click(screen.getByRole("button", { name: "Закрепить в быстром доступе: фраза c1" }));
+    await waitFor(() => expect(pins).toEqual([customPinOf("c1")]));
+    expect(screen.getByRole("button", { name: "Убрать из быстрого доступа: фраза c1" })).toBeTruthy();
+  });
+
+  it("удалённая команда пропадает из закреплённых", async () => {
+    await renderPinned("c1", "c2");
+    fireEvent.click(screen.getAllByTitle("Удалить")[0] as HTMLElement);
+    await waitFor(() => expect(pins).toEqual([customPinOf("c2")]));
+  });
+
+  it("переименованная команда обновляется в закреплённых", async () => {
+    await renderPinned("c1", "c2");
+    fireEvent.click(screen.getAllByTitle("Редактировать")[1] as HTMLElement);
+    fireEvent.change(within(dialog()).getByLabelText("Фраза активации"), { target: { value: "музыка" } });
+    fireEvent.click(dialogConfirm());
+    await waitFor(() => expect(pins).toEqual([customPinOf("c1"), customPinOf("c2", "музыка")]));
   });
 });
