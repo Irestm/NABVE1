@@ -98,6 +98,8 @@ export function ScriptEditor({ scriptId, content, onChange }: ScriptEditorProps)
     if (editor && (shown.current?.id !== scriptId || shown.current.content !== content)) {
       editor.innerHTML = sanitizeHtml(content);
       shown.current = { id: scriptId, content };
+      savedRange.current = null;
+      setDraft(null);
     }
   }, [content, scriptId]);
 

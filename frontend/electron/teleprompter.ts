@@ -34,16 +34,18 @@ export function parseOpenOptions(value: unknown): OpenOptions | null {
   if (!isRecord(value) || !Number.isInteger(value.scriptId) || Number(value.scriptId) <= 0) {
     return null;
   }
-  const copies: unknown[] = Array.isArray(value.copies) ? value.copies : [];
+  const copies = new Map<number, CopyOptions>();
+  for (const copy of Array.isArray(value.copies) ? (value.copies as unknown[]) : []) {
+    if (isRecord(copy) && typeof copy.displayId === "number") {
+      copies.set(copy.displayId, { displayId: copy.displayId, mirror: copy.mirror === true });
+    }
+  }
   return {
     scriptId: Number(value.scriptId),
     displayId: typeof value.displayId === "number" ? value.displayId : null,
     fullscreen: value.fullscreen === true,
     alwaysOnTop: value.alwaysOnTop === true,
-    copies: copies
-      .filter(isRecord)
-      .filter((copy) => typeof copy.displayId === "number")
-      .map((copy) => ({ displayId: Number(copy.displayId), mirror: copy.mirror === true })),
+    copies: [...copies.values()],
   };
 }
 
@@ -93,7 +95,11 @@ export function registerTeleprompter({ apiToken, appUrl, getMainWindow }: Telepr
     });
     const url = new URL(appUrl);
     url.search = new URLSearchParams({ view: "teleprompter", ...query }).toString();
-    void window.loadURL(url.href);
+    window.loadURL(url.href).catch((error: unknown) => {
+      if (!window.isDestroyed()) {
+        console.error("Failed to load the teleprompter window:", error);
+      }
+    });
     return window;
   }
 

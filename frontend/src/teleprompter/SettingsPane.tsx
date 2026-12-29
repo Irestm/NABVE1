@@ -92,6 +92,7 @@ function Slider({ label, value, min, max, step = 1, unit = "", onChange }: Slide
       </output>
       <input
         type="range"
+        aria-label={label}
         min={min}
         max={max}
         step={step}

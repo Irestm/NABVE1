@@ -70,6 +70,7 @@ export function Prompter({
   const [markers, setMarkers] = useState<Marker[]>([]);
   const [touched, setTouched] = useState(false);
   const offsetRef = useRef(0);
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const drag = useRef<{ y: number; moved: boolean } | null>(null);
 
   const handleFrame = useCallback(
@@ -120,13 +121,18 @@ export function Prompter({
     );
   }, [contentHeight, html, trackRef]);
 
-  useEffect(() => {
-    if (!awake || !running) {
-      return undefined;
+  const showControls = useCallback((): void => {
+    setAwake(true);
+    clearTimeout(hideTimer.current);
+    if (running) {
+      hideTimer.current = setTimeout(() => setAwake(false), HIDE_CONTROLS_MS);
     }
-    const timer = setTimeout(() => setAwake(false), HIDE_CONTROLS_MS);
-    return () => clearTimeout(timer);
-  }, [awake, running, status.elapsed]);
+  }, [running]);
+
+  useEffect(() => {
+    showControls();
+    return () => clearTimeout(hideTimer.current);
+  }, [showControls]);
 
   const jumpMarker = useCallback(
     (direction: 1 | -1): void => {
@@ -257,7 +263,7 @@ export function Prompter({
   return (
     <div
       className={`tp-prompter${awake || !running ? "" : " tp-prompter--quiet"}`}
-      onPointerMove={() => setAwake(true)}
+      onPointerMove={showControls}
       onWheel={(event) => controls.scrollBy(event.deltaY)}
     >
       <div

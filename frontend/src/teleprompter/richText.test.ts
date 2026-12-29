@@ -37,6 +37,62 @@ describe("текст суфлёра", () => {
   });
 });
 
+describe("границы очистки текста", () => {
+  it("пустой, битый и очень длинный текст", () => {
+    expect([sanitizeHtml(""), countWords(""), plainTextToHtml(""), markdownToHtml("")]).toEqual([
+      "",
+      0,
+      "<div><br></div>",
+      "<div><br></div>",
+    ]);
+    expect(sanitizeHtml("<div><b>раз")).toBe("<div><b>раз</b></div>");
+    expect(countWords(plainTextToHtml("слово \n".repeat(20000)))).toBe(20000);
+  });
+
+  it("закодированная разметка остаётся текстом при повторной очистке", () => {
+    const text = "&lt;img src=x onerror=alert(1)&gt;";
+    expect(sanitizeHtml(sanitizeHtml(text))).toBe(text);
+  });
+
+  it.each([
+    '<style><img src=x onerror="x()"></style>',
+    '<svg><style><img src=x onerror="x()"></style></svg>',
+    '<math><mtext><img src=x onerror="x()"></mtext></math>',
+    '<noscript><p title="</noscript><img src=x onerror=x()>"></noscript>',
+    '<iframe srcdoc="<script>x()</script>"></iframe>',
+    '<template><script>x()</script></template>',
+    '<form action="javascript:x()"><button formaction="javascript:x()"></button></form>',
+  ])("не пропускает активное содержимое: %s", (dirty) => {
+    expect(sanitizeHtml(dirty)).not.toMatch(/<(?!\/?(p|div)\b)|\son\w+=|javascript:/i);
+  });
+
+  it("название метки не может выйти за атрибут и ограничено по длине", () => {
+    const cleaned = sanitizeHtml(`<span data-marker='"><img src=x onerror=x()>' data-key='"'></span>`);
+    const holder = document.createElement("div");
+    holder.innerHTML = cleaned;
+    expect(holder.querySelector("img")).toBeNull();
+    expect(holder.querySelector<HTMLElement>("[data-marker]")?.dataset.marker).toBe('"><img src=x onerror=x()>');
+    holder.innerHTML = sanitizeHtml(`<span data-marker="${"я".repeat(500)}"></span>`);
+    expect(holder.querySelector<HTMLElement>("[data-marker]")?.dataset.marker).toHaveLength(80);
+  });
+
+  it("приводит чужие теги к своим", () => {
+    expect(sanitizeHtml("<h5>т</h5><blockquote>ц</blockquote><strike>з</strike><em>к</em>")).toBe(
+      "<h3>т</h3><div>ц</div><s>з</s><i>к</i>",
+    );
+    expect(sanitizeHtml('<span style="text-decoration: underline line-through; font-style: italic">а</span>')).toBe(
+      "<i><u><s>а</s></u></i>",
+    );
+  });
+
+  it("Markdown не трогает умножение, экранирует теги и понимает цитаты", () => {
+    expect(markdownToHtml("2 * 3 * 4")).toBe("<div>2 * 3 * 4</div>");
+    expect(markdownToHtml("<b>x</b>\r\n> цитата\n###### мелко\n~~нет~~ `код`")).toBe(
+      "<div>&lt;b&gt;x&lt;/b&gt;</div><div>цитата</div><h3>мелко</h3><div><s>нет</s> код</div>",
+    );
+  });
+});
+
 describe("клавиши суфлёра", () => {
   const press = (code: string, mods: Partial<KeyboardEvent> = {}): string | null =>
     comboOf({ code, ctrlKey: false, altKey: false, shiftKey: false, metaKey: false, ...mods });

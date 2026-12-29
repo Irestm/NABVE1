@@ -2315,6 +2315,8 @@
         "properties": {
           "set_ids": {
             "items": {
+              "maximum": 9.223372036854776e+18,
+              "minimum": 0.0,
               "type": "integer"
             },
             "maxItems": 100,
@@ -2330,6 +2332,8 @@
         "properties": {
           "set_ids": {
             "items": {
+              "maximum": 9.223372036854776e+18,
+              "minimum": 0.0,
               "type": "integer"
             },
             "maxItems": 100,
@@ -3762,6 +3766,8 @@
           },
           "set_id": {
             "default": 0,
+            "maximum": 9.223372036854776e+18,
+            "minimum": 0.0,
             "type": "integer"
           }
         },
@@ -6057,6 +6063,8 @@
             "name": "card_id",
             "required": true,
             "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 0,
               "type": "integer"
             }
           }
@@ -6269,6 +6277,8 @@
             "name": "set_id",
             "required": true,
             "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 0,
               "type": "integer"
             }
           }
@@ -6498,6 +6508,8 @@
             "name": "set_id",
             "required": true,
             "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 0,
               "type": "integer"
             }
           }
@@ -6534,6 +6546,8 @@
             "name": "set_id",
             "required": true,
             "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 0,
               "type": "integer"
             }
           }
@@ -6572,6 +6586,8 @@
             "name": "set_id",
             "required": true,
             "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 0,
               "type": "integer"
             }
           }
@@ -6620,6 +6636,8 @@
             "name": "set_id",
             "required": true,
             "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 0,
               "type": "integer"
             }
           }
@@ -8243,6 +8261,8 @@
             "name": "script_id",
             "required": true,
             "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 0,
               "type": "integer"
             }
           }
@@ -8279,6 +8299,8 @@
             "name": "script_id",
             "required": true,
             "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 0,
               "type": "integer"
             }
           }
@@ -8315,6 +8337,8 @@
             "name": "script_id",
             "required": true,
             "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 0,
               "type": "integer"
             }
           }

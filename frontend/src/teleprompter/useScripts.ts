@@ -26,7 +26,8 @@ export function useScripts(onSaveError: (failure: unknown) => void): ScriptLibra
   const [current, setCurrent] = useState<Script | null>(null);
   const [unsaved, setUnsaved] = useState(false);
   const latest = useRef<Script | null>(null);
-  const pending = useRef<Script | null>(null);
+  const pending = useRef(new Map<number, Script>());
+  const savedTitles = useRef(new Map<number, string>());
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const show = useCallback((script: Script | null): void => {
@@ -34,22 +35,44 @@ export function useScripts(onSaveError: (failure: unknown) => void): ScriptLibra
     setCurrent(script);
   }, []);
 
+  const showSaved = useCallback(
+    (script: Script): void => {
+      savedTitles.current.set(script.id, script.title);
+      show(script);
+    },
+    [show],
+  );
+
   const save = useCallback(async (): Promise<void> => {
     clearTimeout(timer.current);
-    const script = pending.current;
-    if (!script || !script.title.trim()) {
-      return;
-    }
-    pending.current = null;
-    try {
-      const saved = await updateScript(script.id, script.title, script.content);
-      setScripts((list) => list?.map((item) => (item.id === saved.id ? toSummary(saved) : item)) ?? null);
-      setUnsaved(pending.current !== null);
-    } catch (failure) {
-      pending.current ??= script;
-      throw failure;
+    const batch = [...pending.current.values()];
+    pending.current.clear();
+    const results = await Promise.allSettled(
+      batch.map(async (script) => {
+        try {
+          const title = script.title.trim() ? script.title : (savedTitles.current.get(script.id) ?? script.title);
+          const saved = await updateScript(script.id, title, script.content);
+          savedTitles.current.set(saved.id, saved.title);
+          setScripts((list) => list?.map((item) => (item.id === saved.id ? toSummary(saved) : item)) ?? null);
+        } catch (failure) {
+          if (!pending.current.has(script.id)) {
+            pending.current.set(script.id, script);
+          }
+          throw failure;
+        }
+      }),
+    );
+    setUnsaved(pending.current.size > 0);
+    const failed = results.find((result) => result.status === "rejected");
+    if (failed) {
+      throw failed.reason;
     }
   }, []);
+
+  const scheduleSave = useCallback((): void => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => void save().catch(onSaveError), SAVE_DELAY_MS);
+  }, [onSaveError, save]);
 
   const edit = useCallback(
     (patch: Partial<Pick<Script, "title" | "content">>): void => {
@@ -58,49 +81,62 @@ export function useScripts(onSaveError: (failure: unknown) => void): ScriptLibra
       }
       const next = { ...latest.current, ...patch };
       show(next);
-      pending.current = next;
+      pending.current.set(next.id, next);
       setUnsaved(true);
       prompterDesktop()?.send({ type: "script", script: next });
-      clearTimeout(timer.current);
-      timer.current = setTimeout(() => void save().catch(onSaveError), SAVE_DELAY_MS);
+      scheduleSave();
     },
-    [onSaveError, save, show],
+    [scheduleSave, show],
   );
 
   const open = useCallback(
     async (scriptId: number): Promise<void> => {
       await save();
-      show(await getScript(scriptId));
+      showSaved(await getScript(scriptId));
     },
-    [save, show],
+    [save, showSaved],
   );
 
   const load = useCallback(async (): Promise<void> => {
     const list = await listScripts();
     setScripts(list);
-    show(list[0] ? await getScript(list[0].id) : null);
-  }, [show]);
+    if (list[0]) {
+      showSaved(await getScript(list[0].id));
+    } else {
+      show(null);
+    }
+  }, [show, showSaved]);
 
   const create = useCallback(
     async (title: string, content: string): Promise<void> => {
       await save();
       const script = await createScript(title, content);
       setScripts((list) => [toSummary(script), ...(list ?? [])]);
-      show(script);
+      showSaved(script);
     },
-    [save, show],
+    [save, showSaved],
   );
 
   const remove = useCallback(async (): Promise<void> => {
     if (!latest.current) {
       return;
     }
-    clearTimeout(timer.current);
-    pending.current = null;
-    setUnsaved(false);
-    await deleteScript(latest.current.id);
+    const { id } = latest.current;
+    const edited = pending.current.get(id);
+    pending.current.delete(id);
+    try {
+      await deleteScript(id);
+    } catch (failure) {
+      if (edited && !pending.current.has(id)) {
+        pending.current.set(id, edited);
+        scheduleSave();
+      }
+      throw failure;
+    }
+    pending.current.delete(id);
+    setUnsaved(pending.current.size > 0);
     await load();
-  }, [load]);
+  }, [load, scheduleSave]);
 
   useEffect(
     () => () => {

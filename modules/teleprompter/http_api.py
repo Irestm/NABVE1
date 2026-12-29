@@ -7,6 +7,7 @@ from contextlib import contextmanager
 from fastapi import APIRouter, File, HTTPException, UploadFile
 from pydantic import BaseModel, ConfigDict, Field
 
+from core.request_types import CleanText, RowId
 from modules.teleprompter import service
 from modules.teleprompter.domain import ScriptNotFoundError, TeleprompterError
 from modules.teleprompter.importer import MAX_FILE_BYTES, import_document
@@ -30,8 +31,8 @@ class ScriptModel(ScriptSummaryModel):
 
 
 class ScriptRequest(BaseModel):
-    title: str = Field(max_length=200)
-    content: str = Field(max_length=MAX_CONTENT_CHARS)
+    title: CleanText = Field(max_length=200)
+    content: CleanText = Field(max_length=MAX_CONTENT_CHARS)
 
 
 class ImportedTextModel(BaseModel):
@@ -69,13 +70,13 @@ async def create_script(request: ScriptRequest) -> ScriptModel:
 
 
 @router.get("/scripts/{script_id}", response_model=ScriptModel)
-async def get_script(script_id: int) -> ScriptModel:
+async def get_script(script_id: RowId) -> ScriptModel:
     with _http_errors():
         return ScriptModel.model_validate(await asyncio.to_thread(service.get_script, script_id))
 
 
 @router.put("/scripts/{script_id}", response_model=ScriptModel)
-async def update_script(script_id: int, request: ScriptRequest) -> ScriptModel:
+async def update_script(script_id: RowId, request: ScriptRequest) -> ScriptModel:
     with _http_errors():
         return ScriptModel.model_validate(
             await asyncio.to_thread(service.update_script, script_id, request.title, request.content)
@@ -83,7 +84,7 @@ async def update_script(script_id: int, request: ScriptRequest) -> ScriptModel:
 
 
 @router.delete("/scripts/{script_id}", response_model=ScriptDeletedModel)
-async def delete_script(script_id: int) -> ScriptDeletedModel:
+async def delete_script(script_id: RowId) -> ScriptDeletedModel:
     with _http_errors():
         await asyncio.to_thread(service.delete_script, script_id)
     return ScriptDeletedModel()

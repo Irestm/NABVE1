@@ -25,13 +25,26 @@ const TEXT_FILE = /\.(txt|md|markdown|html?)$/i;
 const ACCEPTED_FILES = ".txt,.md,.markdown,.html,.htm,.docx,.odt";
 const MAX_FILE_TITLE = 200;
 
+async function readText(file: File): Promise<string> {
+  const bytes = await file.arrayBuffer();
+  const [first, second] = new Uint8Array(bytes);
+  if (first === 0xff && second === 0xfe) {
+    return new TextDecoder("utf-16le").decode(bytes);
+  }
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder("windows-1251").decode(bytes);
+  }
+}
+
 async function readFile(file: File): Promise<{ title: string; content: string }> {
   const title = file.name.replace(/\.[^.]+$/, "").slice(0, MAX_FILE_TITLE) || t("Без названия");
   if (!TEXT_FILE.test(file.name)) {
     const imported = await importDocument(file);
     return { title, content: sanitizeHtml(imported.content, { keepColors: false }) };
   }
-  const text = await file.text();
+  const text = await readText(file);
   if (/\.html?$/i.test(file.name)) {
     return { title, content: sanitizeHtml(text) };
   }
@@ -39,7 +52,7 @@ async function readFile(file: File): Promise<{ title: string; content: string }>
 }
 
 function downloadHtml(title: string, content: string): void {
-  const page = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title></head><body>${content}</body></html>`;
+  const page = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title></head><body>${sanitizeHtml(content)}</body></html>`;
   const url = URL.createObjectURL(new Blob([page], { type: "text/html" }));
   const link = document.createElement("a");
   link.href = url;
@@ -74,7 +87,9 @@ export function TeleprompterPage(): JSX.Element {
   const { settings, error: settingsError, update, flush, reload } = usePrompterSettings();
   const [displays, setDisplays] = useState<PrompterDisplay[]>([]);
   const [screens, setScreens] = useState<ScreenChoice>({ displayId: null, copies: [] });
-  const [live, setLive] = useState(false);
+  const [liveId, setLiveId] = useState<number | null>(null);
+  const followedId = useRef<number | null>(null);
+  const live = liveId !== null;
   const [overlay, setOverlay] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [layout, setLayout] = useState({ height: 0, width: 1 });
@@ -98,9 +113,9 @@ export function TeleprompterPage(): JSX.Element {
     window.addEventListener("focus", refresh);
     const unsubscribe = desktop.onMessage((message) => {
       if (message.type === "frame") {
-        setLive(true);
+        setLiveId(message.scriptId);
       } else if (message.type === "closed") {
-        setLive(false);
+        setLiveId(null);
         void reload();
       }
     });
@@ -109,6 +124,20 @@ export function TeleprompterPage(): JSX.Element {
       unsubscribe();
     };
   }, [desktop, reload]);
+
+  useEffect(() => {
+    if (liveId === null) {
+      followedId.current = null;
+      return;
+    }
+    if (scripts === null || busy || followedId.current === liveId) {
+      return;
+    }
+    followedId.current = liveId;
+    if (current?.id !== liveId) {
+      void run(() => open(liveId));
+    }
+  }, [busy, current, liveId, open, run, scripts]);
 
   usePinTarget("script:", (key) => void run(() => open(Number(key))), scripts !== null && !busy && !live);
   useSyncPins("script", scripts);
@@ -155,7 +184,7 @@ export function TeleprompterPage(): JSX.Element {
         alwaysOnTop: settings.always_on_top,
         copies: screens.copies,
       });
-      setLive(opened);
+      setLiveId(opened ? current.id : null);
     });
   }
 

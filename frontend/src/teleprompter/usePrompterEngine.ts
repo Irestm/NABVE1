@@ -50,6 +50,7 @@ export function usePrompterEngine({ html, settings, size, onFrame }: EngineOptio
   const latest = useRef({ settings, onFrame });
   const frame = useRef(0);
   const lastTime = useRef(0);
+  const measuredHtml = useRef(html);
   const [status, setStatus] = useState<Status>(() => describe(IDLE_MOTION, track.current));
   const [contentHeight, setContentHeight] = useState(0);
 
@@ -87,7 +88,7 @@ export function usePrompterEngine({ html, settings, size, onFrame }: EngineOptio
     [wake],
   );
 
-  const measure = useCallback((): void => {
+  const measure = useCallback((textChanged: boolean): void => {
     const height = trackRef.current?.offsetHeight ?? 0;
     const current = latest.current.settings;
     const font = fontPixels(current, size.width);
@@ -95,7 +96,11 @@ export function usePrompterEngine({ html, settings, size, onFrame }: EngineOptio
     const max = Math.max(0, height - font * current.line_height);
     track.current = { max, pace: pixelsPerSecond(current, size.width), font };
     if (previous.max > 0 && previous.max !== max) {
-      motion.current = { ...motion.current, offset: clampOffset((motion.current.offset / previous.max) * max, max) };
+      const { offset } = motion.current;
+      motion.current = {
+        ...motion.current,
+        offset: clampOffset(textChanged ? offset : (offset / previous.max) * max, max),
+      };
     }
     setContentHeight(height);
     publish();
@@ -103,14 +108,15 @@ export function usePrompterEngine({ html, settings, size, onFrame }: EngineOptio
 
   useLayoutEffect(() => {
     latest.current = { settings, onFrame };
-    measure();
+    measure(measuredHtml.current !== html);
+    measuredHtml.current = html;
   }, [html, measure, onFrame, settings]);
 
   useEffect(() => {
     if (!trackRef.current || typeof ResizeObserver === "undefined") {
       return undefined;
     }
-    const observer = new ResizeObserver(measure);
+    const observer = new ResizeObserver(() => measure(false));
     observer.observe(trackRef.current);
     return () => observer.disconnect();
   }, [measure]);
@@ -132,7 +138,8 @@ export function usePrompterEngine({ html, settings, size, onFrame }: EngineOptio
       },
       pause: () => change((value) => ({ ...value, playing: false, countdown: 0, hold: 0 })),
       reverse: () => change((value) => ({ ...value, direction: value.direction === 1 ? -1 : 1 })),
-      hold: (direction) => change((value) => ({ ...value, hold: direction, countdown: 0 })),
+      hold: (direction) =>
+        change((value) => (value.hold === direction ? value : { ...value, hold: direction, countdown: 0 })),
       scrollBy: (pixels) =>
         change((value) => ({ ...value, offset: clampOffset(value.offset + pixels, track.current.max) })),
       jumpTo: (offset) => change((value) => ({ ...value, offset: clampOffset(offset, track.current.max), speed: 0 })),

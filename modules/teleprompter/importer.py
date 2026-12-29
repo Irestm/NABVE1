@@ -14,16 +14,32 @@ from modules.teleprompter.domain import ImportedText, TeleprompterError
 logger = get_logger(__name__)
 
 MAX_FILE_BYTES = 20 * 1024 * 1024
-MAX_XML_BYTES = 50 * 1024 * 1024
+MAX_XML_BYTES = 20 * 1024 * 1024
+SVG_NS = "{urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0}"
 TEXT_NS = "{urn:oasis:names:tc:opendocument:xmlns:text:1.0}"
 OFFICE_NS = "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}"
 SKIPPED_TAGS: frozenset[str] = frozenset(
-    {f"{TEXT_NS}note", f"{TEXT_NS}tracked-changes", f"{TEXT_NS}sequence-decls", f"{OFFICE_NS}annotation"}
+    {
+        f"{TEXT_NS}note",
+        f"{TEXT_NS}tracked-changes",
+        f"{TEXT_NS}sequence-decls",
+        f"{OFFICE_NS}annotation",
+        f"{SVG_NS}title",
+        f"{SVG_NS}desc",
+    }
 )
+
+
+def _check_unpacked_size(archive: zipfile.ZipFile) -> None:
+    if sum(item.file_size for item in archive.infolist() if item.filename.endswith((".xml", ".rels"))) > MAX_XML_BYTES:
+        raise TeleprompterError(t(messages.FILE_TOO_LARGE))
 
 
 def _docx_html(data: bytes) -> str:
     import mammoth
+
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        _check_unpacked_size(archive)
 
     ignore_images = mammoth.images.img_element(lambda _image: {})
     return str(mammoth.convert_to_html(io.BytesIO(data), convert_image=ignore_images).value)
@@ -42,6 +58,8 @@ def _inline_html(node: ElementTree.Element) -> str:
         elif child.tag == f"{TEXT_NS}line-break":
             parts.append("<br>")
         elif child.tag not in SKIPPED_TAGS:
+            if child.tag in (f"{TEXT_NS}p", f"{TEXT_NS}h"):
+                parts.append("<br>")
             parts.append(_inline_html(child))
         parts.append(html.escape(child.tail or ""))
     return "".join(parts)
@@ -61,8 +79,7 @@ def _block_html(node: ElementTree.Element) -> list[str]:
 
 def _odt_html(data: bytes) -> str:
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
-        if archive.getinfo("content.xml").file_size > MAX_XML_BYTES:
-            raise TeleprompterError(t(messages.FILE_TOO_LARGE))
+        _check_unpacked_size(archive)
         root = ElementTree.fromstring(archive.read("content.xml"))
     body = root.find(f"{OFFICE_NS}body/{OFFICE_NS}text")
     return "".join(_block_html(body)) if body is not None else ""

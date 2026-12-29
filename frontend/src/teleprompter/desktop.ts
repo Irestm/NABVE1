@@ -28,7 +28,7 @@ export type RemoteCommand = "toggle" | "restart" | "close";
 export type PrompterMessage =
   | { type: "settings"; settings: PrompterSettings }
   | { type: "script"; script: Script }
-  | { type: "frame"; offset: number; size: StageSize; status: Status }
+  | { type: "frame"; scriptId: number; offset: number; size: StageSize; status: Status }
   | { type: "command"; command: RemoteCommand }
   | { type: "closed" };
 

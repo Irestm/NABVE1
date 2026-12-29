@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PrompterSettings } from "../api/teleprompter";
-import { IDLE_MOTION, advance, describe as describeMotion, formatTime, pixelsPerSecond, togglePlay } from "./engine";
+import { IDLE_MOTION, advance, clampOffset, describe as describeMotion, formatTime, isMoving, pixelsPerSecond, togglePlay } from "./engine";
 import type { Motion, Track } from "./engine";
 
 const SETTINGS = {
@@ -74,5 +74,38 @@ describe("движок суфлёра", () => {
     expect(describeMotion({ ...IDLE_MOTION, offset: 40 }, TRACK)).toMatchObject({ remaining: 3, percent: 40 });
     expect(describeMotion(IDLE_MOTION, { ...TRACK, pace: 0 }).remaining).toBeNull();
     expect([formatTime(65), formatTime(3725), formatTime(null)]).toEqual(["1:05", "1:02:05", "∞"]);
+  });
+
+  it("короткий текст сразу заканчивается, а в повторе ждёт", () => {
+    const empty: Track = { max: 0, pace: 20, font: 50 };
+    const started = togglePlay(IDLE_MOTION, 0, 0);
+    expect(advance(started, 0.05, empty, SETTINGS)).toMatchObject({ playing: false, offset: 0, speed: 0 });
+    const looped = advance(started, 0.05, empty, { ...SETTINGS, at_end: "loop" } as PrompterSettings);
+    expect(looped).toMatchObject({ playing: true, offset: 0 });
+    expect(describeMotion(looped, empty)).toMatchObject({ percent: 0, remaining: 0 });
+  });
+
+  it("повтор без паузы сразу возвращает в начало", () => {
+    const settings = { ...SETTINGS, at_end: "loop", loop_delay: 0 } as PrompterSettings;
+    const atEnd = { ...IDLE_MOTION, playing: true, offset: 100 };
+    expect(advance(atEnd, 0.05, TRACK, settings)).toMatchObject({ playing: true, offset: 0, endWait: 0 });
+  });
+
+  it("перемотка в конце не останавливает показ и не копит ожидание", () => {
+    const held = advance({ ...IDLE_MOTION, playing: true, hold: 1, offset: 100 }, 0.05, TRACK, SETTINGS);
+    expect(held).toMatchObject({ playing: true, offset: 100, endWait: 0 });
+  });
+
+  it("смещение держится в границах, движение видно по любому признаку", () => {
+    expect([clampOffset(-5, 100), clampOffset(500, 100), clampOffset(5, 0)]).toEqual([0, 100, 0]);
+    expect(isMoving(IDLE_MOTION)).toBe(false);
+    for (const change of [{ playing: true }, { hold: -1 as const }, { speed: 1 }, { countdown: 1 }]) {
+      expect(isMoving({ ...IDLE_MOTION, ...change })).toBe(true);
+    }
+  });
+
+  it("обратный ход считает остаток до начала", () => {
+    expect(describeMotion({ ...IDLE_MOTION, direction: -1, offset: 40 }, TRACK).remaining).toBe(2);
+    expect([formatTime(0), formatTime(59.9), formatTime(3600)]).toEqual(["0:00", "0:59", "1:00:00"]);
   });
 });

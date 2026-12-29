@@ -67,7 +67,8 @@ export function togglePlay(motion: Motion, max: number, countdownSeconds: number
   const finished = motion.direction === 1 && motion.offset >= max;
   const offset = finished ? 0 : motion.offset;
   const elapsed = offset === 0 ? 0 : motion.elapsed;
-  const next = { ...motion, offset, elapsed, endWait: 0 };
+  const direction = offset === 0 ? 1 : motion.direction;
+  const next = { ...motion, offset, elapsed, direction, endWait: 0 } satisfies Motion;
   return offset === 0 && countdownSeconds > 0 ? { ...next, countdown: countdownSeconds } : { ...next, playing: true };
 }
 

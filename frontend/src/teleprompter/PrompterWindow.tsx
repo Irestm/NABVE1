@@ -71,9 +71,9 @@ function MainPrompter({ scriptId }: { scriptId: number }): JSX.Element | null {
   }, [flush]);
 
   const onFrame = useCallback((offset: number, status: Status, size: StageSize): void => {
-    lastFrame.current = { type: "frame", offset, status, size };
+    lastFrame.current = { type: "frame", scriptId, offset, status, size };
     prompterDesktop()?.send(lastFrame.current);
-  }, []);
+  }, [scriptId]);
 
   useEffect(() => {
     const unsubscribe = prompterDesktop()?.onMessage((message) => {
@@ -103,11 +103,9 @@ function MainPrompter({ scriptId }: { scriptId: number }): JSX.Element | null {
   const toggleFullscreen = useCallback((): void => prompterDesktop()?.toggleFullscreen(), []);
   const resizeWindow = useCallback((size: StageSize): void => prompterDesktop()?.resize(size), []);
 
-  if (error || settingsError) {
-    return <WindowError message={error || settingsError} />;
-  }
   if (!script || !settings) {
-    return null;
+    const message = error || settingsError;
+    return message ? <WindowError message={message} /> : null;
   }
   return (
     <Prompter

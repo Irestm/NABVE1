@@ -51,6 +51,15 @@ function copyStyle(source: HTMLElement, target: HTMLElement, options: TextOption
   }
 }
 
+const WEIGHT_TAGS = new Set(["b", "i"]);
+const UNSTYLED_BLOCKS = new Set(["h1", "h2", "h3", "ul", "ol", "br"]);
+
+function isUndone(tag: string, { fontWeight, fontStyle }: CSSStyleDeclaration): boolean {
+  return tag === "b"
+    ? fontWeight === "normal" || (fontWeight !== "" && Number(fontWeight) < 600)
+    : fontStyle === "normal";
+}
+
 function styledTags(source: HTMLElement): string[] {
   const style = source.style;
   const weight = Number(style.fontWeight);
@@ -65,7 +74,7 @@ function styledTags(source: HTMLElement): string[] {
 
 export function createMarker({ name, key }: MarkerData): HTMLElement {
   const marker = document.createElement("span");
-  marker.dataset.marker = name.trim().slice(0, MAX_MARKER_NAME);
+  marker.dataset.marker = [...name.trim()].slice(0, MAX_MARKER_NAME).join("");
   marker.dataset.key = key;
   marker.contentEditable = "false";
   return marker;
@@ -75,12 +84,13 @@ function cleanElement(source: HTMLElement, options: TextOptions): Node {
   if (source.dataset.marker !== undefined) {
     return createMarker({ name: source.dataset.marker, key: source.dataset.key ?? "" });
   }
-  const tag = TAGS[source.tagName] ?? (BLOCK_TAGS.test(source.tagName) ? "div" : "span");
+  const known = TAGS[source.tagName] ?? (BLOCK_TAGS.test(source.tagName) ? "div" : "span");
+  const tag = WEIGHT_TAGS.has(known) && isUndone(known, source.style) ? "span" : known;
   const target = document.createElement(tag);
   copyStyle(source, target, options);
   let inner: HTMLElement = target;
-  if (tag === "span") {
-    for (const name of styledTags(source)) {
+  if (!UNSTYLED_BLOCKS.has(tag)) {
+    for (const name of styledTags(source).filter((style) => style !== tag)) {
       inner = inner.appendChild(document.createElement(name));
     }
   }
@@ -104,7 +114,12 @@ function appendClean(source: Node, target: Node, options: TextOptions): void {
 }
 
 function parse(html: string): HTMLElement {
-  return new DOMParser().parseFromString(html, "text/html").body;
+  const body = new DOMParser().parseFromString(html, "text/html").body;
+  for (const element of body.querySelectorAll("[name], [id]")) {
+    Element.prototype.removeAttribute.call(element, "name");
+    Element.prototype.removeAttribute.call(element, "id");
+  }
+  return body;
 }
 
 export function sanitizeHtml(html: string, options: TextOptions = { keepColors: true }): string {
@@ -127,7 +142,7 @@ export function plainTextToHtml(text: string): string {
 
 function inlineMarkdown(line: string): string {
   return escapeHtml(line)
-    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/!?\[([^\]]{0,500})\]\([^)]{0,2000}\)/g, "$1")
     .replace(/\*\*(.+?)\*\*|__(.+?)__/g, (_match, stars?: string, lines?: string) => `<b>${stars ?? lines}</b>`)
     .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>")
     .replace(/~~(.+?)~~/g, "<s>$1</s>")
