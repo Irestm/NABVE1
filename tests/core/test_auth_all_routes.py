@@ -22,6 +22,7 @@ EXPECTED_UNAUTHENTICATED_API_PATHS: frozenset[str] = frozenset({"/api/spotify/ca
 EXPECTED_NON_API_HTTP_PATHS: frozenset[str] = frozenset()
 EXPECTED_ROUTER_PREFIXES: tuple[str, ...] = (
     "/api/flashcards/",
+    "/api/teleprompter/",
     "/api/providers",
     "/api/power",
     "/api/diagnostics",

@@ -5,7 +5,7 @@ import { t } from "../i18n";
 import { GameScreen } from "./flashcards/GameScreen";
 import { LibraryScreen } from "./flashcards/LibraryScreen";
 import { SetScreen } from "./flashcards/SetScreen";
-import { useTask } from "./flashcards/useTask";
+import { useTask } from "../hooks/useTask";
 import "./LearningPage.css";
 
 export function LearningPage(): JSX.Element {

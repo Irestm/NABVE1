@@ -50,6 +50,7 @@ from modules.power_management.http_api import router as power_router
 from modules.spotify_control.http_api import router as spotify_control_router
 from modules.telegram_userbot import client_manager as telegram_client_manager
 from modules.telegram_userbot.http_api import router as telegram_userbot_router
+from modules.teleprompter.http_api import router as teleprompter_router
 from modules.timer import service_layer as timer_service_layer
 from modules.voice_tuning.http_api import router as voice_tuning_router
 from modules.wordpress_bridge.http_api import router as wordpress_bridge_router
@@ -93,6 +94,7 @@ _ROUTERS: tuple[APIRouter, ...] = (
     meeting_recorder_router,
     fitness_tracker_router,
     flashcards_router,
+    teleprompter_router,
 )
 
 

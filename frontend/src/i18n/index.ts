@@ -9,6 +9,7 @@ import { learningPhrases } from "./phrases/learning";
 import { onboardingPhrases } from "./phrases/onboarding";
 import { serverPhrases } from "./phrases/server";
 import { settingsPhrases } from "./phrases/settings";
+import { teleprompterPhrases } from "./phrases/teleprompter";
 
 export { interfaceLanguage, interfaceLocale, INTERFACE_LANGUAGES, setInterfaceLanguage, useInterfaceLanguage } from "./language";
 export type { InterfaceLanguage } from "./types";
@@ -21,6 +22,7 @@ export const PHRASES = {
   ...gesturesPhrases,
   ...integrationsPhrases,
   ...learningPhrases,
+  ...teleprompterPhrases,
   ...onboardingPhrases,
   ...serverPhrases,
   ...settingsPhrases,

@@ -1,0 +1,117 @@
+.tp-stage {
+  position: relative;
+  overflow: hidden;
+  contain: strict;
+}
+
+.tp-stage__window {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.tp-stage__window--fade {
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.3) calc(var(--tp-center) - var(--tp-line) * 2.5),
+    #000 calc(var(--tp-center) - var(--tp-line) * 0.9),
+    #000 calc(var(--tp-center) + var(--tp-line) * 1.9),
+    rgba(0, 0, 0, 0.45) calc(var(--tp-center) + var(--tp-line) * 4)
+  );
+}
+
+.tp-stage__track {
+  position: absolute;
+  font-weight: 500;
+  overflow-wrap: break-word;
+  will-change: transform;
+}
+
+.tp-stage__track :is(p, div, ul, ol, h1, h2, h3) {
+  margin: 0;
+  font-family: inherit;
+  letter-spacing: inherit;
+}
+
+.tp-stage__track :is(h1, h2, h3) {
+  font-weight: 700;
+}
+
+.tp-stage__track h1 {
+  font-size: 1.35em;
+}
+
+.tp-stage__track h2 {
+  font-size: 1.2em;
+}
+
+.tp-stage__track h3 {
+  font-size: 1.1em;
+}
+
+.tp-stage__track :is(sub, sup) {
+  font-size: 0.6em;
+  line-height: 0;
+}
+
+.tp-stage__bar {
+  position: absolute;
+  top: calc(var(--tp-center) - var(--tp-line) / 2);
+  left: 0;
+  right: 0;
+  height: var(--tp-line);
+  background: color-mix(in srgb, var(--tp-pointer) 24%, transparent);
+}
+
+.tp-stage__pointer {
+  position: absolute;
+  top: calc(var(--tp-center) - var(--tp-font) * 0.32);
+  border: calc(var(--tp-font) * 0.32) solid transparent;
+}
+
+.tp-stage__pointer--left {
+  left: 0;
+  border-left: calc(var(--tp-font) * 0.5) solid var(--tp-pointer);
+  border-right: 0;
+}
+
+.tp-stage__pointer--right {
+  right: 0;
+  border-right: calc(var(--tp-font) * 0.5) solid var(--tp-pointer);
+  border-left: 0;
+}
+
+.tp-stage__countdown {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.55);
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: calc(var(--tp-font) * 4);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tp-stage__countdown span {
+  animation: tp-count 1s ease-out;
+}
+
+@keyframes tp-count {
+  from {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+
+  25% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-stage__countdown span {
+    animation: none;
+  }
+}

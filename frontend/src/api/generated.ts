@@ -1492,6 +1492,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/teleprompter/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["import_file_api_teleprompter_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teleprompter/scripts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_scripts_api_teleprompter_scripts_get"];
+        put?: never;
+        post: operations["create_script_api_teleprompter_scripts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teleprompter/scripts/{script_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_script_api_teleprompter_scripts__script_id__get"];
+        put: operations["update_script_api_teleprompter_scripts__script_id__put"];
+        post?: never;
+        delete: operations["delete_script_api_teleprompter_scripts__script_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teleprompter/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_settings_api_teleprompter_settings_get"];
+        put: operations["update_settings_api_teleprompter_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ui/image_request": {
         parameters: {
             query?: never;
@@ -1982,6 +2046,9 @@ export interface components {
             trigger_phrase: string;
             url?: string | null;
         };
+        Body_import_file_api_teleprompter_import_post: {
+            file: string;
+        };
         Body_log_fitness_meal_photo_api_fitness_meals_photo_post: {
             note?: string | null;
             photo: string;
@@ -2253,6 +2320,10 @@ export interface components {
             status: "created" | "extended" | "limit";
             title: string;
         };
+        ImportedTextModel: {
+            content: string;
+            title: string;
+        };
         LanAccessState: {
             active: boolean;
             enabled: boolean;
@@ -2444,6 +2515,51 @@ export interface components {
             worker_device: ("cuda" | "cpu") | null;
             worker_running: boolean;
         };
+        PrompterKeys: {
+            fast_forward: string;
+            faster: string;
+            fullscreen: string;
+            next_marker: string;
+            page_back: string;
+            page_forward: string;
+            previous_marker: string;
+            restart: string;
+            reverse: string;
+            rewind: string;
+            slower: string;
+            toggle: string;
+        };
+        PrompterSettings: {
+            always_on_top: boolean;
+            /** @enum {string} */
+            at_end: "stop" | "loop";
+            background_color: string;
+            background_opacity: number;
+            base_speed: number;
+            countdown_enabled: boolean;
+            countdown_seconds: number;
+            curve: number;
+            focus_fade: boolean;
+            /** @enum {string} */
+            font_family: "sans" | "serif" | "mono";
+            font_size: number;
+            fullscreen: boolean;
+            keys: components["schemas"]["PrompterKeys"];
+            letter_spacing: number;
+            line_height: number;
+            loop_delay: number;
+            mirror_horizontal: boolean;
+            mirror_vertical: boolean;
+            pointer_color: string;
+            /** @enum {string} */
+            pointers: "none" | "left" | "right" | "both" | "bar";
+            reading_line: number;
+            show_timer: boolean;
+            text_color: string;
+            text_width: number;
+            velocity: number;
+            word_spacing: number;
+        };
         PromptModel: {
             text: string;
         };
@@ -2523,6 +2639,25 @@ export interface components {
             /** Format: date-time */
             finished_at: string;
             restore_id: string;
+        };
+        ScriptDeletedModel: {
+            /** @default true */
+            deleted: boolean;
+        };
+        ScriptModel: {
+            content: string;
+            id: number;
+            title: string;
+            updated_at: string;
+        };
+        ScriptRequest: {
+            content: string;
+            title: string;
+        };
+        ScriptSummaryModel: {
+            id: number;
+            title: string;
+            updated_at: string;
         };
         SelectVoiceRequest: {
             speaker: string;
@@ -5749,6 +5884,228 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TelegramCredentialsStatusResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_file_api_teleprompter_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_file_api_teleprompter_import_post"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportedTextModel"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_scripts_api_teleprompter_scripts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScriptSummaryModel"][];
+                };
+            };
+        };
+    };
+    create_script_api_teleprompter_scripts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScriptRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScriptModel"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_script_api_teleprompter_scripts__script_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                script_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScriptModel"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_script_api_teleprompter_scripts__script_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                script_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScriptRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScriptModel"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_script_api_teleprompter_scripts__script_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                script_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScriptDeletedModel"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_settings_api_teleprompter_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrompterSettings"];
+                };
+            };
+        };
+    };
+    update_settings_api_teleprompter_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrompterSettings"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrompterSettings"];
                 };
             };
             422: {

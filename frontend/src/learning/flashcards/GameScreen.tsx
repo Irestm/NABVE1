@@ -20,7 +20,7 @@ import { ProgressBar } from "./ProgressBar";
 import { QuestionCard } from "./QuestionCard";
 import { NewDayCard } from "./StreakCard";
 import { speakCard } from "./audio";
-import { useTask } from "./useTask";
+import { useTask } from "../../hooks/useTask";
 
 interface GameScreenProps {
   game: Game;

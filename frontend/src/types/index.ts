@@ -1,5 +1,6 @@
 import type { InterfaceLanguage } from "../i18n/types";
 import type { Schema } from "../api/schema";
+import type { PrompterDesktopAPI } from "../teleprompter/desktop";
 
 export type AssistantState = Schema<"AssistantState">;
 export type GestureCalibration = Schema<"GestureCalibrationState">;
@@ -78,6 +79,7 @@ export interface AssistantWindowAPI {
   getAutostart?: () => Promise<boolean>;
   setInterfaceLanguage?: (language: InterfaceLanguage) => void;
   setAutostart?: (enabled: boolean) => Promise<boolean>;
+  teleprompter?: PrompterDesktopAPI;
 }
 
 export type MeetingRecordingStatus = Schema<"RecordingStatus">;

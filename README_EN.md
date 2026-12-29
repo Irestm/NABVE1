@@ -47,6 +47,9 @@ The assistant understands and speaks Russian, Ukrainian and English, and replies
 ### Flashcard sets
 The "Learning" section: paste a word list or build a set with Claude, then study it with flashcards, learn mode, tests and matching. Missed words gather in their own list, and daily sessions add up to a streak.
 
+### Teleprompter
+The "Teleprompter" section: paste a text or open a file (TXT, MD, HTML, DOCX, ODT) and it scrolls at the speed you choose. It has mirroring, markers, a countdown, a transparent always-on-top window and a copy for a second screen.
+
 ### Power, diagnostics, backups
 "Settings → Power" covers battery saving and unloading idle models. "Settings → Diagnostics" shows service states, builds a report archive for the developer (it is never sent by itself) and creates and restores database backups.
 

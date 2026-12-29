@@ -1,0 +1,229 @@
+.tp-prompter {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  overflow: hidden;
+  color: #ffffff;
+  font-family: var(--font-body);
+  touch-action: none;
+}
+
+.tp-prompter--quiet {
+  cursor: none;
+}
+
+.tp-prompter__surface {
+  position: absolute;
+  inset: 0;
+}
+
+.tp-prompter__progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+}
+
+.tp-prompter__top,
+.tp-prompter__panel,
+.tp-prompter__line,
+.tp-prompter__corner,
+.tp-prompter__hint {
+  transition: opacity 0.25s ease;
+}
+
+.tp-prompter--quiet :is(.tp-prompter__top, .tp-prompter__panel, .tp-prompter__line, .tp-prompter__corner) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tp-prompter__top {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.tp-prompter__top .tp-key {
+  pointer-events: auto;
+}
+
+.tp-prompter__drag {
+  flex: 1;
+  height: 40px;
+}
+
+.tp-window .tp-prompter__drag {
+  pointer-events: auto;
+  -webkit-app-region: drag;
+}
+
+.tp-prompter__panel {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 18px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 18px;
+  background: rgba(20, 20, 24, 0.9);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  transform: translateX(-50%);
+}
+
+.tp-prompter__group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+html .tp-prompter .tp-key {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(40, 40, 46, 0.9);
+  box-shadow: none;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+html .tp-prompter .tp-key:hover {
+  background: rgba(80, 80, 90, 0.95);
+}
+
+html .tp-prompter .tp-key[aria-pressed="true"] {
+  background: #ffffff;
+  color: #111114;
+}
+
+html .tp-prompter .tp-key--play {
+  width: 52px;
+  height: 52px;
+  background: #ffffff;
+  color: #111114;
+}
+
+html .tp-prompter .tp-key--play:hover {
+  background: #d9d9de;
+}
+
+.tp-prompter :focus-visible {
+  outline: 2px solid #7cc4ff;
+  outline-offset: 2px;
+}
+
+.tp-prompter__value {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 62px;
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.tp-prompter__value small {
+  color: #b8b8c2;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+html .tp-prompter .tp-prompter__markers {
+  width: 110px;
+  height: 40px;
+  border: none;
+  border-radius: 20px;
+  background-color: rgba(40, 40, 46, 0.9);
+  color: #ffffff;
+}
+
+.tp-prompter__timer {
+  position: absolute;
+  bottom: 14px;
+  left: 16px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(20, 20, 24, 0.7);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.tp-prompter__hint {
+  position: absolute;
+  bottom: 120px;
+  left: 50%;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 10px;
+  background: rgba(20, 20, 24, 0.9);
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+html .tp-prompter .tp-prompter__line {
+  position: absolute;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 26px;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: rgba(40, 40, 46, 0.9);
+  box-shadow: none;
+  color: #ffffff;
+  cursor: ns-resize;
+  transform: translateY(-50%);
+}
+
+html .tp-prompter .tp-prompter__corner {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 26px;
+  height: 26px;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: linear-gradient(135deg, transparent 50%, rgba(255, 255, 255, 0.65) 50%);
+  box-shadow: none;
+  cursor: nwse-resize;
+}
+
+@media (max-width: 720px) {
+  .tp-prompter__panel {
+    bottom: 52px;
+    gap: 8px 12px;
+    padding: 10px;
+  }
+
+  .tp-prompter__hint {
+    bottom: 230px;
+  }
+}

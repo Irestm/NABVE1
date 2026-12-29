@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { t } from "../../i18n";
+import { t } from "../i18n";
 
 interface Task {
   busy: boolean;

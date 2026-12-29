@@ -11,6 +11,7 @@ const RESTART_TIMEOUT_MS = 120000;
 const DATABASE_LABELS: Record<string, Phrase> = {
   assistant: phrase("Основная база"),
   flashcards: phrase("Обучение"),
+  teleprompter: phrase("Суфлёр"),
   ai_bridge_state: phrase("Состояние провайдеров ИИ"),
 };
 

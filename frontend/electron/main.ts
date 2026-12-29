@@ -9,6 +9,7 @@ import { startPowerSourceSync } from "./powerSource";
 import { isDesktopLanguage, message, setDesktopLanguage } from "./messages";
 import { getSetupLogPath, needsSetup, runSetup } from "./setup";
 import { createSetupWindow, sendSetupError, sendSetupProgress } from "./setupWindow";
+import { registerTeleprompter } from "./teleprompter";
 import { createTray, TrayHandle } from "./tray";
 import { BACKEND_BASE_URL, BACKEND_HOST, BACKEND_PORT, DEV_SERVER_URL } from "./config";
 import { isPortFree } from "./portCheck";
@@ -79,6 +80,12 @@ if (!app.requestSingleInstanceLock()) {
   });
 
   registerAutostartIpc();
+
+  registerTeleprompter({
+    apiToken,
+    appUrl: isDev ? DEV_SERVER_URL : pathToFileURL(path.join(__dirname, "..", "dist", "index.html")).href,
+    getMainWindow: () => mainWindow,
+  });
 
   function confirmQuitDuringActiveRecording(): boolean {
     const options: Electron.MessageBoxSyncOptions = {

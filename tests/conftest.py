@@ -97,3 +97,10 @@ def _isolate_flashcards_storage(tmp_path_factory: pytest.TempPathFactory, monkey
     from modules.flashcards import uow
 
     monkeypatch.setattr(uow, "FLASHCARDS_DB_PATH", tmp_path_factory.mktemp("flashcards") / "flashcards.db")
+
+
+@pytest.fixture(autouse=True)
+def _isolate_teleprompter_storage(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch) -> None:
+    from modules.teleprompter import uow
+
+    monkeypatch.setattr(uow, "TELEPROMPTER_DB_PATH", tmp_path_factory.mktemp("teleprompter") / "teleprompter.db")

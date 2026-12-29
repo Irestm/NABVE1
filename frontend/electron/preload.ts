@@ -9,7 +9,24 @@ function readApiToken(): string {
   return arg ? arg.slice(API_TOKEN_ARG_PREFIX.length) : "";
 }
 
+const teleprompter = {
+  displays: () => ipcRenderer.invoke("teleprompter-displays") as Promise<unknown>,
+  open: (options: unknown) => ipcRenderer.invoke("teleprompter-open", options) as Promise<boolean>,
+  close: () => ipcRenderer.send("teleprompter-close"),
+  toggleFullscreen: () => ipcRenderer.send("teleprompter-fullscreen"),
+  resize: (size: unknown) => ipcRenderer.send("teleprompter-resize", size),
+  send: (payload: unknown) => ipcRenderer.send("teleprompter-message", payload),
+  onMessage: (callback: (payload: unknown) => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, payload: unknown): void => callback(payload);
+    ipcRenderer.on("teleprompter-message", listener);
+    return () => {
+      ipcRenderer.removeListener("teleprompter-message", listener);
+    };
+  },
+};
+
 contextBridge.exposeInMainWorld("assistantAPI", {
+  teleprompter,
   backendBaseUrl: BACKEND_BASE_URL,
   apiToken: readApiToken(),
   setRecordingActive: (active: boolean) => {

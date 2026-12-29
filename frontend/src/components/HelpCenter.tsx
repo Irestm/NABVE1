@@ -1,4 +1,4 @@
-import { CircleHelp, Clock, Cpu, Dumbbell, GraduationCap, Keyboard, Mic, Plug, Settings, Terminal, X } from "lucide-react";
+import { CircleHelp, Clock, Cpu, Dumbbell, GraduationCap, Keyboard, Mic, Plug, ScrollText, Settings, Terminal, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -64,6 +64,14 @@ const SECTIONS: HelpSection[] = [
     items: [
       phrase("Наборы карточек: вставьте список слов или соберите набор через Claude и учите его в разных режимах."),
       phrase("Слова с ошибками сами собираются в «Проблемные слова», а тренировка каждый день продолжает серию."),
+    ],
+  },
+  {
+    icon: <ScrollText size={18} />,
+    title: phrase("Суфлёр"),
+    items: [
+      phrase("Вставьте текст или откройте файл и нажмите «Начать показ»: текст поплывёт с выбранной скоростью."),
+      phrase("Пробел ставит на паузу, стрелки меняют скорость. Есть зеркало, метки, отсчёт и прозрачный фон."),
     ],
   },
   {

@@ -6,7 +6,7 @@ import type { AddResult, ImportedSet, MergePreview, SetSummary } from "../../api
 import { t } from "../../i18n";
 import { Dialog } from "./Dialog";
 import { VoiceLanguageSelect } from "./VoiceLanguageSelect";
-import { useTask } from "./useTask";
+import { useTask } from "../../hooks/useTask";
 
 const SHOWN_BAD_LINES = 15;
 

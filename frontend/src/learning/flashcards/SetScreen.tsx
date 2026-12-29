@@ -12,7 +12,7 @@ import { ProgressBar } from "./ProgressBar";
 import { AddTermsDialog } from "./SetDialogs";
 import { VoiceLanguageSelect } from "./VoiceLanguageSelect";
 import { speakCard } from "./audio";
-import { useTask } from "./useTask";
+import { useTask } from "../../hooks/useTask";
 
 interface SetScreenProps {
   setId: number;

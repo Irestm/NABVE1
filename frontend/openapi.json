@@ -501,6 +501,18 @@
         ],
         "type": "object"
       },
+      "Body_import_file_api_teleprompter_import_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "type": "object"
+      },
       "Body_log_fitness_meal_photo_api_fitness_meals_photo_post": {
         "properties": {
           "note": {
@@ -1856,6 +1868,21 @@
         ],
         "type": "object"
       },
+      "ImportedTextModel": {
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "content"
+        ],
+        "type": "object"
+      },
       "LanAccessState": {
         "properties": {
           "active": {
@@ -2765,6 +2792,227 @@
         ],
         "type": "object"
       },
+      "PrompterKeys": {
+        "properties": {
+          "fast_forward": {
+            "maxLength": 60,
+            "type": "string"
+          },
+          "faster": {
+            "maxLength": 60,
+            "type": "string"
+          },
+          "fullscreen": {
+            "maxLength": 60,
+            "type": "string"
+          },
+          "next_marker": {
+            "maxLength": 60,
+            "type": "string"
+          },
+          "page_back": {
+            "maxLength": 60,
+            "type": "string"
+          },
+          "page_forward": {
+            "maxLength": 60,
+            "type": "string"
+          },
+          "previous_marker": {
+            "maxLength": 60,
+            "type": "string"
+          },
+          "restart": {
+            "maxLength": 60,
+            "type": "string"
+          },
+          "reverse": {
+            "maxLength": 60,
+            "type": "string"
+          },
+          "rewind": {
+            "maxLength": 60,
+            "type": "string"
+          },
+          "slower": {
+            "maxLength": 60,
+            "type": "string"
+          },
+          "toggle": {
+            "maxLength": 60,
+            "type": "string"
+          }
+        },
+        "required": [
+          "toggle",
+          "faster",
+          "slower",
+          "reverse",
+          "fast_forward",
+          "rewind",
+          "page_forward",
+          "page_back",
+          "next_marker",
+          "previous_marker",
+          "restart",
+          "fullscreen"
+        ],
+        "type": "object"
+      },
+      "PrompterSettings": {
+        "properties": {
+          "always_on_top": {
+            "type": "boolean"
+          },
+          "at_end": {
+            "enum": [
+              "stop",
+              "loop"
+            ],
+            "type": "string"
+          },
+          "background_color": {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "type": "string"
+          },
+          "background_opacity": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "base_speed": {
+            "maximum": 5.0,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "countdown_enabled": {
+            "type": "boolean"
+          },
+          "countdown_seconds": {
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "type": "integer"
+          },
+          "curve": {
+            "maximum": 2.0,
+            "minimum": 0.5,
+            "type": "number"
+          },
+          "focus_fade": {
+            "type": "boolean"
+          },
+          "font_family": {
+            "enum": [
+              "sans",
+              "serif",
+              "mono"
+            ],
+            "type": "string"
+          },
+          "font_size": {
+            "maximum": 20.0,
+            "minimum": 2.0,
+            "type": "number"
+          },
+          "fullscreen": {
+            "type": "boolean"
+          },
+          "keys": {
+            "$ref": "#/components/schemas/PrompterKeys"
+          },
+          "letter_spacing": {
+            "maximum": 0.3,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "line_height": {
+            "maximum": 2.5,
+            "minimum": 1.0,
+            "type": "number"
+          },
+          "loop_delay": {
+            "maximum": 60.0,
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "mirror_horizontal": {
+            "type": "boolean"
+          },
+          "mirror_vertical": {
+            "type": "boolean"
+          },
+          "pointer_color": {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "type": "string"
+          },
+          "pointers": {
+            "enum": [
+              "none",
+              "left",
+              "right",
+              "both",
+              "bar"
+            ],
+            "type": "string"
+          },
+          "reading_line": {
+            "maximum": 95.0,
+            "minimum": 5.0,
+            "type": "integer"
+          },
+          "show_timer": {
+            "type": "boolean"
+          },
+          "text_color": {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "type": "string"
+          },
+          "text_width": {
+            "maximum": 100.0,
+            "minimum": 30.0,
+            "type": "integer"
+          },
+          "velocity": {
+            "maximum": 20.0,
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "word_spacing": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "font_family",
+          "font_size",
+          "line_height",
+          "letter_spacing",
+          "word_spacing",
+          "text_width",
+          "text_color",
+          "background_color",
+          "background_opacity",
+          "reading_line",
+          "pointers",
+          "pointer_color",
+          "focus_fade",
+          "mirror_horizontal",
+          "mirror_vertical",
+          "velocity",
+          "base_speed",
+          "curve",
+          "countdown_enabled",
+          "countdown_seconds",
+          "at_end",
+          "loop_delay",
+          "show_timer",
+          "always_on_top",
+          "fullscreen",
+          "keys"
+        ],
+        "type": "object"
+      },
       "ProviderHealthModel": {
         "properties": {
           "detail": {
@@ -3120,6 +3368,77 @@
           "backup",
           "finished_at",
           "error"
+        ],
+        "type": "object"
+      },
+      "ScriptDeletedModel": {
+        "properties": {
+          "deleted": {
+            "default": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ],
+        "type": "object"
+      },
+      "ScriptModel": {
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "updated_at",
+          "content"
+        ],
+        "type": "object"
+      },
+      "ScriptRequest": {
+        "properties": {
+          "content": {
+            "maxLength": 2000000,
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "content"
+        ],
+        "type": "object"
+      },
+      "ScriptSummaryModel": {
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "updated_at"
         ],
         "type": "object"
       },
@@ -7665,6 +7984,277 @@
             }
           }
         }
+      }
+    },
+    "/api/teleprompter/import": {
+      "post": {
+        "operationId": "import_file_api_teleprompter_import_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_import_file_api_teleprompter_import_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportedTextModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "teleprompter"
+        ]
+      }
+    },
+    "/api/teleprompter/scripts": {
+      "get": {
+        "operationId": "list_scripts_api_teleprompter_scripts_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ScriptSummaryModel"
+                  },
+                  "type": "array"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "teleprompter"
+        ]
+      },
+      "post": {
+        "operationId": "create_script_api_teleprompter_scripts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScriptRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScriptModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "teleprompter"
+        ]
+      }
+    },
+    "/api/teleprompter/scripts/{script_id}": {
+      "delete": {
+        "operationId": "delete_script_api_teleprompter_scripts__script_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "script_id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScriptDeletedModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "teleprompter"
+        ]
+      },
+      "get": {
+        "operationId": "get_script_api_teleprompter_scripts__script_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "script_id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScriptModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "teleprompter"
+        ]
+      },
+      "put": {
+        "operationId": "update_script_api_teleprompter_scripts__script_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "script_id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScriptRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScriptModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "teleprompter"
+        ]
+      }
+    },
+    "/api/teleprompter/settings": {
+      "get": {
+        "operationId": "get_settings_api_teleprompter_settings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrompterSettings"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "teleprompter"
+        ]
+      },
+      "put": {
+        "operationId": "update_settings_api_teleprompter_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrompterSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrompterSettings"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "teleprompter"
+        ]
       }
     },
     "/api/ui/image_request": {
