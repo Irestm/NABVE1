@@ -7,7 +7,7 @@ Python/venv/pip. Если вы разработчик и запускаете п
 
 ## Windows
 
-1. Скачайте установщик: **[NABVE1.Setup.0.3.2.exe](https://github.com/Irestm/NABVE1/releases/download/v0.3.2/NABVE1.Setup.0.3.2.exe)**
+1. Скачайте установщик: **[NABVE1.Setup.0.4.0.exe](https://github.com/Irestm/NABVE1/releases/download/v0.4.0/NABVE1.Setup.0.4.0.exe)**
    Браузер может спросить "Сохранить файл?" или показать
    предупреждение вида "Этот файл редко скачивают" — это нормально для
    свежевыложенного файла, жмите "Сохранить"/"Оставить".
@@ -28,7 +28,7 @@ Python/venv/pip. Если вы разработчик и запускаете п
 
 ## Linux
 
-1. Скачайте **[NABVE1-0.3.2.AppImage](https://github.com/Irestm/NABVE1/releases/download/v0.3.2/NABVE1-0.3.2.AppImage)**.
+1. Скачайте **[NABVE1-0.4.0.AppImage](https://github.com/Irestm/NABVE1/releases/download/v0.4.0/NABVE1-0.4.0.AppImage)**.
 2. Сделайте файл исполняемым: правой кнопкой → "Свойства" → "Разрешить
    выполнение как программы" — или в терминале, в папке со скачанным
    файлом:

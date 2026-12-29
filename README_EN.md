@@ -2,9 +2,9 @@
 
 GitHub: https://github.com/Irestm/NABVE1
 
-Download the built app (v0.3.2): [Windows .exe](https://github.com/Irestm/NABVE1/releases/download/v0.3.2/NABVE1.Setup.0.3.2.exe) · [Linux .AppImage](https://github.com/Irestm/NABVE1/releases/download/v0.3.2/NABVE1-0.3.2.AppImage) · [all releases](https://github.com/Irestm/NABVE1/releases) — install instructions in [INSTALL.md](INSTALL.md) (Russian-only for now).
+Download the built app (v0.4.0): [Windows .exe](https://github.com/Irestm/NABVE1/releases/download/v0.4.0/NABVE1.Setup.0.4.0.exe) · [Linux .AppImage](https://github.com/Irestm/NABVE1/releases/download/v0.4.0/NABVE1-0.4.0.AppImage) · [all releases](https://github.com/Irestm/NABVE1/releases) — install instructions in [INSTALL.md](INSTALL.md) (Russian-only for now).
 
-This README describes the current code. Some features (the Ukrainian and English interface, diagnostics, backups) came after v0.3.2 and need a run from source.
+This README describes version 0.4.0.
 
 For developers (in Russian): [architecture](docs/ARCHITECTURE.md) · [making changes](docs/DEVELOPMENT.md).
 
