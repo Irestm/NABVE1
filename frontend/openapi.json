@@ -119,6 +119,95 @@
         ],
         "type": "object"
       },
+      "ActionRequest": {
+        "properties": {
+          "action": {
+            "enum": [
+              "flip",
+              "next",
+              "prev",
+              "choose",
+              "answer",
+              "dont_know",
+              "hint",
+              "override",
+              "continue",
+              "pick",
+              "check"
+            ],
+            "type": "string"
+          },
+          "index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "side": {
+            "anyOf": [
+              {
+                "enum": [
+                  "word",
+                  "translation"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "step": {
+            "type": "integer"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "step",
+          "action"
+        ],
+        "type": "object"
+      },
+      "AddResultModel": {
+        "properties": {
+          "added": {
+            "type": "integer"
+          },
+          "bad_lines": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "set_id": {
+            "type": "integer"
+          },
+          "skipped": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "set_id",
+          "added",
+          "skipped",
+          "bad_lines"
+        ],
+        "type": "object"
+      },
       "AnalyzeBody": {
         "properties": {
           "kind": {
@@ -945,6 +1034,29 @@
         ],
         "type": "object"
       },
+      "CardsView": {
+        "properties": {
+          "flipped": {
+            "type": "boolean"
+          },
+          "position": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "word": {
+            "$ref": "#/components/schemas/modules__flashcards__views__WordModel"
+          }
+        },
+        "required": [
+          "word",
+          "flipped",
+          "position",
+          "total"
+        ],
+        "type": "object"
+      },
       "ClaudeKeyStatusResponse": {
         "properties": {
           "key_configured": {
@@ -1283,6 +1395,33 @@
         ],
         "type": "object"
       },
+      "CreateSetRequest": {
+        "properties": {
+          "lang": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "maxLength": 1000000,
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 1000,
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "text"
+        ],
+        "type": "object"
+      },
       "CredentialsStatusModel": {
         "properties": {
           "opensubtitles_account": {
@@ -1450,6 +1589,18 @@
         ],
         "type": "object"
       },
+      "DoneModel": {
+        "properties": {
+          "done": {
+            "default": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "done"
+        ],
+        "type": "object"
+      },
       "EpisodeModel": {
         "properties": {
           "card_count": {
@@ -1587,6 +1738,62 @@
         "required": [
           "text",
           "timestamp_ms"
+        ],
+        "type": "object"
+      },
+      "FeedbackModel": {
+        "properties": {
+          "also": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "pairs": {
+            "items": {
+              "$ref": "#/components/schemas/PairResultModel"
+            },
+            "type": "array"
+          },
+          "stage_passed": {
+            "type": "boolean"
+          },
+          "streak": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "verdict": {
+            "enum": [
+              "correct",
+              "wrong",
+              "accepted"
+            ],
+            "type": "string"
+          },
+          "word": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/modules__flashcards__views__WordModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "verdict",
+          "word",
+          "also",
+          "pairs",
+          "streak",
+          "stage_passed"
         ],
         "type": "object"
       },
@@ -2121,6 +2328,135 @@
         ],
         "type": "object"
       },
+      "GameModel": {
+        "properties": {
+          "cards": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CardsView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "feedback": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FeedbackModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "finished": {
+            "type": "boolean"
+          },
+          "learn": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LearnView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "match": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MatchView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mode": {
+            "enum": [
+              "cards",
+              "learn",
+              "test",
+              "match",
+              "study"
+            ],
+            "type": "string"
+          },
+          "new_day": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NewDayModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "percent": {
+            "type": "integer"
+          },
+          "set_id": {
+            "type": "integer"
+          },
+          "step": {
+            "type": "integer"
+          },
+          "study": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudyView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "test": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TestView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "variant": {
+            "enum": [
+              "cards",
+              "deep",
+              "review",
+              "reviewin",
+              "test",
+              "match",
+              "study",
+              "general"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "step",
+          "mode",
+          "variant",
+          "set_id",
+          "title",
+          "finished",
+          "percent",
+          "cards",
+          "learn",
+          "test",
+          "match",
+          "study",
+          "feedback",
+          "new_day"
+        ],
+        "type": "object"
+      },
       "GeminiKeyStatusResponse": {
         "properties": {
           "daily_limit": {
@@ -2394,7 +2730,7 @@
           },
           "words": {
             "items": {
-              "$ref": "#/components/schemas/WordModel"
+              "$ref": "#/components/schemas/modules__english_learning__http_api__WordModel"
             },
             "type": "array"
           }
@@ -2405,6 +2741,49 @@
           "episodes",
           "words",
           "job"
+        ],
+        "type": "object"
+      },
+      "ImportedSetModel": {
+        "properties": {
+          "added": {
+            "type": "integer"
+          },
+          "bad_lines": {
+            "type": "integer"
+          },
+          "set_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "skipped": {
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "created",
+              "extended",
+              "limit"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "status",
+          "set_id",
+          "added",
+          "skipped",
+          "bad_lines"
         ],
         "type": "object"
       },
@@ -2513,6 +2892,24 @@
         ],
         "type": "object"
       },
+      "LanguageRequest": {
+        "properties": {
+          "lang": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "lang"
+        ],
+        "type": "object"
+      },
       "LanguageTuning": {
         "properties": {
           "accuracy_after": {
@@ -2546,6 +2943,73 @@
           "accuracy_before",
           "accuracy_after",
           "tuned_at"
+        ],
+        "type": "object"
+      },
+      "LearnView": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "deep",
+              "review",
+              "reviewin",
+              "study"
+            ],
+            "type": "string"
+          },
+          "left": {
+            "type": "integer"
+          },
+          "portion": {
+            "type": "integer"
+          },
+          "portions": {
+            "type": "integer"
+          },
+          "problem_run": {
+            "type": "boolean"
+          },
+          "problem_words": {
+            "items": {
+              "$ref": "#/components/schemas/modules__flashcards__views__WordModel"
+            },
+            "type": "array"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuestionModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "right": {
+            "type": "integer"
+          },
+          "streak": {
+            "type": "integer"
+          },
+          "words": {
+            "type": "integer"
+          },
+          "wrong": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "portion",
+          "portions",
+          "left",
+          "streak",
+          "right",
+          "wrong",
+          "words",
+          "problem_run",
+          "problem_words",
+          "question"
         ],
         "type": "object"
       },
@@ -2804,6 +3268,43 @@
         ],
         "type": "object"
       },
+      "MatchView": {
+        "properties": {
+          "mistakes": {
+            "type": "integer"
+          },
+          "pairs_done": {
+            "type": "integer"
+          },
+          "pairs_total": {
+            "type": "integer"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tiles": {
+            "items": {
+              "$ref": "#/components/schemas/TileModel"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "tiles",
+          "pairs_done",
+          "pairs_total",
+          "mistakes",
+          "seconds"
+        ],
+        "type": "object"
+      },
       "MeetingRecordingChunkResponse": {
         "properties": {
           "size_bytes": {
@@ -2982,6 +3483,62 @@
         ],
         "type": "object"
       },
+      "MergePreviewModel": {
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "title",
+          "total"
+        ],
+        "type": "object"
+      },
+      "MergePreviewRequest": {
+        "properties": {
+          "set_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 100,
+            "type": "array"
+          }
+        },
+        "required": [
+          "set_ids"
+        ],
+        "type": "object"
+      },
+      "MergeRequest": {
+        "properties": {
+          "set_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "set_ids"
+        ],
+        "type": "object"
+      },
       "MessageCreate": {
         "properties": {
           "action": {
@@ -3147,6 +3704,29 @@
         ],
         "type": "object"
       },
+      "MistakeModel": {
+        "properties": {
+          "disputable": {
+            "type": "boolean"
+          },
+          "expected": {
+            "type": "string"
+          },
+          "given": {
+            "type": "string"
+          },
+          "word": {
+            "$ref": "#/components/schemas/modules__flashcards__views__WordModel"
+          }
+        },
+        "required": [
+          "given",
+          "expected",
+          "word",
+          "disputable"
+        ],
+        "type": "object"
+      },
       "ModuleSettingsModel": {
         "properties": {
           "allow_answer_hints": {
@@ -3253,6 +3833,158 @@
           "options",
           "alternatives",
           "problems"
+        ],
+        "type": "object"
+      },
+      "NewDayModel": {
+        "properties": {
+          "achievement_emoji": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "achievement_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "after_reset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "days": {
+            "type": "integer"
+          },
+          "filled": {
+            "type": "integer"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "days",
+          "filled",
+          "text",
+          "after_reset",
+          "achievement_emoji",
+          "achievement_name"
+        ],
+        "type": "object"
+      },
+      "OverviewModel": {
+        "properties": {
+          "max_sets": {
+            "type": "integer"
+          },
+          "max_terms": {
+            "type": "integer"
+          },
+          "problem_count": {
+            "type": "integer"
+          },
+          "sets": {
+            "items": {
+              "$ref": "#/components/schemas/SetSummaryModel"
+            },
+            "type": "array"
+          },
+          "streak": {
+            "$ref": "#/components/schemas/StreakModel"
+          },
+          "voice_languages": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "sets",
+          "problem_count",
+          "streak",
+          "max_sets",
+          "max_terms",
+          "voice_languages"
+        ],
+        "type": "object"
+      },
+      "PairResultModel": {
+        "properties": {
+          "correct": {
+            "type": "boolean"
+          },
+          "word": {
+            "$ref": "#/components/schemas/modules__flashcards__views__WordModel"
+          }
+        },
+        "required": [
+          "word",
+          "correct"
+        ],
+        "type": "object"
+      },
+      "PartsModel": {
+        "properties": {
+          "learn": {
+            "type": "integer"
+          },
+          "match": {
+            "type": "integer"
+          },
+          "test": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "learn",
+          "test",
+          "match"
+        ],
+        "type": "object"
+      },
+      "PauseModel": {
+        "properties": {
+          "percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "percent"
+        ],
+        "type": "object"
+      },
+      "PauseRequest": {
+        "properties": {
+          "step": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "step"
         ],
         "type": "object"
       },
@@ -3415,6 +4147,17 @@
           "gpu_on_battery",
           "worker_running",
           "worker_device"
+        ],
+        "type": "object"
+      },
+      "PromptModel": {
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
         ],
         "type": "object"
       },
@@ -3627,6 +4370,77 @@
           "chains",
           "providers",
           "experimental_warning"
+        ],
+        "type": "object"
+      },
+      "QuestionModel": {
+        "properties": {
+          "direction": {
+            "enum": [
+              "term_to_definition",
+              "definition_to_term"
+            ],
+            "type": "string"
+          },
+          "hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hint_available": {
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "choice",
+              "input"
+            ],
+            "type": "string"
+          },
+          "mistake": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MistakeModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "speech_card_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "direction",
+          "prompt",
+          "options",
+          "hint",
+          "hint_available",
+          "speech_card_id",
+          "mistake"
         ],
         "type": "object"
       },
@@ -3851,6 +4665,111 @@
         },
         "type": "object"
       },
+      "SetDetailsModel": {
+        "properties": {
+          "parts": {
+            "$ref": "#/components/schemas/PartsModel"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/SetSummaryModel"
+          },
+          "words": {
+            "items": {
+              "$ref": "#/components/schemas/SetWordModel"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "summary",
+          "parts",
+          "words"
+        ],
+        "type": "object"
+      },
+      "SetIdModel": {
+        "properties": {
+          "set_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "set_id"
+        ],
+        "type": "object"
+      },
+      "SetSummaryModel": {
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "lang": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "learned": {
+            "type": "integer"
+          },
+          "paused_percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "percent": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "lang",
+          "total",
+          "learned",
+          "percent",
+          "paused_percent"
+        ],
+        "type": "object"
+      },
+      "SetWordModel": {
+        "properties": {
+          "definition": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "learned": {
+            "type": "boolean"
+          },
+          "term": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "term",
+          "definition",
+          "learned"
+        ],
+        "type": "object"
+      },
       "ShowOptionModel": {
         "properties": {
           "kind": {
@@ -3952,6 +4871,21 @@
         ],
         "type": "object"
       },
+      "SpeechModel": {
+        "properties": {
+          "audio_base64": {
+            "type": "string"
+          },
+          "mime": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "audio_base64",
+          "mime"
+        ],
+        "type": "object"
+      },
       "SpotifyClientIdRequest": {
         "properties": {
           "client_id": {
@@ -3991,6 +4925,31 @@
           "client_id_configured",
           "connected",
           "redirect_uri"
+        ],
+        "type": "object"
+      },
+      "StartGameRequest": {
+        "properties": {
+          "mode": {
+            "enum": [
+              "cards",
+              "deep",
+              "review",
+              "reviewin",
+              "test",
+              "match",
+              "study",
+              "general"
+            ],
+            "type": "string"
+          },
+          "set_id": {
+            "default": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mode"
         ],
         "type": "object"
       },
@@ -4107,6 +5066,167 @@
           "gesture_mode_active",
           "gesture_calibration",
           "services"
+        ],
+        "type": "object"
+      },
+      "StreakModel": {
+        "properties": {
+          "achievements": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "days": {
+            "type": "integer"
+          },
+          "filled": {
+            "type": "integer"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "none",
+              "active",
+              "yellow",
+              "red",
+              "last_chance"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "days",
+          "status",
+          "filled",
+          "achievements",
+          "note"
+        ],
+        "type": "object"
+      },
+      "StudyRoundModel": {
+        "properties": {
+          "ready": {
+            "type": "boolean"
+          },
+          "translations": {
+            "items": {
+              "$ref": "#/components/schemas/StudyWordModel"
+            },
+            "type": "array"
+          },
+          "words": {
+            "items": {
+              "$ref": "#/components/schemas/StudyWordModel"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "words",
+          "translations",
+          "ready"
+        ],
+        "type": "object"
+      },
+      "StudyView": {
+        "properties": {
+          "matched": {
+            "type": "integer"
+          },
+          "missed": {
+            "type": "integer"
+          },
+          "phase": {
+            "enum": [
+              "match",
+              "write",
+              "done"
+            ],
+            "type": "string"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuestionModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "right": {
+            "type": "integer"
+          },
+          "round": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudyRoundModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tasks_left": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "write_total": {
+            "type": "integer"
+          },
+          "wrong": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "phase",
+          "matched",
+          "total",
+          "missed",
+          "right",
+          "wrong",
+          "tasks_left",
+          "write_total",
+          "round",
+          "question"
+        ],
+        "type": "object"
+      },
+      "StudyWordModel": {
+        "properties": {
+          "pair": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "selected": {
+            "type": "boolean"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "pair",
+          "selected"
         ],
         "type": "object"
       },
@@ -4311,6 +5431,64 @@
         ],
         "type": "object"
       },
+      "TestView": {
+        "properties": {
+          "can_override": {
+            "type": "boolean"
+          },
+          "missed": {
+            "items": {
+              "$ref": "#/components/schemas/modules__flashcards__views__WordModel"
+            },
+            "type": "array"
+          },
+          "position": {
+            "type": "integer"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuestionModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "score": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "enum": [
+                  "perfect",
+                  "one_mistake",
+                  "revise",
+                  "failed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "position",
+          "total",
+          "score",
+          "can_override",
+          "verdict",
+          "missed",
+          "question"
+        ],
+        "type": "object"
+      },
       "TextQueryRequest": {
         "properties": {
           "language": {
@@ -4325,6 +5503,18 @@
           },
           "text": {
             "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "TextRequest": {
+        "properties": {
+          "text": {
+            "maxLength": 1000000,
             "type": "string"
           }
         },
@@ -4383,6 +5573,25 @@
           "scope",
           "scope_id",
           "created_at"
+        ],
+        "type": "object"
+      },
+      "TileModel": {
+        "properties": {
+          "done": {
+            "type": "boolean"
+          },
+          "selected": {
+            "type": "boolean"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "done",
+          "selected"
         ],
         "type": "object"
       },
@@ -4826,87 +6035,6 @@
         ],
         "type": "object"
       },
-      "WordModel": {
-        "properties": {
-          "category": {
-            "enum": [
-              "core",
-              "extra"
-            ],
-            "type": "string"
-          },
-          "cefr": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "count": {
-            "type": "integer"
-          },
-          "example": {
-            "type": "string"
-          },
-          "examples": {
-            "default": [],
-            "items": {
-              "$ref": "#/components/schemas/ExampleModel"
-            },
-            "type": "array"
-          },
-          "id": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "kind": {
-            "default": "word",
-            "enum": [
-              "word",
-              "phrasal_verb",
-              "idiom",
-              "collocation",
-              "slang"
-            ],
-            "type": "string"
-          },
-          "lemma": {
-            "type": "string"
-          },
-          "pos": {
-            "type": "string"
-          },
-          "surface": {
-            "type": "string"
-          },
-          "timestamp_ms": {
-            "type": "integer"
-          }
-        },
-        "required": [
-          "id",
-          "lemma",
-          "pos",
-          "cefr",
-          "category",
-          "count",
-          "example",
-          "timestamp_ms",
-          "surface",
-          "kind",
-          "examples"
-        ],
-        "type": "object"
-      },
       "WordPressJobStatusResponse": {
         "properties": {
           "edit_url": {
@@ -4988,6 +6116,106 @@
           "remaining_searches",
           "near_limit",
           "exhausted"
+        ],
+        "type": "object"
+      },
+      "modules__english_learning__http_api__WordModel": {
+        "properties": {
+          "category": {
+            "enum": [
+              "core",
+              "extra"
+            ],
+            "type": "string"
+          },
+          "cefr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "count": {
+            "type": "integer"
+          },
+          "example": {
+            "type": "string"
+          },
+          "examples": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ExampleModel"
+            },
+            "type": "array"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "default": "word",
+            "enum": [
+              "word",
+              "phrasal_verb",
+              "idiom",
+              "collocation",
+              "slang"
+            ],
+            "type": "string"
+          },
+          "lemma": {
+            "type": "string"
+          },
+          "pos": {
+            "type": "string"
+          },
+          "surface": {
+            "type": "string"
+          },
+          "timestamp_ms": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "lemma",
+          "pos",
+          "cefr",
+          "category",
+          "count",
+          "example",
+          "timestamp_ms",
+          "surface",
+          "kind",
+          "examples"
+        ],
+        "type": "object"
+      },
+      "modules__flashcards__views__WordModel": {
+        "properties": {
+          "definition": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "term": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "term",
+          "definition"
         ],
         "type": "object"
       }
@@ -6443,7 +7671,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/WordModel"
+                    "$ref": "#/components/schemas/modules__english_learning__http_api__WordModel"
                   },
                   "type": "array"
                 }
@@ -7611,6 +8839,617 @@
             }
           }
         }
+      }
+    },
+    "/api/flashcards/cards/{card_id}/speech": {
+      "post": {
+        "operationId": "speak_card_api_flashcards_cards__card_id__speech_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "card_id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpeechModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "flashcards"
+        ]
+      }
+    },
+    "/api/flashcards/game": {
+      "delete": {
+        "operationId": "stop_game_api_flashcards_game_delete",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoneModel"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "flashcards"
+        ]
+      },
+      "get": {
+        "operationId": "get_game_api_flashcards_game_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/GameModel"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "flashcards"
+        ]
+      },
+      "post": {
+        "operationId": "start_game_api_flashcards_game_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartGameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "flashcards"
+        ]
+      }
+    },
+    "/api/flashcards/game/actions": {
+      "post": {
+        "operationId": "play_action_api_flashcards_game_actions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "flashcards"
+        ]
+      }
+    },
+    "/api/flashcards/game/pause": {
+      "post": {
+        "operationId": "pause_game_api_flashcards_game_pause_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PauseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PauseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "flashcards"
+        ]
+      }
+    },
+    "/api/flashcards/game/problem-words": {
+      "post": {
+        "operationId": "start_problem_words_api_flashcards_game_problem_words_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameModel"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "flashcards"
+        ]
+      }
+    },
+    "/api/flashcards/game/resume/{set_id}": {
+      "post": {
+        "operationId": "resume_game_api_flashcards_game_resume__set_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "set_id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "flashcards"
+        ]
+      }
+    },
+    "/api/flashcards/import": {
+      "post": {
+        "operationId": "import_sets_api_flashcards_import_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TextRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ImportedSetModel"
+                  },
+                  "type": "array"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "flashcards"
+        ]
+      }
+    },
+    "/api/flashcards/merge": {
+      "post": {
+        "operationId": "merge_sets_api_flashcards_merge_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetIdModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "flashcards"
+        ]
+      }
+    },
+    "/api/flashcards/merge/preview": {
+      "post": {
+        "operationId": "preview_merge_api_flashcards_merge_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergePreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MergePreviewModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "flashcards"
+        ]
+      }
+    },
+    "/api/flashcards/prompt": {
+      "get": {
+        "operationId": "get_prompt_api_flashcards_prompt_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptModel"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "flashcards"
+        ]
+      }
+    },
+    "/api/flashcards/sets": {
+      "get": {
+        "operationId": "get_overview_api_flashcards_sets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverviewModel"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "flashcards"
+        ]
+      },
+      "post": {
+        "operationId": "create_set_api_flashcards_sets_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddResultModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "flashcards"
+        ]
+      }
+    },
+    "/api/flashcards/sets/{set_id}": {
+      "delete": {
+        "operationId": "delete_set_api_flashcards_sets__set_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "set_id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoneModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "flashcards"
+        ]
+      },
+      "get": {
+        "operationId": "get_set_api_flashcards_sets__set_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "set_id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetDetailsModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "flashcards"
+        ]
+      }
+    },
+    "/api/flashcards/sets/{set_id}/language": {
+      "put": {
+        "operationId": "set_language_api_flashcards_sets__set_id__language_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "set_id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LanguageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoneModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "flashcards"
+        ]
+      }
+    },
+    "/api/flashcards/sets/{set_id}/terms": {
+      "post": {
+        "operationId": "add_terms_api_flashcards_sets__set_id__terms_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "set_id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TextRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddResultModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "flashcards"
+        ]
       }
     },
     "/api/gesture/preview": {

@@ -948,6 +948,230 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/flashcards/cards/{card_id}/speech": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["speak_card_api_flashcards_cards__card_id__speech_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/flashcards/game": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_game_api_flashcards_game_get"];
+        put?: never;
+        post: operations["start_game_api_flashcards_game_post"];
+        delete: operations["stop_game_api_flashcards_game_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/flashcards/game/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["play_action_api_flashcards_game_actions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/flashcards/game/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["pause_game_api_flashcards_game_pause_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/flashcards/game/problem-words": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["start_problem_words_api_flashcards_game_problem_words_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/flashcards/game/resume/{set_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["resume_game_api_flashcards_game_resume__set_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/flashcards/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["import_sets_api_flashcards_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/flashcards/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["merge_sets_api_flashcards_merge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/flashcards/merge/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["preview_merge_api_flashcards_merge_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/flashcards/prompt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_prompt_api_flashcards_prompt_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/flashcards/sets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_overview_api_flashcards_sets_get"];
+        put?: never;
+        post: operations["create_set_api_flashcards_sets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/flashcards/sets/{set_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_set_api_flashcards_sets__set_id__get"];
+        put?: never;
+        post?: never;
+        delete: operations["delete_set_api_flashcards_sets__set_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/flashcards/sets/{set_id}/language": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["set_language_api_flashcards_sets__set_id__language_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/flashcards/sets/{set_id}/terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["add_terms_api_flashcards_sets__set_id__terms_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/gesture/preview": {
         parameters: {
             query?: never;
@@ -2070,6 +2294,20 @@ export interface components {
             type: "difficulty_check" | "difficulty_general";
             year?: number | null;
         };
+        ActionRequest: {
+            /** @enum {string} */
+            action: "flip" | "next" | "prev" | "choose" | "answer" | "dont_know" | "hint" | "override" | "continue" | "pick" | "check";
+            index?: number | null;
+            side?: ("word" | "translation") | null;
+            step: number;
+            text?: string | null;
+        };
+        AddResultModel: {
+            added: number;
+            bad_lines: number[];
+            set_id: number;
+            skipped: number;
+        };
         AIBridgeStatus: {
             /** @enum {string} */
             active_provider: "gemini" | "chatgpt" | "deepseek" | "grok";
@@ -2233,6 +2471,12 @@ export interface components {
             translations_ru: string[];
             word: string;
         };
+        CardsView: {
+            flipped: boolean;
+            position: number;
+            total: number;
+            word: components["schemas"]["modules__flashcards__views__WordModel"];
+        };
         ClaudeKeyStatusResponse: {
             key_configured: boolean;
         };
@@ -2316,6 +2560,11 @@ export interface components {
             text: string;
             timestamp: string;
         };
+        CreateSetRequest: {
+            lang?: string | null;
+            text: string;
+            title: string;
+        };
         CredentialsStatusModel: {
             opensubtitles_account: boolean;
             opensubtitles_api_key: boolean;
@@ -2353,6 +2602,10 @@ export interface components {
             app_version: string;
             services: components["schemas"]["ServiceHealthResponse"][];
         };
+        DoneModel: {
+            /** @default true */
+            done: boolean;
+        };
         EpisodeModel: {
             /** @default 0 */
             card_count: number;
@@ -2381,6 +2634,15 @@ export interface components {
         ExampleModel: {
             text: string;
             timestamp_ms: number;
+        };
+        FeedbackModel: {
+            also: string[];
+            pairs: components["schemas"]["PairResultModel"][];
+            stage_passed: boolean;
+            streak: number | null;
+            /** @enum {string} */
+            verdict: "correct" | "wrong" | "accepted";
+            word: components["schemas"]["modules__flashcards__views__WordModel"] | null;
         };
         FilterModel: {
             include_unleveled: boolean;
@@ -2472,6 +2734,24 @@ export interface components {
             recorded_at: string;
             weight_kg: number;
         };
+        GameModel: {
+            cards: components["schemas"]["CardsView"] | null;
+            feedback: components["schemas"]["FeedbackModel"] | null;
+            finished: boolean;
+            learn: components["schemas"]["LearnView"] | null;
+            match: components["schemas"]["MatchView"] | null;
+            /** @enum {string} */
+            mode: "cards" | "learn" | "test" | "match" | "study";
+            new_day: components["schemas"]["NewDayModel"] | null;
+            percent: number;
+            set_id: number;
+            step: number;
+            study: components["schemas"]["StudyView"] | null;
+            test: components["schemas"]["TestView"] | null;
+            title: string;
+            /** @enum {string} */
+            variant: "cards" | "deep" | "review" | "reviewin" | "test" | "match" | "study" | "general";
+        };
         GeminiKeyStatusResponse: {
             daily_limit: number;
             key_configured: boolean;
@@ -2525,12 +2805,21 @@ export interface components {
         ImageRequest: {
             svg: string | null;
         };
+        ImportedSetModel: {
+            added: number;
+            bad_lines: number;
+            set_id: number | null;
+            skipped: number;
+            /** @enum {string} */
+            status: "created" | "extended" | "limit";
+            title: string;
+        };
         ImportResponse: {
             episode: components["schemas"]["EpisodeModel"];
             episodes: components["schemas"]["EpisodeModel"][];
             job: components["schemas"]["JobModel"] | null;
             title: components["schemas"]["TitleModel"];
-            words: components["schemas"]["WordModel"][];
+            words: components["schemas"]["modules__english_learning__http_api__WordModel"][];
         };
         JobModel: {
             created: number;
@@ -2557,6 +2846,9 @@ export interface components {
         LanAccessUpdate: {
             enabled: boolean;
         };
+        LanguageRequest: {
+            lang: string | null;
+        };
         LanguageTuning: {
             accuracy_after: number;
             accuracy_before: number;
@@ -2568,6 +2860,20 @@ export interface components {
         };
         LanUrlResponse: {
             url: string;
+        };
+        LearnView: {
+            /** @enum {string} */
+            kind: "deep" | "review" | "reviewin" | "study";
+            left: number;
+            portion: number;
+            portions: number;
+            problem_run: boolean;
+            problem_words: components["schemas"]["modules__flashcards__views__WordModel"][];
+            question: components["schemas"]["QuestionModel"] | null;
+            right: number;
+            streak: number;
+            words: number;
+            wrong: number;
         };
         LegalMoveSquares: {
             from_square: string;
@@ -2619,6 +2925,13 @@ export interface components {
         ListeningStartBody: {
             video_path: string;
         };
+        MatchView: {
+            mistakes: number;
+            pairs_done: number;
+            pairs_total: number;
+            seconds: number | null;
+            tiles: components["schemas"]["TileModel"][];
+        };
         MeetingRecordingChunkResponse: {
             size_bytes: number;
         };
@@ -2657,6 +2970,17 @@ export interface components {
         };
         MeetingTranscriptResponse: {
             text: string;
+        };
+        MergePreviewModel: {
+            title: string;
+            total: number;
+        };
+        MergePreviewRequest: {
+            set_ids: number[];
+        };
+        MergeRequest: {
+            set_ids: number[];
+            title?: string | null;
         };
         MessageCreate: {
             action?: components["schemas"]["ActionModel"] | null;
@@ -2701,6 +3025,36 @@ export interface components {
             heard: string;
             phrase: string;
         };
+        MistakeModel: {
+            disputable: boolean;
+            expected: string;
+            given: string;
+            word: components["schemas"]["modules__flashcards__views__WordModel"];
+        };
+        modules__english_learning__http_api__WordModel: {
+            /** @enum {string} */
+            category: "core" | "extra";
+            cefr: string | null;
+            count: number;
+            example: string;
+            /** @default [] */
+            examples: components["schemas"]["ExampleModel"][];
+            id: number | null;
+            /**
+             * @default word
+             * @enum {string}
+             */
+            kind: "word" | "phrasal_verb" | "idiom" | "collocation" | "slang";
+            lemma: string;
+            pos: string;
+            surface: string;
+            timestamp_ms: number;
+        };
+        modules__flashcards__views__WordModel: {
+            definition: string;
+            id: number;
+            term: string;
+        };
         ModuleSettingsModel: {
             allow_answer_hints: boolean;
             /** @enum {string} */
@@ -2719,6 +3073,37 @@ export interface components {
             missing: string[];
             options: components["schemas"]["ShowOptionModel"][];
             problems: string[];
+        };
+        NewDayModel: {
+            achievement_emoji: string | null;
+            achievement_name: string | null;
+            after_reset: string | null;
+            days: number;
+            filled: number;
+            text: string;
+        };
+        OverviewModel: {
+            max_sets: number;
+            max_terms: number;
+            problem_count: number;
+            sets: components["schemas"]["SetSummaryModel"][];
+            streak: components["schemas"]["StreakModel"];
+            voice_languages: string[];
+        };
+        PairResultModel: {
+            correct: boolean;
+            word: components["schemas"]["modules__flashcards__views__WordModel"];
+        };
+        PartsModel: {
+            learn: number;
+            match: number;
+            test: number;
+        };
+        PauseModel: {
+            percent: number | null;
+        };
+        PauseRequest: {
+            step: number;
         };
         PendingMessageResponse: {
             id: number;
@@ -2749,6 +3134,9 @@ export interface components {
             saving_active: boolean;
             worker_device: ("cuda" | "cpu") | null;
             worker_running: boolean;
+        };
+        PromptModel: {
+            text: string;
         };
         ProviderHealthModel: {
             detail: string | null;
@@ -2794,6 +3182,18 @@ export interface components {
             experimental_warning: string;
             providers: components["schemas"]["ProviderInfo"][];
             subscription_available: boolean;
+        };
+        QuestionModel: {
+            /** @enum {string} */
+            direction: "term_to_definition" | "definition_to_term";
+            hint: string | null;
+            hint_available: boolean;
+            /** @enum {string} */
+            kind: "choice" | "input";
+            mistake: components["schemas"]["MistakeModel"] | null;
+            options: string[];
+            prompt: string;
+            speech_card_id: number | null;
         };
         ReanalyzeAllModel: {
             archived: number;
@@ -2857,6 +3257,29 @@ export interface components {
             /** @default true */
             shuffle?: boolean;
         };
+        SetDetailsModel: {
+            parts: components["schemas"]["PartsModel"];
+            summary: components["schemas"]["SetSummaryModel"];
+            words: components["schemas"]["SetWordModel"][];
+        };
+        SetIdModel: {
+            set_id: number;
+        };
+        SetSummaryModel: {
+            id: number;
+            lang: string | null;
+            learned: number;
+            paused_percent: number | null;
+            percent: number;
+            title: string;
+            total: number;
+        };
+        SetWordModel: {
+            definition: string;
+            id: number;
+            learned: boolean;
+            term: string;
+        };
         ShowOptionModel: {
             /**
              * @default series
@@ -2880,6 +3303,10 @@ export interface components {
         SpeakResponse: {
             audio_wav_base64: string | null;
         };
+        SpeechModel: {
+            audio_base64: string;
+            mime: string;
+        };
         SpotifyClientIdRequest: {
             client_id: string;
         };
@@ -2890,6 +3317,12 @@ export interface components {
             client_id_configured: boolean;
             connected: boolean;
             redirect_uri: string;
+        };
+        StartGameRequest: {
+            /** @enum {string} */
+            mode: "cards" | "deep" | "review" | "reviewin" | "test" | "match" | "study" | "general";
+            /** @default 0 */
+            set_id?: number;
         };
         StatsModel: {
             episode_id: number;
@@ -2919,6 +3352,37 @@ export interface components {
             gesture_mode_active: boolean;
             services: components["schemas"]["ServiceHealthResponse"][];
             state: components["schemas"]["AssistantState"];
+        };
+        StreakModel: {
+            achievements: string[];
+            days: number;
+            filled: number;
+            note: string | null;
+            /** @enum {string} */
+            status: "none" | "active" | "yellow" | "red" | "last_chance";
+        };
+        StudyRoundModel: {
+            ready: boolean;
+            translations: components["schemas"]["StudyWordModel"][];
+            words: components["schemas"]["StudyWordModel"][];
+        };
+        StudyView: {
+            matched: number;
+            missed: number;
+            /** @enum {string} */
+            phase: "match" | "write" | "done";
+            question: components["schemas"]["QuestionModel"] | null;
+            right: number;
+            round: components["schemas"]["StudyRoundModel"] | null;
+            tasks_left: number;
+            total: number;
+            write_total: number;
+            wrong: number;
+        };
+        StudyWordModel: {
+            pair: number | null;
+            selected: boolean;
+            text: string;
         };
         SummaryModel: {
             hard_words: components["schemas"]["HardWordModel"][];
@@ -2969,8 +3433,20 @@ export interface components {
         TelegramLoginStartResponse: {
             token: string;
         };
+        TestView: {
+            can_override: boolean;
+            missed: components["schemas"]["modules__flashcards__views__WordModel"][];
+            position: number;
+            question: components["schemas"]["QuestionModel"] | null;
+            score: number;
+            total: number;
+            verdict: ("perfect" | "one_mistake" | "revise" | "failed") | null;
+        };
         TextQueryRequest: {
             language?: string | null;
+            text: string;
+        };
+        TextRequest: {
             text: string;
         };
         ThreadCreate: {
@@ -2991,6 +3467,11 @@ export interface components {
             module: string;
             scope: string;
             scope_id: number;
+        };
+        TileModel: {
+            done: boolean;
+            selected: boolean;
+            text: string;
         };
         TitleModel: {
             display_name: string;
@@ -3089,25 +3570,6 @@ export interface components {
             status: components["schemas"]["CommandStatus"] | null;
             token: string | null;
             transcribed_text: string;
-        };
-        WordModel: {
-            /** @enum {string} */
-            category: "core" | "extra";
-            cefr: string | null;
-            count: number;
-            example: string;
-            /** @default [] */
-            examples: components["schemas"]["ExampleModel"][];
-            id: number | null;
-            /**
-             * @default word
-             * @enum {string}
-             */
-            kind: "word" | "phrasal_verb" | "idiom" | "collocation" | "slang";
-            lemma: string;
-            pos: string;
-            surface: string;
-            timestamp_ms: number;
         };
         WordPressJobStatusResponse: {
             edit_url: string | null;
@@ -4344,7 +4806,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["WordModel"][];
+                    "application/json": components["schemas"]["modules__english_learning__http_api__WordModel"][];
                 };
             };
             422: {
@@ -5255,6 +5717,500 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FitnessWeightHistoryEntryResponse"][];
+                };
+            };
+        };
+    };
+    speak_card_api_flashcards_cards__card_id__speech_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                card_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpeechModel"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_game_api_flashcards_game_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameModel"] | null;
+                };
+            };
+        };
+    };
+    start_game_api_flashcards_game_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartGameRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameModel"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stop_game_api_flashcards_game_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoneModel"];
+                };
+            };
+        };
+    };
+    play_action_api_flashcards_game_actions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameModel"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pause_game_api_flashcards_game_pause_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PauseRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PauseModel"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_problem_words_api_flashcards_game_problem_words_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameModel"];
+                };
+            };
+        };
+    };
+    resume_game_api_flashcards_game_resume__set_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                set_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameModel"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_sets_api_flashcards_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TextRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportedSetModel"][];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    merge_sets_api_flashcards_merge_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MergeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetIdModel"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_merge_api_flashcards_merge_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MergePreviewRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MergePreviewModel"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_prompt_api_flashcards_prompt_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromptModel"];
+                };
+            };
+        };
+    };
+    get_overview_api_flashcards_sets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverviewModel"];
+                };
+            };
+        };
+    };
+    create_set_api_flashcards_sets_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSetRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddResultModel"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_set_api_flashcards_sets__set_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                set_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetDetailsModel"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_set_api_flashcards_sets__set_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                set_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoneModel"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_language_api_flashcards_sets__set_id__language_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                set_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LanguageRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoneModel"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_terms_api_flashcards_sets__set_id__terms_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                set_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TextRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddResultModel"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

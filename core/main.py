@@ -36,6 +36,7 @@ from modules.diagnostics.http_api import router as diagnostics_router
 from modules.english_learning.http_api import router as english_router
 from modules.figma_control.http_api import router as figma_control_router
 from modules.fitness_tracker.http_api import router as fitness_tracker_router
+from modules.flashcards.http_api import router as flashcards_router
 from modules.gesture_control import gesture_controller
 from modules.gesture_control.cursor_zoom import cursor_zoom as gesture_cursor_zoom
 from modules.gesture_control.http_api import router as gesture_control_router
@@ -93,6 +94,7 @@ _ROUTERS: tuple[APIRouter, ...] = (
     messaging_router,
     meeting_recorder_router,
     fitness_tracker_router,
+    flashcards_router,
 )
 
 
