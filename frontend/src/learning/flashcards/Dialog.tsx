@@ -22,7 +22,7 @@ export function Dialog({ title, onClose, children }: DialogProps): JSX.Element {
 
   return (
     <div className="ql-dialog-backdrop" role="presentation">
-      <div className="ql-card ql-dialog" role="dialog" aria-modal="true" aria-label={title}>
+      <div className="ql-dialog" role="dialog" aria-modal="true" aria-label={title}>
         <div className="ql-dialog__head">
           <h2 className="ql-dialog__title">{title}</h2>
           <button type="button" className="ql-icon-button" onClick={onClose} aria-label={t("Закрыть")}>

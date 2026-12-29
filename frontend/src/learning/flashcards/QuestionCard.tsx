@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Lightbulb, Volume2, X } from "lucide-react";
+import { Lightbulb, SendHorizontal, Volume2 } from "lucide-react";
 import type { GameAction, Question } from "../../api/flashcards";
 import { t } from "../../i18n";
 
@@ -36,25 +36,31 @@ function MistakePanel({ question, busy, onAction, onSpeak }: Omit<QuestionCardPr
     return null;
   }
   return (
-    <section className="ql-card ql-question ql-question--bad">
-      <p className="ql-feedback__title ql-feedback__title--bad" role="status">
-        <X size={20} />
-        {t("Неправильно")}
-      </p>
-      <div className="ql-prompt-row">
-        <p className="ql-question__prompt">
-          {mistake.word.term} — {mistake.word.definition}
-        </p>
-        <SpeakButton cardId={question.speech_card_id} onSpeak={onSpeak} />
-      </div>
+    <>
       {mistake.given !== null && (
-        <p className="ql-answer ql-answer--bad">{t("Ваш ответ: {answer}", { answer: mistake.given })}</p>
+        <div className="ql-message ql-message--out">
+          <div className="ql-bubble">
+            <span className="ql-bubble__name">{t("Ваш ответ")}</span>
+            <p>{mistake.given}</p>
+          </div>
+        </div>
       )}
-      <p className="ql-answer ql-answer--good">{t("Правильно: {answer}", { answer: mistake.expected })}</p>
-      <div className="ql-row">
+      <div className="ql-message">
+        <div className="ql-bubble">
+          <strong className="ql-bad" role="status">
+            {t("Неправильно")}
+          </strong>
+          <div className="ql-prompt-row">
+            <p className="ql-prompt">
+              {mistake.word.term} — {mistake.word.definition}
+            </p>
+            <SpeakButton cardId={question.speech_card_id} onSpeak={onSpeak} />
+          </div>
+          <p className="ql-quote">{t("Правильно: {answer}", { answer: mistake.expected })}</p>
+        </div>
         <button
           type="button"
-          className="ql-button ql-button--primary"
+          className="ql-key ql-key--accent"
           disabled={busy}
           autoFocus
           onClick={() => onAction({ action: "continue" })}
@@ -62,17 +68,12 @@ function MistakePanel({ question, busy, onAction, onSpeak }: Omit<QuestionCardPr
           {t("Далее")}
         </button>
         {mistake.disputable && (
-          <button
-            type="button"
-            className="ql-button ql-button--ghost"
-            disabled={busy}
-            onClick={() => onAction({ action: "override" })}
-          >
+          <button type="button" className="ql-key" disabled={busy} onClick={() => onAction({ action: "override" })}>
             {t("Я ответил правильно")}
           </button>
         )}
       </div>
-    </section>
+    </>
   );
 }
 
@@ -112,71 +113,78 @@ export function QuestionCard({ question, step, busy, onAction, onSpeak }: Questi
     return <MistakePanel question={question} busy={busy} onAction={onAction} onSpeak={onSpeak} />;
   }
   return (
-    <section className="ql-card ql-question">
-      <p className="ql-muted">{questionTask(question)}</p>
-      <div className="ql-prompt-row">
-        <p className="ql-question__prompt">{question.prompt}</p>
-        <SpeakButton cardId={question.speech_card_id} onSpeak={onSpeak} />
-      </div>
-      {question.kind === "choice" ? (
-        <div className="ql-options__grid">
-          {question.options.map((option, index) => (
-            <button
-              key={option}
-              type="button"
-              className="ql-option"
-              disabled={busy}
-              onClick={() => onAction({ action: "choose", index })}
-            >
-              <span className="ql-option__key" aria-hidden="true">
-                {index + 1}
-              </span>
-              {option}
-            </button>
-          ))}
+    <>
+      <div className="ql-message">
+        <div className="ql-bubble">
+          <span className="ql-bubble__name">{questionTask(question)}</span>
+          <div className="ql-prompt-row">
+            <p className="ql-prompt">{question.prompt}</p>
+            <SpeakButton cardId={question.speech_card_id} onSpeak={onSpeak} />
+          </div>
+          {question.hint && <p className="ql-quote">{t("Начинается на «{hint}»", { hint: question.hint })}</p>}
         </div>
-      ) : (
-        <form className="ql-input-row" onSubmit={submit}>
+        {question.kind === "choice" && (
+          <div className="ql-keyboard">
+            {question.options.map((option, index) => (
+              <button
+                key={option}
+                type="button"
+                className="ql-key ql-key--option"
+                disabled={busy}
+                onClick={() => onAction({ action: "choose", index })}
+              >
+                <span className="ql-key__number" aria-hidden="true">
+                  {index + 1}
+                </span>
+                {option}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="ql-key-row">
+          {question.hint_available && (
+            <button type="button" className="ql-key" disabled={busy} onClick={() => onAction({ action: "hint" })}>
+              <Lightbulb size={18} />
+              {t("Подсказка")}
+            </button>
+          )}
+          <button
+            type="button"
+            className="ql-key"
+            disabled={busy}
+            onClick={() => {
+              setTyped("");
+              onAction({ action: "dont_know" });
+            }}
+          >
+            {t("Не знаю")}
+          </button>
+        </div>
+      </div>
+      {question.kind === "input" && (
+        <form className="ql-composer" onSubmit={submit}>
           <input
             ref={inputRef}
-            className="ql-input"
+            className="ql-composer__input"
             value={typed}
             maxLength={1000}
             autoComplete="off"
             spellCheck={false}
+            placeholder={t("Ваш ответ")}
             aria-label={t("Ваш ответ")}
             onChange={(event) => setTyped(event.target.value)}
           />
-          <button type="submit" className="ql-button ql-button--primary" disabled={busy || !typed.trim()}>
-            {t("Проверить")}
+          <button
+            type="submit"
+            className="ql-composer__send"
+            disabled={busy || !typed.trim()}
+            aria-label={t("Проверить")}
+            title={t("Проверить")}
+          >
+            <SendHorizontal size={22} />
           </button>
         </form>
       )}
-      {question.hint && <p className="ql-muted">{t("Начинается на «{hint}»", { hint: question.hint })}</p>}
-      <div className="ql-row">
-        <button
-          type="button"
-          className="ql-button ql-button--ghost"
-          disabled={busy}
-          onClick={() => {
-            setTyped("");
-            onAction({ action: "dont_know" });
-          }}
-        >
-          {t("Не знаю")}
-        </button>
-        {question.hint_available && (
-          <button
-            type="button"
-            className="ql-button ql-button--ghost"
-            disabled={busy}
-            onClick={() => onAction({ action: "hint" })}
-          >
-            <Lightbulb size={18} />
-            {t("Подсказка")}
-          </button>
-        )}
-      </div>
-    </section>
+    </>
   );
 }

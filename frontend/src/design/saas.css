@@ -475,31 +475,6 @@ html ::-webkit-scrollbar-thumb {
   background: var(--border-strong);
 }
 
-html .ql {
-  --ql-bg: var(--bg-panel);
-  --ql-surface: var(--bg-elevated);
-  --ql-surface-raised: var(--bg-panel);
-  --ql-surface-sunken: var(--bg);
-  --ql-border: var(--border-strong);
-  --ql-text: var(--text);
-  --ql-text-dim: var(--text-dim);
-  --ql-text-faint: var(--text-faint);
-  --ql-accent: var(--accent-blue);
-  --ql-accent-hover: color-mix(in srgb, var(--accent-blue) 88%, white);
-  --ql-accent-soft: color-mix(in srgb, var(--accent-blue) 14%, transparent);
-  --ql-good: var(--accent-green);
-  --ql-good-strong: var(--accent-green);
-  --ql-good-soft: color-mix(in srgb, var(--accent-green) 14%, transparent);
-  --ql-bad: var(--accent-red);
-  --ql-bad-soft: color-mix(in srgb, var(--accent-red) 12%, transparent);
-  --ql-warn: var(--accent-amber);
-  --ql-warn-soft: color-mix(in srgb, var(--accent-amber) 14%, transparent);
-  --ql-radius: var(--radius-card);
-  --ql-radius-sm: var(--radius-control);
-  --ql-shadow: var(--shadow-card);
-  border: 1px solid var(--border);
-}
-
 html .app-shell__stage {
   align-items: center;
   padding: 10px 20px;

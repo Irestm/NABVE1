@@ -27,7 +27,7 @@ export function FeedbackStrip({ feedback, mode, canOverride, busy, onOverride }:
   const wrong = feedback.verdict === "wrong";
   const missed = feedback.pairs.filter((pair) => !pair.correct);
   return (
-    <div className={`ql-strip ${wrong ? "ql-strip--bad" : "ql-strip--good"}`} role="status">
+    <div className={`ql-service ${wrong ? "ql-service--bad" : "ql-service--good"}`} role="status">
       <strong>{headline(feedback, mode)}</strong>
       {feedback.also.length > 0 && <span>{t("Ещё варианты: {variants}", { variants: feedback.also.join(", ") })}</span>}
       {wrong && feedback.word && (
@@ -43,7 +43,7 @@ export function FeedbackStrip({ feedback, mode, canOverride, busy, onOverride }:
       {feedback.streak !== null && <span>🔥 {t("Подряд верно: {count}", { count: feedback.streak })}</span>}
       {feedback.stage_passed && <span>{t("Заучивание пройдено, теперь подбор.")}</span>}
       {canOverride && (
-        <button type="button" className="ql-button ql-button--ghost ql-button--small" disabled={busy} onClick={onOverride}>
+        <button type="button" className="ql-service__button" disabled={busy} onClick={onOverride}>
           {t("Я ответил правильно")}
         </button>
       )}

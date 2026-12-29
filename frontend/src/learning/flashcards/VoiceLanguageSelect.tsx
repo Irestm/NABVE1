@@ -14,7 +14,7 @@ export function VoiceLanguageSelect({ value, languages, disabled, onChange }: Vo
     <label className="ql-field">
       <span className="ql-field__label">{t("Язык озвучки")}</span>
       <select
-        className="ql-input ql-select"
+        className="ql-input"
         value={value ?? ""}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value || null)}

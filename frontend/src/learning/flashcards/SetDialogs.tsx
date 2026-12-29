@@ -15,7 +15,7 @@ function TermsField({ value, onChange }: { value: string; onChange: (value: stri
     <label className="ql-field">
       <span className="ql-field__label">{t("Слова")}</span>
       <textarea
-        className="ql-input ql-textarea"
+        className="ql-input"
         value={value}
         rows={8}
         placeholder={"apple - яблоко\nbank - банк / берег реки"}
@@ -78,8 +78,8 @@ function FormDialog({
             {error}
           </p>
         )}
-        <div className="ql-row ql-row--end">
-          <button type="button" className="ql-button ql-button--ghost" onClick={onClose}>
+        <div className="ql-dialog__buttons">
+          <button type="button" className="ql-button" onClick={onClose}>
             {t("Отмена")}
           </button>
           <button type="submit" className="ql-button ql-button--primary" disabled={disabled || busy}>
@@ -103,7 +103,7 @@ function DoneDialog({
   return (
     <Dialog title={title} onClose={onDone}>
       {children}
-      <div className="ql-row ql-row--end">
+      <div className="ql-dialog__buttons">
         <button type="button" className="ql-button ql-button--primary" onClick={onDone} autoFocus>
           {t("Готово")}
         </button>
@@ -252,7 +252,7 @@ export function ImportDialog({ onClose, onImported }: { onClose: () => void; onI
       <ol className="ql-steps">
         <li>
           {t("Скопируйте промт и вставьте его в свой чат с Claude.")}
-          <button type="button" className="ql-button ql-button--ghost ql-button--small" onClick={copyPrompt}>
+          <button type="button" className="ql-button ql-button--small" onClick={copyPrompt}>
             <Copy size={16} />
             {copied ? t("Скопировано") : t("Скопировать промт")}
           </button>
@@ -263,7 +263,7 @@ export function ImportDialog({ onClose, onImported }: { onClose: () => void; onI
       <label className="ql-field">
         <span className="ql-field__label">{t("Ответ Claude")}</span>
         <textarea
-          className="ql-input ql-textarea"
+          className="ql-input"
           value={text}
           rows={8}
           onChange={(event) => setText(event.target.value)}

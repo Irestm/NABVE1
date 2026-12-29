@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Combine, Import, Plus, TriangleAlert } from "lucide-react";
+import type { ReactNode } from "react";
+import { Combine, Import, Plus } from "lucide-react";
 import { PROBLEM_SET_ID } from "../../api/flashcards";
 import type { Game, Overview, SetSummary } from "../../api/flashcards";
 import { t } from "../../i18n";
-import { ProgressBar } from "./ProgressBar";
+import { Avatar } from "./Avatar";
 import { CreateSetDialog, ImportDialog, MergeDialog } from "./SetDialogs";
 import { StreakCard } from "./StreakCard";
 
@@ -16,25 +17,50 @@ interface LibraryScreenProps {
   onChanged: () => void;
 }
 
+const PROBLEM_SEED = 1;
+const GENERAL_SEED = 5;
+
 type OpenDialog = "create" | "import" | "merge" | null;
 
-function SetCard({ item, onOpen }: { item: SetSummary; onOpen: () => void }): JSX.Element {
+interface ChatRowProps {
+  avatar: ReactNode;
+  title: string;
+  subtitle: string;
+  badge?: ReactNode;
+  disabled?: boolean;
+  onOpen: () => void;
+}
+
+function ChatRow({ avatar, title, subtitle, badge, disabled, onOpen }: ChatRowProps): JSX.Element {
   return (
     <li>
-      <button type="button" className="ql-card ql-set" onClick={onOpen}>
-        <span className="ql-set__title">{item.title}</span>
-        <span className="ql-muted">{t("Слов: {count}", { count: item.total })}</span>
-        <span className="ql-set__footer">
-          {item.paused_percent !== null && (
-            <span className="ql-badge ql-badge--warn">{t("На паузе: {percent}%", { percent: item.paused_percent })}</span>
-          )}
-          <span className={item.percent === 100 ? "ql-badge ql-badge--good" : "ql-badge"}>
-            {t("Пройдено: {percent}%", { percent: item.percent })}
-          </span>
+      <button type="button" className="ql-chat-row" disabled={disabled} onClick={onOpen}>
+        {avatar}
+        <span className="ql-chat-row__text">
+          <span className="ql-chat-row__title">{title}</span>
+          <span className="ql-muted">{subtitle}</span>
         </span>
-        <ProgressBar percent={item.percent} label={t("Прогресс набора")} />
+        {badge}
       </button>
     </li>
+  );
+}
+
+function SetRow({ item, onOpen }: { item: SetSummary; onOpen: () => void }): JSX.Element {
+  const words = t("Слов: {count}", { count: item.total });
+  const paused = item.paused_percent === null ? "" : ` · ${t("На паузе: {percent}%", { percent: item.paused_percent })}`;
+  return (
+    <ChatRow
+      avatar={<Avatar seed={item.id} title={item.title} percent={item.percent} />}
+      title={item.title}
+      subtitle={`${words}${paused}`}
+      badge={
+        <span className={item.percent === 100 ? "ql-badge ql-badge--good" : "ql-badge"}>
+          {t("Пройдено: {percent}%", { percent: item.percent })}
+        </span>
+      }
+      onOpen={onOpen}
+    />
   );
 }
 
@@ -55,31 +81,33 @@ export function LibraryScreen({
   }
 
   return (
-    <div className="ql-screen">
-      <div className="ql-row ql-row--spread">
-        <h2 className="ql-page-title">{t("Наборы карточек")}</h2>
-        <div className="ql-row">
+    <div className="ql-window">
+      <header className="ql-header">
+        <div className="ql-header__text">
+          <h2 className="ql-header__title">{t("Наборы карточек")}</h2>
+        </div>
+        <div className="ql-header__actions">
           <button type="button" className="ql-button ql-button--primary" onClick={() => setDialog("create")}>
             <Plus size={18} />
             {t("Новый набор")}
           </button>
-          <button type="button" className="ql-button ql-button--ghost" onClick={() => setDialog("import")}>
+          <button type="button" className="ql-button" onClick={() => setDialog("import")}>
             <Import size={18} />
             {t("Импорт из Claude")}
           </button>
           {sets.length > 1 && (
-            <button type="button" className="ql-button ql-button--ghost" onClick={() => setDialog("merge")}>
+            <button type="button" className="ql-button" onClick={() => setDialog("merge")}>
               <Combine size={18} />
               {t("Объединить")}
             </button>
           )}
         </div>
-      </div>
+      </header>
 
       {activeGame && (
-        <section className="ql-card ql-row ql-row--spread">
+        <section className="ql-pinned">
           <span>{t("Незаконченная тренировка: {title}", { title: activeGame.title })}</span>
-          <button type="button" className="ql-button ql-button--primary" onClick={onContinue}>
+          <button type="button" className="ql-button ql-button--primary ql-button--small" onClick={onContinue}>
             {t("Продолжить")}
           </button>
         </section>
@@ -88,32 +116,33 @@ export function LibraryScreen({
       <StreakCard streak={overview.streak} />
 
       {sets.length === 0 ? (
-        <section className="ql-card ql-empty">
+        <section className="ql-empty">
+          <p className="ql-sticker" aria-hidden="true">
+            📚
+          </p>
           <p className="ql-empty__title">{t("Наборов пока нет")}</p>
           <p className="ql-muted">{t("Вставьте список слов сами или попросите Claude собрать набор по вашему материалу.")}</p>
         </section>
       ) : (
-        <>
-          <div className="ql-row">
-            <button type="button" className="ql-button ql-button--ghost" onClick={() => onOpenSet(PROBLEM_SET_ID)}>
-              <TriangleAlert size={18} />
-              {t("Проблемные слова: {count}", { count: problemCount })}
-            </button>
-            <button
-              type="button"
-              className="ql-button ql-button--ghost"
-              disabled={wordCount < 2}
-              onClick={onStartGeneral}
-            >
-              {t("Проверить все слова")}
-            </button>
-          </div>
-          <ul className="ql-set-grid">
-            {sets.map((item) => (
-              <SetCard key={item.id} item={item} onOpen={() => onOpenSet(item.id)} />
-            ))}
-          </ul>
-        </>
+        <ul className="ql-chat-list">
+          <ChatRow
+            avatar={<Avatar seed={PROBLEM_SEED} title="" symbol="❗" />}
+            title={t("Проблемные слова")}
+            subtitle={t("Слова с ошибками из всех наборов")}
+            badge={problemCount > 0 && <span className="ql-badge ql-badge--count">{problemCount}</span>}
+            onOpen={() => onOpenSet(PROBLEM_SET_ID)}
+          />
+          <ChatRow
+            avatar={<Avatar seed={GENERAL_SEED} title="" symbol="🎯" />}
+            title={t("Проверить все слова")}
+            subtitle={t("Слов: {count}", { count: wordCount })}
+            disabled={wordCount < 2}
+            onOpen={onStartGeneral}
+          />
+          {sets.map((item) => (
+            <SetRow key={item.id} item={item} onOpen={() => onOpenSet(item.id)} />
+          ))}
+        </ul>
       )}
 
       {dialog === "create" && (

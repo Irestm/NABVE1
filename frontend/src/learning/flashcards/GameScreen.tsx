@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { ArrowLeft, Pause } from "lucide-react";
+import { Pause } from "lucide-react";
 import {
   PROBLEM_SET_ID,
   getGame,
@@ -11,7 +11,9 @@ import {
 } from "../../api/flashcards";
 import type { Game, GameAction } from "../../api/flashcards";
 import { t } from "../../i18n";
+import { Avatar } from "./Avatar";
 import { CardsBoard, MatchBoard, StudyRoundBoard } from "./Boards";
+import { ChatHeader } from "./ChatHeader";
 import { FeedbackStrip } from "./FeedbackStrip";
 import { GameSummary } from "./GameSummary";
 import { ProgressBar } from "./ProgressBar";
@@ -83,81 +85,70 @@ export function GameScreen({ game, onChange, onExit }: GameScreenProps): JSX.Ele
   }
 
   return (
-    <div className="ql-screen">
-      <div className="ql-learn__top">
-        <button
-          type="button"
-          className="ql-icon-button"
-          disabled={busy}
-          onClick={() => leave(canPause ? () => pauseGame(step) : stopGame)}
-          aria-label={canPause ? t("Сохранить и выйти") : t("Выйти из тренировки")}
-        >
-          <ArrowLeft size={20} />
-        </button>
-        <h2 className="ql-learn__title">{game.title}</h2>
+    <div className="ql-window">
+      <ChatHeader
+        title={game.title}
+        subtitle={game.finished ? "" : stageLine(game)}
+        avatar={
+          game.set_id === PROBLEM_SET_ID ? (
+            <Avatar seed={1} title="" symbol="❗" />
+          ) : (
+            <Avatar seed={game.set_id} title={game.title} />
+          )
+        }
+        backLabel={canPause ? t("Сохранить и выйти") : t("Выйти из тренировки")}
+        backDisabled={busy}
+        onBack={() => leave(canPause ? () => pauseGame(step) : stopGame)}
+      >
         {canPause && (
           <>
-            <button
-              type="button"
-              className="ql-button ql-button--ghost"
-              disabled={busy}
-              onClick={() => leave(() => pauseGame(step))}
-            >
+            <button type="button" className="ql-button" disabled={busy} onClick={() => leave(() => pauseGame(step))}>
               <Pause size={18} />
               {t("Пауза")}
             </button>
-            <button
-              type="button"
-              className="ql-button ql-button--ghost"
-              disabled={busy}
-              onClick={() => leave(stopGame)}
-            >
+            <button type="button" className="ql-button" disabled={busy} onClick={() => leave(stopGame)}>
               {t("Выйти без сохранения")}
             </button>
           </>
         )}
+      </ChatHeader>
+      {!game.finished && <ProgressBar percent={game.percent} label={t("Прогресс тренировки")} />}
+
+      <div className="ql-chat">
+        {game.new_day && <NewDayCard day={game.new_day} />}
+        {(error || speech.error) && (
+          <p className="ql-service ql-service--bad" role="alert">
+            {error || speech.error}
+          </p>
+        )}
+        {game.feedback && !question?.mistake && (
+          <FeedbackStrip
+            key={step}
+            feedback={game.feedback}
+            mode={game.mode}
+            canOverride={game.test?.can_override ?? false}
+            busy={busy}
+            onOverride={() => act({ action: "override" })}
+          />
+        )}
+
+        {game.finished ? (
+          <GameSummary
+            game={game}
+            busy={busy}
+            onRestart={() => void run(async () => onChange(await startGame(game.variant, game.set_id)))}
+            onProblemWords={() => void run(async () => onChange(await startProblemWords()))}
+            onExit={() => leave(stopGame)}
+          />
+        ) : (
+          <>
+            {question && <QuestionCard question={question} step={step} busy={busy} onAction={act} onSpeak={speak} />}
+            {game.cards && <CardsBoard view={game.cards} busy={busy} onAction={act} onSpeak={speak} />}
+            {game.match && <MatchBoard view={game.match} busy={busy} onAction={act} />}
+            {game.study?.round && <StudyRoundBoard round={game.study.round} busy={busy} onAction={act} />}
+          </>
+        )}
       </div>
-
-      {!game.finished && (
-        <div className="ql-field">
-          <ProgressBar percent={game.percent} label={t("Прогресс тренировки")} />
-          <span className="ql-muted">{stageLine(game)}</span>
-        </div>
-      )}
-
-      {game.new_day && <NewDayCard day={game.new_day} />}
-      {(error || speech.error) && (
-        <p className="ql-error" role="alert">
-          {error || speech.error}
-        </p>
-      )}
-      {game.feedback && !question?.mistake && (
-        <FeedbackStrip
-          key={step}
-          feedback={game.feedback}
-          mode={game.mode}
-          canOverride={game.test?.can_override ?? false}
-          busy={busy}
-          onOverride={() => act({ action: "override" })}
-        />
-      )}
-
-      {game.finished ? (
-        <GameSummary
-          game={game}
-          busy={busy}
-          onRestart={() => void run(async () => onChange(await startGame(game.variant, game.set_id)))}
-          onProblemWords={() => void run(async () => onChange(await startProblemWords()))}
-          onExit={() => leave(stopGame)}
-        />
-      ) : (
-        <>
-          {question && <QuestionCard question={question} step={step} busy={busy} onAction={act} onSpeak={speak} />}
-          {game.cards && <CardsBoard view={game.cards} busy={busy} onAction={act} onSpeak={speak} />}
-          {game.match && <MatchBoard view={game.match} busy={busy} onAction={act} />}
-          {game.study?.round && <StudyRoundBoard round={game.study.round} busy={busy} onAction={act} />}
-        </>
-      )}
     </div>
   );
 }

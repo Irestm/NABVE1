@@ -15,10 +15,10 @@ function StreakCells({ filled, status }: { filled: number; status: Streak["statu
 
 export function StreakCard({ streak }: { streak: Streak }): JSX.Element {
   return (
-    <section className="ql-card ql-streak" aria-label={t("Серия дней")}>
+    <section className="ql-streak" aria-label={t("Серия дней")}>
       <div className="ql-streak__head">
-        <span className="ql-streak__days">🔥 {t("Дней подряд: {count}", { count: streak.days })}</span>
-        {streak.achievements.length > 0 && <span className="ql-streak__badges">{streak.achievements.join(" ")}</span>}
+        <strong>🔥 {t("Дней подряд: {count}", { count: streak.days })}</strong>
+        {streak.achievements.length > 0 && <span>{streak.achievements.join(" ")}</span>}
       </div>
       <StreakCells filled={streak.filled} status={streak.status} />
       <p className="ql-muted">{streak.note ?? t("Одна тренировка в день продолжает серию.")}</p>
@@ -28,16 +28,23 @@ export function StreakCard({ streak }: { streak: Streak }): JSX.Element {
 
 export function NewDayCard({ day }: { day: NewDay }): JSX.Element {
   return (
-    <section className="ql-card ql-streak" role="status">
-      <span className="ql-streak__days">🔥 {t("Дней подряд: {count}", { count: day.days })}</span>
-      <StreakCells filled={day.filled} status="active" />
-      {day.after_reset && <p className="ql-muted">{day.after_reset}</p>}
-      <p>{day.text}</p>
-      {day.achievement_name && (
-        <p className="ql-streak__achievement">
-          {day.achievement_emoji} {t("Новое достижение: {name}", { name: day.achievement_name })}
-        </p>
-      )}
+    <section className="ql-message" role="status">
+      <p className="ql-sticker" aria-hidden="true">
+        🔥
+      </p>
+      <div className="ql-bubble">
+        <strong>{t("Дней подряд: {count}", { count: day.days })}</strong>
+        <StreakCells filled={day.filled} status="active" />
+        {day.after_reset && <p className="ql-muted">{day.after_reset}</p>}
+        <p>{day.text}</p>
+        {day.achievement_name && (
+          <p>
+            <strong>
+              {day.achievement_emoji} {t("Новое достижение: {name}", { name: day.achievement_name })}
+            </strong>
+          </p>
+        )}
+      </div>
     </section>
   );
 }

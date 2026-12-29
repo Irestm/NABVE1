@@ -29,10 +29,6 @@ export const learningPhrases = {
     "Ваша відповідь",
     "Your answer",
   ],
-  "Ваш ответ: {answer}": [
-    "Ваша відповідь: {answer}",
-    "Your answer: {answer}",
-  ],
   "Верно!": [
     "Вірно!",
     "Correct!",
@@ -349,9 +345,13 @@ export const learningPhrases = {
     "Попередня картка",
     "Previous card",
   ],
-  "Проблемные слова: {count}": [
-    "Проблемні слова: {count}",
-    "Problem words: {count}",
+  "Проблемные слова": [
+    "Проблемні слова",
+    "Problem words",
+  ],
+  "Слова с ошибками из всех наборов": [
+    "Слова з помилками з усіх наборів",
+    "Missed words from every set",
   ],
   "Проблемных слов нет": [
     "Проблемних слів немає",

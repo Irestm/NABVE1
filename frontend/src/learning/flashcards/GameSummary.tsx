@@ -23,7 +23,7 @@ function WordList({ words }: { words: Word[] }): JSX.Element {
       {words.map((word) => (
         <li key={word.id} className="ql-term ql-term--plain">
           <span className="ql-term__word">{word.term}</span>
-          <span className="ql-term__definition">{word.definition}</span>
+          <span>{word.definition}</span>
         </li>
       ))}
     </ul>
@@ -34,7 +34,7 @@ function Results({ game }: { game: Game }): JSX.Element | null {
   if (game.test) {
     return (
       <>
-        <p className="ql-summary__stat">
+        <p>
           {t("Верно: {score} из {total}", { score: game.test.score, total: game.test.total })}
         </p>
         {game.test.verdict && <p>{t(VERDICTS[game.test.verdict])}</p>}
@@ -44,7 +44,7 @@ function Results({ game }: { game: Game }): JSX.Element | null {
   }
   if (game.match) {
     return (
-      <p className="ql-summary__stat">
+      <p>
         {t("Время: {seconds} с. Ошибок: {mistakes}", {
           seconds: game.match.seconds ?? 0,
           mistakes: game.match.mistakes,
@@ -56,7 +56,7 @@ function Results({ game }: { game: Game }): JSX.Element | null {
     const { total, missed, right, wrong, write_total: written } = game.study;
     return (
       <>
-        <p className="ql-summary__stat">
+        <p>
           {t("Слов: {total}, с первого раза: {first}", { total, first: total - missed })}
         </p>
         {written > 0 && <p>{t("Письменно: верно {right}, ошибок {wrong}", { right, wrong })}</p>}
@@ -70,12 +70,12 @@ function Results({ game }: { game: Game }): JSX.Element | null {
     const { words, right, wrong, problem_words: problemWords } = game.learn;
     return (
       <>
-        <p className="ql-summary__stat">
+        <p>
           {t("Слов: {words}, верных ответов: {right}, ошибок: {wrong}", { words, right, wrong })}
         </p>
         {problemWords.length > 0 && (
           <>
-            <h3 className="ql-section-title">{t("Чаще всего ошибались письменно")}</h3>
+            <strong>{t("Чаще всего ошибались письменно")}</strong>
             <WordList words={problemWords} />
           </>
         )}
@@ -87,25 +87,29 @@ function Results({ game }: { game: Game }): JSX.Element | null {
 
 export function GameSummary({ game, busy, onRestart, onProblemWords, onExit }: GameSummaryProps): JSX.Element {
   const hasProblemWords = (game.learn?.problem_words.length ?? 0) > 0;
+  const failed = game.test?.verdict === "failed";
   return (
-    <section className="ql-card ql-summary">
-      <h2 className="ql-summary__title">{game.test?.verdict === "failed" ? t("Тест не сдан") : `${t("Готово")} 🏆`}</h2>
-      <Results game={game} />
-      <div className="ql-row">
-        {hasProblemWords && (
-          <button type="button" className="ql-button ql-button--primary" disabled={busy} onClick={onProblemWords}>
-            {t("Пройти эти слова")}
-          </button>
-        )}
-        <button
-          type="button"
-          className={`ql-button ${hasProblemWords ? "ql-button--ghost" : "ql-button--primary"}`}
-          onClick={onExit}
-        >
-          {t("Завершить")}
+    <section className="ql-message">
+      {!failed && (
+        <p className="ql-sticker" aria-hidden="true">
+          🏆
+        </p>
+      )}
+      <div className="ql-bubble">
+        <h3 className="ql-section-title">{failed ? t("Тест не сдан") : t("Готово")}</h3>
+        <Results game={game} />
+      </div>
+      {hasProblemWords && (
+        <button type="button" className="ql-key ql-key--accent" disabled={busy} onClick={onProblemWords}>
+          {t("Пройти эти слова")}
         </button>
-        <button type="button" className="ql-button ql-button--ghost" disabled={busy} onClick={onRestart}>
+      )}
+      <div className="ql-key-row">
+        <button type="button" className="ql-key" disabled={busy} onClick={onRestart}>
           {t("Повторить")}
+        </button>
+        <button type="button" className={`ql-key${hasProblemWords ? "" : " ql-key--accent"}`} onClick={onExit}>
+          {t("Завершить")}
         </button>
       </div>
     </section>

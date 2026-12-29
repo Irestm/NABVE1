@@ -49,11 +49,11 @@ export function LearningPage(): JSX.Element {
     }
     if (!overview) {
       return error ? (
-        <button type="button" className="ql-button ql-button--ghost" onClick={() => void run(reload)}>
+        <button type="button" className="ql-button ql-button--primary" onClick={() => void run(reload)}>
           {t("Повторить")}
         </button>
       ) : (
-        <p className="ql-muted">{t("Загрузка…")}</p>
+        <p className="ql-empty ql-muted">{t("Загрузка…")}</p>
       );
     }
     if (setId !== null) {

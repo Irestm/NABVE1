@@ -29,46 +29,46 @@ export function CardsBoard({ view, busy, onAction, onSpeak }: CardsBoardProps): 
   }, [onAction]);
 
   return (
-    <>
+    <div className="ql-message">
       <button
         type="button"
-        className="ql-card ql-flashcard"
+        className="ql-bubble ql-flashcard"
         onClick={() => onAction({ action: "flip" })}
         aria-label={t("Перевернуть карточку")}
       >
-        <span className="ql-muted">{view.flipped ? t("Перевод") : t("Слово")}</span>
-        <span className="ql-question__prompt" aria-live="polite">
+        <span className="ql-bubble__name">{view.flipped ? t("Перевод") : t("Слово")}</span>
+        <span className="ql-prompt" aria-live="polite">
           {view.flipped ? view.word.definition : view.word.term}
         </span>
-        <RotateCw size={18} aria-hidden="true" />
+        <span className="ql-flashcard__foot">
+          <RotateCw size={16} aria-hidden="true" />
+          {view.position} / {view.total}
+        </span>
       </button>
-      <div className="ql-row ql-row--center">
+      <div className="ql-key-row">
         <button
           type="button"
-          className="ql-button ql-button--ghost"
+          className="ql-key"
           disabled={busy}
           onClick={() => onAction({ action: "prev" })}
           aria-label={t("Предыдущая карточка")}
         >
-          <ArrowLeft size={18} />
+          <ArrowLeft size={20} />
         </button>
-        <span>
-          {view.position} / {view.total}
-        </span>
+        <button type="button" className="ql-key" onClick={() => onSpeak(view.word.id)} aria-label={t("Озвучить")}>
+          <Volume2 size={20} />
+        </button>
         <button
           type="button"
-          className="ql-button ql-button--ghost"
+          className="ql-key"
           disabled={busy}
           onClick={() => onAction({ action: "next" })}
           aria-label={t("Следующая карточка")}
         >
-          <ArrowRight size={18} />
-        </button>
-        <button type="button" className="ql-icon-button" onClick={() => onSpeak(view.word.id)} aria-label={t("Озвучить")}>
-          <Volume2 size={20} />
+          <ArrowRight size={20} />
         </button>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -78,8 +78,8 @@ interface MatchBoardProps extends BoardProps {
 
 export function MatchBoard({ view, busy, onAction }: MatchBoardProps): JSX.Element {
   return (
-    <>
-      <p className="ql-muted">
+    <div className="ql-message ql-message--wide">
+      <p className="ql-bubble">
         {t("Найдите пары: {done} из {total}. Ошибок: {mistakes}, каждая добавляет секунду.", {
           done: view.pairs_done,
           total: view.pairs_total,
@@ -91,7 +91,7 @@ export function MatchBoard({ view, busy, onAction }: MatchBoardProps): JSX.Eleme
           <button
             key={index}
             type="button"
-            className={`ql-tile${tile.selected ? " ql-tile--selected" : ""}${tile.done ? " ql-tile--done" : ""}`}
+            className={`ql-key ql-key--tile${tile.selected ? " ql-key--selected" : ""}${tile.done ? " ql-key--done" : ""}`}
             disabled={busy || tile.done}
             aria-pressed={tile.selected}
             onClick={() => onAction({ action: "pick", index })}
@@ -100,7 +100,7 @@ export function MatchBoard({ view, busy, onAction }: MatchBoardProps): JSX.Eleme
           </button>
         ))}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -116,8 +116,8 @@ export function StudyRoundBoard({ round, busy, onAction }: StudyRoundBoardProps)
     { side: "translation" as const, label: t("Переводы"), items: round.translations },
   ];
   return (
-    <>
-      <p className="ql-muted">{t("Нажмите слово, затем его перевод. Когда все пары готовы — «Проверить».")}</p>
+    <div className="ql-message ql-message--wide">
+      <p className="ql-bubble">{t("Нажмите слово, затем его перевод. Когда все пары готовы — «Проверить».")}</p>
       <div className="ql-pairs">
         {columns.map(({ side, label, items }) => (
           <div key={side} className="ql-pairs__column" role="group" aria-label={label}>
@@ -127,12 +127,12 @@ export function StudyRoundBoard({ round, busy, onAction }: StudyRoundBoardProps)
                 <button
                   key={index}
                   type="button"
-                  className={`ql-tile${item.selected ? " ql-tile--selected" : ""}${pairNumber ? " ql-tile--paired" : ""}`}
+                  className={`ql-key ql-key--option${item.selected ? " ql-key--selected" : ""}${pairNumber ? " ql-key--paired" : ""}`}
                   disabled={busy}
                   aria-pressed={item.selected}
                   onClick={() => onAction({ action: "pick", index, side })}
                 >
-                  {pairNumber !== null && <span className="ql-option__key">{pairNumber}</span>}
+                  {pairNumber !== null && <span className="ql-key__number">{pairNumber}</span>}
                   {item.text}
                 </button>
               );
@@ -140,17 +140,15 @@ export function StudyRoundBoard({ round, busy, onAction }: StudyRoundBoardProps)
           </div>
         ))}
       </div>
-      <div className="ql-row">
-        <button
-          type="button"
-          className="ql-button ql-button--primary"
-          disabled={busy || !round.ready}
-          onClick={() => onAction({ action: "check" })}
-        >
-          <Check size={18} />
-          {t("Проверить")}
-        </button>
-      </div>
-    </>
+      <button
+        type="button"
+        className="ql-key ql-key--accent"
+        disabled={busy || !round.ready}
+        onClick={() => onAction({ action: "check" })}
+      >
+        <Check size={18} />
+        {t("Проверить")}
+      </button>
+    </div>
   );
 }
