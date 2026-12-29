@@ -23,7 +23,6 @@ describe("окно суфлёра", () => {
 
   it("окно встаёт сверху по центру нужного экрана", () => {
     const area = { x: 1920, y: 0, width: 1000, height: 1000 };
-    expect(windowBounds(area, true)).toEqual(area);
-    expect(windowBounds(area, false)).toEqual({ x: 2120, y: 0, width: 600, height: 600 });
+    expect(windowBounds(area)).toEqual({ x: 2120, y: 0, width: 600, height: 600 });
   });
 });

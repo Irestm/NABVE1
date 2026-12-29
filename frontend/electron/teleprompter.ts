@@ -47,10 +47,7 @@ export function parseOpenOptions(value: unknown): OpenOptions | null {
   };
 }
 
-export function windowBounds(area: Electron.Rectangle, fullscreen: boolean): Electron.Rectangle {
-  if (fullscreen) {
-    return area;
-  }
+export function windowBounds(area: Electron.Rectangle): Electron.Rectangle {
   const width = Math.max(MIN_WIDTH, Math.round(area.width * WINDOW_SHARE));
   const height = Math.max(MIN_HEIGHT, Math.round(area.height * WINDOW_SHARE));
   return { x: area.x + Math.round((area.width - width) / 2), y: area.y, width, height };
@@ -71,7 +68,7 @@ export function registerTeleprompter({ apiToken, appUrl, getMainWindow }: Telepr
 
   function createWindow(display: Electron.Display, fullscreen: boolean, query: Record<string, string>): BrowserWindow {
     const window = new BrowserWindow({
-      ...windowBounds(fullscreen ? display.bounds : display.workArea, fullscreen),
+      ...windowBounds(display.workArea),
       frame: false,
       transparent: true,
       backgroundColor: "#00000000",
@@ -89,10 +86,10 @@ export function registerTeleprompter({ apiToken, appUrl, getMainWindow }: Telepr
     });
     applyWindowSecurity(window, appUrl);
     window.once("ready-to-show", () => {
-      window.show();
       if (fullscreen) {
         window.setFullScreen(true);
       }
+      window.show();
     });
     const url = new URL(appUrl);
     url.search = new URLSearchParams({ view: "teleprompter", ...query }).toString();
