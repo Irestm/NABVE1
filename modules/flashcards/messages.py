@@ -40,6 +40,7 @@ TOO_MANY_TERMS = Message(
     "Together that is {count} words, over the limit of {limit}",
 )
 MERGE_MINIMUM = Message("Выберите хотя бы два набора", "Оберіть щонайменше два набори", "Choose at least two sets")
+NO_WORDS_YET = Message("Сначала добавьте слова", "Спершу додайте слова", "Add some words first")
 NO_CARDS = Message("В наборе нет слов", "У наборі немає слів", "The set has no words")
 TWO_TERMS_NEEDED = Message(
     "Для подбора нужно хотя бы 2 термина",

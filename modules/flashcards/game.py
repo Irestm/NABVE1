@@ -116,7 +116,10 @@ def start(mode: GameMode, set_id: int, env: GameEnvironment = DEFAULT_ENVIRONMEN
     with env.uow_factory() as uow:
         uow.lock()
         if mode == "general":
-            return _begin(uow, mode, PROBLEM_SET_ID, t(messages.GENERAL_TITLE), uow.cards.library(), env, [])
+            cards = uow.cards.library()
+            if not cards:
+                raise FlashcardsError(t(messages.NO_WORDS_YET))
+            return _begin(uow, mode, PROBLEM_SET_ID, t(messages.GENERAL_TITLE), cards, env, [])
         if set_id == PROBLEM_SET_ID:
             return _begin(uow, mode, set_id, t(messages.PROBLEM_TITLE), uow.cards.problem(), env, [])
         item = require_set(uow, set_id)

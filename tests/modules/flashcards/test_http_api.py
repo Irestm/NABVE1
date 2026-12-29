@@ -78,3 +78,8 @@ def test_speech(monkeypatch: pytest.MonkeyPatch) -> None:
     assert client.post(f"/api/flashcards/cards/{card_id}/speech").json()["audio_base64"] == "apple"
     monkeypatch.setattr(speech, "speak", lambda text, lang: None)
     assert client.post(f"/api/flashcards/cards/{card_id}/speech").status_code == 503
+
+
+def test_general_training_without_words_asks_to_add_them() -> None:
+    response = client.post("/api/flashcards/game", json={"mode": "general", "set_id": 0})
+    assert (response.status_code, response.json()["detail"]) == (400, "Сначала добавьте слова")

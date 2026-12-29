@@ -159,6 +159,22 @@ describe("CommandPanel", () => {
     });
   });
 
+  it("ползунок громкости открывается на текущем уровне", async () => {
+    const percent = field("percent", { type: "number", min: 0, max: 100 });
+    buttons = [button("set_volume", { label: "Громкость", params_schema: [percent] })];
+    commandResponse = () => jsonResponse(response({ result: { percent: 35 } }));
+    render(<CommandPanel />);
+    fireEvent.click(await screen.findByText("Громкость"));
+    expect((await screen.findByRole<HTMLInputElement>("slider")).value).toBe("35");
+    fireEvent.click(dialogConfirm());
+    await waitFor(() =>
+      expect(commandRequests().map((request) => request.body)).toEqual([
+        { command: "get_volume", params: {} },
+        { command: "set_volume", params: { percent: 35 } },
+      ]),
+    );
+  });
+
   it("опасная команда сначала спрашивает подтверждение", async () => {
     buttons = [button("shutdown", { label: "Выключить", dangerous: true })];
     render(<CommandPanel />);

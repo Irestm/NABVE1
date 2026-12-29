@@ -9,6 +9,7 @@ import { serverText, t } from "../i18n";
 
 const START_GAME_COMMAND = "start_board_game";
 const CURRENT_GAME = "game:current";
+const SET_VOLUME_COMMAND = "set_volume";
 
 type FormValues = Record<string, string>;
 
@@ -24,6 +25,16 @@ function defaultFormValues(schema: CommandParamField[]): FormValues {
     }
   }
   return values;
+}
+
+async function currentVolume(): Promise<string | null> {
+  try {
+    const percent = (await runCommand("get_volume")).result?.percent;
+    return typeof percent === "number" ? String(Math.min(100, Math.max(0, Math.round(percent)))) : null;
+  } catch (error) {
+    console.error("Failed to read the current volume:", error);
+    return null;
+  }
 }
 
 function isFormComplete(schema: CommandParamField[], values: FormValues): boolean {
@@ -211,8 +222,20 @@ export function useCommandRunner(): CommandRunner {
     }
   }
 
+  async function openVolume(command: CommandButtonDescriptor): Promise<void> {
+    setBusyCommand(command.name);
+    const percent = await currentVolume();
+    setBusyCommand(null);
+    setFormValues({ ...defaultFormValues(command.params_schema ?? []), ...(percent !== null && { percent }) });
+    setOpenCommand(command);
+  }
+
   function start(command: CommandButtonDescriptor): void {
     clear();
+    if (command.name === SET_VOLUME_COMMAND) {
+      void openVolume(command);
+      return;
+    }
     if ((command.params_schema && command.params_schema.length > 0) || command.dangerous) {
       if (command.name === "toggle_timer") {
         setFormValues({ h: "0", m: "5", s: "0" });
