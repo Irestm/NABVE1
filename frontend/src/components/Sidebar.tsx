@@ -1,4 +1,4 @@
-import { Cpu, Dumbbell, MessageCircle, Plug, Terminal } from "lucide-react";
+import { Cpu, Dumbbell, GraduationCap, MessageCircle, Plug, Terminal } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import type { CollapsibleCardAccent } from "./CollapsibleCard";
 import { SettingsPanel } from "./SettingsPanel";
@@ -8,7 +8,7 @@ import "./Sidebar.css";
 import { phrase, t } from "../i18n";
 import type { Phrase } from "../i18n";
 
-export type Page = "assistant" | "commands" | "fitness" | "integrations" | "providers";
+export type Page = "assistant" | "commands" | "fitness" | "learning" | "integrations" | "providers";
 
 const ACCENT_VARS: Record<CollapsibleCardAccent, string> = {
   blue: "var(--accent-blue)",
@@ -30,6 +30,7 @@ const ITEMS: SidebarItem[] = [
   { id: "assistant", label: phrase("Ассистент"), icon: <MessageCircle size={26} />, accent: "blue" },
   { id: "commands", label: phrase("Системные команды"), icon: <Terminal size={26} />, accent: "purple" },
   { id: "fitness", label: phrase("Фитнес"), icon: <Dumbbell size={26} />, accent: "green" },
+  { id: "learning", label: phrase("Обучение"), icon: <GraduationCap size={26} />, accent: "blue" },
   { id: "integrations", label: phrase("Интеграции"), icon: <Plug size={26} />, accent: "red" },
   { id: "providers", label: phrase("Провайдеры ИИ"), icon: <Cpu size={26} />, accent: "amber" },
 ];

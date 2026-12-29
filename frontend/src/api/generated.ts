@@ -2380,7 +2380,7 @@ export interface components {
         MistakeModel: {
             disputable: boolean;
             expected: string;
-            given: string;
+            given: string | null;
             word: components["schemas"]["WordModel"];
         };
         NewDayModel: {

@@ -57,6 +57,7 @@ import "./pageActivity.css";
 import "./design/saas.css";
 import "./design/themes.css";
 import { phrase, serverText, t, useInterfaceLanguage } from "./i18n";
+import { LearningPage } from "./learning/LearningPage";
 import type { Phrase } from "./i18n";
 
 const STATUS_POLL_INTERVAL_MS = 1500;
@@ -268,6 +269,12 @@ export function App(): JSX.Element {
                 <CollapsibleCard title={t("Чат с помощником")} icon={<MessageCircle size={16} />} accent="cyan">
                   <FitnessChatWidget />
                 </CollapsibleCard>
+              </ErrorBoundary>
+            </div>
+          ) : activePage === "learning" ? (
+            <div key="learning" className="app-page">
+              <ErrorBoundary label={t("Обучение")}>
+                <LearningPage />
               </ErrorBoundary>
             </div>
           ) : activePage === "providers" ? (

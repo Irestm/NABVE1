@@ -43,7 +43,7 @@ class NewDayModel(BaseModel):
 
 
 class MistakeModel(BaseModel):
-    given: str
+    given: str | None
     expected: str
     word: WordModel
     disputable: bool
@@ -173,7 +173,7 @@ def _task_question(state: State, cards: dict[int, Card]) -> QuestionModel | None
         hint_available=kind == "input" and not pending and not current.get("hint") and hints_allowed(state),
         speech_card_id=card.id if forward or pending else None,
         mistake=MistakeModel(
-            given=pending["given"],
+            given=None if pending["given"] == engine.DONT_KNOW else pending["given"],
             expected=pending.get("expected") or expected,
             word=word_model(card),
             disputable=pending.get("disputable", True),

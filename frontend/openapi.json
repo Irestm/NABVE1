@@ -2419,7 +2419,14 @@
             "type": "string"
           },
           "given": {
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "word": {
             "$ref": "#/components/schemas/WordModel"

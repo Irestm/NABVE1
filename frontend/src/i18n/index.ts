@@ -5,6 +5,7 @@ import { fitnessPhrases } from "./phrases/fitness";
 import { gamesPhrases } from "./phrases/games";
 import { gesturesPhrases } from "./phrases/gestures";
 import { integrationsPhrases } from "./phrases/integrations";
+import { learningPhrases } from "./phrases/learning";
 import { onboardingPhrases } from "./phrases/onboarding";
 import { serverPhrases } from "./phrases/server";
 import { settingsPhrases } from "./phrases/settings";
@@ -19,6 +20,7 @@ export const PHRASES = {
   ...gamesPhrases,
   ...gesturesPhrases,
   ...integrationsPhrases,
+  ...learningPhrases,
   ...onboardingPhrases,
   ...serverPhrases,
   ...settingsPhrases,

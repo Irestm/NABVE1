@@ -44,6 +44,9 @@ Set up during onboarding. Say it, and the assistant stops responding to anything
 ### Languages
 The assistant understands and speaks Russian, Ukrainian and English, and replies in the language of your phrase. The interface language is chosen separately in "Settings → Profile". The first-run window is Russian-only.
 
+### Flashcard sets
+The "Learning" section: paste a word list or build a set with Claude, then study it with flashcards, learn mode, tests and matching. Missed words gather in their own list, and daily sessions add up to a streak.
+
 ### Power, diagnostics, backups
 "Settings → Power" covers battery saving and unloading idle models. "Settings → Diagnostics" shows service states, builds a report archive for the developer (it is never sent by itself) and creates and restores database backups.
 

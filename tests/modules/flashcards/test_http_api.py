@@ -45,7 +45,7 @@ def test_game_round_trip() -> None:
     assert game["new_day"]["days"] == 1 and len(game["learn"]["question"]["options"]) == 3
     body = {"step": game["step"], "action": "dont_know"}
     after = client.post("/api/flashcards/game/actions", json=body).json()
-    assert after["feedback"]["verdict"] == "wrong" and after["learn"]["question"]["mistake"]
+    assert after["feedback"]["verdict"] == "wrong" and after["learn"]["question"]["mistake"]["given"] is None
     assert client.post("/api/flashcards/game/actions", json=body).status_code == 409
     wrong = client.post("/api/flashcards/game/actions", json={"step": after["step"], "action": "flip"})
     assert wrong.status_code == 400

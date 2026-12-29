@@ -1,4 +1,4 @@
-import { CircleHelp, Clock, Cpu, Dumbbell, Keyboard, Mic, Plug, Settings, Terminal, X } from "lucide-react";
+import { CircleHelp, Clock, Cpu, Dumbbell, GraduationCap, Keyboard, Mic, Plug, Settings, Terminal, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -56,6 +56,14 @@ const SECTIONS: HelpSection[] = [
       phrase("Ассистент идёт по цепочке провайдеров сверху вниз и переключается, если провайдер недоступен."),
       phrase("Вставьте API-ключ нужного провайдера или войдите в подписку Claude через Claude CLI."),
       phrase("Без ключей отвечает локальная модель (Ollama), если она установлена."),
+    ],
+  },
+  {
+    icon: <GraduationCap size={18} />,
+    title: phrase("Обучение"),
+    items: [
+      phrase("Наборы карточек: вставьте список слов или соберите набор через Claude и учите его в разных режимах."),
+      phrase("Слова с ошибками сами собираются в «Проблемные слова», а тренировка каждый день продолжает серию."),
     ],
   },
   {
