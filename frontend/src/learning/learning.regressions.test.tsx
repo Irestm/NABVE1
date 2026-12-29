@@ -69,6 +69,12 @@ describe("баги обучения", () => {
     expect(server.bodies("POST /game/actions")).toEqual([]);
   });
 
+  it("окно лежит поверх страницы, а не внутри неё", async () => {
+    const { container } = render(<LearningPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Новый набор" }));
+    expect(container.contains(screen.getByRole("dialog"))).toBe(false);
+  });
+
   it("отмена создания набора не открывает его потом сама", async () => {
     const release = server.hold("POST /sets");
     render(<LearningPage />);

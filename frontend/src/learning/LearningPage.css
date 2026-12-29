@@ -786,6 +786,10 @@
   border-color: var(--ql-link);
 }
 
+.ql-portal {
+  display: contents;
+}
+
 .ql-dialog-backdrop {
   position: fixed;
   inset: 0;
