@@ -6,7 +6,7 @@ import https from "node:https";
 import path from "node:path";
 import { verifyFileSha256 } from "./fileHash";
 
-const SETUP_SCHEMA_VERSION = 9;
+const SETUP_SCHEMA_VERSION = 10;
 
 const PYTHON_MIN_MAJOR = 3;
 const PYTHON_MIN_MINOR = 12;
